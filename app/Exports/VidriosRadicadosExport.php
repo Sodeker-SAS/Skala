@@ -33,7 +33,7 @@ class VidriosRadicadosExport implements FromCollection
         $fecha_actual = date('d-m-Y');
 
         // ========== COLUMNA LATERAL IZQUIERDA (FONDO GRIS) ==========
-        $sheet->setCellValue('A1', 'F-CMP-001');
+        $sheet->setCellValue('A1', 'F-CMP-021');
         $sheet->mergeCells('A1:A3');
         $sheet->setCellValue('A4', 'CODIGO');
         $sheet->mergeCells('A4:A6');
@@ -46,7 +46,7 @@ class VidriosRadicadosExport implements FromCollection
         $sheet->setCellValue('C4', 'FECHA');
         $sheet->mergeCells('C4:C6');
 
-        $sheet->getRowDimension(1)->setRowHeight(40);
+        $sheet->getRowDimension(1)->setRowHeight(20);
         $sheet->getRowDimension(2)->setRowHeight(25);
         $sheet->getRowDimension(3)->setRowHeight(25);
         $sheet->getRowDimension(4)->setRowHeight(25);
@@ -66,7 +66,7 @@ class VidriosRadicadosExport implements FromCollection
         $sheet->getRowDimension(18)->setRowHeight(25);
 
         $sheet->mergeCells('A7:C18');
-        $sheet->setCellValue('A7', 'REQUISICION/REPOSICION DE MATERIAL VIDRIO');
+        $sheet->setCellValue('A7', 'REQUISICION/REPOSICION DE MATERIAL VIDRIOS/PANELES');
         $sheet->getStyle('A7')->getAlignment()->setTextRotation(90)->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('A7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A7')->getFont()->setSize(14)->setBold(true);
@@ -87,12 +87,12 @@ class VidriosRadicadosExport implements FromCollection
             $sheet->getRowDimension($r)->setRowHeight(25);
         }
 
-        $nombreImagen = 'imagen_ventanar.jpg';
+        $nombreImagen = 'ventanar_logo_2.png';
         $rutaImagen = public_path($nombreImagen);
         if (file_exists($rutaImagen)) {
-            $logoSize = 220;
-            $logoCellWidthPx = 280;
-            $logoCellHeightPx = 250; 
+            $logoSize = 230;
+            $logoCellWidthPx = 290;
+            $logoCellHeightPx = 260; 
             $drawing = new Drawing();
             $drawing->setName('Logo Ventanar');
             $drawing->setPath($rutaImagen);
@@ -104,35 +104,35 @@ class VidriosRadicadosExport implements FromCollection
             $drawing->setWorksheet($sheet);
         }
 
-        $sheet->mergeCells('E1:F1');
-        $sheet->mergeCells('E2:F2');
-        $sheet->setCellValue('E1', 'CONSECUTIVO');
+        $sheet->mergeCells('E1:F2');
+        $sheet->mergeCells('E3:F3');
+        $sheet->setCellValue('E1', 'CONSECUTIVO VIDRIOS/PANELES');
         $sheet->getStyle('E1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('E1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('E1')->getFont()->setSize(12)->setBold(true);
         $sheet->getStyle('E1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
 
-        $sheet->mergeCells('E3:F3');
         $sheet->mergeCells('E4:F4');
-        $sheet->setCellValue('E3', 'RADICADO');
-        $sheet->getStyle('E3')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
-        $sheet->getStyle('E3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle('E3')->getFont()->setSize(12)->setBold(true);
-        $sheet->getStyle('E3')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
-
-        $sheet->setCellValue('E4', $this->radicadoData->codigoRadicado ?? '');
-        $sheet->getStyle('E4')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
-
         $sheet->mergeCells('E5:F5');
-        $sheet->mergeCells('E6:F13');
-        $sheet->setCellValue('E5', 'OBRA');
-        $sheet->getStyle('E5')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
-        $sheet->getStyle('E5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle('E5')->getFont()->setSize(12)->setBold(true);
-        $sheet->getStyle('E5')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+        $sheet->setCellValue('E4', 'RADICADO');
+        $sheet->getStyle('E4')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('E4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E4')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E4')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
 
-        $sheet->setCellValue('E6', $this->radicadoData->obra ?? '');
-        $sheet->getStyle('E6')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
+        $sheet->setCellValue('E5', $this->radicadoData->codigoRadicado ?? '');
+        $sheet->getStyle('E5')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
+
+        $sheet->mergeCells('E6:F6');
+        $sheet->mergeCells('E7:F13');
+        $sheet->setCellValue('E6', 'OBRA');
+        $sheet->getStyle('E6')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('E6')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E6')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E6')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+
+        $sheet->setCellValue('E7', $this->radicadoData->obra ?? '');
+        $sheet->getStyle('E7')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
 
         $sheet->mergeCells('E14:F14');
         $sheet->setCellValue('E14', 'TIPO');
@@ -154,34 +154,78 @@ class VidriosRadicadosExport implements FromCollection
         $sheet->setCellValue('E18', $this->radicadoData->descripcion ?? '');
         $sheet->getStyle('E18')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
 
-        $sheet->setCellValue('G1', 'REFERENCIA');
+        $sheet->setCellValue('G1', 'CODIGO');
+        $sheet->mergeCells('G1:G2');
         $sheet->getStyle('G1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('G1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('G1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('H1', 'DESCRIPCION');
+        $sheet->setCellValue('H1', 'TRATAMIENTO');
+        $sheet->mergeCells('H1:H2');
         $sheet->getStyle('H1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('H1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('H1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('I1', 'CANTIDAD');
+        $sheet->setCellValue('I1', 'DESCRIPCION');
+        $sheet->mergeCells('I1:I2');
         $sheet->getStyle('I1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('I1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('I1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('J1', 'PLANOS (DETALLES)');
+        $sheet->setCellValue('J1', 'CANTIDAD');
+        $sheet->mergeCells('J1:J2');
         $sheet->getStyle('J1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('J1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('J1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('K1', 'OBSERVACIONES/ LUGAR DE DESPACHO');
+        $sheet->setCellValue('K1', 'MEDIDA');
+        $sheet->mergeCells('K1:L1');
         $sheet->getStyle('K1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('K1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('K1')->getFont()->setSize(12)->setBold(true);
-        $sheet->getStyle('F1:K1')->getFont()->setSize(12)->setBold(true);
 
-        // ========== TABLA DE DATOS DE ACCESORIOS (desde fila 19, debajo del logo) ==========
-        $dataStartRow = 2;
+        $sheet->setCellValue('K2', 'ANCHO');
+        $sheet->getStyle('K2')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('K2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('K2')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('L2', 'ALTO');
+        $sheet->getStyle('L2')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('L2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('L2')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('M1', 'TIPO BORDES');
+        $sheet->mergeCells('M1:M2');
+        $sheet->getStyle('M1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('M1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('M1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('N1', 'PLANO DETALLES');
+        $sheet->mergeCells('N1:N2');
+        $sheet->getStyle('N1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('N1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('N1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('O1', 'PER');
+        $sheet->mergeCells('O1:O2');
+        $sheet->getStyle('O1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('O1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('O1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('P1', 'BOQ');
+        $sheet->mergeCells('P1:P2');
+        $sheet->getStyle('P1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('P1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('P1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('Q1', 'OBSERVACIONES / LUGAR DE DESPACHO');
+        $sheet->mergeCells('Q1:Q2');
+        $sheet->getStyle('Q1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('Q1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('Q1')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('F1:Q1')->getFont()->setSize(12)->setBold(true);
+
+        $dataStartRow = 3;
         $row = $dataStartRow;
         $cantidadTotal = 0;
         $styleWrapText = ['alignment' => ['wrapText' => true]];
@@ -189,11 +233,17 @@ class VidriosRadicadosExport implements FromCollection
         foreach ($this->vidriosData as $vidrio) {
             $cantidadTotal += floatval($vidrio->cantidad);
             $sheet->setCellValue('G' . $row, $vidrio->codigo);
-            $sheet->setCellValue('H' . $row, $vidrio->descripcion);
-            $sheet->setCellValue('I' . $row, $vidrio->cantidad);
-            $sheet->setCellValue('J' . $row, $vidrio->planos);
-            $sheet->setCellValue('K' . $row, $vidrio->observaciones);
-            $sheet->getStyle('G' . $row . ':K' . $row)->applyFromArray($styleWrapText);
+            $sheet->setCellValue('H' . $row, $vidrio->tratamiento);
+            $sheet->setCellValue('I' . $row, $vidrio->descripcion);
+            $sheet->setCellValue('J' . $row, $vidrio->cantidad);
+            $sheet->setCellValue('K' . $row, $vidrio->ancho);
+            $sheet->setCellValue('L' . $row, $vidrio->alto);
+            $sheet->setCellValue('M' . $row, $vidrio->tipoBordes);
+            $sheet->setCellValue('N' . $row, $vidrio->planos);
+            $sheet->setCellValue('O' . $row, $vidrio->per);
+            $sheet->setCellValue('P' . $row, $vidrio->boq);
+            $sheet->setCellValue('Q' . $row, $vidrio->observaciones);
+            $sheet->getStyle('G' . $row . ':Q' . $row)->applyFromArray($styleWrapText);
             $row++;
         }
 
@@ -211,7 +261,7 @@ class VidriosRadicadosExport implements FromCollection
             ],
         ];
         $sheet->getStyle('A1:C' . $lastRow)->applyFromArray($styleBorders);
-        $sheet->getStyle('E1:K' . $lastRow)->applyFromArray($styleBorders);
+        $sheet->getStyle('E1:Q' . $lastRow)->applyFromArray($styleBorders);
         // Borde más marcado para la celda del logo (sobrescribe el borde fino en ese rango)
         $sheet->getStyle('A' . $logoCellStart . ':C' . $logoCellEnd)->getBorders()
             ->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->setColor(new Color('FF000000'));
@@ -223,12 +273,17 @@ class VidriosRadicadosExport implements FromCollection
         $sheet->getColumnDimension('D')->setWidth(5);
         $sheet->getColumnDimension('E')->setWidth(5);
         $sheet->getColumnDimension('F')->setWidth(20);
-        $sheet->getColumnDimension('G')->setWidth(20);
-        $sheet->getColumnDimension('H')->setWidth(100);
-        $sheet->getColumnDimension('I')->setWidth(20);
+        $sheet->getColumnDimension('G')->setWidth(40);
+        $sheet->getColumnDimension('H')->setWidth(20);
+        $sheet->getColumnDimension('I')->setWidth(100);
         $sheet->getColumnDimension('J')->setWidth(20);
-        $sheet->getColumnDimension('K')->setWidth(50);
-
+        $sheet->getColumnDimension('K')->setWidth(10);
+        $sheet->getColumnDimension('L')->setWidth(10);
+        $sheet->getColumnDimension('M')->setWidth(20);
+        $sheet->getColumnDimension('N')->setWidth(20);
+        $sheet->getColumnDimension('O')->setWidth(20);
+        $sheet->getColumnDimension('P')->setWidth(20);
+        $sheet->getColumnDimension('Q')->setWidth(50);
         return $spreadsheet;
     }
 }
