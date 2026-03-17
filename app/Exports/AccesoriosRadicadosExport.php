@@ -25,7 +25,6 @@ class AccesoriosRadicadosExport implements FromCollection
     public function collection()
     {
         return $this->accesoriosData;
-        dd($this->accesoriosData);
     }
 
     public function buildSpreadsheet()
@@ -185,19 +184,19 @@ class AccesoriosRadicadosExport implements FromCollection
         $sheet->getStyle('F1:K1')->getFont()->setSize(12)->setBold(true);
 
         // ========== TABLA DE DATOS DE ACCESORIOS (desde fila 19, debajo del logo) ==========
-        $dataStartRow = 19;
+        $dataStartRow = 2;
         $row = $dataStartRow;
         $cantidadTotal = 0;
         $styleWrapText = ['alignment' => ['wrapText' => true]];
 
         foreach ($this->accesoriosData as $accesorio) {
             $cantidadTotal += floatval($accesorio->cantidad);
-            $sheet->setCellValue('F' . $row, $accesorio->referencia);
-            $sheet->setCellValue('G' . $row, $accesorio->descripcionSAP);
-            $sheet->setCellValue('H' . $row, $accesorio->cantidad);
-            $sheet->setCellValue('I' . $row, $accesorio->totalPlanos);
-            $sheet->setCellValue('J' . $row, $accesorio->observaciones);
-            $sheet->getStyle('F' . $row . ':J' . $row)->applyFromArray($styleWrapText);
+            $sheet->setCellValue('G' . $row, $accesorio->codigo);
+            $sheet->setCellValue('H' . $row, $accesorio->descripcionSAP);
+            $sheet->setCellValue('I' . $row, $accesorio->cantidad);
+            $sheet->setCellValue('J' . $row, $accesorio->totalPlanos);
+            $sheet->setCellValue('K' . $row, $accesorio->observaciones);
+            $sheet->getStyle('G' . $row . ':K' . $row)->applyFromArray($styleWrapText);
             $row++;
         }
 
