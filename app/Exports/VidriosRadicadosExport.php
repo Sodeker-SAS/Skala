@@ -6,7 +6,10 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Font;
 class VidriosRadicadosExport implements FromCollection
 {
     protected $radicadoData;
@@ -23,152 +26,209 @@ class VidriosRadicadosExport implements FromCollection
     }
     public function buildSpreadsheet()
     {
-        // Establece un color de fondo en la celda A2 utilizando el código hexadecimal proporcionado
-        $colorHex = '02B2D8';
-            // $color = new Color();
-            // $color->setRGB($colorHex);
-        // Crear una nueva hoja de cálculo y configurar valores específicos en celdas
+        $grisClaro = 'FFD9D9D9';
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
+        date_default_timezone_set('America/Bogota');
+        $fecha_actual = date('d-m-Y');
+
+        // ========== COLUMNA LATERAL IZQUIERDA (FONDO GRIS) ==========
+        $sheet->setCellValue('A1', 'F-CMP-001');
+        $sheet->mergeCells('A1:A3');
+        $sheet->setCellValue('A4', 'CODIGO');
+        $sheet->mergeCells('A4:A6');
+        $sheet->setCellValue('B1', '01');
+        $sheet->mergeCells('B1:B3');
+        $sheet->setCellValue('B4', 'VERSION');
+        $sheet->mergeCells('B4:B6');
+        $sheet->setCellValue('C1', $fecha_actual);
+        $sheet->mergeCells('C1:C3');
+        $sheet->setCellValue('C4', 'FECHA');
+        $sheet->mergeCells('C4:C6');
+
+        $sheet->getRowDimension(1)->setRowHeight(40);
+        $sheet->getRowDimension(2)->setRowHeight(25);
+        $sheet->getRowDimension(3)->setRowHeight(25);
+        $sheet->getRowDimension(4)->setRowHeight(25);
+        $sheet->getRowDimension(5)->setRowHeight(25);
+        $sheet->getRowDimension(6)->setRowHeight(25);
+        $sheet->getRowDimension(7)->setRowHeight(25);
+        $sheet->getRowDimension(8)->setRowHeight(25);
+        $sheet->getRowDimension(9)->setRowHeight(25);
+        $sheet->getRowDimension(10)->setRowHeight(25);
+        $sheet->getRowDimension(11)->setRowHeight(25);
+        $sheet->getRowDimension(12)->setRowHeight(25);
+        $sheet->getRowDimension(13)->setRowHeight(25);
+        $sheet->getRowDimension(14)->setRowHeight(25);
+        $sheet->getRowDimension(15)->setRowHeight(25);
+        $sheet->getRowDimension(16)->setRowHeight(25);
+        $sheet->getRowDimension(17)->setRowHeight(25);
+        $sheet->getRowDimension(18)->setRowHeight(25);
+
+        $sheet->mergeCells('A7:C18');
+        $sheet->setCellValue('A7', 'REQUISICION/REPOSICION DE MATERIAL VIDRIO');
+        $sheet->getStyle('A7')->getAlignment()->setTextRotation(90)->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('A7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('A7')->getFont()->setSize(14)->setBold(true);
+
+        foreach (['A1', 'A4', 'B1', 'B4', 'C1', 'C4'] as $cell) {
+            $sheet->getStyle($cell)->getAlignment()->setTextRotation(90)->setVertical(Alignment::VERTICAL_CENTER);
+            $sheet->getStyle($cell)->getFont()->setSize(11)->setBold(true);
+        }
+
+        $sheet->getStyle('A7:C18')->getFill()
+            ->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setARGB($grisClaro);
+
+        $logoCellStart = 19;
+        $logoCellEnd = 26;
+        $sheet->mergeCells('A' . $logoCellStart . ':C' . $logoCellEnd);
+        for ($r = $logoCellStart; $r <= $logoCellEnd; $r++) {
+            $sheet->getRowDimension($r)->setRowHeight(25);
+        }
 
         $nombreImagen = 'imagen_ventanar.jpg';
         $rutaImagen = public_path($nombreImagen);
-        $drawing = new Drawing();
-        $drawing->setName('Imagen');
-        $drawing->setDescription('Descripción de la imagen');
-        $drawing->setPath($rutaImagen);
-        $drawing->setCoordinates('A4'); // Celda específica donde deseas insertar la imagen
-        $drawing->setWorksheet($sheet);
-
-        
-        date_default_timezone_set('America/Bogota');
-        $fecha_actual = date('Y-m-d');
-        $sheet->setCellValue('A2', 'CODIGO');
-        $sheet->setCellValue('A1', $fecha_actual);
-        $sheet->setCellValue('B2', 'VERSION');
-        $sheet->setCellValue('B1', '');
-        $sheet->setCellValue('C2', 'FECHA');
-        $sheet->setCellValue('C1', $fecha_actual);
-        $sheet->setCellValue('A3', 'REQUISICIÓN/REPOSICIÓN DE MATERIAL');
-        $sheet->setCellValue('B3', 'VIDRIOS');
-
-        //Rotacion del texto
-        $sheet->getStyle('A1')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('A2')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('B1')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('B2')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('A3')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('C1')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('C2')->getAlignment()->setTextRotation(90);
-        $sheet->getStyle('B3')->getAlignment()->setTextRotation(90);
-
-
-        // Establecer valores en celdas específicas
-        $sheet->setCellValue('E1', 'CONSECUTIVO VIDRIOS/PANELES');
-        $sheet->setCellValue('E2', '');
-        $sheet->setCellValue('E3', 'Codigo Radicado');
-        $sheet->setCellValue('E4',  $this->radicadoData->codigoRadicado);
-        $sheet->setCellValue('E5', 'Cliente ');
-        $sheet->setCellValue('E6',  $this->radicadoData->cliente);
-        $sheet->setCellValue('E7', 'Obra');
-        $sheet->setCellValue('E8',  $this->radicadoData->obra);
-        $sheet->setCellValue('E9', 'Asesor');
-        $sheet->setCellValue('E10', $this->radicadoData->asesor);
-        $sheet->setCellValue('E11', 'Descripcion');
-        $sheet->setCellValue('E12', $this->radicadoData->descripcion);
-        // Establecer los encabezados en las celdas correspondientes
-        $sheet->setCellValue('F1', 'CODIGO');
-        $sheet->setCellValue('G1', 'TRATAMIENTO');
-        $sheet->setCellValue('H1', 'DESCRIPCION');
-        $sheet->setCellValue('I1', 'CANT');
-        $sheet->setCellValue('J1', 'ANCHO');
-        $sheet->setCellValue('K1', 'ALTO');
-        $sheet->setCellValue('L1', 'TIPO BORDES Cristales
-        BF-BPB-BPM');
-        $sheet->setCellValue('M1', 'PLANOS(DETALLES)');
-        $sheet->setCellValue('N1', 'PER Cristales');
-        $sheet->setCellValue('O1', 'BOQ Cristales');
-        $sheet->setCellValue('P1', 'OBSERVACIONES/ LUGAR DE DESPACHO');
-        // Cambiar el color de fondo de la celda A2 a azul
-        $sheet->getStyle('E3')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-        $sheet->getStyle('E3')->getFill()->getStartColor()->setARGB($colorHex); // Color azul      
-        // Cambiar el color de fondo de la celda A2 a azul
-        $sheet->getStyle('E5')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-        $sheet->getStyle('E5')->getFill()->getStartColor()->setARGB($colorHex); // Color azul       
-        // Cambiar el color de fondo de la celda A2 a azul
-        $sheet->getStyle('E7')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-        $sheet->getStyle('E7')->getFill()->getStartColor()->setARGB($colorHex); // Color azul       
-        // Cambiar el color de fondo de la celda A2 a azul
-        $sheet->getStyle('E9')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-        $sheet->getStyle('E9')->getFill()->getStartColor()->setARGB($colorHex); // Color azul       
-        // Cambiar el color de fondo de la celda A2 a azul
-        $sheet->getStyle('E11')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-        $sheet->getStyle('E11')->getFill()->getStartColor()->setARGB($colorHex); // Color azul
-
-        // Cambiar el color del texto de la celda A2 a blanco
-        $sheet->getStyle('E3')->getFont()->getColor()->setARGB(\PhpOffice\PhpSpreadsheet\Style\Color::COLOR_WHITE);
-        $sheet->getStyle('E5')->getFont()->getColor()->setARGB(\PhpOffice\PhpSpreadsheet\Style\Color::COLOR_WHITE);
-        $sheet->getStyle('E7')->getFont()->getColor()->setARGB(\PhpOffice\PhpSpreadsheet\Style\Color::COLOR_WHITE);
-        $sheet->getStyle('E9')->getFont()->getColor()->setARGB(\PhpOffice\PhpSpreadsheet\Style\Color::COLOR_WHITE);
-        $sheet->getStyle('E11')->getFont()->getColor()->setARGB(\PhpOffice\PhpSpreadsheet\Style\Color::COLOR_WHITE);      
-        // Ajustar automáticamente el ancho de las columnas A a F para que se ajusten al contenido
-        foreach (range('F', 'P') as $column) {
-            $sheet->getColumnDimension($column)->setAutoSize(true);
+        if (file_exists($rutaImagen)) {
+            $logoSize = 220;
+            $logoCellWidthPx = 280;
+            $logoCellHeightPx = 250; 
+            $drawing = new Drawing();
+            $drawing->setName('Logo Ventanar');
+            $drawing->setPath($rutaImagen);
+            $drawing->setCoordinates('A' . $logoCellStart);
+            $drawing->setWidth($logoSize);
+            $drawing->setHeight($logoSize);
+            $drawing->setOffsetX((int) (($logoCellWidthPx - $logoSize) / 2));
+            $drawing->setOffsetY((int) (($logoCellHeightPx - $logoSize) / 2));
+            $drawing->setWorksheet($sheet);
         }
-        // Aplicar formato de "wrap text" a las celdas de datos
-            $styleWrapText = [
-                'alignment' => [
-                    'wrapText' => true,
-                ],
-            ];
-        // Añadir los datos desde la colección
-        $row = 2;
-        $cantidadTotal=0;
-        foreach ($this->vidriosData as $accesorio) {
 
-            //  dd($accesorio);
-            $cantidadTotal=$cantidadTotal+floatval($accesorio->cantidad);
-            $sheet->setCellValue('F' . $row, $accesorio->codigo);
-            $sheet->setCellValue('G' . $row, $accesorio->tratamiento);
-            $sheet->setCellValue('H' . $row, $accesorio->descripcion);
-            $sheet->setCellValue('I' . $row, floatval($accesorio->cantidad));
-            $sheet->setCellValue('J' . $row, $accesorio->ancho);
-            $sheet->setCellValue('K' . $row, $accesorio->alto);
-            $sheet->setCellValue('L' . $row, $accesorio->tipoBordes);
-            $sheet->setCellValue('M' . $row, $accesorio->planos);
-            $sheet->setCellValue('N' . $row, $accesorio->per);
-            $sheet->setCellValue('O' . $row, $accesorio->boq);
-            $sheet->setCellValue('P' . $row, $accesorio->observaciones);            
-            $sheet->getStyle('E' . $row . ':P' . $row)->applyFromArray($styleWrapText);
+        $sheet->mergeCells('E1:F1');
+        $sheet->mergeCells('E2:F2');
+        $sheet->setCellValue('E1', 'CONSECUTIVO');
+        $sheet->getStyle('E1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('E1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E1')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+
+        $sheet->mergeCells('E3:F3');
+        $sheet->mergeCells('E4:F4');
+        $sheet->setCellValue('E3', 'RADICADO');
+        $sheet->getStyle('E3')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('E3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E3')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E3')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+
+        $sheet->setCellValue('E4', $this->radicadoData->codigoRadicado ?? '');
+        $sheet->getStyle('E4')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
+
+        $sheet->mergeCells('E5:F5');
+        $sheet->mergeCells('E6:F13');
+        $sheet->setCellValue('E5', 'OBRA');
+        $sheet->getStyle('E5')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('E5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E5')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E5')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+
+        $sheet->setCellValue('E6', $this->radicadoData->obra ?? '');
+        $sheet->getStyle('E6')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
+
+        $sheet->mergeCells('E14:F14');
+        $sheet->setCellValue('E14', 'TIPO');
+        $sheet->getStyle('E14')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('E14')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E14')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E14')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+        $sheet->setCellValue('F15', 'incluido radicado');
+        $sheet->setCellValue('F16', 'Adicional');
+
+        // OBSERVACIONES (área grande)
+        $sheet->mergeCells('E17:F17');
+        $sheet->setCellValue('E17', 'OBSERVACIONES');
+        $sheet->getStyle('E17')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
+        $sheet->getStyle('E17')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E17')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('E17')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+        $sheet->mergeCells('E18:F26');
+        $sheet->setCellValue('E18', $this->radicadoData->descripcion ?? '');
+        $sheet->getStyle('E18')->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
+
+        $sheet->setCellValue('G1', 'REFERENCIA');
+        $sheet->getStyle('G1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('G1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('G1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('H1', 'DESCRIPCION');
+        $sheet->getStyle('H1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('H1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('H1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('I1', 'CANTIDAD');
+        $sheet->getStyle('I1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('I1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('I1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('J1', 'PLANOS (DETALLES)');
+        $sheet->getStyle('J1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('J1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('J1')->getFont()->setSize(12)->setBold(true);
+
+        $sheet->setCellValue('K1', 'OBSERVACIONES/ LUGAR DE DESPACHO');
+        $sheet->getStyle('K1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('K1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('K1')->getFont()->setSize(12)->setBold(true);
+        $sheet->getStyle('F1:K1')->getFont()->setSize(12)->setBold(true);
+
+        // ========== TABLA DE DATOS DE ACCESORIOS (desde fila 19, debajo del logo) ==========
+        $dataStartRow = 2;
+        $row = $dataStartRow;
+        $cantidadTotal = 0;
+        $styleWrapText = ['alignment' => ['wrapText' => true]];
+
+        foreach ($this->vidriosData as $vidrio) {
+            $cantidadTotal += floatval($vidrio->cantidad);
+            $sheet->setCellValue('G' . $row, $vidrio->codigo);
+            $sheet->setCellValue('H' . $row, $vidrio->descripcion);
+            $sheet->setCellValue('I' . $row, $vidrio->cantidad);
+            $sheet->setCellValue('J' . $row, $vidrio->planos);
+            $sheet->setCellValue('K' . $row, $vidrio->observaciones);
+            $sheet->getStyle('G' . $row . ':K' . $row)->applyFromArray($styleWrapText);
             $row++;
         }
-        if ($row < 11) {
-            $contadorCelda=13;
-        }else{
-            $contadorCelda=$row++;
-        }
-        // $contadorCelda=11+$row++;
-        $sheet->setCellValue('H' . $contadorCelda, 'Total ');
-        $sheet->setCellValue('I' . $contadorCelda, $cantidadTotal);
-        //adaptar al texto
-        $sheet->getStyle('E2:E12')->applyFromArray($styleWrapText);
-    // Obtén la última fila y columna con contenido en tu hoja de cálculo
-        $lastRow = $sheet->getHighestRow();
-        $lastColumn = $sheet->getHighestColumn();
-        // Define el rango de celdas con contenido
-        $range = 'E1:' . $lastColumn . $lastRow;
-        // Agrega bordes a todas las celdas del rango
-        $styleArray = [
+
+        // Fila Total
+        $totalRow = $row + 1;
+
+        // ========== BORDES (columna D sin borde: separación encabezado / tabla) ==========
+        $lastRow = max($sheet->getHighestRow(), $totalRow);
+        $styleBorders = [
             'borders' => [
                 'allBorders' => [
-                    'borderStyle' => Border::BORDER_THIN, // Puedes ajustar el grosor del borde aquí
-                    'color' => ['argb' => '000000'], // Puedes ajustar el color del borde aquí
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['argb' => 'FF000000'],
                 ],
             ],
         ];
-        $sheet->getStyle($range)->applyFromArray($styleArray);
-        // $sheet->getStyle('B1:F1')->applyFromArray($styleWrapText);
-        // Devuelve la instancia de hoja de cálculo
+        $sheet->getStyle('A1:C' . $lastRow)->applyFromArray($styleBorders);
+        $sheet->getStyle('E1:K' . $lastRow)->applyFromArray($styleBorders);
+        // Borde más marcado para la celda del logo (sobrescribe el borde fino en ese rango)
+        $sheet->getStyle('A' . $logoCellStart . ':C' . $logoCellEnd)->getBorders()
+            ->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->setColor(new Color('FF000000'));
+
+        // Ajustar anchos de columna (A, B, C más angostas para coherentes con el logo)
+        $sheet->getColumnDimension('A')->setWidth(5);
+        $sheet->getColumnDimension('B')->setWidth(5);
+        $sheet->getColumnDimension('C')->setWidth(5);
+        $sheet->getColumnDimension('D')->setWidth(5);
+        $sheet->getColumnDimension('E')->setWidth(5);
+        $sheet->getColumnDimension('F')->setWidth(20);
+        $sheet->getColumnDimension('G')->setWidth(20);
+        $sheet->getColumnDimension('H')->setWidth(100);
+        $sheet->getColumnDimension('I')->setWidth(20);
+        $sheet->getColumnDimension('J')->setWidth(20);
+        $sheet->getColumnDimension('K')->setWidth(50);
+
         return $spreadsheet;
     }
 }

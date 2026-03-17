@@ -224,52 +224,87 @@
         </div>
         <div class="modal-body">
           <div>
-            <div class="card-header border-bottom-dashed" style="padding-bottom: 15px;">
-              <div class="d-flex align-items-center">
-                <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Agregar Adjunto</h5>
-              </div>
-            </div>
             <div class="card-body d-flex flex-wrap" style="padding-bottom: 15px; padding-top: 15px;">
-              <!-- Checkbox -->
-              <div class="form-check flex-fill text-center mb-2">
-                <input class="form-check-input" type="checkbox" id="formCheckTodos" checked>
-                <label class="form-check-label" for="formCheckTodos"> Todos </label>
-              </div>
-              <div class="form-check flex-fill text-center mb-2">
-                <input class="form-check-input" type="checkbox" id="formCheckPerfiles">
-                <label class="form-check-label" for="formCheckPerfiles"> Perfiles </label>
-              </div>
-              <div class="form-check flex-fill text-center mb-2">
-                <input class="form-check-input" type="checkbox" id="formCheckVidrios">
-                <label class="form-check-label" for="formCheckVidrios"> Vidrios/Paneles </label>
-              </div>
-              <div class="form-check flex-fill text-center mb-2">
-                <input class="form-check-input" type="checkbox" id="formCheckAccesorios">
-                <label class="form-check-label" for="formCheckAccesorios"> Accesorios </label>
-              </div>
-              <div class="form-check flex-fill text-center mb-2">
-                <input class="form-check-input" type="checkbox" id="formCheckAcabados">
-                <label class="form-check-label" for="formCheckAcabados"> Acabados </label>
-              </div>
+              <button
+                id="formCheckTodos"
+                style="border-radius: 50px; height: 30px; padding: 0 10px 0px 10px;"
+                type="button"
+                class="btn btn-outline-primary custom-toggle me-2"
+                :class="{ active: isAllSelected }"
+                @click="toggleOption('all')"
+              >
+                <span class="icon-on">Todos</span>
+                <span class="icon-off">Todos</span>
+              </button>
+              <button
+                id="formCheckPerfiles"
+                style="border-radius: 50px; height: 30px; padding: 0 10px 0px 10px;"
+                type="button"
+                class="btn btn-outline-primary custom-toggle me-2"
+                :class="{ active: isSelected.perfiles }"
+                @click="toggleOption('perfiles')"
+              >
+                <span class="icon-on">Perfiles</span>
+                <span class="icon-off">Perfiles</span>
+              </button>
+              <button
+                id="formCheckVidrios"
+                style="border-radius: 50px; height: 30px; padding: 0 10px 0px 10px;"
+                type="button"
+                class="btn btn-outline-primary custom-toggle me-2"
+                :class="{ active: isSelected.vidrios }"
+                @click="toggleOption('vidrios')"
+              >
+                <span class="icon-on">Vidrios/Paneles</span>
+                <span class="icon-off">Vidrios/Paneles</span>
+              </button>
+              <button
+                id="formCheckAccesorios"
+                style="border-radius: 50px; height: 30px; padding: 0 10px 0px 10px;"
+                type="button"
+                class="btn btn-outline-primary custom-toggle me-2"
+                :class="{ active: isSelected.accesorios }"
+                @click="toggleOption('accesorios')"
+              >
+                <span class="icon-on">Accesorios</span>
+                <span class="icon-off">Accesorios</span>
+              </button>
+              <button
+                id="formCheckAcabados"
+                style="border-radius: 50px; height: 30px; padding: 0 10px 0px 10px;"
+                type="button"
+                class="btn btn-outline-primary custom-toggle me-2"
+                :class="{ active: isSelected.acabados }"
+                @click="toggleOption('acabados')"
+              >
+                <span class="icon-on">Acabados</span>
+                <span class="icon-off">Acabados</span>
+              </button>
             </div>
-            <div class="card-body">
-              <div class="mb-2">
-                <span class="text-muted">Agregar adjuntos del contrato</span>
-              </div>
-              <div class="dropzoneAdjunto border-dashed" style="border-color:rgb(236, 236, 236) !important;text-align: center;">
-                <div class="fallback">
-                  <input name="file" type="file">
-                </div>
-                <div class="dz-message needsclick">
-                  <div class="mb-3">
-                    <i class="display-4 text-muted ri-upload-cloud-2-fill" style="color: rgb(223, 223, 223)!important;"></i>
+            <div class="card-body py-2" v-if="isAllSelected || isSelected.perfiles || isSelected.vidrios || isSelected.accesorios || isSelected.acabados">
+              <div class="card border rounded-3 shadow-none mb-1" style="border-color: rgb(236, 236, 236) !important; background-color: rgb(250, 250, 250);">
+                <div class="card-body d-flex align-items-center py-2 px-3">
+                  <div class="flex-shrink-0 me-2">
+                    <div class="avatar-sm bg-light rounded">
+                      <div class="avatar-title bg-primary-subtle text-primary rounded" style="font-size: 0.95rem;">
+                        <i class="ri-file-excel-2-line" style="color: white"></i>
+                      </div>
+                    </div>
                   </div>
-                  <h5 class="text-muted" style="font-size: 15px;">Arrastre y suelte un archivo aquí o haga clic</h5>
+                  <div class="flex-grow-1 min-w-0">
+                    <h6 class="mb-0 text-truncate" style="font-size: 0.9rem;">Formato de importación</h6>
+                    <small class="text-muted" style="font-size: 0.75rem;">Plantilla Excel .xlsx — Descargar plantilla para la categoría seleccionada</small>
+                  </div>
+                  <div class="flex-shrink-0 ms-2">
+                    <span class="text-primary" style="cursor: pointer;" title="Descargar formato" @click="descargarFormato()">
+                      <i class="ri-download-line fs-5"></i>
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="card-body">
-              <div class="mt-3">
+              <div>
                 <div class="alert alert-warning alert-border-left alert-dismissible fade show" role="alert">
                   <i class="ri-file-text-line me-3 align-middle"></i>
                   Por favor, <strong>tenga en cuenta:</strong>
@@ -280,9 +315,21 @@
               </div>
               <div class="mt-3" v-if="archivoNombre">
                 <div class="alert alert-info alert-border-left alert-dismissible fade show" role="alert">
-                  <i class="ri-file-text-line me-3 align-middle"></i>
+                  <i class="ri-file-text-line align-middle"></i>
                   <strong>Archivo agregado:</strong> @{{ archivoNombre }}
                   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="dropzoneAdjunto dropzoneAdjunto--input-style border rounded" style="border-color: rgb(236, 236, 236) !important;">
+                <div class="fallback">
+                  <input name="file" type="file">
+                </div>
+                <div class="dz-message needsclick d-flex align-items-center gap-2 py-2 px-3 m-0">
+                  <i class="ri-upload-cloud-line text-muted" style="font-size: 1.25rem;"></i>
+                  <span class="text-muted flex-grow-1 text-truncate" style="font-size: 0.9rem;">Seleccionar archivo Excel (.xlsx)</span>
+                  <span class="badge bg-primary-subtle text-primary" style="font-size: 0.8rem; font-weight: 500;">Examinar</span>
                 </div>
               </div>
             </div>
@@ -508,10 +555,10 @@
                   </div>
                 </div>
                 <div class="col-2">
-                <div class="d-flex gap-2 flex-wrap" style="justify-content: end; padding-top: 15px;">
-                  <button style="height: 35px; width: 70%;" class="btn btn-sm btn-success" @click="AbrirModal()">
+                  <div class="d-flex gap-2" style="justify-content: end; padding-top: 15px;">
+                  <comp-cotizacion-exportar-excel></comp-cotizacion-exportar-excel>
+                  <button style="height: 38px; width: 70%;" class="btn btn-sm btn-success" @click="AbrirModal()">
                     <i class="fas fa-plus" ></i>&nbsp;Importar </button>
-                    <comp-cotizacion-exportar-excel></comp-cotizacion-exportar-excel>
                 </div>
               </div>
 
@@ -700,6 +747,23 @@
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+<style>
+  .dropzoneAdjunto--input-style {
+    min-height: 44px !important;
+    padding: 0 !important;
+    background: var(--vz-input-bg, #fff) !important;
+    cursor: pointer;
+  }
+  .dropzoneAdjunto--input-style .dz-message {
+    margin: 0 !important;
+    font-size: inherit !important;
+    width: 100%;
+  }
+  .dropzoneAdjunto--input-style.dz-drag-hover {
+    border-color: var(--vz-primary, #405189) !important;
+    background: var(--vz-primary-subtle, rgba(64, 81, 137, 0.08)) !important;
+  }
+</style>
 @stop
 
 @section('js')
@@ -716,6 +780,7 @@
 <script src="/js/global.js"></script>
 <script src="/js/materiales/materiales.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="/js/cotizaciones/componentes/comp-cotizacion-exportar-excel.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
 <script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {

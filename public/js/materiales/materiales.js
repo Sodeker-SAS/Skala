@@ -65,6 +65,15 @@ var vue_materiales = new Vue({
             tipo:"",
         },
 
+        isSelected: {
+            perfiles: false,
+            vidrios: false,
+            accesorios: false,
+            acabados: false,
+        },
+        isAllSelected: false,
+        isAllDisabled: false,
+
         contadorPerfiles:0,
         contadorAccesorios:0,
         contadorVidrios:0,
@@ -72,6 +81,129 @@ var vue_materiales = new Vue({
 
     },
     methods: {
+
+        toggleOption(option) {
+            if (option === 'all') {
+                this.isAllSelected = true;
+                this.isSelected.perfiles = false;
+                this.isSelected.vidrios = false;
+                this.isSelected.accesorios = false;
+                this.isSelected.acabados = false;
+            } else {
+                if (this.isAllSelected) {
+                    this.isAllSelected = false;
+                    this.isAllDisabled = false;
+                }
+                this.isSelected[option] = !this.isSelected[option];
+            }
+            const allSelectedCount = Object.values(this.isSelected).filter(v => v).length;
+            if (allSelectedCount === 4) {
+                this.isAllSelected = true;
+                this.isSelected.perfiles = false;
+                this.isSelected.vidrios = false;
+                this.isSelected.accesorios = false;
+                this.isSelected.acabados = false;
+            }
+        },
+
+        descargarFormato() {
+            const workbook = new ExcelJS.Workbook();
+
+            // Si está seleccionada la opción "todos", agregar todas las hojas
+            if (this.isAllSelected) {
+                let worksheet = workbook.addWorksheet('PERFILES');
+                this.agregarDatos(worksheet, 'perfiles');
+
+                worksheet = workbook.addWorksheet('VIDRIOS');
+                this.agregarDatos(worksheet, 'vidrios');
+
+                worksheet = workbook.addWorksheet('ACCESORIOS');
+                this.agregarDatos(worksheet, 'accesorios');
+
+                worksheet = workbook.addWorksheet('ACABADOS');
+                this.agregarDatos(worksheet, 'acabados');
+            } else {
+                if (this.isSelected.perfiles) {
+                    const worksheet = workbook.addWorksheet('PERFILES');
+                    this.agregarDatos(worksheet, 'perfiles');
+                }
+                if (this.isSelected.vidrios) {
+                    const worksheet = workbook.addWorksheet('VIDRIOS');
+                    this.agregarDatos(worksheet, 'vidrios');
+                }
+                if (this.isSelected.accesorios) {
+                    const worksheet = workbook.addWorksheet('ACCESORIOS');
+                    this.agregarDatos(worksheet, 'accesorios');
+                }
+                if (this.isSelected.acabados) {
+                    const worksheet = workbook.addWorksheet('ACABADOS');
+                    this.agregarDatos(worksheet, 'acabados');
+                }
+            }
+
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], { type: 'application/octet-stream' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'plantilla_documento.xlsx';
+                link.click();
+            });
+        },
+
+        agregarDatos(worksheet, tipo) {
+            let header = [];
+            let data = [];
+
+            if (tipo === 'perfiles') {
+                header = ['SERIE', 'REF MAXCUT', 'REF FP-PRO','DESCRIPCION','ALIAS SAP','REF FP-PRO2','SERIE3','KG/M','PERIMETRO (MM)','$/METRO CRUDO','$/METRO PINTURA','$/METRO ALUMN + PINT',' ULT COMPRA','UNIDAD DE MEDIDA'];
+            } else if (tipo === 'vidrios') {
+                header = ['CODIGO', 'COMPOSICION', 'COLOR', 'DESCRIPCION', 'VR_M2', 'RUPTURA', 'VARIACION LISTA'];
+            } else if (tipo === 'accesorios') {
+                header = ['SERIE', 'CATEGORIA', 'CODIGO', 'DESCRIPCION + COD SAP', 'UNIDAD MEDIDA', 'SAP', 'CODIGO GEST', '$/UND','PRECIO FINAL PARA PRESUPUESTOS','FECHA ULTIMA COMPRA'];
+            } else if (tipo === 'acabados') {
+                header = ['COLOR', 'TRATAMIENTO FP-PRO', 'CODIGO SAP','DESCRIPCION SAP','DESCRIPCION OPCIONAL','CODIGO PROVEEDOR','PROVEEDOR', 'TIPO','VALOR M2'];
+            }
+
+            worksheet.addRow(header).eachCell((cell, colNumber) => {
+                cell.style = this.getHeaderStyle();
+            });
+
+            data.forEach(rowData => {
+                worksheet.addRow(rowData).eachCell((cell, colNumber) => {
+                    cell.style = this.getCellStyle();
+                });
+            });
+
+            worksheet.columns = this.getColumnWidths(header.length);
+        },
+
+        getHeaderStyle() {
+            return {
+                font: { bold: true, size: 14, color: { argb: 'FFFFFF' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: '3577f1' } },
+                alignment: { horizontal: 'center', vertical: 'middle' },
+            };
+        },
+
+        getCellStyle() {
+            return {
+                border: {
+                    top: { style: 'thin', color: { argb: '000000' } },
+                    left: { style: 'thin', color: { argb: '000000' } },
+                    bottom: { style: 'thin', color: { argb: '000000' } },
+                    right: { style: 'thin', color: { argb: '000000' } },
+                },
+            };
+        },
+
+        getColumnWidths(numColumns) {
+            const widths = [];
+            for (let i = 1; i < numColumns + 1; i++) {
+                widths.push({ width: 20 });
+            }
+            return widths;
+        },
+        
         formatearMoneda(valor) {
             if (valor == null || valor === '') return '';
             
@@ -541,11 +673,11 @@ var vue_materiales = new Vue({
             const formData = new FormData();
             formData.append("archivo", file);
 
-            formData.append("perfiles", document.getElementById("formCheckPerfiles").checked ? "1" : "0");
-            formData.append("vidrios", document.getElementById("formCheckVidrios").checked ? "1" : "0");
-            formData.append("accesorios", document.getElementById("formCheckAccesorios").checked ? "1" : "0");
-            formData.append("acabados", document.getElementById("formCheckAcabados").checked ? "1" : "0");
-            formData.append("todos", document.getElementById("formCheckTodos").checked ? "1" : "0");
+            formData.append("isAllSelected", this.isAllSelected ? "1" : "0");
+            formData.append("perfiles", this.isSelected.perfiles ? "1" : "0");
+            formData.append("vidrios", this.isSelected.vidrios ? "1" : "0");
+            formData.append("accesorios", this.isSelected.accesorios ? "1" : "0");
+            formData.append("acabados", this.isSelected.acabados ? "1" : "0");
 
             Swal.fire({
                 title: 'Cargando...',
@@ -616,31 +748,28 @@ var vue_materiales = new Vue({
 
                     this.contadorAcabados = this.lista_acabados.length;
 
-                    const modalElement = document.getElementById('exampleModalImportar');
-                    const modal = bootstrap.Modal.getInstance(modalElement)
-                    modal.hide(); 
+                    const totalRegistros = this.contadorPerfiles + this.contadorAccesorios + this.contadorVidrios + this.contadorAcabados;
 
-                    // if (this.contadorVidrios > 0) {      
-                    //     this.mostrarResultadosVidrios();
-                    // }
-
-                    // if (this.contadorAcabados > 0) {   
-                    //     this.mostrarResultadosAcabados();
-                    // }
-
-                    // if (this.contadorAccesorios > 0) {      
-                    //     this.mostrarResultadosAccesorios();
-                    // }
-
-                    // if (this.contadorPerfiles > 0) {      
-                    //     this.mostrarResultadosPerfiles();
-                    // }
-
-                    this.determinarTablaInicial();
-
-                    const modalInfo = new bootstrap.Modal(document.getElementById('modalImportados'));
-                    modalInfo.show();
-                    this.Listar();
+                    if (totalRegistros === 0) {
+                        const modalElement = document.getElementById('exampleModalImportar');
+                        const modal = bootstrap.Modal.getInstance(modalElement);
+                        if (modal) modal.hide();
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Sin registros nuevos',
+                            text: 'No hay registros nuevos que mostrar',
+                            timer: 2500
+                        });
+                        this.Listar();
+                    } else {
+                        const modalElement = document.getElementById('exampleModalImportar');
+                        const modal = bootstrap.Modal.getInstance(modalElement);
+                        if (modal) modal.hide();
+                        this.determinarTablaInicial();
+                        const modalInfo = new bootstrap.Modal(document.getElementById('modalImportados'));
+                        modalInfo.show();
+                        this.Listar();
+                    }
                 }
 
                 if (data.Tipo == "error") {
