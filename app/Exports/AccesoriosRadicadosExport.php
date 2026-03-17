@@ -191,7 +191,7 @@ class AccesoriosRadicadosExport implements FromCollection
 
         foreach ($this->accesoriosData as $accesorio) {
             $cantidadTotal += floatval($accesorio->cantidad);
-            $sheet->setCellValue('G' . $row, $accesorio->codigo);
+            $sheet->setCellValue('G' . $row, $accesorio->referencia);
             $sheet->setCellValue('H' . $row, $accesorio->descripcionSAP);
             $sheet->setCellValue('I' . $row, $accesorio->cantidad);
             $sheet->setCellValue('J' . $row, $accesorio->totalPlanos);
