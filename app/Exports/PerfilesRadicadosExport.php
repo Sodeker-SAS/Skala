@@ -34,7 +34,7 @@ class PerfilesRadicadosExport implements FromCollection
         $fecha_actual = date('d-m-Y');
 
         // ========== COLUMNA LATERAL IZQUIERDA (FONDO GRIS) ==========
-        $sheet->setCellValue('A1', 'F-CMP-001');
+        $sheet->setCellValue('A1', 'F-CMP-003');
         $sheet->mergeCells('A1:A3');
         $sheet->setCellValue('A4', 'CODIGO');
         $sheet->mergeCells('A4:A6');
@@ -67,7 +67,7 @@ class PerfilesRadicadosExport implements FromCollection
         $sheet->getRowDimension(18)->setRowHeight(25);
 
         $sheet->mergeCells('A7:C18');
-        $sheet->setCellValue('A7', 'REQUISICION/REPOSICION DE MATERIAL VIDRIO');
+        $sheet->setCellValue('A7', 'REQUISICION/REPOSICION DE MATERIAL PERFILES');
         $sheet->getStyle('A7')->getAlignment()->setTextRotation(90)->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('A7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A7')->getFont()->setSize(14)->setBold(true);
@@ -88,12 +88,12 @@ class PerfilesRadicadosExport implements FromCollection
             $sheet->getRowDimension($r)->setRowHeight(25);
         }
 
-        $nombreImagen = 'imagen_ventanar.jpg';
+        $nombreImagen = 'ventanar_logo_2.png';
         $rutaImagen = public_path($nombreImagen);
         if (file_exists($rutaImagen)) {
-            $logoSize = 220;
-            $logoCellWidthPx = 280;
-            $logoCellHeightPx = 250; 
+            $logoSize = 230;
+            $logoCellWidthPx = 290;
+            $logoCellHeightPx = 260; 
             $drawing = new Drawing();
             $drawing->setName('Logo Ventanar');
             $drawing->setPath($rutaImagen);
@@ -107,7 +107,7 @@ class PerfilesRadicadosExport implements FromCollection
 
         $sheet->mergeCells('E1:F1');
         $sheet->mergeCells('E2:F2');
-        $sheet->setCellValue('E1', 'CONSECUTIVO');
+        $sheet->setCellValue('E1', 'CONSECUTIVO ALUMINIO');
         $sheet->getStyle('E1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('E1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('E1')->getFont()->setSize(12)->setBold(true);
@@ -165,22 +165,22 @@ class PerfilesRadicadosExport implements FromCollection
         $sheet->getStyle('H1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('H1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('I1', 'CANTIDAD');
+        $sheet->setCellValue('I1', 'ACABADO');
         $sheet->getStyle('I1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('I1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('I1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('J1', 'ACABADO');
+        $sheet->setCellValue('J1', 'LONGITUD (mm)');
         $sheet->getStyle('J1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('J1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('J1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('K1', 'LONGITUD');
+        $sheet->setCellValue('K1', 'CANTIDAD');
         $sheet->getStyle('K1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('K1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('K1')->getFont()->setSize(12)->setBold(true);
 
-        $sheet->setCellValue('L1', 'PLANOS');
+        $sheet->setCellValue('L1', 'PLANOS DETALLES');
         $sheet->getStyle('L1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)->setWrapText(true);
         $sheet->getStyle('L1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('L1')->getFont()->setSize(12)->setBold(true);
@@ -202,9 +202,9 @@ class PerfilesRadicadosExport implements FromCollection
             $cantidadTotal=$cantidadTotal+floatval($accesorio->cantidad);
             $sheet->setCellValue('G' . $row, $accesorio->referencia);
             $sheet->setCellValue('H' . $row, $accesorio->descripcion);
-            $sheet->setCellValue('I' . $row, $accesorio->cantidad);
             $sheet->setCellValue('J' . $row, $accesorio->acabado);
             $sheet->setCellValue('K' . $row, $accesorio->longitud);
+            $sheet->setCellValue('I' . $row, $accesorio->cantidad);
             $sheet->setCellValue('L' . $row, $accesorio->planos);
             $sheet->setCellValue('M' . $row, $accesorio->observaciones);      
             $sheet->getStyle('G' . $row . ':M' . $row)->applyFromArray($styleWrapText);
