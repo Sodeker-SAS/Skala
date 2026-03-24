@@ -202,9 +202,9 @@ class PerfilesRadicadosExport implements FromCollection
             $cantidadTotal=$cantidadTotal+floatval($accesorio->cantidad);
             $sheet->setCellValue('G' . $row, $accesorio->referencia);
             $sheet->setCellValue('H' . $row, $accesorio->descripcion);
-            $sheet->setCellValue('J' . $row, $accesorio->acabado);
-            $sheet->setCellValue('K' . $row, $accesorio->longitud);
-            $sheet->setCellValue('I' . $row, $accesorio->cantidad);
+            $sheet->setCellValue('I' . $row, $accesorio->acabado);
+            $sheet->setCellValue('J' . $row, $accesorio->longitud);
+            $sheet->setCellValue('K' . $row, $accesorio->cantidad);
             $sheet->setCellValue('L' . $row, $accesorio->planos);
             $sheet->setCellValue('M' . $row, $accesorio->observaciones);      
             $sheet->getStyle('G' . $row . ':M' . $row)->applyFromArray($styleWrapText);
