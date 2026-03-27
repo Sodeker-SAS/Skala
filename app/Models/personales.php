@@ -12,6 +12,8 @@ class personales extends Model
         'identificacion',
         'nombre',
         'tipo',
+        'id_municipio',
+        'id_cargo',
         'estado',
         "id_usuario_crea",
         "id_usuario_modifica",
