@@ -24,7 +24,7 @@ class AsistenciaObrasController extends Controller
                     ->leftJoin("departamentos", "municipios.departamento_id", "=", "departamentos.id_departamento")
                     ->leftJoin('contratos', 'asistencia_obras.id_obra', '=', 'contratos.idObra')
                     ->select('asistencia_obras.*', 'personales.nombre as nombre_personal', 'personales.identificacion as identificacion',
-                    'personales.tipo as tipo_persona', 'obras.nombre as nombre_obra', 'contratos.consecutivo as codigo_obra', 'municipios.municipio as municipio', 'departamentos.departamento as departamento')
+                    'personales.tipo as tipo_persona', 'obras.nombre as nombre_obra', 'contratos.consecutivo as codigo_obra', 'municipios.municipio as municipio', 'departamentos.departamento as departamento', 'obras.idMunicipio as id_municipio')
                     ->get();
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success", "asistencia_obras" => $asistencia_obras
