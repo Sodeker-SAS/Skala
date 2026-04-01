@@ -103,6 +103,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link menu-link" href="cargos">
+                                <i class="ri-briefcase-line"></i> <span>Cargos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link menu-link" href="asistencia-obras">
                                 <i class="ri-survey-line"></i> <span>Asistencia Obras</span>
                             </a>

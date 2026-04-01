@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\personales;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
-
 use App\Imports\personalImport;
 use Maatwebsite\Excel\Facades\Excel;
 date_default_timezone_set('America/Bogota');
@@ -18,33 +16,74 @@ class PersonalController extends Controller
         return view("personal.index");
     }
 
+    public function ObtenerDatosInicialesPersonal()
+    {
+        $municipios = [];
+        $cargos = [];
+
+        try {
+            $municipios = DB::table('municipios')
+                ->leftJoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
+                ->selectRaw('municipios.id_municipio, municipios.municipio, departamentos.departamento')
+                ->orderBy('municipios.municipio')
+                ->get();
+
+            $cargos = DB::table('cargos')
+                ->select('id', 'descripcion', 'estado')
+                ->where('estado', 1)
+                ->orderBy('descripcion')
+                ->get();
+
+            $mensaje = [
+                "titulo" => "Éxito",
+                "mensaje" => "Datos iniciales cargados correctamente",
+                "tipo" => "success",
+                "municipios" => $municipios,
+                "cargos" => $cargos
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "titulo" => "Error",
+                "mensaje" => "No fue posible cargar datos iniciales",
+                "tipo" => "error",
+                "municipios" => $municipios,
+                "cargos" => $cargos
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+
     public function Guardar(){
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
         try {
             $existe = personales::where('identificacion', $datos->identificacion)->exists();
 
-        if ($existe) {
-            // Si ya existe, retornar un mensaje de error
-            $mensaje = [
-                "titulo" => "Error",
-                "mensaje" => "Ya existe una persona con esta identificación.",
-                "tipo" => "error"
-            ];
-        } else {
-            $personal = new personales();
-            $personal->nombre = $datos->nombre;
-            $personal->identificacion = $datos->identificacion;
-            $personal->tipo = $datos->tipo;
-            $personal->id_usuario_crea = $userId;
-            $personal->id_usuario_modifica = $userId;
-            $personal->created_at = date('Y-m-d H:i:s');
-            $personal->updated_at = date('Y-m-d H:i:s');
-            $personal->save();
-            $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"Se guardó el registro correctamente", "tipo"=>"success", "id_personal" => $personal->id
-            ];
-        }
+            if ($existe) {
+                // Si ya existe, retornar un mensaje de error
+                $mensaje = [
+                    "titulo" => "Alerta",
+                    "mensaje" => "Ya existe una persona con esta identificación.",
+                    "tipo" => "warning"
+                ];
+            } else {
+                $personal = new personales();
+                $personal->nombre = $datos->nombre ?? null;
+                $personal->identificacion = $datos->identificacion ?? null;
+                $personal->tipo = $datos->tipo ?? null;
+                $personal->id_municipio = $datos->id_municipio ?? null;
+                $personal->id_cargo = $datos->id_cargo ?? null;
+                $personal->estado = $datos->estado ?? null;
+                $personal->id_usuario_crea = $userId;
+                $personal->id_usuario_modifica = $userId;
+                $personal->created_at = date('Y-m-d H:i:s');
+                $personal->updated_at = date('Y-m-d H:i:s');
+                $personal->save();
+                $mensaje = [
+                    "titulo"=>"Éxito", "mensaje"=>"Se guardó el registro correctamente", "tipo"=>"success", "id_personal" => $personal->id
+                ];
+            }
         } catch (\Throwable $th) {
             $mensaje = [
                 "titulo"=>"Warning", "mensaje"=>"No se guardó el registro correctamente", "tipo"=>"error"
@@ -63,9 +102,12 @@ class PersonalController extends Controller
                 $datosImportados = json_decode($datosImportados);
                 foreach ($datosImportados as $datos) {
                     $personal = new personales();
-                    $personal->nombre = $datos->nombre;
-                    $personal->identificacion = $datos->identificacion;
-                    $personal->tipo = $datos->tipo;
+                    $personal->nombre = $datos->nombre ?? null;
+                    $personal->identificacion = $datos->identificacion ?? null;
+                    $personal->tipo = $datos->tipo ?? null;
+                    $personal->id_municipio = $datos->id_municipio ?? null;
+                    $personal->id_cargo = $datos->id_cargo ?? null;
+                    $personal->estado = $datos->estado ?? null;
                     $personal->id_usuario_crea = $userId;
                     $personal->id_usuario_modifica = $userId;
                     $personal->created_at = date('Y-m-d H:i:s');
@@ -86,8 +128,30 @@ class PersonalController extends Controller
     }
 
     public function Listar(){
+        $personal = [];
         try {
-            $personal = personales::all();
+            $personal = DB::table('personales')
+                ->leftJoin('cargos', 'personales.id_cargo', '=', 'cargos.id')
+                ->leftJoin('municipios', 'personales.id_municipio', '=', 'municipios.id_municipio')
+                ->leftJoin('departamentos', 'municipios.departamento_id', '=', 'departamentos.id_departamento')
+                ->select(
+                    'personales.id',
+                    'personales.identificacion',
+                    'personales.nombre',
+                    'personales.tipo',
+                    'personales.id_municipio',
+                    'personales.id_cargo',
+                    'personales.estado',
+                    'personales.id_usuario_crea',
+                    'personales.id_usuario_modifica',
+                    'personales.created_at',
+                    'personales.updated_at',
+                    DB::raw('cargos.descripcion as nombre_cargo'),
+                    DB::raw("CONCAT_WS(' - ', municipios.municipio, departamentos.departamento) as ciudad_departamento"),
+                    DB::raw('(SELECT COUNT(1) FROM asistencia_obras WHERE asistencia_obras.id_personal = personales.id) as tiene_asistencia_obra')
+                )
+                ->orderBy('personales.id')
+                ->get();
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success", "personal" => $personal
             ];
@@ -116,6 +180,13 @@ class PersonalController extends Controller
         return json_encode($mensaje);
     }
 
+    private function asignarCamposNuevosPersonal($personal, $datos)
+    {
+        $personal->id_municipio = $datos->id_municipio ?? null;
+        $personal->id_cargo = $datos->id_cargo ?? null;
+        $personal->estado = $datos->estado ?? null;
+    }
+
     public function Actualizar(){
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
@@ -124,6 +195,7 @@ class PersonalController extends Controller
             $personal->nombre = $datos->nombre;
             $personal->identificacion = $datos->identificacion;
             $personal->tipo = $datos->tipo;
+            $this->asignarCamposNuevosPersonal($personal, $datos);
             $personal->id_usuario_modifica = $userId;
             $personal->updated_at = date('Y-m-d H:i:s');
             $personal->save();
@@ -141,12 +213,18 @@ class PersonalController extends Controller
     public function Eliminar(){
         $datos=json_decode($_POST['data']);
         try {
+            if (DB::table('asistencia_obras')->where('id_personal', $datos->id)->exists()) {
+                return json_encode([
+                    "titulo" => "Alerta",
+                    "mensaje" => "No se puede eliminar: el personal tiene registros de asistencia en obra.",
+                    "tipo" => "warning"
+                ]);
+            }
             personales::find($datos->id)->delete();
             $mensaje = [
                 "titulo" => "Éxito", "mensaje" => "Se ha eliminado correctamente.", "tipo" => "success"
             ];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = [
                 "titulo"=>"Error", "mensaje"=>"Algo salió mal, contactese con el administrador del sistema", "tipo"=>"error"
             ];

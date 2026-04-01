@@ -112,9 +112,9 @@
                 </div>
                 <div class="row">
                     <div class="col-12 mb-3">
-                        <span  class="float-end text-decoration-underline">
+                        <!-- <span  class="float-end text-decoration-underline">
                             <button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light fs-13" @click="NuevoPersonal()"><i class="fas fa-plus"></i> Nuevo</button>
-                        </span>
+                        </span> -->
                         <h5 class="form-label">Personal</h5>
                         <input class="form-control" id="autoCompletePersonal" type="search" dir="ltr" spellcheck=false autocorrect="off" autocomplete="off" autocapitalize="off" maxlength="2048" tabindex="1">
                     </div>
@@ -209,6 +209,10 @@
                 </div>
             </div>
         </div>
+        <comp-modal-cargo
+            :modulo="'menuIngresoPersonal'"
+            ref="compModalCargo"
+        ></comp-modal-cargo>
         <comp-modal-personal
         :modulo="'menuIngresoPersonal'"
         ref="compModalPersonal"
@@ -263,11 +267,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
 
 <!-- <script src="{{ URL::asset('build/js/app.js') }}"></script> -->
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/cargos/componentes/comp-modal-cargo.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/personal/componentes/comp-modal-personal.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/menu_ingreso_personal/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/menu_ingreso_personal/menu_ingreso_personal.js?v={{ config('app.app_version') }}"></script>

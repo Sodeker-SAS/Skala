@@ -27,7 +27,8 @@
                             </div>
                         </div> --}}
                         <button type="button" class="btn btn-primary btn-sm me-2" @click="MostrarFiltros()"> <i class="ri-filter-line align-bottom"></i>&nbsp;Filtros</button>
-                        <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObras()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
+                        <!-- <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObras()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button> -->
+                        <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObrasAgrupadas()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
                     </div>
                 </div>
             </div>
