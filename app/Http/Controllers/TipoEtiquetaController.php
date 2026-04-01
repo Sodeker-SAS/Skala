@@ -34,8 +34,20 @@ class TipoEtiquetaController extends Controller
             $IdUsuarioCrea = Auth::user()->id;
             $datos = json_decode($_POST['data']);
 
+            $codigo = $this->normalizarCodigoTipoEtiqueta($datos->codigo ?? '');
+            if ($msg = $this->validarFormatoCodigoTipoEtiqueta($codigo)) {
+                return json_encode([
+                    "titulo" => "Alerta", "mensaje" => $msg, "tipo" => "warning",
+                ]);
+            }
+            if ($this->codigoTipoEtiquetaDuplicado($codigo, null)) {
+                return json_encode([
+                    "titulo" => "Alerta", "mensaje" => "Ya existe una etiqueta con el mismo código.", "tipo" => "warning",
+                ]);
+            }
+
             $tipo_etiqueta = new tipos_etiquetas();
-            $tipo_etiqueta->codigo = $datos->codigo;
+            $tipo_etiqueta->codigo = $codigo;
             $tipo_etiqueta->descripcion = $datos->descripcion;
             $tipo_etiqueta->estado = $datos->estado;
             $tipo_etiqueta->is_agrupable = $datos->is_agrupable;
@@ -61,9 +73,8 @@ class TipoEtiquetaController extends Controller
         $datos = json_decode($_POST['data']);
         try {
             $tipo_etiqueta = tipos_etiquetas::find($datos->id);
-            $etiquetaUsada = DB::table('ordenes_produccion_detalles')->where('id_tipo_etiqueta', $datos->id)->exists() ? true : false;
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "tipo_etiqueta" => $tipo_etiqueta, "etiquetaUsada" => $etiquetaUsada
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "tipo_etiqueta" => $tipo_etiqueta,
             ];
         } catch (\Throwable $th) {
             dd($th);
@@ -80,7 +91,19 @@ class TipoEtiquetaController extends Controller
             $userId = auth()->id();
             $tipo_etiqueta = tipos_etiquetas::find($datos->id);
 
-            $tipo_etiqueta->codigo = $datos->codigo;
+            $codigo = $this->normalizarCodigoTipoEtiqueta($datos->codigo ?? '');
+            if ($msg = $this->validarFormatoCodigoTipoEtiqueta($codigo)) {
+                return response()->json([
+                    "titulo" => "Alerta", "mensaje" => $msg, "tipo" => "warning",
+                ]);
+            }
+            if ($this->codigoTipoEtiquetaDuplicado($codigo, (int) $datos->id)) {
+                return response()->json([
+                    "titulo" => "Alerta", "mensaje" => "Ya existe una etiqueta con el mismo código.", "tipo" => "warning",
+                ]);
+            }
+
+            $tipo_etiqueta->codigo = $codigo;
             $tipo_etiqueta->descripcion = $datos->descripcion;
             $tipo_etiqueta->estado = $datos->estado;
             $tipo_etiqueta->is_agrupable = $datos->is_agrupable;
@@ -116,5 +139,33 @@ class TipoEtiquetaController extends Controller
             ];
         }
         return json_encode($mensaje);
+    }
+
+    private function normalizarCodigoTipoEtiqueta($codigo): string
+    {
+        return strtoupper(trim((string) $codigo));
+    }
+
+    private function validarFormatoCodigoTipoEtiqueta(string $codigo): ?string
+    {
+        if ($codigo === '') {
+            return 'Por favor, ingrese código';
+        }
+        if (!preg_match('/^[A-Z]/', $codigo)) {
+            return 'El código debe iniciar con una letra';
+        }
+        if (!preg_match('/^[A-Z][A-Z0-9]*$/', $codigo)) {
+            return 'El código solo puede contener letras y números';
+        }
+        return null;
+    }
+
+    private function codigoTipoEtiquetaDuplicado(string $codigo, ?int $exceptoId): bool
+    {
+        $q = DB::table('tipos_etiquetas')->whereRaw('UPPER(TRIM(codigo)) = ?', [$codigo]);
+        if ($exceptoId !== null) {
+            $q->where('id', '!=', $exceptoId);
+        }
+        return $q->exists();
     }
 }

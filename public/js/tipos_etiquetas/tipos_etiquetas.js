@@ -9,9 +9,34 @@ var vue_sistemas = new Vue({
             is_agrupable: false,
         },
         btnMostrar: "",
-        etiquetaUsada: false,
     },
     methods: {
+        normalizarCodigoTipoEtiqueta(codigo) {
+            return (codigo || "").trim().toUpperCase();
+        },
+        validarFormatoCodigoTipoEtiqueta(codigoNorm) {
+            if (!codigoNorm) {
+                return "Por favor, ingrese código";
+            }
+            if (!/^[A-Z]/.test(codigoNorm)) {
+                return "El código debe iniciar con una letra";
+            }
+            if (!/^[A-Z][A-Z0-9]*$/.test(codigoNorm)) {
+                return "El código solo puede contener letras y números";
+            }
+            return null;
+        },
+        codigoTipoEtiquetaDuplicado(codigoNorm, excluirId) {
+            return this.tiposEtiquetas.some((e) => {
+                if (excluirId != null && String(e.id) === String(excluirId)) {
+                    return false;
+                }
+                let c = e.codigo
+                    ? this.normalizarCodigoTipoEtiqueta(e.codigo)
+                    : "";
+                return c === codigoNorm;
+            });
+        },
         vaciarCampos() {
             this.registroTipoEtiqueta.codigo = "";
             this.registroTipoEtiqueta.descripcion = "";
@@ -42,35 +67,24 @@ var vue_sistemas = new Vue({
         },
         GuardarTipoEtiqueta() {
             let estado = $("#sel_estado").val();
-            if (this.registroTipoEtiqueta.codigo) {
-                this.registroTipoEtiqueta.codigo =
-                    this.registroTipoEtiqueta.codigo.replace(/[0-9]/g, "");
-            }
-            // Verificar si ya existe una etiqueta con el mismo código
-            let codigoIngresado = this.registroTipoEtiqueta.codigo
-                ? this.registroTipoEtiqueta.codigo.trim().toLowerCase()
-                : "";
-            let existe = this.tiposEtiquetas.some((etiqueta) => {
-                if (etiqueta.codigo) {
-                    return (
-                        etiqueta.codigo.trim().toLowerCase() === codigoIngresado
-                    );
-                }
+            let codigoNorm = this.normalizarCodigoTipoEtiqueta(
+                this.registroTipoEtiqueta.codigo
+            );
+            this.registroTipoEtiqueta.codigo = codigoNorm;
+            let errFmt = this.validarFormatoCodigoTipoEtiqueta(codigoNorm);
+            if (errFmt) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: errFmt,
+                });
                 return false;
-            });
-            if (existe) {
+            }
+            if (this.codigoTipoEtiquetaDuplicado(codigoNorm, null)) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
                     text: "Ya existe una etiqueta con el mismo código.",
-                });
-                return false;
-            }
-            if (this.registroTipoEtiqueta.codigo == "") {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Alerta",
-                    text: "Por favor, Ingrese Código",
                 });
                 return false;
             }
@@ -144,7 +158,6 @@ var vue_sistemas = new Vue({
                         respuesta.tipo_etiqueta.descripcion;
                     this.registroTipoEtiqueta.estado =
                         respuesta.tipo_etiqueta.estado;
-                    this.etiquetaUsada = respuesta.etiquetaUsada;
                     this.registroTipoEtiqueta.is_agrupable = respuesta.tipo_etiqueta.is_agrupable == 1 ? true : false;
                     this.$nextTick(() => {
                         if (tipo == "ver") {
@@ -159,11 +172,29 @@ var vue_sistemas = new Vue({
         },
         ActualizarTipoEtiqueta() {
             let estado = $("#sel_estado").val();
-            if (this.registroTipoEtiqueta.codigo == "") {
+            let codigoNorm = this.normalizarCodigoTipoEtiqueta(
+                this.registroTipoEtiqueta.codigo
+            );
+            this.registroTipoEtiqueta.codigo = codigoNorm;
+            let errFmt = this.validarFormatoCodigoTipoEtiqueta(codigoNorm);
+            if (errFmt) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
-                    text: "Por favor, Ingrese Código",
+                    text: errFmt,
+                });
+                return false;
+            }
+            if (
+                this.codigoTipoEtiquetaDuplicado(
+                    codigoNorm,
+                    this.registroTipoEtiqueta.id
+                )
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Ya existe una etiqueta con el mismo código.",
                 });
                 return false;
             }
@@ -300,12 +331,6 @@ var vue_sistemas = new Vue({
             });
             this.tiposEtiquetas = personasFiltradas;
             this.IniciarTabla("tabla_tipos_etiquetas");
-        },
-        bloquearNumeros(event) {
-            // Bloquea números del teclado principal y numérico
-            if (event.key >= "0" && event.key <= "9") {
-                event.preventDefault();
-            }
         },
     },
 
