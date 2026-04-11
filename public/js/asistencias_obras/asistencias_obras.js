@@ -574,22 +574,15 @@ var vue_asistencia_obras = new Vue({
             };
 
             const valorUpper = (valor) => (valor || "").toString().toUpperCase();
+            const normalizarCedula = (valor) => {
+                const soloDigitos = (valor || "").toString().replace(/\D/g, "");
+                return soloDigitos ? Number(soloDigitos) : "";
+            };
             const construirCiudad = (municipio, departamento) => {
                 const m = valorUpper(municipio).trim();
                 const d = valorUpper(departamento).trim();
                 if (m && d) return `${m} - ${d}`;
                 return m || d || "";
-            };
-
-            const obtenerLlavePersona = (item) =>
-                item.id_personal || item.identificacion || item.nombre_personal;
-
-            const obtenerCategoria = (tipoPersona, idMunicipio) => {
-                if (Number(tipoPersona) === 2) return "Temporales";
-                if (Number(tipoPersona) === 1) return "Contratista";
-                if (Number(idMunicipio) === 374) return "Girón";
-                if (Number(idMunicipio) === 107) return "Bogotá";
-                return "Otras Ciudades";
             };
 
             const personalPorId = {};
@@ -605,38 +598,51 @@ var vue_asistencia_obras = new Vue({
                 ),
             ].sort();
 
-            const conteoPorPersonaFecha = {};
-            this.asistencia_obras.forEach((item) => {
-                const fecha = limpiarFecha(item.fecha_ingreso);
-                const llavePersona = obtenerLlavePersona(item);
-                if (!fecha || !llavePersona) return;
-                const llave = `${fecha}__${llavePersona}`;
-                conteoPorPersonaFecha[llave] = (conteoPorPersonaFecha[llave] || 0) + 1;
-            });
-
-            const hojas = {
-                "Girón": [],
-                "Bogotá": [],
-                "Otras Ciudades": [],
-                "Temporales": [],
-                "Contratista": [],
+            const convertirHoraASegundos = (hora) => {
+                if (!hora || hora === "00:00:00") return -1;
+                const partes = hora.split(":").map(Number);
+                if (partes.length !== 3 || partes.some((n) => Number.isNaN(n))) return -1;
+                return partes[0] * 3600 + partes[1] * 60 + partes[2];
             };
 
+            const registrosPorLlave = {};
             this.asistencia_obras.forEach((item) => {
+                const fechaIngreso = limpiarFecha(item.fecha_ingreso);
+                const cedula = normalizarCedula(item.identificacion);
+                const obra = valorUpper(item.nombre_obra).trim();
+                const llave = `${cedula}__${obra}__${fechaIngreso}`;
+
+                if (!cedula || !obra || !fechaIngreso) {
+                    const llaveSinDatos = `SIN_LLAVE__${item.id || Math.random()}__${Date.now()}`;
+                    registrosPorLlave[llaveSinDatos] = item;
+                    return;
+                }
+
+                const actual = registrosPorLlave[llave];
+                if (!actual) {
+                    registrosPorLlave[llave] = item;
+                    return;
+                }
+
+                const horaActual = convertirHoraASegundos(actual.hora_ingreso);
+                const horaNueva = convertirHoraASegundos(item.hora_ingreso);
+                if (horaNueva > horaActual) {
+                    registrosPorLlave[llave] = item;
+                }
+            });
+
+            const registrosDepurados = Object.values(registrosPorLlave);
+
+            const hojaAsistenciaObras = [];
+            registrosDepurados.forEach((item) => {
                 const persona = personalPorId[item.id_personal] || {};
                 const ciudad = construirCiudad(item.municipio, item.departamento);
-                const categoria = obtenerCategoria(
-                    item.tipo_persona,
-                    item.id_municipio
-                );
                 const fechaIngreso = limpiarFecha(item.fecha_ingreso);
-                const llave = `${fechaIngreso}__${obtenerLlavePersona(item)}`;
-                const esDuplicado = (conteoPorPersonaFecha[llave] || 0) > 1;
 
-                hojas[categoria].push({
+                hojaAsistenciaObras.push({
                     fechaGrupo: fechaIngreso,
                     nombre: valorUpper(item.nombre_personal),
-                    cedula: item.identificacion || "",
+                    cedula: normalizarCedula(item.identificacion),
                     cargo: valorUpper(persona.nombre_cargo || ""),
                     ciudad: ciudad,
                     obra: valorUpper(item.nombre_obra),
@@ -648,7 +654,7 @@ var vue_asistencia_obras = new Vue({
                     tipo: convertirTipoIngreso(item.tipo),
                     novedad: valorUpper(item.novedad),
                     observaciones: valorUpper(item.observaciones),
-                    highlight: esDuplicado ? "yellow" : "",
+                    highlight: Number(item.tipo) === 2 ? "red" : "",
                 });
             });
 
@@ -671,19 +677,16 @@ var vue_asistencia_obras = new Vue({
                             const llave = `${fecha}__${persona.id}`;
                             if (reporteSet.has(llave)) return;
 
-                            const categoria = obtenerCategoria(
-                                persona.tipo,
-                                persona.id_municipio
+                            const ciudadPersona = construirCiudad(
+                                persona.ciudad_departamento,
+                                ""
                             );
-                            hojas[categoria].push({
+                            hojaAsistenciaObras.push({
                                 fechaGrupo: fecha,
                                 nombre: valorUpper(persona.nombre),
-                                cedula: persona.identificacion || "",
+                                cedula: normalizarCedula(persona.identificacion),
                                 cargo: valorUpper(persona.nombre_cargo || ""),
-                                ciudad: construirCiudad(
-                                    persona.ciudad_departamento,
-                                    ""
-                                ),
+                                ciudad: ciudadPersona,
                                 obra: "",
                                 fecha_ingreso: "",
                                 hora_ingreso: "",
@@ -693,7 +696,7 @@ var vue_asistencia_obras = new Vue({
                                 tipo: "",
                                 novedad: "",
                                 observaciones: "",
-                                highlight: "red",
+                                highlight: "no_reportado",
                             });
                         });
                     });
@@ -703,8 +706,8 @@ var vue_asistencia_obras = new Vue({
 
             const workbook = new ExcelJS.Workbook();
             const colorEncabezado = "405189";
-            const colorDuplicado = "FFF9D6";
-            const colorNoReportado = "FFE3E6";
+            const colorAusentismo = "FFE3E6";
+            const colorNoReportado = "FFF9D6";
             const bordeCelda = {
                 top: { style: "thin", color: { argb: "000000" } },
                 left: { style: "thin", color: { argb: "000000" } },
@@ -759,10 +762,10 @@ var vue_asistencia_obras = new Vue({
                                 r.observaciones,
                             ];
 
-                            if (r.highlight === "yellow" || r.highlight === "red") {
+                            if (r.highlight === "red" || r.highlight === "no_reportado") {
                                 const color =
-                                    r.highlight === "yellow"
-                                        ? colorDuplicado
+                                    r.highlight === "red"
+                                        ? colorAusentismo
                                         : colorNoReportado;
                                 for (let col = 1; col <= encabezados.length; col++) {
                                     row.getCell(col).fill = {
@@ -814,11 +817,9 @@ var vue_asistencia_obras = new Vue({
                 });
             };
 
-            Object.keys(hojas).forEach((nombreHoja) => {
-                const worksheet = workbook.addWorksheet(nombreHoja);
-                aplicarFormatoHoja(worksheet);
-                cargarDatosHoja(worksheet, hojas[nombreHoja]);
-            });
+            const worksheet = workbook.addWorksheet("Asistencia Obras");
+            aplicarFormatoHoja(worksheet);
+            cargarDatosHoja(worksheet, hojaAsistenciaObras);
 
             workbook.xlsx.writeBuffer().then((buffer) => {
                 const blob = new Blob([buffer], {
@@ -830,6 +831,309 @@ var vue_asistencia_obras = new Vue({
                 link.click();
             });
         },
+        // ObtenerDatosAsistenciasObrasAgrupadas() {
+        //     if (!this.asistencia_obras || this.asistencia_obras.length == 0) {
+        //         Swal.fire({
+        //             icon: "warning",
+        //             title: "¡Alerta!",
+        //             text: "No hay datos disponibles para exportar.",
+        //             timer: 1500,
+        //         });
+        //         return;
+        //     }
+
+        //     const encabezados = [
+        //         "Nombre",
+        //         "Cedula",
+        //         "Cargo",
+        //         "Ciudad",
+        //         "Obra",
+        //         "Fecha Ingreso",
+        //         "Hora Ingreso",
+        //         "Fecha Salida",
+        //         "Hora Salida",
+        //         "Tipo Persona",
+        //         "Tipo",
+        //         "Novedad Ausentismo",
+        //         "Observaciones",
+        //     ];
+
+        //     const convertirTipoPersona = (tipoPersona) => {
+        //         if (Number(tipoPersona) === 0) return "EMPLEADO";
+        //         if (Number(tipoPersona) === 1) return "CONTRATISTA";
+        //         return "EMPLEADO TEMPORAL";
+        //     };
+
+        //     const convertirTipoIngreso = (tipo) =>
+        //         Number(tipo) === 2 ? "AUSENTISMO" : "INGRESO";
+
+        //     const limpiarFecha = (fecha) => {
+        //         if (!fecha || fecha === "0000-00-00") return "";
+        //         return fecha;
+        //     };
+
+        //     const limpiarHora = (hora) => {
+        //         if (!hora || hora === "00:00:00") return "";
+        //         return hora;
+        //     };
+
+        //     const valorUpper = (valor) => (valor || "").toString().toUpperCase();
+        //     const construirCiudad = (municipio, departamento) => {
+        //         const m = valorUpper(municipio).trim();
+        //         const d = valorUpper(departamento).trim();
+        //         if (m && d) return `${m} - ${d}`;
+        //         return m || d || "";
+        //     };
+
+        //     const obtenerLlavePersona = (item) =>
+        //         item.id_personal || item.identificacion || item.nombre_personal;
+
+        //     const obtenerCategoria = (tipoPersona, idMunicipio) => {
+        //         if (Number(tipoPersona) === 2) return "Temporales";
+        //         if (Number(tipoPersona) === 1) return "Contratista";
+        //         if (Number(idMunicipio) === 374) return "Girón";
+        //         if (Number(idMunicipio) === 107) return "Bogotá";
+        //         return "Otras Ciudades";
+        //     };
+
+        //     const personalPorId = {};
+        //     (this.personal || []).forEach((persona) => {
+        //         personalPorId[persona.id] = persona;
+        //     });
+
+        //     const fechasPantalla = [
+        //         ...new Set(
+        //             this.asistencia_obras
+        //                 .map((item) => limpiarFecha(item.fecha_ingreso))
+        //                 .filter((fecha) => !!fecha)
+        //         ),
+        //     ].sort();
+
+        //     const conteoPorPersonaFecha = {};
+        //     this.asistencia_obras.forEach((item) => {
+        //         const fecha = limpiarFecha(item.fecha_ingreso);
+        //         const llavePersona = obtenerLlavePersona(item);
+        //         if (!fecha || !llavePersona) return;
+        //         const llave = `${fecha}__${llavePersona}`;
+        //         conteoPorPersonaFecha[llave] = (conteoPorPersonaFecha[llave] || 0) + 1;
+        //     });
+
+        //     const hojas = {
+        //         "Girón": [],
+        //         "Bogotá": [],
+        //         "Otras Ciudades": [],
+        //         "Temporales": [],
+        //         "Contratista": [],
+        //     };
+
+        //     this.asistencia_obras.forEach((item) => {
+        //         const persona = personalPorId[item.id_personal] || {};
+        //         const ciudad = construirCiudad(item.municipio, item.departamento);
+        //         const categoria = obtenerCategoria(
+        //             item.tipo_persona,
+        //             item.id_municipio
+        //         );
+        //         const fechaIngreso = limpiarFecha(item.fecha_ingreso);
+        //         const llave = `${fechaIngreso}__${obtenerLlavePersona(item)}`;
+        //         const esDuplicado = (conteoPorPersonaFecha[llave] || 0) > 1;
+
+        //         hojas[categoria].push({
+        //             fechaGrupo: fechaIngreso,
+        //             nombre: valorUpper(item.nombre_personal),
+        //             cedula: item.identificacion || "",
+        //             cargo: valorUpper(persona.nombre_cargo || ""),
+        //             ciudad: ciudad,
+        //             obra: valorUpper(item.nombre_obra),
+        //             fecha_ingreso: fechaIngreso,
+        //             hora_ingreso: limpiarHora(item.hora_ingreso),
+        //             fecha_salida: limpiarFecha(item.fecha_salida),
+        //             hora_salida: limpiarHora(item.hora_salida),
+        //             tipo_persona: convertirTipoPersona(item.tipo_persona),
+        //             tipo: convertirTipoIngreso(item.tipo),
+        //             novedad: valorUpper(item.novedad),
+        //             observaciones: valorUpper(item.observaciones),
+        //             highlight: esDuplicado ? "yellow" : "",
+        //         });
+        //     });
+
+        //     const agregarNoReportados = () => {
+        //         if (!this.personal || this.personal.length == 0 || fechasPantalla.length == 0) {
+        //             return;
+        //         }
+
+        //         const reporteSet = new Set(
+        //             this.asistencia_obras.map((item) => {
+        //                 const fecha = limpiarFecha(item.fecha_ingreso);
+        //                 return `${fecha}__${item.id_personal}`;
+        //             })
+        //         );
+
+        //         this.personal
+        //             .filter((persona) => Number(persona.estado) === 1)
+        //             .forEach((persona) => {
+        //                 fechasPantalla.forEach((fecha) => {
+        //                     const llave = `${fecha}__${persona.id}`;
+        //                     if (reporteSet.has(llave)) return;
+
+        //                     const categoria = obtenerCategoria(
+        //                         persona.tipo,
+        //                         persona.id_municipio
+        //                     );
+        //                     hojas[categoria].push({
+        //                         fechaGrupo: fecha,
+        //                         nombre: valorUpper(persona.nombre),
+        //                         cedula: persona.identificacion || "",
+        //                         cargo: valorUpper(persona.nombre_cargo || ""),
+        //                         ciudad: construirCiudad(
+        //                             persona.ciudad_departamento,
+        //                             ""
+        //                         ),
+        //                         obra: "",
+        //                         fecha_ingreso: "",
+        //                         hora_ingreso: "",
+        //                         fecha_salida: "",
+        //                         hora_salida: "",
+        //                         tipo_persona: convertirTipoPersona(persona.tipo),
+        //                         tipo: "",
+        //                         novedad: "",
+        //                         observaciones: "",
+        //                         highlight: "red",
+        //                     });
+        //                 });
+        //             });
+        //     };
+
+        //     agregarNoReportados();
+
+        //     const workbook = new ExcelJS.Workbook();
+        //     const colorEncabezado = "405189";
+        //     const colorDuplicado = "FFF9D6";
+        //     const colorNoReportado = "FFE3E6";
+        //     const bordeCelda = {
+        //         top: { style: "thin", color: { argb: "000000" } },
+        //         left: { style: "thin", color: { argb: "000000" } },
+        //         bottom: { style: "thin", color: { argb: "000000" } },
+        //         right: { style: "thin", color: { argb: "000000" } },
+        //     };
+
+        //     const aplicarFormatoHoja = (worksheet) => {
+        //         worksheet.columns = encabezados.map(() => ({ width: 18 }));
+        //         worksheet.getRow(1).height = 20;
+        //         worksheet.getRow(2).height = 20;
+        //         const rowHeader = worksheet.getRow(1);
+        //         for (let i = 1; i <= encabezados.length; i++) {
+        //             const cell = rowHeader.getCell(i);
+        //             cell.value = encabezados[i - 1];
+        //             worksheet.mergeCells(1, i, 2, i);
+        //             cell.font = { bold: true, color: { argb: "FFFFFF" } };
+        //             cell.fill = {
+        //                 type: "pattern",
+        //                 pattern: "solid",
+        //                 fgColor: { argb: colorEncabezado },
+        //             };
+        //             cell.alignment = { horizontal: "center", vertical: "middle" };
+        //             cell.border = bordeCelda;
+        //         }
+        //         worksheet.views = [{ state: "frozen", ySplit: 2 }];
+        //     };
+
+        //     const cargarDatosHoja = (worksheet, registros) => {
+        //         let filaActual = 3;
+        //         const fechas = [...new Set(registros.map((x) => x.fechaGrupo).filter(Boolean))].sort();
+
+        //         fechas.forEach((fecha, indexFecha) => {
+        //             registros
+        //                 .filter((r) => r.fechaGrupo === fecha)
+        //                 .sort((a, b) => a.nombre.localeCompare(b.nombre))
+        //                 .forEach((r) => {
+        //                     const row = worksheet.getRow(filaActual);
+        //                     row.values = [
+        //                         r.nombre,
+        //                         r.cedula,
+        //                         r.cargo,
+        //                         r.ciudad,
+        //                         r.obra,
+        //                         r.fecha_ingreso,
+        //                         r.hora_ingreso,
+        //                         r.fecha_salida,
+        //                         r.hora_salida,
+        //                         r.tipo_persona,
+        //                         r.tipo,
+        //                         r.novedad,
+        //                         r.observaciones,
+        //                     ];
+
+        //                     if (r.highlight === "yellow" || r.highlight === "red") {
+        //                         const color =
+        //                             r.highlight === "yellow"
+        //                                 ? colorDuplicado
+        //                                 : colorNoReportado;
+        //                         for (let col = 1; col <= encabezados.length; col++) {
+        //                             row.getCell(col).fill = {
+        //                                 type: "pattern",
+        //                                 pattern: "solid",
+        //                                 fgColor: { argb: color },
+        //                             };
+        //                         }
+        //                     }
+
+        //                     row.eachCell((cell, col) => {
+        //                         if (col === 1) {
+        //                             cell.alignment = {
+        //                                 horizontal: "left",
+        //                                 vertical: "middle",
+        //                             };
+        //                         } else if (col === 2) {
+        //                             cell.alignment = {
+        //                                 horizontal: "right",
+        //                                 vertical: "middle",
+        //                             };
+        //                             cell.numFmt = "0";
+        //                         } else {
+        //                             cell.alignment = {
+        //                                 horizontal: "center",
+        //                                 vertical: "middle",
+        //                             };
+        //                         }
+        //                         cell.border = bordeCelda;
+        //                     });
+        //                     filaActual += 1;
+        //                 });
+
+        //             const esUltimaFecha = indexFecha === fechas.length - 1;
+        //             if (!esUltimaFecha && fechas.length > 1) {
+        //                 filaActual += 1;
+        //             }
+        //         });
+
+        //         worksheet.columns.forEach((column) => {
+        //             let maxLength = 12;
+        //             column.eachCell({ includeEmpty: false }, (cell) => {
+        //                 maxLength = Math.max(
+        //                     maxLength,
+        //                     (cell.value || "").toString().length + 2
+        //                 );
+        //             });
+        //             column.width = Math.min(maxLength, 60);
+        //         });
+        //     };
+
+        //     Object.keys(hojas).forEach((nombreHoja) => {
+        //         const worksheet = workbook.addWorksheet(nombreHoja);
+        //         aplicarFormatoHoja(worksheet);
+        //         cargarDatosHoja(worksheet, hojas[nombreHoja]);
+        //     });
+
+        //     workbook.xlsx.writeBuffer().then((buffer) => {
+        //         const blob = new Blob([buffer], {
+        //             type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        //         });
+        //         const link = document.createElement("a");
+        //         link.href = URL.createObjectURL(blob);
+        //         link.download = "Asistencia_Obras.xlsx";
+        //         link.click();
+        //     });
+        // },
     },
     mounted() {
         $("#layout-wrapper").css("display", "");
