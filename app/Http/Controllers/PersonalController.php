@@ -182,6 +182,7 @@ class PersonalController extends Controller
                 ->leftJoin('cargos', 'personales.id_cargo', '=', 'cargos.id')
                 ->leftJoin('municipios', 'personales.id_municipio', '=', 'municipios.id_municipio')
                 ->leftJoin('departamentos', 'municipios.departamento_id', '=', 'departamentos.id_departamento')
+                ->leftJoin('empresas', 'personales.id_empresa', '=', 'empresas.id')
                 ->select(
                     'personales.id',
                     'personales.identificacion',
@@ -189,6 +190,9 @@ class PersonalController extends Controller
                     'personales.tipo',
                     'personales.id_municipio',
                     'personales.id_cargo',
+                    'personales.id_empresa',
+                    'personales.fecha_ingreso',
+                    'personales.fecha_retiro',
                     'personales.estado',
                     'personales.id_usuario_crea',
                     'personales.id_usuario_modifica',
@@ -196,6 +200,7 @@ class PersonalController extends Controller
                     'personales.updated_at',
                     DB::raw('cargos.descripcion as nombre_cargo'),
                     DB::raw("CONCAT_WS(' - ', municipios.municipio, departamentos.departamento) as ciudad_departamento"),
+                    DB::raw('empresas.descripcion as nombre_empresa'),
                     DB::raw('(SELECT COUNT(1) FROM asistencia_obras WHERE asistencia_obras.id_personal = personales.id) as tiene_asistencia_obra')
                 );
 
@@ -211,13 +216,25 @@ class PersonalController extends Controller
             }
 
             $personal = $query->orderBy('personales.id')->get();
+
+            $novedadesPersonal = collect();
+            if ($personal->isNotEmpty()) {
+                $idsPersonal = $personal->pluck('id')->all();
+                $novedadesPersonal = DB::table('personales_novedades')
+                    ->whereIn('id_personal', $idsPersonal)
+                    ->orderBy('id_personal')
+                    ->orderBy('fecha_inicio')
+                    ->orderBy('id')
+                    ->get();
+            }
+
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success", "personal" => $personal
+                "titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success", "personal" => $personal, "novedades_personal" => $novedadesPersonal,
             ];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = [
-                "titulo"=>"Error", "mensaje"=>"No se listó correctamente", "tipo"=>"error", "personal" => $personal
+                "titulo"=>"Error", "mensaje"=>"No se listó correctamente", "tipo"=>"error", "personal" => $personal, "novedades_personal" => collect(),
             ];
         }
         return json_encode($mensaje);

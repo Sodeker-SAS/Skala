@@ -107,7 +107,7 @@
                                 <option value="2">Todos</option>
                                 <option value="0">Empleado</option>
                                 <option value="1">Contratista</option>
-                                <option value="2">Empleado Temporal</option>
+                                <option value="2">Temporal</option>
                             </select>
                             <button type="button" class="btn btn-primary mx-3" @click="Filtrar()">
                                 <i class="ri-search-line me-1 align-bottom"></i>
@@ -143,7 +143,7 @@
                                     <td>
                                         <span v-if="item.tipo_persona == 0" class="badge bg-soft-success text-success">Empleado</span>
                                         <span v-else-if="item.tipo_persona == 1" class="badge bg-soft-warning text-warning">Contratista</span>
-                                        <span v-else-if="item.tipo_persona == 2" class="badge bg-soft-dark text-dark">Empleado Temporal</span>
+                                        <span v-else-if="item.tipo_persona == 2" class="badge bg-soft-dark text-dark">Temporal</span>
                                         <span v-else></span>
                                     </td>
                                     <td class="text-uppercase" v-text="item.nombre_personal" ></td>
