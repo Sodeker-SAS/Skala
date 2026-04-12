@@ -207,6 +207,26 @@ Vue.component("comp-modal-personal", {
                 });
         },
 
+        /** Devuelve timestamp local medianoche para YYYY-MM-DD, o null si no es válida. */
+        parseFechaNovedadYmd(val) {
+            const s =
+                val != null ? String(val).trim().slice(0, 10) : "";
+            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) {
+                return null;
+            }
+            const y = Number(m[1]);
+            const mo = Number(m[2]) - 1;
+            const d = Number(m[3]);
+            const t = new Date(y, mo, d).getTime();
+            return Number.isNaN(t) ? null : t;
+        },
+
+        /** Rangos inclusivos [ini, fin] se solapan si comparten al menos un día. */
+        rangosNovedadesSeSolapan(msIniA, msFinA, msIniB, msFinB) {
+            return msIniA <= msFinB && msIniB <= msFinA;
+        },
+
         novedadesParaGuardar() {
             return this.novedadesLines
                 .filter((r) => {
@@ -254,16 +274,117 @@ Vue.component("comp-modal-personal", {
                 if (!algunoLleno) {
                     continue;
                 }
+                if (fi !== "" && ff !== "") {
+                    const msIniPar = this.parseFechaNovedadYmd(fi);
+                    const msFinPar = this.parseFechaNovedadYmd(ff);
+                    if (msIniPar === null || msFinPar === null) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "¡Alerta!",
+                            text:
+                                "En novedades (fila " +
+                                (i + 1) +
+                                "): las fechas no tienen un formato válido (AAAA-MM-DD).",
+                        });
+                        return false;
+                    }
+                    if (msIniPar > msFinPar) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "¡Alerta!",
+                            text:
+                                "En novedades (fila " +
+                                (i + 1) +
+                                "): la fecha de inicio no puede ser posterior a la fecha de fin.",
+                        });
+                        return false;
+                    }
+                }
                 if (fi === "" || ff === "" || tp === "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Fila " + (i + 1) + ": complete los campos requeridos de la novedad."
+                    });
+                    return false;
+                }
+            }
+            const rangosCompletos = [];
+            for (let i = 0; i < this.novedadesLines.length; i++) {
+                const r = this.novedadesLines[i];
+                const fi =
+                    r.fecha_inicio != null
+                        ? String(r.fecha_inicio).trim()
+                        : "";
+                const ff =
+                    r.fecha_fin != null ? String(r.fecha_fin).trim() : "";
+                const tp =
+                    r.tipo != null ? String(r.tipo).trim() : "";
+                if (fi === "" || ff === "" || tp === "") {
+                    continue;
+                }
+                const msIni = this.parseFechaNovedadYmd(fi);
+                const msFin = this.parseFechaNovedadYmd(ff);
+                if (msIni === null || msFin === null) {
                     Swal.fire({
                         icon: "warning",
                         title: "¡Alerta!",
                         text:
                             "En novedades (fila " +
                             (i + 1) +
-                            "): si completa algún campo, debe diligenciar fecha de inicio, fecha de fin y tipo. Las observaciones son opcionales.",
+                            "): las fechas no tienen un formato válido (AAAA-MM-DD).",
                     });
                     return false;
+                }
+                rangosCompletos.push({
+                    fila: i + 1,
+                    msIni,
+                    msFin,
+                    fi,
+                    ff,
+                });
+            }
+            for (let a = 0; a < rangosCompletos.length; a++) {
+                for (let b = a + 1; b < rangosCompletos.length; b++) {
+                    const ra = rangosCompletos[a];
+                    const rb = rangosCompletos[b];
+                    if (
+                        this.rangosNovedadesSeSolapan(
+                            ra.msIni,
+                            ra.msFin,
+                            rb.msIni,
+                            rb.msFin
+                        )
+                    ) {
+                        const mismoRango =
+                            ra.msIni === rb.msIni && ra.msFin === rb.msFin;
+                        Swal.fire({
+                            icon: "warning",
+                            title: "¡Alerta!",
+                            text: mismoRango
+                                ? "Hay dos novedades con el mismo rango de fechas (del " +
+                                  ra.fi +
+                                  " al " +
+                                  ra.ff +
+                                  "). Debe usar rangos distintos o unir la información en una sola novedad."
+                                : "Las novedades de las filas " +
+                                  ra.fila +
+                                  " (" +
+                                  ra.fi +
+                                  " al " +
+                                  ra.ff +
+                                  ") y " +
+                                  rb.fila +
+                                  " (" +
+                                  rb.fi +
+                                  " al " +
+                                  rb.ff +
+                                  ") se solapan en el calendario. No puede haber dos novedades con días en común; por ejemplo, si una termina el " +
+                                  ra.ff +
+                                  ", la siguiente puede iniciar el día siguiente.",
+                        });
+                        return false;
+                    }
                 }
             }
             return true;
