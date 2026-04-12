@@ -39,7 +39,12 @@ var vue_menu_ingreso_personal = new Vue({
         ListarPersonal(id_personal) {
             this.personal = [];
             this.personalold = [];
-            vue_global.ajax_peticion("ListarPersonal", null, [
+            this.ObtenerFechaActualColombia();
+            const payloadListarIngreso = {
+                filtro_ingreso_obra: true,
+                fecha_referencia: this.fecha_actual,
+            };
+            vue_global.ajax_peticion("ListarPersonal", payloadListarIngreso, [
                 (respuesta) => {
                     this.personal = respuesta.personal;
                     this.personalold = respuesta.personal;

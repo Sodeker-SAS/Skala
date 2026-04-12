@@ -213,6 +213,10 @@
             :modulo="'menuIngresoPersonal'"
             ref="compModalCargo"
         ></comp-modal-cargo>
+        <comp-modal-empresa
+            :modulo="'menuIngresoPersonal'"
+            ref="compModalEmpresa"
+        ></comp-modal-empresa>
         <comp-modal-personal
         :modulo="'menuIngresoPersonal'"
         ref="compModalPersonal"
@@ -222,6 +226,7 @@
 </div>
 @stop
 @section('css')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -274,6 +279,7 @@
 <!-- <script src="{{ URL::asset('build/js/app.js') }}"></script> -->
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/cargos/componentes/comp-modal-cargo.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/empresas/componentes/comp-modal-empresa.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/personal/componentes/comp-modal-personal.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/menu_ingreso_personal/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/menu_ingreso_personal/menu_ingreso_personal.js?v={{ config('app.app_version') }}"></script>
