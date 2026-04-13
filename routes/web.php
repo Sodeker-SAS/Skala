@@ -47,6 +47,7 @@ use App\Http\Controllers\ConductoresController;
 use App\Http\Controllers\MenuSeleccionarObraController;
 use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\CargosController;
+use App\Http\Controllers\EmpresasController;
 use App\Http\Controllers\AsistenciaObrasController;
 use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
@@ -859,6 +860,13 @@ Route::post('GuardarCargo', [CargosController::class, 'Guardar'])->middleware('a
 Route::post('MostrarCargo', [CargosController::class, 'Mostrar'])->middleware('auth');
 Route::post('ActualizarCargo', [CargosController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarCargo', [CargosController::class, 'Eliminar'])->middleware('auth');
+// Empresas
+Route::get('empresas', [EmpresasController::class, 'index'])->middleware('auth');
+Route::post('ListarEmpresas', [EmpresasController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarEmpresa', [EmpresasController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarEmpresa', [EmpresasController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarEmpresa', [EmpresasController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarEmpresa', [EmpresasController::class, 'Eliminar'])->middleware('auth');
 
 //Rutas Asistencias Obras
 Route::get('asistencia-obras', [AsistenciaObrasController::class,'index'])->middleware('auth')->name('asistencia-obras');

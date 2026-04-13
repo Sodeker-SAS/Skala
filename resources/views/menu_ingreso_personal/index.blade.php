@@ -213,6 +213,10 @@
             :modulo="'menuIngresoPersonal'"
             ref="compModalCargo"
         ></comp-modal-cargo>
+        <comp-modal-empresa
+            :modulo="'menuIngresoPersonal'"
+            ref="compModalEmpresa"
+        ></comp-modal-empresa>
         <comp-modal-personal
         :modulo="'menuIngresoPersonal'"
         ref="compModalPersonal"
@@ -274,6 +278,7 @@
 <!-- <script src="{{ URL::asset('build/js/app.js') }}"></script> -->
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/cargos/componentes/comp-modal-cargo.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/empresas/componentes/comp-modal-empresa.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/personal/componentes/comp-modal-personal.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/menu_ingreso_personal/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/menu_ingreso_personal/menu_ingreso_personal.js?v={{ config('app.app_version') }}"></script>
