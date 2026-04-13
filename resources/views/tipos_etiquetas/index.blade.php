@@ -18,9 +18,7 @@
                             <div class="col-12 mb-3">
                                 <label class="form-label">Código</label>
                                 <input type="text" v-model="registroTipoEtiqueta.codigo" class="form-control accion"
-                                    placeholder="Ingrese Código"
-                                    :disabled="btnMostrar == 'ver' || (btnMostrar == 'editar' && etiquetaUsada)"
-                                    @keydown="bloquearNumeros">
+                                    placeholder="Ingrese Código" :disabled="btnMostrar == 'ver'">
                             </div>
                         </div>
                         <div class="row">
