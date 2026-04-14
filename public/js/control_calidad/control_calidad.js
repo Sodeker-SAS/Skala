@@ -1024,6 +1024,30 @@ let vue_control_calidad = new Vue({
                 },
             ]);
         },
+        async ObtenerFechaServidorColombia() {
+            try {
+                const respuesta = await new Promise((resolve, reject) => {
+                    vue_global.ajax_peticion("ObtenerFechaColombia", null, [
+                        (resp) => {
+                            if (resp && resp.Tipo === "success" && resp.fecha) {
+                                resolve(resp.fecha);
+                                return;
+                            }
+                            reject(resp);
+                        },
+                    ]);
+                });
+                return respuesta;
+            } catch (error) {
+                console.error("No fue posible obtener la fecha del servidor:", error);
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "No fue posible obtener la fecha del servidor (hora Colombia). Intente de nuevo.",
+                });
+                return null;
+            }
+        },
         async GenerarEtiquetaPD2_FAST() {
 
             /* ============================================================
@@ -1082,28 +1106,10 @@ let vue_control_calidad = new Vue({
                 return;
             }
 
-            /* ============================================================
-            2. GUARDAR ETIQUETAS (BACKEND DEVUELVE LAS REALES)
-            ============================================================ */
-            let registro = { etiquetas };
-            let fechaAcual = "";
-
-            let etiquetasFinales = await new Promise((resolve, reject) => {
-                vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
-                    (respuesta) => {
-                        if (respuesta.Tipo === "success") {
-                            resolve(respuesta.etiquetas);
-                            fechaAcual = respuesta.fecha ? respuesta.fecha : new Date().toISOString().split("T")[0];
-                        } else {
-                            reject(respuesta);
-                            fechaAcual = respuesta.fecha ? respuesta.fecha : new Date().toISOString().split("T")[0];
-                        }
-                    }
-                ]);
-            });
-
-            // 🔥 USAMOS LAS ETIQUETAS YA NORMALIZADAS
-            etiquetas = etiquetasFinales;
+            const fechaAcual = await this.ObtenerFechaServidorColombia();
+            if (!fechaAcual) {
+                return;
+            }
         
             /* ============================================================
                2. LIBRERÍAS
@@ -1186,7 +1192,9 @@ let vue_control_calidad = new Vue({
                 if (i > 0) doc.addPage([PAGE_W, PAGE_H], "landscape");
         
                 /* ---------- QR ---------- */
-                const qrKey = etq.codigo_producto;
+                const qrKey =
+                    etq.codigo_producto ||
+                    `${etq.orden_produccion || ""}-${etq.numero_estructura || ""}-${etq.id_tipo_etiqueta || ""}-${etq.indice || (i + 1)}`;
                 let qrImg;
         
                 if (qrCache.has(qrKey)) {
@@ -1332,7 +1340,40 @@ let vue_control_calidad = new Vue({
                8. GUARDAR
             ============================================================ */
             const fecha = fechaAcual ? fechaAcual : new Date().toISOString().split("T")[0];
-            doc.save(`Etiquetas_${fecha}.pdf`);
+            try {
+                doc.save(`Etiquetas_${fecha}.pdf`);
+            } catch (error) {
+                console.error("Error al generar/descargar el PDF de etiquetas:", error);
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "No fue posible generar el PDF. No se guardaron las etiquetas.",
+                });
+                return;
+            }
+
+            let registro = { etiquetas };
+            try {
+                await new Promise((resolve, reject) => {
+                    vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo === "success") {
+                                resolve(respuesta);
+                            } else {
+                                reject(respuesta);
+                            }
+                        }
+                    ]);
+                });
+            } catch (error) {
+                console.error("Error al guardar etiquetas generadas:", error);
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "El PDF se descargó, pero ocurrió un error al guardar las etiquetas.",
+                });
+                return;
+            }
 
             //cerrar el modal
             $("#modalGenerarEtiquetas").modal("hide");

@@ -966,6 +966,26 @@ class ControlCalidadController extends Controller
         }
     }
 
+    public function ObtenerFechaColombia()
+    {
+        try {
+            $ahoraColombia = date('Y-m-d');
+            $ahoraColombiaHora = date('Y-m-d H:i:s');
+
+            return response()->json([
+                "Tipo" => "success",
+                "fecha" => $ahoraColombia,
+                "fecha_hora" => $ahoraColombiaHora,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                "Tipo" => "error",
+                "Titulo" => "Error",
+                "Respuesta" => "No fue posible obtener la fecha del servidor",
+            ]);
+        }
+    }
+
 
     public function ListarTiposEtiquetas(){
         $tipos_etiquetas = [];
