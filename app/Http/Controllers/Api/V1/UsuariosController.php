@@ -30,7 +30,7 @@ class UsuariosController extends Controller
                 ->LeftJoin('role_user AS RU', 'U.id', '=', 'RU.user_id')
                 ->LeftJoin('municipios AS M', 'M.id_municipio', '=', 'U.idMunicipio')
                 ->where('U.identificacion', '=', $id)
-                ->where('RU.role_id', '=', '3')
+                // ->where('RU.role_id', '=', '3') // Se comenta para que se muestren todos los usuarios
                 ->get();
 
             $response = [
