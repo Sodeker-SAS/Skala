@@ -4,6 +4,69 @@ var vue_global = new Vue({
         ajax_estado: 2,
     },
     methods: {
+        manejar_error_ajax(error) {
+            try {
+                // Sin internet / sin respuesta del servidor
+                if (!error || !error.response) {
+                    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Sin conexión",
+                            text: "No tienes conexión a internet. Verifica tu red e intenta nuevamente.",
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Error de conexión",
+                        text: "No se pudo completar la solicitud. Verifica tu conexión e intenta nuevamente.",
+                    });
+                    return;
+                }
+
+                const status = error.response.status;
+                const data = error.response.data;
+
+                // Laravel típico: 401 (no autenticado) / 419 (CSRF o sesión expirada)
+                if (status === 401 || status === 419) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Sesión caducada",
+                        text: "Tu sesión expiró. Por favor inicia sesión nuevamente.",
+                    });
+
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1200);
+                    return;
+                }
+
+                // A veces el backend devuelve HTML (login) en lugar de JSON
+                if (typeof data === "string") {
+                    const txt = data.toLowerCase();
+                    if (txt.includes("<html") || txt.includes("login") || txt.includes("iniciar sesión") || txt.includes("csrf")) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Sesión caducada",
+                            text: "Tu sesión expiró. Por favor inicia sesión nuevamente.",
+                        });
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1200);
+                        return;
+                    }
+                }
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Error",
+                    text: "Ocurrió un error al procesar la solicitud. Intenta nuevamente.",
+                });
+            } catch (e) {
+                console.error("Error manejando fallo AJAX:", e);
+            }
+        },
         /**
          * Este metodo es para enviar peticiones ajax-axios al cualquier controlador de laravel
          * @param {*} url ##Esta es la ruta o el nombre de la ruta en el web.php
@@ -36,7 +99,10 @@ var vue_global = new Vue({
                     }
                 })
                 .catch((error) => {
-                    console.error("Error en la solicituddddd:", error);
+                    console.error("Error en la solicitud:", error);
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+                    this.manejar_error_ajax(error);
                 });
         },
         ajax_archivo_peticion(
@@ -537,6 +603,9 @@ var vue_global = new Vue({
                         $("#customizerclose-btn").click();
                     })
                     .catch((error) => {
+                        this.mensaje_carga = "";
+                        this.ajax_estado = 0;
+                        this.manejar_error_ajax(error);
                         reject(error);
                     });
             });

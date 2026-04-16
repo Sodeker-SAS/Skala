@@ -865,6 +865,23 @@ var vue_remisiones = new Vue({
         });
         return false;
       }
+
+      if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+        Swal.fire({
+          icon: "warning",
+          title: "Sin conexión",
+          text: "No tienes conexión a internet. Verifica tu red e intenta nuevamente.",
+        });
+        this.$nextTick(() => {
+          const input = document.getElementById("txt_buscar_pieza_orden_produccion");
+          if (input) {
+            input.focus();
+            input.select();
+          }
+        });
+        return false;
+      }
+
       const registro ={
         codigo_producto: codigo_producto,
         id_radicado: id_radicado,
