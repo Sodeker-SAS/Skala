@@ -822,6 +822,7 @@ Route::post('EliminarRemisionLineEtiqueta', [remisionesController::class,'Elimin
 Route::post('CancelarRemision', [remisionesController::class,'CancelarRemision'])->middleware('auth');
 Route::post('AnularRemision', [remisionesController::class,'AnularRemision'])->middleware('auth');
 Route::post('FinalizarRemision', [remisionesController::class,'FinalizarRemision'])->middleware('auth');
+Route::post('GuardarObservacionesRemisionLine', [remisionesController::class,'GuardarObservacionesRemisionLine'])->middleware('auth');
 Route::post('ListarEtiquetasOrdenProduccion', [remisionesController::class,'ListarEtiquetasOrdenProduccion'])->middleware('auth');
 Route::post('AnularEtiquetasOrdenProduccion', [remisionesController::class,'AnularEtiquetasOrdenProduccion'])->middleware('auth');
 Route::get('generar-control-despachos-inicial', [remisionesController::class,'GeneraControlDespachosInicial'])->middleware('auth');

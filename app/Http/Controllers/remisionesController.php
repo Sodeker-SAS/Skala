@@ -482,6 +482,7 @@ class remisionesController extends Controller
                         'orden_produccion'    => $orden_produccion->orden_produccion,
                         'descripcion'         => $orden_produccion->descripcion ?? '',
                         'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
+                        'observaciones'       => $line->observaciones ?? '',
                         'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
                         'piezas'              => []
                     ];
@@ -650,6 +651,58 @@ class remisionesController extends Controller
                 "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
             ];
         }
+        return json_encode($mensaje);
+    }
+
+    public function GuardarObservacionesRemisionLine(){
+        $datos = json_decode($_POST['data']);
+        $id_remision = $datos->id_remision ?? null;
+        $id_orden_produccion = $datos->id_orden_produccion ?? null;
+        $observaciones = $datos->observaciones ?? null;
+
+        try {
+            if (!$id_remision || !$id_orden_produccion) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Datos incompletos para guardar observaciones.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            $idsDetalles = DB::table('ordenes_produccion_detalles')
+                ->where('id_orden_produccion', $id_orden_produccion)
+                ->pluck('id');
+
+            if ($idsDetalles->isEmpty()) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "No se encontraron detalles para la orden de producción.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            remisiones_lines::where('id_remision', $id_remision)
+                ->whereIn('id_orden_produccion_detalle', $idsDetalles)
+                ->update([
+                    'observaciones' => $observaciones,
+                    'id_usuario_modifica' => Auth()->id(),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Observaciones guardadas correctamente.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salio mal contactese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+
         return json_encode($mensaje);
     }
 
@@ -1158,6 +1211,7 @@ class remisionesController extends Controller
                             'orden_produccion'    => $orden_produccion->orden_produccion,
                             'descripcion'         => $orden_produccion->descripcion ?? '',
                             'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
+                            'observaciones'       => $line->observacion ?? '',
                             'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
                             'piezas'              => []
                         ];

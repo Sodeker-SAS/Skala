@@ -74,6 +74,7 @@ var vue_remisiones = new Vue({
     mostrarComponenteAdjuntos: false,
     buscarAdjuntos: false,
     todos_seleccionados_piezas: true,
+    timeoutObservacionesPorOrden: {},
   },
   methods: {
     esDispositivoMovil() {
@@ -1223,6 +1224,33 @@ var vue_remisiones = new Vue({
           ]);
         }
       });
+    },
+    GuardarObservacionesRemisionLine(id_orden_produccion) {
+      if (!id_orden_produccion) return;
+
+      if (this.timeoutObservacionesPorOrden[id_orden_produccion]) {
+        clearTimeout(this.timeoutObservacionesPorOrden[id_orden_produccion]);
+      }
+
+      this.timeoutObservacionesPorOrden[id_orden_produccion] = setTimeout(() => {
+        if (!this.registroFormulario?.id) return;
+
+        const item = this.remisionesLines.find(
+          (line) => line.id_orden_produccion == id_orden_produccion
+        );
+
+        if (!item) return;
+
+        const registro = {
+          id_remision: this.registroFormulario.id,
+          id_orden_produccion: id_orden_produccion,
+          observaciones: item.observaciones || "",
+        };
+
+        vue_global.ajax_peticion("GuardarObservacionesRemisionLine", registro, [
+          () => {}
+        ]);
+      }, 500);
     },
     CancelarRemision(){
       const ocultarVistasRemision = () => {

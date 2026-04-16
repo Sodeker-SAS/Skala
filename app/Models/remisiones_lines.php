@@ -14,6 +14,7 @@ class remisiones_lines extends Model
         'id_remision',
         'id_orden_produccion_detalle',
         'estado',
+        'observaciones',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

@@ -580,7 +580,7 @@ Listado Remisiones
 									<button class="btn btn-sm btn-danger" @click="AnularRemision()" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0">
 										<i class="ri-close-circle-line align-middle me-1"></i>Anular 
 									</button>
-									<button class="btn btn-sm btn-warning" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0" @click="HabilitarEdicionRemision()">
+									<button class="btn btn-sm btn-info" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0" @click="HabilitarEdicionRemision()">
 										<i class="ri-edit-line align-middle me-1"></i>Editar
 									</button>
 									<button class="btn btn-sm btn-danger" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado != 0" @click="DescargarPDFRemision()">
@@ -694,7 +694,7 @@ Listado Remisiones
 							<div id="accordionWithicon" class="accordion">
 								<div class="accordion-item" v-for="item in remisionesLines">
 									<h2 id="accordionWithicon" class="accordion-header">
-										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important;">
+										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important; background-color: #3577f11c !important; color: #3577f1 !important;">
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
 												<div class="me-auto">
 													<h5 class="fs-12 text-truncate mb-0 text-center">
@@ -730,7 +730,10 @@ Listado Remisiones
 									</h2>
 									<div id="collapse17579" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon" class="accordion-collapse collapse show">
 										<div class="accordion-body px-2">
-											<div class="accordion-item" v-for="pieza in item.piezas">
+											<label class="form-label">Observaciones</label>
+											<textarea class="form-control mb-3" placeholder="Ingrese Observaciones" v-model="item.observaciones" v-if="btnMostrarRemision != 'ver'" rows="2" @input="GuardarObservacionesRemisionLine(item.id_orden_produccion)"></textarea>
+											<p class="fs-12 text-muted text-truncate text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ item.observaciones }}</p>
+											<div class="accordion-item accordion-fill-success"  v-for="pieza in item.piezas">
 												<h2 id="accordionWithicon" class="accordion-header">
 													<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important;">
 														<div class="d-flex flex-wrap align-items-center w-100 gap-3">
