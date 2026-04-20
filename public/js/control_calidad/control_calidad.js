@@ -40,6 +40,36 @@ let vue_control_calidad = new Vue({
         mostrarComponenteAdjuntos: false,
     },
     methods: {
+        reinicializarTooltips() {
+            const selector = '[data-bs-toggle="tooltip"]';
+            const elementos = document.querySelectorAll(selector);
+
+            if (!elementos.length) {
+                return;
+            }
+
+            // Compatibilidad: Bootstrap tooltip como plugin jQuery.
+            if (
+                typeof window.$ === "function" &&
+                window.$.fn &&
+                typeof window.$.fn.tooltip === "function"
+            ) {
+                window.$(selector).tooltip("dispose");
+                window.$(selector).tooltip();
+                return;
+            }
+
+            // Compatibilidad: Bootstrap 5 sin plugin jQuery.
+            if (window.bootstrap && typeof window.bootstrap.Tooltip === "function") {
+                elementos.forEach((el) => {
+                    const instancia = window.bootstrap.Tooltip.getInstance(el);
+                    if (instancia) {
+                        instancia.dispose();
+                    }
+                    new window.bootstrap.Tooltip(el);
+                });
+            }
+        },
         esDispositivoMovil() {
             const isMobile =
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -55,8 +85,7 @@ let vue_control_calidad = new Vue({
                 }
             }
             this.$nextTick(() => {
-                $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                $('[data-bs-toggle="tooltip"]').tooltip();
+                this.reinicializarTooltips();
             });
         },
         ObtenerRolUsuario() {
@@ -77,8 +106,7 @@ let vue_control_calidad = new Vue({
                         respuesta.operariosSupervisores;
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
-                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                        $('[data-bs-toggle="tooltip"]').tooltip();
+                        this.reinicializarTooltips();
                     });
                 },
             ]);
@@ -236,8 +264,7 @@ let vue_control_calidad = new Vue({
                             }
                         });
                         this.evitarCambioResponsable = false; // DESACTIVAR la bandera
-                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                        $('[data-bs-toggle="tooltip"]').tooltip();
+                        this.reinicializarTooltips();
                         $(".select2").select2({
                             dropdownParent: $("#listado-control-calidad-lines"),
                         });
@@ -276,8 +303,7 @@ let vue_control_calidad = new Vue({
             }
             this.$nextTick(() => {
                 this.registroOrden = JSON.parse(JSON.stringify(orden));
-                $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                $('[data-bs-toggle="tooltip"]').tooltip();
+                this.reinicializarTooltips();
             });
         },
         ListarFormularioCalidad() {
@@ -1849,6 +1875,12 @@ let vue_control_calidad = new Vue({
                 });
                 });
             });
+        },
+        AbrirModalVistaEtiquetas(){
+            this.$refs.compVistaEtiquetas.ListarEtiquetasGeneradas();
+            setTimeout(() => {
+                $("#modalVistaEtiquetas").modal("show");
+            }, 500);
         },
     },
     created() {

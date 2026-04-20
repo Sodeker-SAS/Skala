@@ -257,6 +257,12 @@ var vue_remisiones = new Vue({
         }
       });
     },
+    AbrirModalVistaEtiquetas() {
+      this.$refs.compVistaEtiquetas.ListarEtiquetasGeneradas();
+      setTimeout(() => {
+        $("#modalVistaEtiquetas").modal("show");
+      }, 500);
+    },
     convertirFechaMostrar(fecha) {
       return vue_global.convertirFechaMostrar(fecha);
     },
@@ -898,7 +904,7 @@ var vue_remisiones = new Vue({
                 icon: "warning",
                 title: "¡Alerta!",
                 html: 'Código no encontrado.',
-                timer: 3000
+                // timer: 3000
               });
 
               this.$nextTick(() => {
@@ -916,7 +922,7 @@ var vue_remisiones = new Vue({
                 icon: "warning",
                 title: "¡Alerta!",
                 html: 'La etiqueta fue anulada.',
-                timer: 3000
+                // timer: 3000
               });
               this.$nextTick(() => {
                 const input = document.getElementById("txt_buscar_pieza_orden_produccion");
@@ -980,7 +986,7 @@ var vue_remisiones = new Vue({
                 icon: "warning",
                 title: "¡Alerta!",
                 html: 'Pieza ya agregada.',
-                timer: 3000
+                // timer: 3000
               });
 
               this.$nextTick(() => {
@@ -1014,7 +1020,7 @@ var vue_remisiones = new Vue({
               icon: respuesta.Tipo,
               title: respuesta.Titulo,
               text: respuesta.Respuesta,
-              timer: 2500
+              // timer: 2500
             });
           }
           // Colocar el foco y seleccionar todo el input de búsqueda de pieza de orden de producción
@@ -1570,7 +1576,7 @@ var vue_remisiones = new Vue({
       let detalles = this.remisionesLines;
       if (!encabezado) return;
 
-      const ROWS_PER_PAGE = 25; // Máximo 24 filas por página
+      const ROWS_PER_PAGE = 14; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
       const fileName = `REMISION_${encabezado.codigo || '001'}_${encabezado.consecutivo_radicado || ''}_${encabezado.nombre_obra || ''}.pdf`;
 

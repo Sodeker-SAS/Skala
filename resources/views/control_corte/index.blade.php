@@ -51,11 +51,15 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
-							@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-							data-bs-placement="top" title="Buscar Plano"><i
-								class="ri-file-search-line fs-20"></i></button>
-							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+							<button type="button"
+								class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
+								@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+								data-bs-placement="top" title="Buscar Plano"><i
+									class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+							<button type="button"
+								class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+								@click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+								title="Mostrar Filtros"><i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span></button>
 						</div>
 					</div>
 				</div>
@@ -323,7 +327,7 @@
 						<div class="card mb-1" id="card-movil">
 							<div class="card-body">
 								<div class="row align-items-center">
-									<div class="col-12">
+									<div class="col-12 px-1">
 										<div class="d-flex flex-wrap align-items-center">
 											<button type="button" @click="CambiarNav('todos')"
 												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
@@ -346,12 +350,16 @@
 												Finalizado
 											</button>
 											<div class="ms-auto text-nowrap mb-2">
-												<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
-														@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-														data-bs-placement="top" title="Buscar Plano"><i
-															class="ri-file-search-line fs-20"></i></button>
-												<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
-													<i class="ri-filter-line align-bottom fs-14"></i>
+												<button type="button"
+													class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
+													@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+													data-bs-placement="top" title="Buscar Plano"><i
+														class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+												<button type="button"
+													class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+													@click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+													title="Mostrar Filtros">
+													<i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
 												</button>
 											</div>
 										</div>
@@ -757,8 +765,8 @@
 
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
-<script src="/js/global.js"></script>
-<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_corte/componentes/comp-parciales-corte.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_corte/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_corte/control_corte.js?v={{ config('app.app_version') }}"></script>

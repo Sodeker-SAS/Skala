@@ -67,11 +67,15 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
-                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="Buscar Plano"><i
-                                                    class="ri-file-search-line fs-20"></i></button>
-							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+							<button type="button"
+								class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
+								@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+								data-bs-placement="top" title="Buscar Plano"><i
+									class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+							<button type="button"
+								class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+								@click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+								title="Mostrar Filtros"><i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span></button>
 						</div>
 					</div>
 				</div>
@@ -358,12 +362,16 @@
 										</button>
 									</div>
 									<div class="col-12 col-md-2 text-end">
-										<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
-                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="Buscar Plano"><i
-                                                    class="ri-file-search-line fs-20"></i></button>
-										<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
-											<i class="ri-filter-line align-bottom fs-14"></i>
+										<button type="button"
+											class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
+											@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+											data-bs-placement="top" title="Buscar Plano"><i
+												class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+										<button type="button"
+											class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+											@click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+											title="Mostrar Filtros">
+											<i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
 										</button>
 									</div>
 								</div>
@@ -734,8 +742,8 @@
 
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
-<script src="/js/global.js"></script>
-<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/componentes/comp-control-troquelado.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/control_troquelado.js?v={{ config('app.app_version') }}"></script>

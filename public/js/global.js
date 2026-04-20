@@ -28,41 +28,41 @@ var vue_global = new Vue({
                 const status = error.response.status;
                 const data = error.response.data;
 
-                // Laravel típico: 401 (no autenticado) / 419 (CSRF o sesión expirada)
-                if (status === 401 || status === 419) {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "Sesión caducada",
-                        text: "Tu sesión expiró. Por favor inicia sesión nuevamente.",
-                    });
+                // // Laravel típico: 401 (no autenticado) / 419 (CSRF o sesión expirada)
+                // if (status === 401 || status === 419) {
+                //     Swal.fire({
+                //         icon: "warning",
+                //         title: "Sesión caducada",
+                //         text: "Tu sesión expiró. Por favor inicia sesión nuevamente.",
+                //     });
 
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1200);
-                    return;
-                }
+                //     setTimeout(() => {
+                //         window.location.reload();
+                //     }, 1200);
+                //     return;
+                // }
 
-                // A veces el backend devuelve HTML (login) en lugar de JSON
-                if (typeof data === "string") {
-                    const txt = data.toLowerCase();
-                    if (txt.includes("<html") || txt.includes("login") || txt.includes("iniciar sesión") || txt.includes("csrf")) {
-                        Swal.fire({
-                            icon: "warning",
-                            title: "Sesión caducada",
-                            text: "Tu sesión expiró. Por favor inicia sesión nuevamente.",
-                        });
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1200);
-                        return;
-                    }
-                }
+                // // A veces el backend devuelve HTML (login) en lugar de JSON
+                // if (typeof data === "string") {
+                //     const txt = data.toLowerCase();
+                //     if (txt.includes("<html") || txt.includes("login") || txt.includes("iniciar sesión") || txt.includes("csrf")) {
+                //         Swal.fire({
+                //             icon: "warning",
+                //             title: "Sesión caducada",
+                //             text: "Tu sesión expiró. Por favor inicia sesión nuevamente.",
+                //         });
+                //         setTimeout(() => {
+                //             window.location.reload();
+                //         }, 1200);
+                //         return;
+                //     }
+                // }
 
-                Swal.fire({
-                    icon: "warning",
-                    title: "Error",
-                    text: "Ocurrió un error al procesar la solicitud. Intenta nuevamente.",
-                });
+                // Swal.fire({
+                //     icon: "warning",
+                //     title: "Error",
+                //     text: "Ocurrió un error al procesar la solicitud. Intenta nuevamente.",
+                // });
             } catch (e) {
                 console.error("Error manejando fallo AJAX:", e);
             }

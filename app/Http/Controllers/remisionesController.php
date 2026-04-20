@@ -237,6 +237,7 @@ class remisionesController extends Controller
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->select(
                         'radicaciones.id as id',
+                        'radicaciones.id as id_radicado',
                         'radicaciones.consecutivo as consecutivo',
                         'obras.nombre as nombre_obra'
                     )
@@ -325,7 +326,7 @@ class remisionesController extends Controller
                             // Ahora sí actualizamos el estado del detalle
                             DB::table('ordenes_produccion_detalles')
                                 ->where('id', $line->id_orden_produccion_detalle)
-                                ->update(['estado' => 2]);
+                                ->update(['estado' => 2, 'id_usuario_modifica' => $userId, 'updated_at' => date('Y-m-d H:i:s')]);
 
                             // buscar el id_orden_produccion en ordenes_produccion_radicados y actualizar el estado_despacho a 1
                             DB::table('ordenes_produccion_radicados')
@@ -761,7 +762,21 @@ class remisionesController extends Controller
                 ];
                 return json_encode($mensaje);
             }
-                
+
+            if ($pieza) {
+                $etiquetaEnOtraRemision = remisiones_lines::where('id_orden_produccion_detalle', $pieza->id_orden_produccion_detalle)
+                    ->where('id_remision', '!=', $id_remision)
+                    ->first();
+
+                if ($etiquetaEnOtraRemision) {
+                    $mensaje = [
+                        "Titulo" => "Alerta",
+                        "Respuesta" => "La etiqueta ya se encuentra asociada a otra remisión.",
+                        "Tipo" => "warning"
+                    ];
+                    return json_encode($mensaje);
+                }
+            }
 
                 
             if($pieza && $pieza->estado == 1){
@@ -910,6 +925,8 @@ class remisionesController extends Controller
                 $orden_produccion_detalle = ordenes_produccion_detalles::find($item->id_orden_produccion_detalle);
                 if($orden_produccion_detalle){
                     $orden_produccion_detalle->estado = 3;
+                    $orden_produccion_detalle->id_usuario_modifica = Auth()->id();
+                    $orden_produccion_detalle->updated_at = date('Y-m-d H:i:s');
                     $orden_produccion_detalle->save();
 
                     $id_orden_produccion = $orden_produccion_detalle->id_orden_produccion;

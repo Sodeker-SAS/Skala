@@ -910,17 +910,21 @@
                                 </div>
                             </div>
                             <div class="col-2 d-flex align-items-center justify-content-end pe-4">
-                                <button type="button" class="btn  btn-info shadow-none me-1" data-bs-toggle="tooltip"
-                                    data-bs-placement="top" title="Ver Solicitudes"
+                                <button type="button"
+                                    class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Mostrar Solicitudes"
                                     @click="MostrarSolicitudMaterial()"><i
-                                        class="ri-file-list-line align-bottom me-1"></i>Solicitudes</button>
-                                <button type="button" class="btn  btn-soft-info shadow-none py-1 me-1"
+                                        class="ri-file-list-3-line fs-17"></i><span class="fw-medium">Solicitudes</span></button>
+                                <button type="button"
+                                    class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
                                     @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                     data-bs-placement="top" title="Buscar Plano"><i
-                                        class="ri-file-search-line fs-20"></i></button>
-                                <button type="button" class="btn  btn-primary shadow-none" data-bs-toggle="tooltip"
-                                    data-bs-placement="top" title="Filtrar" @click="MostrarFiltros()"><i
-                                        class="ri-filter-line align-bottom fs-14"></i></button>
+                                        class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+                                <button type="button"
+                                    class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Mostrar Filtros"
+                                    @click="MostrarFiltros()"><i
+                                        class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span></button>
                             </div>
                         </div>
                     </div>
@@ -1252,14 +1256,14 @@
                             <div class="card mb-1" id="card-movil">
                                 <div class="card-body">
                                     <div class="row align-items-center">
-                                        <div class="col-12">
+                                        <div class="col-12 px-1">
                                             <div class="d-flex flex-wrap align-items-center">
-                                                <button type="button" @click="CambiarNav('todos')"
+                                                <!-- <button type="button" @click="CambiarNav('todos')"
                                                     :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2',
                                                         { activeBtnFinalizado: estadoActivo == 'todos' }
                                                     ]">
                                                     Todos
-                                                </button>
+                                                </button> -->
                                                 <button type="button" @click="CambiarNav('creado')"
                                                     :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
                                                         { activeBtnFinalizado: estadoActivo == 'creado' }
@@ -1294,13 +1298,24 @@
                                                 </button>
 
                                                 <div class="ms-auto text-nowrap mb-2">
-                                                    <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                                    <button type="button"
+                                                        class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+                                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                                        title="Ver Solicitudes" @click="MostrarSolicitudMaterial()"><i
+                                                            class="ri-file-list-3-line fs-17"></i><span
+                                                            class="fw-medium">Solicitudes</span></button>
+                                                    <button type="button"
+                                                        class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
                                                         @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                                         data-bs-placement="top" title="Buscar Plano"><i
-                                                            class="ri-file-search-line fs-20"></i></button>
-                                                    <button type="button" class="btn btn-primary shadow-none"
-                                                        @click="MostrarFiltros()">
-                                                        <i class="ri-filter-line align-bottom fs-14"></i>
+                                                            class="ri-file-search-line fs-17"></i><span
+                                                            class="fw-medium">Planos</span></button>
+                                                    <button type="button"
+                                                        class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+                                                        @click="MostrarFiltros()" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top" title="Mostrar Filtros">
+                                                        <i class="ri-filter-3-line fs-17"></i><span
+                                                            class="fw-medium">Filtros</span>
                                                     </button>
                                                 </div>
                                             </div>

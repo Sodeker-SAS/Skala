@@ -111,12 +111,18 @@ let vue_control_silicona = new Vue({
                 $("#listado-control-silicona").css("display", "");
                 $("#listado-control-silicona-lines").css("display", "none");
             }
+            // this.$nextTick(() => {
+            //     $(".select2Filtro").select2({
+            //         dropdownParent: $("#filtros"),
+            //     });
+            // });
         },
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
         },
         FiltrarOrdenesSilicona() {
             let id_radicado = $("#sel_obra").val();
+            console.log(id_radicado);
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
             this.estadoActivo = "todos";
@@ -254,10 +260,11 @@ let vue_control_silicona = new Vue({
                         this.evitarCambioResponsable = false; // DESACTIVAR la bandera
                         $('[data-bs-toggle="tooltip"]').tooltip("dispose");
                         $('[data-bs-toggle="tooltip"]').tooltip();
-                        $(".select2").select2({
-                            dropdownParent: $(
-                                "#listado-control-silicona-lines"
-                            ),
+                        const $listadoSiliconaLines = $(
+                            "#listado-control-silicona-lines"
+                        );
+                        $listadoSiliconaLines.find("select.select2").select2({
+                            dropdownParent: $listadoSiliconaLines,
                         });
                     });
                 },
@@ -377,16 +384,18 @@ let vue_control_silicona = new Vue({
                             }
                         }
                     });
-                    // Destruir cualquier instancia previa de Select2
-                    $(".select2").each(function () {
+                    // Solo selects del listado: ".select2" coincide también con los span contenedor de Select2
+                    const $listadoSiliconaLines = $(
+                        "#listado-control-silicona-lines"
+                    );
+                    $listadoSiliconaLines.find("select.select2").each(function () {
                         if ($(this).hasClass("select2-hidden-accessible")) {
                             $(this).select2("destroy");
                         }
                     });
 
-                    // Volver a inicializar Select2
-                    $(".select2").select2({
-                        dropdownParent: $("#listado-control-silicona-lines"),
+                    $listadoSiliconaLines.find("select.select2").select2({
+                        dropdownParent: $listadoSiliconaLines,
                     });
                 });
 
@@ -461,16 +470,17 @@ let vue_control_silicona = new Vue({
                         }
                     }
                 });
-                // Destruir cualquier instancia previa de Select2
-                $(".select2").each(function () {
+                const $listadoSiliconaLines = $(
+                    "#listado-control-silicona-lines"
+                );
+                $listadoSiliconaLines.find("select.select2").each(function () {
                     if ($(this).hasClass("select2-hidden-accessible")) {
                         $(this).select2("destroy");
                     }
                 });
 
-                // Volver a inicializar Select2
-                $(".select2").select2({
-                    dropdownParent: $("#listado-control-silicona-lines"),
+                $listadoSiliconaLines.find("select.select2").select2({
+                    dropdownParent: $listadoSiliconaLines,
                 });
             });
         },

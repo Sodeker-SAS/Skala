@@ -83,17 +83,24 @@
                                 </div>
                             </div>
                             <div class="col-2 d-flex align-items-center justify-content-end pe-4">
-                                <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                <button type="button"
+                                    class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+                                    @click="AbrirModalVistaEtiquetas()" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Mostrar Etiquetas"><i
+                                        class="ri-price-tag-3-line fs-17"></i><span class="fw-medium">Etiquetas</span></button>
+                                <button type="button"
+                                    class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
                                     @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                     data-bs-placement="top" title="Buscar Plano"><i
-                                        class="ri-file-search-line fs-20"></i></button>
-                                <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"
-                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"><i
-                                        class="ri-filter-line align-bottom fs-14"></i></button>
+                                        class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+                                <button type="button"
+                                    class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+                                    @click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+                                    title="Mostrar Filtros"><i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span></button>
                             </div>
                         </div>
                     </div>
-                    <div class="card mb-1 p-3" id="filtros" v-if="mostrarFiltros">
+                    <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
                         <div class="row">
                             <div class="col">
                                 <label class="label-control">Cod radicado</label>
@@ -652,14 +659,14 @@
                             <div class="card mb-1" id="card-movil">
                                 <div class="card-body">
                                     <div class="row align-items-center">
-                                        <div class="col-12">
+                                        <div class="col-12 px-1">
                                             <div class="d-flex flex-wrap align-items-center">
-                                                <button type="button" @click="CambiarNav('todos')"
+                                                <!-- <button type="button" @click="CambiarNav('todos')"
                                                     :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2',
                                                         { activeBtnFinalizado: estadoActivo == 'todos' }
                                                     ]">
                                                     Todos
-                                                </button>
+                                                </button> -->
                                                 <button type="button" @click="CambiarNav('creado')"
                                                     :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
                                                         { activeBtnFinalizado: estadoActivo == 'creado' }
@@ -694,14 +701,21 @@
                                                         v-text="control_calidadold.filter((item) => item.tiene_ordenes_devolucion == true).length"></span>
                                                 </button>
                                                 <div class="ms-auto text-nowrap mb-2">
-                                                    <button type="button" class="btn  btn-soft-info shadow-none py-1"
+                                                    <button type="button"
+                                                        class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+                                                        @click="AbrirModalVistaEtiquetas()" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top" title="Mostrar Etiquetas"><i
+                                                            class="ri-price-tag-3-line fs-17"></i><span class="fw-medium">Etiquetas</span></button>
+                                                    <button type="button"
+                                                        class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
                                                         @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                                         data-bs-placement="top" title="Buscar Plano"><i
-                                                            class="ri-file-search-line fs-20"></i></button>
-                                                    <button type="button" class="btn btn-primary shadow-none ms-1"
-                                                        data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"
-                                                        @click="MostrarFiltros()">
-                                                        <i class="ri-filter-line align-bottom fs-14"></i>
+                                                            class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+                                                    <button type="button"
+                                                        class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+                                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                                        title="Mostrar Filtros" @click="MostrarFiltros()">
+                                                        <i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
                                                     </button>
                                                 </div>
                                             </div>
@@ -709,7 +723,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card mb-1 p-3" id="filtros" v-if="mostrarFiltros">
+                            <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
                                 <div class="row">
                                     <div class="col-12 col-md-6 mb-3">
                                         <label class="label-control">Cod radicado</label>
@@ -1246,6 +1260,26 @@
                     </div>
                 </div>
             </div>
+            <div class="modal fade" id="modalVistaEtiquetas" tabindex="-1" role="dialog" aria-labelledby="modalVistaEtiquetasLabel" aria-hidden="true">
+                <div class="modal-dialog modal-fullscreen">
+                    <div class="modal-content">
+                        <div class="modal-header py-2 bg-light border-bottom">
+                            <div>
+                                <h5 class="modal-title" id="modalVistaEtiquetasLabel">Etiquetas Generadas</h5>
+                                <p class="text-muted mb-0">
+                                    Consulta, busca y revisa las etiquetas generadas por radicado y orden de produccion.
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body pt-2">
+                            <comp-vista-etiquetas
+                            ref="compVistaEtiquetas"
+                            ></comp-vista-etiquetas>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="modal fade" id="modalAnularEtiquetas" tabindex="-1" aria-labelledby="modalListadoEtiquetasLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
@@ -1386,6 +1420,35 @@
             }
         }
     </style>
+
+    <style>
+        .vista-etiquetas .accordion-button {
+            font-size: 0.82rem;
+        }
+        .vista-etiquetas .table > :not(caption) > * > * {
+            padding: 0.45rem 0.4rem;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .vista-etiquetas .table thead th {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .vista-etiquetas .btn-sm {
+            padding: 0.2rem 0.45rem;
+            font-size: 0.75rem;
+        }
+        @media (max-width: 768px) {
+            .vista-etiquetas .table > :not(caption) > * > * {
+                white-space: normal;
+            }
+        }
+        .accordion-button.button-radicado:not(.collapsed) {
+            color: #3577f1 !important;
+            background-color: #3577f11a !important;
+        }
+    </style>
 @stop
 @section('js')
     {{-- librerias extgernas --}}
@@ -1407,8 +1470,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
-    <script src="/js/control_calidad/componentes/comp-orden-produccion-etiqueta.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/control_calidad/componentes/comp-orden-produccion-etiqueta.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/control_calidad/componentes/comp-vista-etiquetas.js?v={{ config('app.app_version') }}"></script>
 
 
 
