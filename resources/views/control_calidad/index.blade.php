@@ -1099,6 +1099,73 @@
                                 <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0"
                                     v-text="convertirFechaMostrar(registroOrden.fecha_finalizacion_calidad)"></p>
                             </div>
+                            <div class="mb-3 mt-2" v-if="hayOpcionesNoEnFormulario">
+                                <label class="form-label mb-1">Piezas a devolver</label>
+                                <p class="text-muted fs-12 mb-2">
+                                    Marque solo las piezas que va a devolver.
+                                </p>
+
+                                <div class="dropdown">
+                                    <button type="button" class="btn btn-outline-danger dropdown-toggle w-100 d-flex justify-content-between align-items-center mb-2"
+                                        data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                        :id="'dropdownPiezasDevolver_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')">
+                                        <span class="fw-semibold">Ver listado de piezas</span>
+                                        <span class="badge bg-danger">
+                                            @{{ piezasSeleccionadas }}/@{{ registroOrden.cantidad_estructuras }}
+                                        </span>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-end w-100 p-0"
+                                        :aria-labelledby="'dropdownPiezasDevolver_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')"
+                                        style="min-width: 320px;">
+                                        <div class="px-2 py-2 border-bottom bg-white">
+                                            <input type="text" class="form-control form-control-sm"
+                                                v-model="filtroPiezasDevolver" placeholder="Buscar por orden o numero de ventana">
+                                        </div>
+                                        <div class="px-2 py-2 bg-light border-bottom">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="form-check mb-0">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        :id="'checkSeleccionarTodasPiezas_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')"
+                                                        v-model="todasSeleccionadas"
+                                                        @change="toggleSeleccionarTodos()">
+                                                    <label class="form-check-label fw-bold"
+                                                        :for="'checkSeleccionarTodasPiezas_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')">
+                                                        @{{ todasSeleccionadas ? 'Deseleccionar todas' : 'Seleccionar todas' }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div style="max-height: 300px; overflow-y: auto;">
+                                            <div class="px-2 py-2" v-if="!registroOrden.piezas || registroOrden.piezas.length === 0">
+                                                <span class="dropdown-item-text text-muted">No hay piezas disponibles</span>
+                                            </div>
+                                            <div class="px-2 py-2"
+                                                v-if="registroOrden.piezas && registroOrden.piezas.length > 0 && piezasFiltradasDevolver.length === 0">
+                                                <span class="dropdown-item-text text-muted">No hay resultados para la busqueda</span>
+                                            </div>
+                                            <div v-for="(pieza, idx) in piezasFiltradasDevolver" :key="idx" class="px-2">
+                                                <a class="dropdown-item d-flex justify-content-between align-items-center px-0"
+                                                    @click.stop.prevent="toggleSeleccion(pieza)">
+                                                    <div class="form-check mb-0" @click.stop>
+                                                        <input class="form-check-input" type="checkbox"
+                                                            :id="'checkPiezaDevolver_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp') + '_' + idx"
+                                                            v-model="pieza.seleccionado" @change="toggleSeleccion(pieza, true)">
+                                                        <label class="form-check-label"
+                                                            :for="'checkPiezaDevolver_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp') + '_' + idx">
+                                                            @{{ registroOrden.orden_produccion + ' - ' + pieza.consecutivo }}
+                                                        </label>
+                                                    </div>
+                                                    <span class="badge" :class="pieza.seleccionado ? 'bg-danger' : 'bg-warning'">
+                                                        <i class="ri-check-line text-white" v-if="pieza.seleccionado"></i>
+                                                        <i class="ri-subtract-line text-white" v-else></i>
+                                                    </span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="mb-3">
                                 <label class="form-label">Ubicación</label>
                                 <input class="form-control" type="text" placeholder="Ingrese Ubicación"

@@ -757,10 +757,32 @@ class remisionesController extends Controller
                 ->first();
 
             if($pieza && $pieza->estado_calidad != 2){
-                $mensaje = [
-                    "Titulo" => "Alerta", "Respuesta"=> "La orden de producción está pendiente en calidad", "Tipo"=> "warning"
-                ];
-                return json_encode($mensaje);
+                $id_orden_produccion = $pieza->id_orden_produccion ?? null;
+                $pieza_consecutivo = $pieza->pieza ?? null;
+                $ordenes_produccion_calidad_historial = DB::table('ordenes_produccion_calidad_historial')
+                    ->where('id_orden_produccion', $id_orden_produccion)
+                    ->orderBy('id', 'desc')
+                    ->first();
+                if ($ordenes_produccion_calidad_historial) {
+                    $piezas_devolucion = $ordenes_produccion_calidad_historial->piezas_devolucion ?? null;
+                    $piezas_devolucion = json_decode($piezas_devolucion, true);
+                    if (count($piezas_devolucion) > 0) {
+                        if (in_array($pieza_consecutivo, $piezas_devolucion)) {
+                            $codigoPieza = $pieza->codigo_producto ?? $codigo_producto ?? '';
+                            $mensaje = [
+                                "Titulo" => "Alerta",
+                                "Respuesta" => "La pieza {$pieza_consecutivo} se encuentra en calidad",
+                                "Tipo" => "warning",
+                            ];
+                            return json_encode($mensaje);
+                        }
+                    }
+                }else{
+                    $mensaje = [
+                        "Titulo" => "Alerta", "Respuesta"=> "La orden de producción está pendiente en calidad", "Tipo"=> "warning"
+                    ];   
+                    return json_encode($mensaje);
+                }
             }
 
             if ($pieza) {

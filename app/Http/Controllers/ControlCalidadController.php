@@ -284,7 +284,7 @@ class ControlCalidadController extends Controller
 
                 $historial = $calidadHistorialPorOrden->get($item->id);
                 $item->formulario_calidad = $historial?->descripcion ?? null;
-
+                $item->piezasDevolucion = $historial?->piezas_devolucion ?? [];
                 $item->fecha_finalizacion_calidad = $item->estado_calidad == 2
                     ? ($registrosCalidad->max('fecha') ?? $fechaActual)
                     : $fechaActual;
@@ -451,8 +451,8 @@ class ControlCalidadController extends Controller
     }
     public function GuardarControlMaterial(){
         $datos = json_decode($_POST['data']);
-        // dd($datos);
         try {
+            DB::beginTransaction();
             $id_orden = $datos->id_orden;
             $formulario_calidad = $datos->formulario_calidad;
             $id_usuario = auth()->user()->id;
@@ -526,6 +526,7 @@ class ControlCalidadController extends Controller
             }
 
             $descripcionJson = json_encode($descripcionArray, JSON_UNESCAPED_UNICODE);
+            $piezasDevolucion = json_encode($datos->piezas ?? [], JSON_UNESCAPED_UNICODE);
 
             // 2. Guardar el historial
             if ($registroFinal) {
@@ -534,6 +535,7 @@ class ControlCalidadController extends Controller
                     'id_orden_produccion' => $id_orden,
                     'descripcion' => $descripcionJson,
                     'estado' => 1,
+                    'piezas_devolucion' => $piezasDevolucion,
                     'id_usuario_crea' => $id_usuario,
                     'id_usuario_modifica' => $id_usuario,
                     'created_at' => $date,
@@ -744,9 +746,11 @@ class ControlCalidadController extends Controller
                     ]);
                 }
             }
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];
+            DB::commit();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual, "piezasDevolucion"=>$piezasDevolucion];
         } catch (\Throwable $th) {
             dd($th);
+            DB::rollBack();
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);

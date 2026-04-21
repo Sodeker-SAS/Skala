@@ -38,6 +38,9 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
+        piezasSeleccionadas: 0,
+        todasSeleccionadas: false,
+        filtroPiezasDevolver: "",
     },
     methods: {
         reinicializarTooltips() {
@@ -280,8 +283,10 @@ let vue_control_calidad = new Vue({
             }
         },
         AbrirOffCanvasControlCalidad(orden, tipo) {
+            this.todasSeleccionadas = false;
             this.registroOrden = {};
             this.tipo = tipo;
+            this.filtroPiezasDevolver = "";
             $("#canvasControlCalidad").offcanvas("show");
             this.formulario_calidad_orden = [];
             if (orden.formulario_calidad == null) {
@@ -302,9 +307,86 @@ let vue_control_calidad = new Vue({
                 this.formulario_calidad_orden = formulario_calidad;
             }
             this.$nextTick(() => {
+                this.piezasSeleccionadas = 0;
                 this.registroOrden = JSON.parse(JSON.stringify(orden));
+                let piezasDevolucion = [];
+                const piezasDevolucionRaw = this.registroOrden.piezasDevolucion;
+                if (Array.isArray(piezasDevolucionRaw)) {
+                    piezasDevolucion = piezasDevolucionRaw;
+                } else if (
+                    typeof piezasDevolucionRaw === "string" &&
+                    piezasDevolucionRaw.trim() !== ""
+                ) {
+                    try {
+                        const parsed = JSON.parse(piezasDevolucionRaw);
+                        piezasDevolucion = Array.isArray(parsed) ? parsed : [];
+                    } catch (error) {
+                        piezasDevolucion = [];
+                    }
+                }
+
+                const piezasDevolucionSet = new Set(
+                    (Array.isArray(piezasDevolucion) ? piezasDevolucion : [])
+                        .map((pieza) => {
+                            if (pieza && typeof pieza === "object") {
+                                return Number(
+                                    pieza.consecutivo ?? pieza.id ?? pieza.pieza ?? pieza
+                                );
+                            }
+                            return Number(pieza);
+                        })
+                        .filter((pieza) => !Number.isNaN(pieza))
+                );
+                const cantidad_estructuras = Number(this.registroOrden.cantidad_estructuras) || 0;
+                this.registroOrden.piezas = [];
+                for (let i = 1; i <= cantidad_estructuras; i++) {
+                    this.registroOrden.piezas.push({
+                        id: i,
+                        seleccionado: piezasDevolucionSet.has(i),
+                        consecutivo: i,
+                        orden_produccion: this.registroOrden.orden_produccion,
+                    });
+                }
+
+                //verificar el contador de piezas seleccionadas
+                this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
+                    (item) => item.seleccionado
+                ).length;
+                console.log(this.piezasSeleccionadas);
+                
+                this.todasSeleccionadas =
+                    this.piezasSeleccionadas === (this.registroOrden.piezas || []).length;
+                console.log(this.todasSeleccionadas);
+                
                 this.reinicializarTooltips();
             });
+        },
+        toggleSeleccion(pieza, desdeVModel = false){
+            if (!desdeVModel) {
+                pieza.seleccionado = !pieza.seleccionado;
+            }
+
+            this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
+                (item) => item.seleccionado
+            ).length;
+            this.todasSeleccionadas =
+                this.piezasSeleccionadas === (this.registroOrden.piezas || []).length;
+        },
+        toggleSeleccionarTodos(){
+            this.$nextTick(() => {
+                const seleccionarTodas = this.todasSeleccionadas;
+                console.log(seleccionarTodas);
+
+                this.registroOrden.piezas.forEach((pieza) => {
+                    pieza.seleccionado = seleccionarTodas;
+                });
+
+                this.piezasSeleccionadas = seleccionarTodas
+                    ? this.registroOrden.piezas.length
+                    : 0;
+                console.log(this.piezasSeleccionadas);
+            });
+            
         },
         ListarFormularioCalidad() {
             this.formulario_calidad = [];
@@ -535,6 +617,22 @@ let vue_control_calidad = new Vue({
                     tieneNo = true;
                 }
             }
+            if (tieneNo) {
+                
+                const cantidadPiezasSeleccionadas = (this.registroOrden.piezas || []).filter(
+                    (pieza) => pieza.seleccionado
+                ).length;
+                console.log(cantidadPiezasSeleccionadas);
+
+                if (cantidadPiezasSeleccionadas < 1) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe seleccionar las piezas a devolver.",
+                    });
+                    return false;
+                }
+            }
             if (
                 this.registroOrden.ubicacion == "" ||
                 this.registroOrden.ubicacion == null
@@ -575,6 +673,9 @@ let vue_control_calidad = new Vue({
                             observaciones: this.registroOrden.observaciones,
                             origen: this.registroOrden.origen,
                             modulo: "control-calidad",
+                            piezas: (this.registroOrden.piezas || [])
+                                .filter((pieza) => pieza.seleccionado)
+                                .map((pieza) => pieza.consecutivo),
                         };
                         vue_global.ajax_peticion(
                             "GuardarControlMaterial",
@@ -607,6 +708,7 @@ let vue_control_calidad = new Vue({
                                                 respuesta.estadoActual;
                                             orden.formulario_calidad =
                                                 respuesta.descripcionJson;
+                                            orden.piezas = orden.piezasDevolucion || [];
                                             orden.ubicacion =
                                                 this.registroOrden.ubicacion;
                                             orden.marca_bodega =
@@ -1888,6 +1990,37 @@ let vue_control_calidad = new Vue({
         $("#cargando-skala").css("display", "none");
     },
     computed: {
+        hayOpcionesNoEnFormulario() {
+            return (this.formulario_calidad_orden || []).some(
+                (item) => Number(item?.no) === 1
+            );
+        },
+        piezasFiltradasDevolver() {
+            const piezas = this.registroOrden?.piezas || [];
+            const filtro = (this.filtroPiezasDevolver || "").toString().trim().toLowerCase();
+            const filtroNormalizado = filtro.replace(/\s+/g, "");
+
+            if (!filtro) {
+                return piezas;
+            }
+
+            return piezas.filter((pieza) => {
+                const orden = `${this.registroOrden?.orden_produccion || ""}`.toLowerCase();
+                const consecutivo = `${pieza?.consecutivo || ""}`.toLowerCase();
+
+                const textoSimple = `${orden} ${consecutivo}`;
+                const textoConGuion = `${orden}-${consecutivo}`;
+                const textoConGuionEspacio = `${orden}- ${consecutivo}`;
+                const textoNormalizado = textoConGuion.replace(/\s+/g, "");
+
+                return (
+                    textoSimple.includes(filtro) ||
+                    textoConGuion.includes(filtro) ||
+                    textoConGuionEspacio.includes(filtro) ||
+                    textoNormalizado.includes(filtroNormalizado)
+                );
+            });
+        },
         countSeleccionados() {
             return this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado
