@@ -126,6 +126,21 @@ var vue_base_ordenes_produccion = new Vue({
         cantidadSeleccionados: 0,
         guardandoDatosImportador: false,
         mostrarComponenteSemanal: false,
+        municipios: [],
+        lineas: [],
+        radicados: [],
+        ordenesParaEdicionActividad: [],
+        indiceOrdenEdicionActiva: 0,
+        guardandoEdicionOrdenes: false,
+        modalEdicionOrdenesInstance: null,
+        offsetTabsEdicionOrdenes: 0,
+        /** Cantidad de pestañas visibles a la vez en el modal de edición (carrusel). */
+        tamanoPaginaTabsEdicion: 5,
+        tabsEdicionVisitados: {},
+        tabsEdicionDirty: {},
+        snapshotsEdicionOrdenPorId: {},
+        sincronizandoSelectsEdicion: false,
+        sincronizandoInputsMilesEdicion: false,
     },
     computed: {
         cantidadFiltrosAplicados() {
@@ -139,6 +154,25 @@ var vue_base_ordenes_produccion = new Vue({
             if (r.actividad && r.actividad !== "todos") n++;
             if (r.sistema && r.sistema !== "0") n++;
             return n;
+        },
+        ordenEdicionActiva() {
+            return this.ordenesParaEdicionActividad[this.indiceOrdenEdicionActiva] || null;
+        },
+        ordenesTabsEdicionVisibles() {
+            const list = this.ordenesParaEdicionActividad || [];
+            const pag = this.tamanoPaginaTabsEdicion || 5;
+            const maxOff = Math.max(0, list.length - pag);
+            const off = Math.min(this.offsetTabsEdicionOrdenes, maxOff);
+            return list.slice(off, off + pag).map((orden, i) => ({
+                orden,
+                indexGlobal: off + i,
+            }));
+        },
+    },
+    watch: {
+        indiceOrdenEdicionActiva() {
+            this.sincronizarValoresSelectModalEdicion();
+            this.sincronizarInputsMilesModalEdicion();
         },
     },
     methods: {
@@ -2392,6 +2426,7 @@ var vue_base_ordenes_produccion = new Vue({
                                 actualizarResultados(
                                     respuesta.ordenesProduccion
                                 );
+                                this.multiplesOrdenesSeleccionadas = [];
                             },
                         ]
                     );
@@ -3522,206 +3557,606 @@ var vue_base_ordenes_produccion = new Vue({
 
             return actividadGeneral;
         },
-        HabilitarCambiarActividad(id_orden) {
-            // Buscar primero en la página actual
-            console.log(id_orden);
-
-            let paginaActual = this.ordenesProduccion[this.paginaActual];
-            let orden = paginaActual.find((o) => o.id == id_orden);
-            if (orden) {
-                orden.editar_actividad = true; // Si la encuentra, actualizar y salir
+        puedeEditarOrden(orden) {
+            if (!orden) return false;
+            const permitidoPorRol =
+                this.tipoUser == "admin" ||
+                this.tipoUser == "asistenteproduccion" ||
+                this.tipoUser == "liderproduccion";
+            const actividadesPermitidas = ["1", "2", "8", "10", "11", "12", "14", "15"];
+            return permitidoPorRol && actividadesPermitidas.includes(String(orden.actividad));
+        },
+        obtenerOrdenPorId(id_orden) {
+            for (let i = 0; i < this.ordenesProduccion.length; i++) {
+                let orden = this.ordenesProduccion[i].find(
+                    (o) => o.id == id_orden || o.id_orden == id_orden
+                );
+                if (orden) return orden;
+            }
+            return null;
+        },
+        normalizarOrdenParaEdicion(orden) {
+            return {
+                ...orden,
+                actividad: String(orden.actividad ?? "1"),
+                id_radicado: orden.id_radicado ?? "0",
+                // id_municipio: orden.id_municipio ?? "0",
+                id_sistema_produccion: orden.id_sistema_produccion ?? "",
+                id_linea_produccion: orden.id_linea_produccion ?? "0",
+                color_aluminio: orden.color_aluminio ?? "",
+            };
+        },
+        InicializarEstadoTabsModalEdicion() {
+            this.offsetTabsEdicionOrdenes = 0;
+            this.tabsEdicionVisitados = {};
+            this.tabsEdicionDirty = {};
+            this.snapshotsEdicionOrdenPorId = {};
+            (this.ordenesParaEdicionActividad || []).forEach((orden) => {
+                this.$set(
+                    this.snapshotsEdicionOrdenPorId,
+                    orden.id,
+                    this.clonarCamposComparacionEdicion(orden)
+                );
+            });
+        },
+        clonarCamposComparacionEdicion(orden) {
+            if (!orden) return {};
+            const str = (v) =>
+                v === undefined || v === null ? "" : String(v).trim();
+            const numStr = (v) => {
+                if (v === "" || v === undefined || v === null) return "";
+                const n = Number(
+                    String(v).replace(/\./g, "").replace(/,/g, ".")
+                );
+                return Number.isFinite(n) ? String(n) : String(v).trim();
+            };
+            const areaVal =
+                orden.area === null ||
+                orden.area === undefined ||
+                orden.area === ""
+                    ? ""
+                    : String(Number(orden.area));
+            return {
+                actividad: str(orden.actividad),
+                id_radicado: str(orden.id_radicado),
+                // id_municipio: str(orden.id_municipio),
+                id_sistema_produccion: str(orden.id_sistema_produccion),
+                id_linea_produccion: str(orden.id_linea_produccion),
+                color_aluminio: str(orden.color_aluminio),
+                numero_estructura: str(orden.numero_estructura),
+                orden_produccion: str(orden.orden_produccion),
+                cantidad_estructuras: numStr(orden.cantidad_estructuras),
+                largo: numStr(orden.largo),
+                alto: numStr(orden.alto),
+                descripcion: str(orden.descripcion),
+                // area: areaVal,
+            };
+        },
+        camposEdicionIguales(a, b) {
+            const keys = Object.keys(a);
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                if (a[k] !== b[k]) return false;
+            }
+            return true;
+        },
+        EvaluarDirtyOrdenEdicionId(id) {
+            if (!id || !this.snapshotsEdicionOrdenPorId[id]) return;
+            const orden = this.ordenesParaEdicionActividad.find((o) => o.id == id);
+            if (!orden) return;
+            const snap = this.snapshotsEdicionOrdenPorId[id];
+            const cur = this.clonarCamposComparacionEdicion(orden);
+            const dirty = !this.camposEdicionIguales(snap, cur);
+            this.$set(this.tabsEdicionDirty, id, dirty);
+        },
+        EvaluarDirtyOrdenEdicionActiva() {
+            const orden = this.ordenEdicionActiva;
+            if (!orden) return;
+            this.EvaluarDirtyOrdenEdicionId(orden.id);
+        },
+        claseTarjetaTabEdicion(orden, indexGlobal) {
+            const id = orden.id;
+            const active = this.indiceOrdenEdicionActiva === indexGlobal;
+            const dirty = this.tabsEdicionDirty[id] === true;
+            const visited = this.tabsEdicionVisitados[id] === true;
+            let base = "bg-white text-body border-light";
+            if (dirty) {
+                base = "bg-warning bg-opacity-25 text-dark border-warning";
+            } else if (visited) {
+                base = "bg-light text-body border-light";
+            }
+            if (active) {
+                return "bg-soft-info text-body border-info border-2 fw-semibold";
+            }
+            return base;
+        },
+        /**
+         * direccion: -1 / +1. Desplaza la ventana de pestañas de a una OP por clic
+         * (siguen viéndose hasta tamanoPaginaTabsEdicion a la vez).
+         */
+        DesplazarTabsEdicionOrdenes(direccion) {
+            const pag = this.tamanoPaginaTabsEdicion || 5;
+            const n = this.ordenesParaEdicionActividad.length;
+            if (n <= pag) return;
+            const maxOff = Math.max(0, n - pag);
+            const paso = direccion > 0 ? 1 : -1;
+            this.offsetTabsEdicionOrdenes = Math.min(
+                maxOff,
+                Math.max(0, this.offsetTabsEdicionOrdenes + paso)
+            );
+        },
+        AjustarOffsetTabsEdicionParaIndice(index) {
+            const pag = this.tamanoPaginaTabsEdicion || 5;
+            const n = this.ordenesParaEdicionActividad.length;
+            if (n <= pag) {
+                this.offsetTabsEdicionOrdenes = 0;
+                return;
+            }
+            if (index < this.offsetTabsEdicionOrdenes) {
+                this.offsetTabsEdicionOrdenes = index;
+            } else if (index >= this.offsetTabsEdicionOrdenes + pag) {
+                this.offsetTabsEdicionOrdenes = Math.max(0, index - (pag - 1));
+            }
+        },
+        abrirModalEdicionOrdenes() {
+            this.$nextTick(() => {
+                const modalElement = document.getElementById(
+                    "modal-edicion-ordenes-fullscreen"
+                );
+                if (!modalElement) return;
+                if (!this.modalEdicionOrdenesInstance) {
+                    this.modalEdicionOrdenesInstance = new bootstrap.Modal(
+                        modalElement
+                    );
+                }
+                this.modalEdicionOrdenesInstance.show();
+                const primera = this.ordenEdicionActiva;
+                if (primera) {
+                    this.$set(this.tabsEdicionVisitados, primera.id, true);
+                }
+                this.AjustarOffsetTabsEdicionParaIndice(
+                    this.indiceOrdenEdicionActiva
+                );
+                this.inicializarSelect2ModalEdicion();
                 this.$nextTick(() => {
-                    //inicilizar el select2 para la clase selectActividadGeneral
-                    $("#sel_actividad_orden" + id_orden).select2({
-                        dropdownParent: $("#tabla-ordenes-produccion"),
-                    });
-                    $("#sel_sistema_orden" + id_orden).select2({
-                        dropdownParent: $("#tabla-ordenes-produccion"),
-                    });
-                    console.log(orden.actividad);
+                    this.sincronizarInputsMilesModalEdicion();
+                    this.enlazarInputsMilesModalEdicion();
+                    this.EvaluarDirtyOrdenEdicionActiva();
+                });
+            });
+        },
+        sincronizarInputsMilesModalEdicion() {
+            this.$nextTick(() => {
+                const orden = this.ordenEdicionActiva;
+                if (!orden) return;
+                this.sincronizandoInputsMilesEdicion = true;
+                try {
+                    const selector =
+                        "#modal-edicion-ordenes-fullscreen .formato-miles-edicion-op";
+                    vue_global.numeralFormatting(selector);
 
-                    $("#sel_actividad_orden" + id_orden)
-                        .val(orden.actividad)
-                        .trigger("change");
-                    $("#sel_sistema_orden" + id_orden)
-                        .val(orden.id_sistema_produccion)
-                        .trigger("change");
+                    const asignar = (prefijoId, campo) => {
+                        const el = document.getElementById(
+                            `${prefijoId}_${orden.id}`
+                        );
+                        if (!el) return;
+                        const raw = String(orden[campo] ?? "");
+                        if (
+                            el.cleave &&
+                            typeof el.cleave.setRawValue === "function"
+                        ) {
+                            el.cleave.setRawValue(raw);
+                        } else {
+                            $(el).val(raw);
+                        }
+                    };
+                    asignar("txt_cantidad_estructuras", "cantidad_estructuras");
+                    asignar("txt_largo", "largo");
+                    asignar("txt_alto", "alto");
+                    this.actualizarAreaDesdeLargoAlto(orden);
+                } finally {
+                    this.sincronizandoInputsMilesEdicion = false;
+                }
+                this.EvaluarDirtyOrdenEdicionActiva();
+            });
+        },
+        /** Área unitaria (m²): largo * alto / 1_000_000 (mismo criterio que en importación PHP). */
+        actualizarAreaDesdeLargoAlto(orden) {
+            if (!orden) return;
+            const parseDim = (v) => {
+                const n = parseFloat(String(v ?? "").replace(",", "."));
+                return Number.isFinite(n) ? n : NaN;
+            };
+            const largo = parseDim(orden.largo);
+            const alto = parseDim(orden.alto);
+            if (Number.isFinite(largo) && Number.isFinite(alto)) {
+                orden.area = (largo * alto) / 1000000;
+            } else {
+                orden.area = null;
+            }
+        },
+        enlazarInputsMilesModalEdicion() {
+            const modal = $("#modal-edicion-ordenes-fullscreen");
+            modal
+                .off("input.edicionOpMiles", ".formato-miles-edicion-op")
+                .on("input.edicionOpMiles", ".formato-miles-edicion-op", (e) => {
+                    const orden = this.ordenEdicionActiva;
+                    if (!orden) return;
+                    const el = e.target;
+                    if (!el.id || !el.id.endsWith("_" + orden.id)) return;
+                    const cleave = el.cleave;
+                    let raw = "";
+                    if (cleave && typeof cleave.getRawValue === "function") {
+                        raw = String(cleave.getRawValue() ?? "");
+                    } else {
+                        raw = String($(el).val() ?? "")
+                            .replace(/\./g, "")
+                            .replace(/,/g, ".");
+                    }
+                    if (el.id.startsWith("txt_cantidad_estructuras_")) {
+                        orden.cantidad_estructuras =
+                            raw === "" ? "" : Number(raw);
+                    } else if (el.id.startsWith("txt_largo_")) {
+                        orden.largo = raw;
+                        this.actualizarAreaDesdeLargoAlto(orden);
+                    } else if (el.id.startsWith("txt_alto_")) {
+                        orden.alto = raw;
+                        this.actualizarAreaDesdeLargoAlto(orden);
+                    }
+                    if (!this.sincronizandoInputsMilesEdicion) {
+                        this.EvaluarDirtyOrdenEdicionActiva();
+                    }
+                });
+        },
+        desenlazarInputsMilesModalEdicion() {
+            $("#modal-edicion-ordenes-fullscreen").off(
+                "input.edicionOpMiles",
+                ".formato-miles-edicion-op"
+            );
+        },
+        inicializarSelect2ModalEdicion() {
+            this.$nextTick(() => {
+                const modal = $("#modal-edicion-ordenes-fullscreen");
+                const selects = modal.find(".selectEdicionOrden");
+                selects.each(function () {
+                    if ($(this).hasClass("select2-hidden-accessible")) {
+                        $(this).select2("destroy");
+                    }
+                });
+                selects.select2({
+                    dropdownParent: modal,
+                    width: "100%",
+                });
+                $("#sel_edicion_radicado")
+                    .off("change.edicionOrdenes")
+                    .on("change.edicionOrdenes", () => {
+                        if (!this.ordenEdicionActiva) return;
+                        if (this.sincronizandoSelectsEdicion) return;
+                        this.ordenEdicionActiva.id_radicado =
+                            $("#sel_edicion_radicado").val() || "0";
+                        this.EvaluarDirtyOrdenEdicionActiva();
+                    });
+                // $("#sel_edicion_municipio")
+                //     .off("change.edicionOrdenes")
+                //     .on("change.edicionOrdenes", () => {
+                //         if (!this.ordenEdicionActiva) return;
+                //         if (this.sincronizandoSelectsEdicion) return;
+                //         // this.ordenEdicionActiva.id_municipio =
+                //         //     $("#sel_edicion_municipio").val() || "0";
+                //         this.EvaluarDirtyOrdenEdicionActiva();
+                    // });
+                $("#sel_edicion_sistema")
+                    .off("change.edicionOrdenes")
+                    .on("change.edicionOrdenes", () => {
+                        if (!this.ordenEdicionActiva) return;
+                        if (this.sincronizandoSelectsEdicion) return;
+                        this.ordenEdicionActiva.id_sistema_produccion =
+                            $("#sel_edicion_sistema").val() || "";
+                        this.EvaluarDirtyOrdenEdicionActiva();
+                    });
+                $("#sel_edicion_linea")
+                    .off("change.edicionOrdenes")
+                    .on("change.edicionOrdenes", () => {
+                        if (!this.ordenEdicionActiva) return;
+                        if (this.sincronizandoSelectsEdicion) return;
+                        this.ordenEdicionActiva.id_linea_produccion =
+                            $("#sel_edicion_linea").val() || "0";
+                        this.EvaluarDirtyOrdenEdicionActiva();
+                    });
+                $("#sel_edicion_actividad")
+                    .off("change.edicionOrdenes")
+                    .on("change.edicionOrdenes", () => {
+                        if (!this.ordenEdicionActiva) return;
+                        if (this.sincronizandoSelectsEdicion) return;
+                        this.ordenEdicionActiva.actividad =
+                            $("#sel_edicion_actividad").val() || "0";
+                        this.EvaluarDirtyOrdenEdicionActiva();
+                    });
+                this.sincronizarValoresSelectModalEdicion();
+            });
+        },
+        sincronizarValoresSelectModalEdicion() {
+            this.$nextTick(() => {
+                if (!this.ordenEdicionActiva) return;
+                this.sincronizandoSelectsEdicion = true;
+                try {
+                    $("#sel_edicion_radicado")
+                        .val(String(this.ordenEdicionActiva.id_radicado ?? "0"))
+                        .trigger("change.select2");
+                    // $("#sel_edicion_municipio")
+                    //     .val(String(this.ordenEdicionActiva.id_municipio ?? "0"))
+                    //     .trigger("change.select2");
+                    $("#sel_edicion_sistema")
+                        .val(
+                            String(
+                                this.ordenEdicionActiva.id_sistema_produccion ?? ""
+                            )
+                        )
+                        .trigger("change.select2");
+                    $("#sel_edicion_linea")
+                        .val(
+                            String(
+                                this.ordenEdicionActiva.id_linea_produccion ?? "0"
+                            )
+                        )
+                        .trigger("change.select2");
+                    $("#sel_edicion_actividad")
+                        .val(String(this.ordenEdicionActiva.actividad ?? "0"))
+                        .trigger("change.select2");
+                } finally {
+                    this.sincronizandoSelectsEdicion = false;
+                }
+                this.EvaluarDirtyOrdenEdicionActiva();
+            });
+        },
+        SeleccionarOrdenEdicion(index) {
+            this.AjustarOffsetTabsEdicionParaIndice(index);
+            this.indiceOrdenEdicionActiva = index;
+            const orden = this.ordenesParaEdicionActividad[index];
+            if (orden) {
+                this.$set(this.tabsEdicionVisitados, orden.id, true);
+            }
+        },
+        destruirSelect2ModalEdicion() {
+            const modal = $("#modal-edicion-ordenes-fullscreen");
+            modal.find(".selectEdicionOrden").each(function () {
+                if ($(this).hasClass("select2-hidden-accessible")) {
+                    $(this).select2("destroy");
+                }
+            });
+            $("#sel_edicion_radicado").off("change.edicionOrdenes");
+            $("#sel_edicion_municipio").off("change.edicionOrdenes");
+            $("#sel_edicion_sistema").off("change.edicionOrdenes");
+            $("#sel_edicion_linea").off("change.edicionOrdenes");
+            $("#sel_edicion_actividad").off("change.edicionOrdenes");
+        },
+        HabilitarCambiarActividad(id_orden) {
+            const ordenClic = this.obtenerOrdenPorId(id_orden);
+            if (!this.puedeEditarOrden(ordenClic)) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Orden no editable",
+                    text: "La orden seleccionada no puede editarse.",
                 });
                 return;
             }
 
-            // Si no se encontró en la página actual, buscar en las demás páginas
-            for (let i = 0; i < this.ordenesProduccion.length; i++) {
-                if (i == this.paginaActual) continue; // Saltar la página actual
+            const ordenesSeleccionadas = this.multiplesOrdenesSeleccionadas || [];
+            const hayOrdenNoEditableSeleccionada = ordenesSeleccionadas.some(
+                (orden) => !this.puedeEditarOrden(orden)
+            );
 
-                let ordenEncontrada = this.ordenesProduccion[i].find(
-                    (o) => o.id_orden == id_orden
-                );
-                if (ordenEncontrada) {
-                    ordenEncontrada.editar_actividad = true;
-                    this.$nextTick(() => {
-                        //inicilizar el select2 para la clase selectActividadGeneral
-                        $("#sel_actividad_orden" + id_orden).select2({
-                            dropdownParent: $("#tabla-ordenes-produccion"),
-                        });
-                        $("#sel_sistema_orden" + id_orden).select2({
-                            dropdownParent: $("#tabla-ordenes-produccion"),
-                        });
-                        console.log(ordenEncontrada.actividad);
-                        $("#sel_actividad_orden" + id_orden)
-                            .val(ordenEncontrada.actividad)
-                            .trigger("change");
-                        $("#sel_sistema_orden" + id_orden)
-                            .val(orden.id_sistema_produccion)
-                            .trigger("change");
-                    });
-                    return;
-                }
-            }
-        },
-        CancelarCambioActividad(id_orden) {
-            let paginaActual = this.ordenesProduccion[this.paginaActual];
-            let orden = paginaActual.find((o) => o.id == id_orden);
-            if (orden) {
-                orden.editar_actividad = false; // Si la encuentra, actualizar y salir
-                $("#sel_actividad_orden" + id_orden).select2("destroy");
-                $("#sel_sistema_orden" + id_orden).select2("destroy");
+            if (hayOrdenNoEditableSeleccionada) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Seleccion invalida",
+                    text: "Hay ordenes seleccionadas que no se pueden editar. Deseleccionalas para continuar.",
+                });
                 return;
             }
 
-            // Si no se encontró en la página actual, buscar en las demás páginas
-            for (let i = 0; i < this.ordenesProduccion.length; i++) {
-                if (i == this.paginaActual) continue; // Saltar la página actual
+            let ordenesElegibles = (this.multiplesOrdenesSeleccionadas || []).filter(
+                (orden) => this.puedeEditarOrden(orden)
+            );
 
-                let ordenEncontrada = this.ordenesProduccion[i].find(
-                    (o) => o.id_orden == id_orden
+            if (!ordenesElegibles.some((orden) => orden.id == ordenClic.id)) {
+                ordenesElegibles.unshift(ordenClic);
+            }
+
+            const idsUnicos = new Set();
+            this.ordenesParaEdicionActividad = ordenesElegibles
+                .filter((orden) => {
+                    if (idsUnicos.has(orden.id)) return false;
+                    idsUnicos.add(orden.id);
+                    return true;
+                })
+                .map((orden) => this.normalizarOrdenParaEdicion(orden));
+            this.indiceOrdenEdicionActiva = 0;
+            this.InicializarEstadoTabsModalEdicion();
+
+            this.abrirModalEdicionOrdenes();
+        },
+        CerrarModalEdicionOrdenes() {
+            this.desenlazarInputsMilesModalEdicion();
+            this.destruirSelect2ModalEdicion();
+            if (this.modalEdicionOrdenesInstance) {
+                this.modalEdicionOrdenesInstance.hide();
+            } else {
+                const modalElement = document.getElementById(
+                    "modal-edicion-ordenes-fullscreen"
                 );
-                if (ordenEncontrada) {
-                    ordenEncontrada.editar_actividad = false;
-                    $("#sel_actividad_orden" + id_orden).select2("destroy");
-                    $("#sel_sistema_orden" + id_orden).select2("destroy");
+                if (modalElement) {
+                    const instance = bootstrap.Modal.getInstance(modalElement);
+                    if (instance) instance.hide();
+                }
+            }
+            this.ordenesParaEdicionActividad = [];
+            this.indiceOrdenEdicionActiva = 0;
+            this.offsetTabsEdicionOrdenes = 0;
+            this.tabsEdicionVisitados = {};
+            this.tabsEdicionDirty = {};
+            this.snapshotsEdicionOrdenPorId = {};
+        },
+        CancelarCambioActividad() {
+            this.CerrarModalEdicionOrdenes();
+        },
+        construirRegistroEdicionOrden(orden) {
+            return {
+                id_orden: orden.id,
+                actividad: orden.actividad,
+                sistema: orden.id_sistema_produccion,
+                id_radicado: orden.id_radicado,
+                // id_municipio: orden.id_municipio,
+                id_linea_produccion: orden.id_linea_produccion,
+                color_aluminio: orden.color_aluminio_import,
+                numero_estructura: orden.numero_estructura,
+                orden_produccion: orden.orden_produccion,
+                cantidad_estructuras: orden.cantidad_estructuras,
+                largo: orden.largo,
+                alto: orden.alto,
+                area: orden.area,
+                descripcion: orden.descripcion,
+            };
+        },
+        actualizarOrdenLocalDespuesEdicion(op) {
+            const sistemaEncontrado = this.produccion_sistemas.find(
+                (sistemaItem) => sistemaItem.id == op.id_sistema_produccion
+            );
+            const nombreSistema = sistemaEncontrado?.descripcion ?? op.sistema_produccion;
+
+            for (let i = 0; i < this.ordenesProduccion.length; i++) {
+                this.ordenesProduccion[i].forEach((orden) => {
+                    if (orden.id == op.id || orden.id_orden == op.id) {
+                        orden.actividad = op.actividad;
+                        orden.id_radicado = op.id_radicado;
+                        // orden.id_municipio = op.id_municipio;
+                        orden.id_sistema_produccion = op.id_sistema_produccion;
+                        orden.id_linea_produccion = op.id_linea_produccion;
+                        orden.color_aluminio = op.color_aluminio_import;
+                        orden.numero_estructura = op.numero_estructura;
+                        orden.orden_produccion = op.orden_produccion;
+                        orden.cantidad_estructuras = op.cantidad_estructuras;
+                        orden.largo = op.largo;
+                        orden.alto = op.alto;
+                        orden.area = op.area;
+                        orden.descripcion = op.descripcion;
+                        orden.sistema_produccion = nombreSistema;
+                    }
+                });
+            }
+        },
+        ejecutarEdicionOrdenesLote(ordenes) {
+            return new Promise((resolve) => {
+                const ordenesConCambios = (ordenes || []).filter((orden) => {
+                    const snap = this.snapshotsEdicionOrdenPorId?.[orden.id];
+                    // Si no hay snapshot (flujo fuera del modal), se asume como cambio.
+                    if (!snap) return true;
+                    const cur = this.clonarCamposComparacionEdicion(orden);
+                    return !this.camposEdicionIguales(snap, cur);
+                });
+
+                if (ordenesConCambios.length === 0) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Sin cambios",
+                        text: "No hay cambios para guardar en las órdenes seleccionadas.",
+                    });
+                    resolve({
+                        ok: false,
+                        sinCambios: true,
+                        respuesta: {
+                            Tipo: "warning",
+                            Respuesta: "No hay cambios para guardar.",
+                        },
+                    });
                     return;
                 }
+
+                const payload = {
+                    ordenes: ordenesConCambios.map((orden) =>
+                        this.construirRegistroEdicionOrden(orden)
+                    ),
+                };
+                vue_global.ajax_peticion("GuardarEdicionOrdenesSeleccionadas", payload, [
+                    (respuesta) => {
+                        resolve({
+                            ok: respuesta.Tipo == "success",
+                            respuesta: respuesta,
+                        });
+                    },
+                ]);
+            });
+        },
+        async GuardarEdicionOrdenesSeleccionadas() {
+            if (this.ordenesParaEdicionActividad.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Sin órdenes",
+                    text: "No hay órdenes cargadas para editar.",
+                });
+                return;
+            }
+
+            const confirmacion = await Swal.fire({
+                title: "!Alerta¡",
+                text: "¿Está seguro que desea actualizar las órdenes de producción seleccionadas?",
+                icon: "warning",
+                showCancelButton: true,
+                showCloseButton: true,
+                confirmButtonText: "Sí, actualizar",
+                cancelButtonText: "No, cancelar",
+                reverseButtons: true,
+            });
+
+            if (!confirmacion.isConfirmed) return;
+
+            this.guardandoEdicionOrdenes = true;
+            const resultado = await this.ejecutarEdicionOrdenesLote(
+                this.ordenesParaEdicionActividad
+            );
+            this.guardandoEdicionOrdenes = false;
+            if (resultado.sinCambios) return;
+
+            if (resultado.ok) {
+                this.filtrarOrdenes();
+            }
+
+            Swal.fire({
+                icon: resultado.ok ? "success" : "warning",
+                title: resultado.ok ? "Éxito" : "Edición parcial",
+                text:
+                    resultado.respuesta?.Respuesta ||
+                    (resultado.ok
+                        ? `Se actualizaron ${this.ordenesParaEdicionActividad.length} órdenes correctamente.`
+                        : "Algunas órdenes presentaron error."),
+                timer: 2000,
+            });
+
+            if (resultado.ok) {
+                this.CerrarModalEdicionOrdenes();
             }
         },
         CambiarActividadOrden(op) {
-            //mostrar alerta
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
-                },
-                buttonsStyling: false,
-            });
-            swalWithBootstrapButtons
-                .fire({
-                    title: "!Alerta¡",
-                    text: "¿Está seguro que desea actualizar la orden de producción?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, actualizar!",
-                    cancelButtonText: "No, cancelar!",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-                        let actividad = $("#sel_actividad_orden" + op.id).val();
-                        let sistema = $("#sel_sistema_orden" + op.id).val();
-                        sistema = sistema || op.id_sistema_produccion;
-                        let registro = {
-                            id_orden: op.id,
-                            actividad: actividad,
-                            sistema: sistema,
-                            numero_estructura: op.numero_estructura,
-                            descripcion: op.descripcion,
-                        };
-                        vue_global.ajax_peticion(
-                            "CambiarActividadOrden",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        let sistemaEncontrado =
-                                            this.produccion_sistemas.find(
-                                                (sistemaItem) =>
-                                                    sistemaItem.id == sistema
-                                            );
-                                        let nombreSistema =
-                                            sistemaEncontrado?.descripcion ??
-                                            op.sistema_produccion;
-                                        let paginaActual =
-                                            this.ordenesProduccion[
-                                                this.paginaActual
-                                            ];
-                                        let orden = paginaActual.find(
-                                            (o) => o.id == op.id
-                                        );
-                                        if (orden) {
-                                            orden.actividad = actividad;
-                                            orden.sistema_produccion =
-                                                nombreSistema;
-                                            orden.id_sistema_produccion =
-                                                sistema;
-                                            orden.editar_actividad = false;
-                                            $(
-                                                "#sel_actividad_orden" + op.id
-                                            ).select2("destroy");
-                                            $(
-                                                "#sel_sistema_orden" + op.id
-                                            ).select2("destroy");
-                                        } else {
-                                            // Si no se encontró en la página actual, buscar en las demás páginas
-                                            for (
-                                                let i = 0;
-                                                i <
-                                                this.ordenesProduccion.length;
-                                                i++
-                                            ) {
-                                                if (i == this.paginaActual)
-                                                    continue; // Saltar la página actual
-                                                let ordenEncontrada =
-                                                    this.ordenesProduccion[
-                                                        i
-                                                    ].find(
-                                                        (o) =>
-                                                            o.id_orden == op.id
-                                                    );
-                                                if (ordenEncontrada) {
-                                                    ordenEncontrada.actividad =
-                                                        actividad;
-                                                    ordenEncontrada.sistema_produccion =
-                                                        nombreSistema;
-                                                    ordenEncontrada.id_sistema_produccion =
-                                                        sistema;
-                                                    ordenEncontrada.editar_actividad = false;
-                                                    $(
-                                                        "#sel_actividad_orden" +
-                                                            op.id
-                                                    ).select2("destroy");
-                                                    $(
-                                                        "#sel_sistema_orden" +
-                                                            op.id
-                                                    ).select2("destroy");
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                            ]
-                        );
-                    }
-                });
+            this.ordenesParaEdicionActividad = [this.normalizarOrdenParaEdicion(op)];
+            this.GuardarEdicionOrdenesSeleccionadas();
         },
         GenerarReporteMensual() {
             this.mostrarReporteMensual = true;
             this.tituloHeader = "Reporte Mensual";
+        },
+        obtenerDatosInicialesOrdenesProduccion() {
+            this.municipios = [];
+            this.lineas = [];
+            this.radicados = [];
+            vue_global.ajax_peticion("obtenerDatosInicialesOrdenesProduccion", null, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        this.municipios = respuesta.municipios;
+                        this.lineas = respuesta.lineas;
+                        this.radicados = respuesta.radicados;
+                    }
+                }
+            ]);
         },
     },
     created() {
@@ -3731,6 +4166,7 @@ var vue_base_ordenes_produccion = new Vue({
     mounted() {
         this.ObtenerRolUsuario();
         this.configurarFlatpickr();
+        this.obtenerDatosInicialesOrdenesProduccion();
         // this.ObtenerInformacionPorLineaProduccion();
         $(".select2").select2();
 

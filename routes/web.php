@@ -716,6 +716,7 @@ Route::post('ListarDetallesTroquelado', [BaseOrdenesProduccionController::class,
 Route::post('GuardarDetalleEnsamble', [BaseOrdenesProduccionController::class,'GuardarDetalleEnsamble'])->middleware('auth');
 Route::post('ListarDetallesEnsamble', [BaseOrdenesProduccionController::class,'ListarDetallesEnsamble'])->middleware('auth');
 Route::post('MostarResponsablesEnsamble', [BaseOrdenesProduccionController::class,'MostarResponsablesEnsamble'])->middleware('auth');
+Route::post('obtenerDatosInicialesOrdenesProduccion', [BaseOrdenesProduccionController::class,'obtenerDatosInicialesOrdenesProduccion'])->middleware('auth');
 //rutas para seleccion multipe de opes
 
 //reporte ordenes produccion
@@ -777,7 +778,7 @@ Route::post('GenerarReporteSemanalOpe', [BaseOrdenesProduccionController::class,
 Route::post('ImportarPlanillaProduccion', [BaseOrdenesProduccionController::class, 'ImportarPlanillaProduccion'])->middleware('auth');
 Route::post('GuardarDatosImportados', [BaseOrdenesProduccionController::class, 'GuardarDatosImportados'])->middleware('auth');
 Route::get('importarRadicaciones', [BaseOrdenesProduccionController::class, 'importarRadicaciones'])->middleware('auth');
-Route::post('CambiarActividadOrden', [BaseOrdenesProduccionController::class, 'CambiarActividadOrden'])->middleware('auth');
+Route::post('GuardarEdicionOrdenesSeleccionadas', [BaseOrdenesProduccionController::class, 'GuardarEdicionOrdenesSeleccionadas'])->middleware('auth');
 Route::get('actualizar-ordenes-lineas', [BaseOrdenesProduccionController::class, 'ActualizarOrdenesIdsProduccionLineas'])->middleware('auth');
 
 //Liquidacion Mano Obra

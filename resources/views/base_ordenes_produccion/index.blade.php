@@ -252,6 +252,125 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="modal-edicion-ordenes-fullscreen" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom pb-3 bg-light">
+                        <h5 class="modal-title">Editar órdenes de producción</h5>
+                        <button type="button" class="btn-close" @click="CerrarModalEdicionOrdenes()"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div v-if="ordenesParaEdicionActividad.length > 0">
+                            <div class="d-flex align-items-stretch gap-2 mb-3">
+                                <button type="button" class="btn btn-sm btn-soft-info flex-shrink-0 align-self-center px-2" v-if="ordenesParaEdicionActividad.length > tamanoPaginaTabsEdicion && offsetTabsEdicionOrdenes > 0" @click="DesplazarTabsEdicionOrdenes(-1)" title="Retroceder una OP" aria-label="Anterior">
+                                    <i class="ri-arrow-left-s-line fs-18"></i>
+                                </button>
+                                <div
+                                    class="flex-grow-1 d-grid gap-2 min-w-0 align-items-stretch"
+                                    :style="{ gridTemplateColumns: 'repeat(' + Math.min(tamanoPaginaTabsEdicion, ordenesTabsEdicionVisibles.length) + ', minmax(0, 1fr))' }">
+                                    <button
+                                        v-for="item in ordenesTabsEdicionVisibles"
+                                        :key="'tab_orden_edicion_' + item.orden.id"
+                                        type="button"
+                                        class="btn btn-sm text-nowrap rounded-3 border shadow-none py-2 px-1"
+                                        :class="claseTarjetaTabEdicion(item.orden, item.indexGlobal)"
+                                        :title="'OP ' + (item.orden.orden_produccion || item.orden.id)"
+                                        @click="SeleccionarOrdenEdicion(item.indexGlobal)">
+                                        <span class="fw-medium" v-text="'OP ' + (item.orden.orden_produccion || item.orden.id)"></span>
+                                    </button>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-soft-info flex-shrink-0 align-self-center px-2" v-if="ordenesParaEdicionActividad.length > tamanoPaginaTabsEdicion" :disabled="offsetTabsEdicionOrdenes + tamanoPaginaTabsEdicion >= ordenesParaEdicionActividad.length" @click="DesplazarTabsEdicionOrdenes(1)" title="Avanzar una OP" aria-label="Siguiente">
+                                    <i class="ri-arrow-right-s-line fs-18"></i>
+                                </button>
+                            </div>
+                            <div class="row g-3" v-if="ordenEdicionActiva">
+                                <div class="col-md-6">
+                                    <label class="form-label">Radicado</label>
+                                    <select id="sel_edicion_radicado" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.id_radicado ?? '0')">
+                                        <option value="0">Seleccionar...</option>
+                                        <option v-for="radicado in radicados" :value="radicado.id" :key="'modal_radicado_' + ordenEdicionActiva.id + '_' + radicado.id" v-text="radicado.consecutivo + ' - ' + radicado.nombre"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">N. OP</label>
+                                    <input type="number" class="form-control" v-model.number="ordenEdicionActiva.orden_produccion" @input="EvaluarDirtyOrdenEdicionActiva()">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Est.</label>
+                                    <input type="number" class="form-control" v-model.number="ordenEdicionActiva.numero_estructura" @input="EvaluarDirtyOrdenEdicionActiva()">
+                                </div>
+                                <!-- <div class="col-md-4">
+                                    <label class="form-label">Ciudad</label>
+                                    <select id="sel_edicion_municipio" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.id_municipio ?? '0')">
+                                        <option value="0">Seleccionar...</option>
+                                        <option v-for="municipio in municipios" :value="municipio.id_municipio" :key="'modal_municipio_' + ordenEdicionActiva.id + '_' + municipio.id_municipio" v-text="municipio.municipio + ' - ' + municipio.departamento"></option>
+                                    </select>
+                                </div> -->
+                                <div class="col-md-4">
+                                    <label class="form-label">Sistema</label>
+                                    <select id="sel_edicion_sistema" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.id_sistema_produccion ?? '')">
+                                        <option value="">Seleccionar...</option>
+                                        <option v-for="sistema in produccion_sistemas" :value="sistema.id" :key="'modal_sistema_' + ordenEdicionActiva.id + '_' + sistema.id" v-text="sistema.descripcion"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Color</label>
+                                    <input type="text" class="form-control" v-model="ordenEdicionActiva.color_aluminio_import" @input="EvaluarDirtyOrdenEdicionActiva()">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Cantidad</label>
+                                    <input type="text" class="form-control formato-miles formato-miles-edicion-op" :id="'txt_cantidad_estructuras_' + ordenEdicionActiva.id">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Largo</label>
+                                    <input type="text" class="form-control formato-miles formato-miles-edicion-op" :id="'txt_largo_' + ordenEdicionActiva.id">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Alto</label>
+                                    <input type="text" class="form-control formato-miles formato-miles-edicion-op" :id="'txt_alto_' + ordenEdicionActiva.id">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Línea</label>
+                                    <select id="sel_edicion_linea" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.id_linea_produccion ?? '0')">
+                                        <option value="0">Seleccionar...</option>
+                                        <option v-for="linea in lineas" :value="linea.id" :key="'modal_linea_' + ordenEdicionActiva.id + '_' + linea.id" v-text="linea.descripcion"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Actividad</label>
+                                    <select id="sel_edicion_actividad" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.actividad ?? '0')">
+                                        <option value="1" v-if="ordenEdicionActiva.actividad != 3 && ordenEdicionActiva.actividad != 4">Pintura</option>
+                                        <option value="2" v-if="ordenEdicionActiva.actividad == 2">Corte</option>
+                                        <option value="3" v-if="ordenEdicionActiva.actividad == 3">Troquelado</option>
+                                        <option value="4" v-if="ordenEdicionActiva.actividad == 4">Ensamble</option>
+                                        <option value="6" v-if="ordenEdicionActiva.actividad == 6">Despacho</option>
+                                        <option value="9" v-if="ordenEdicionActiva.actividad == 9">Calidad</option>
+                                        <option value="12">Inox</option>
+                                        <option value="8">Vidrio</option>
+                                        <option value="10">Lamina</option>
+                                        <option value="11">Material</option>
+                                        <option value="15">Aluminio</option>
+                                        <option value="14">Contrato Externo</option>
+                                        <option value="0">Anulado</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Descripción</label>
+                                    <textarea class="form-control" rows="3" v-model="ordenEdicionActiva.descripcion" @input="EvaluarDirtyOrdenEdicionActiva()"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-warning mb-0" v-else>
+                            No hay órdenes seleccionadas para editar.
+                        </div>
+                    </div>
+                    <div class="modal-footer pt-3">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success" @click="GuardarEdicionOrdenesSeleccionadas()">Actualizar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="modal fade" id="modal_qr_code" tabindex="-1" role="dialog" aria-labelledby="modal_qr_code_title" aria-hidden="true" style="width: 100% !important; ">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -986,7 +1105,7 @@
                             <div class="col-6 text-end pt-2 px-4">
                                 <button type="button" class="btn btn-soft-danger shadow-none" @click="AbrirModalImportarPlanillaProduccion()" v-show="tipoUser == 'liderproduccion' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Importar</button>
                                 <button type="button" class="btn btn-soft-success shadow-none" @click="ExportarOrdenesProduccion()"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Exportar</button>
-                                <div class="btn-group shadow mx-2" v-show="!isReporte">
+                                <div class="btn-group shadow" v-show="!isReporte">
                                     <button type="button" class="btn btn-primary shadow-none d-inline-flex align-items-center" @click="AbrirFiltros()" :title="cantidadFiltrosAplicados > 0 ? (cantidadFiltrosAplicados + ' filtro(s) aplicado(s) — Clic para ver o editar') : 'Abrir filtros'">
                                         <i class="ri-filter-line align-bottom"></i>
                                         <span v-if="cantidadFiltrosAplicados > 0" class="filtros-contador ms-1 px-1 py-0 rounded-pill text-nowrap" :title="cantidadFiltrosAplicados + ' filtro(s) aplicado(s)'">
@@ -1005,6 +1124,13 @@
                                         <a class="dropdown-item" href="#!"  @click="GenerarReporteMensual()"  v-if="tipoUser == 'admin'" >Reporte Mensual</a>
                                     </div>
                                 </div>
+                                <button
+                                    type="button"
+                                    class="btn btn-soft-info shadow-none"
+                                    @click="HabilitarCambiarActividad(multiplesOrdenesSeleccionadas[0].id)"
+                                    v-show="multiplesOrdenesSeleccionadas.length > 0">
+                                    <i class="ri-edit-2-line me-1 align-bottom"></i> Editar <span class="badge bg-danger ms-1" v-text="multiplesOrdenesSeleccionadas.length"></span>
+                                </button>
                                 <button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" @click="AbrirModalMultiples()" v-show="multiplesOrdenesSeleccionadas.length > 0"><span class="badge bg-danger me-2" v-text="multiplesOrdenesSeleccionadas.length"></span><i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>Actividades</button>
                                 <!-- <button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" @click="AbrirOffcanvas()" v-show="multiplesOrdenesSeleccionadas.length > 0"><span class="badge bg-danger me-2" v-text="multiplesOrdenesSeleccionadas.length"></span><i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>Actividades</button> -->
                                 <!-- <button type="button" class="btn btn-danger btn-label waves-effect right waves-light" @click="AbrirModalMultiples()" v-show="multiplesOrdenesSeleccionadas.length > 0 && idUsuario == 2"><span class="badge bg-secondary me-2" v-text="multiplesOrdenesSeleccionadas.length"></span><i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>Actividades</button> -->
@@ -1257,8 +1383,7 @@
                                     <div class="col-1 align-items-center py-2 px-1">
                                         <div class="row">
                                             <div class="col-5">
-                                                <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)" v-if="!orden.editar_actividad"></p>
-                                                <input v-if="orden.editar_actividad" type="number" class="form-control px-2" v-model="orden.numero_estructura">
+                                                <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)"></p>
                                             </div>
                                             <div class="col-7">
                                                 <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="orden.orden_produccion">-- cod radicado --</p>
@@ -1285,10 +1410,7 @@
                                                 <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.nombre_municipio">-- Ciudad ubicacion obra --</p>
                                             </div>
                                             <div class="col-6 p-0">
-                                                <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.sistema_produccion" v-if="!orden.editar_actividad">-- Sistema produccion --</p>
-                                                <select class="form-control selectActividadGeneral" :id="'sel_sistema_orden' + orden.id" v-if="orden.editar_actividad">
-                                                    <option v-for="sistema in produccion_sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
-                                                </select>
+                                                <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.sistema_produccion">-- Sistema produccion --</p>
                                             </div>
                                         </div>
                                     </div>
@@ -1300,14 +1422,12 @@
                                     <div class="col-2 py-2">
                                         <div class="row">
                                             <div class="col-4">
-                                                <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-if="orden.color_aluminio" v-text="orden.color_aluminio">-- Color aluminio --</p>
-                                                <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-else-if="orden.color_aluminio_import" v-text="orden.color_aluminio_import">-- Color aluminio --</p>
-                                                <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-else="!orden.color_aluminio">Sin definir</p>
+                                                <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-if="orden.color_aluminio_import" v-text="orden.color_aluminio_import">-- Color aluminio --</p>
+                                                <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-if="orden.color_aluminio && !orden.color_aluminio_import" v-text="orden.color_aluminio">-- Color aluminio --</p>
+                                                <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-if="!orden.color_aluminio && !orden.color_aluminio_import">Sin definir</p>
                                             </div>
                                             <div class="col-5">
-                                                <p class="text-muted  text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.descripcion" v-if="!orden.editar_actividad">-- Descripcion (Serie) Item --</p>
-                                                {{-- <input v-if="orden.editar_actividad" type="text" class="form-control" v-model="orden.descripcion"> --}}
-                                                <textarea class="form-control px-2" style="height: 38px;" v-model="orden.descripcion" v-if="orden.editar_actividad"></textarea>
+                                                <p class="text-muted  text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.descripcion">-- Descripcion (Serie) Item --</p>
                                             </div>
                                             <div class="col-3">
                                                 <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-if="orden.all_remisiones" v-text="orden.all_remisiones">-- Remisión --</p>
@@ -1317,22 +1437,22 @@
                                     </div>
                                     <div class="col-1 align-items-center py-2">
                                         <div class="row">
-                                            <div class="col-5">
+                                            <div class="col-4">
                                                 <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.cantidad_estructuras">-- Cantidad --</p>
                                             </div>
-                                            <div class="col-7">
-                                                <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase " v-text="'L:' + ' ' + orden.largo">-- Largo --</p>
-                                                <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase " v-text="'H:' + ' ' + orden.alto">-- Alto --</p>
+                                            <div class="col-8">
+                                                <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase " v-text="'L:' + ' ' + orden.largo" v-if="!orden.editar_actividad">-- Largo --</p>
+                                                <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase " v-text="'H:' + ' ' + orden.alto" v-if="!orden.editar_actividad">-- Alto --</p>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-1 align-items-center py-2">
                                         <div class="row">
-                                            <div class="col-8">
+                                            <div class="col-7">
                                                 <p class="text-muted text-truncate fs-12 mt-0 mb-0 " v-text="'Unit: ' + ' ' + calcularArea('unitario', orden.largo, orden.alto, 1)">Unit: 99,99</p>
                                                 <p class="text-muted text-truncate fs-12 mt-0 mb-0" v-text="'Total: ' + ' ' + calcularArea('total', orden.largo, orden.alto, orden.cantidad_estructuras)">Total: 99,99</p>
                                             </div>
-                                            <div class="col-4">
+                                            <div class="col-5 px-1">
                                                 <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.linea_produccion">-- Linea produccion --</p>
                                             </div>
                                         </div>
@@ -1383,32 +1503,11 @@
                                                 <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_silicona ? 'pendiente' : orden.estado_silicona == 1 ? 'en_proceso' : 'finalizado']" title="Silicona">S</span>
                                             </div>
                                             <div class="col-4 px-0 text-center">
-                                                <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase" v-text="ObtenerActividadGeneral(orden.actividad)" v-if="!orden.editar_actividad"></p>
-                                                <select class="form-control selectActividadGeneral" :id="'sel_actividad_orden' + orden.id" v-if="orden.editar_actividad">
-                                                    <option value="1" v-if="orden.actividad != 3 && orden.actividad != 4">Pintura</option>
-                                                    <option value="2" v-if="orden.actividad == 2">Corte</option>
-                                                    <option value="3" v-if="orden.actividad == 3">Troquelado</option>
-                                                    <option value="4" v-if="orden.actividad == 4">Ensamble</option>
-                                                    <option value="6" v-if="orden.actividad == 6">Despacho</option>
-                                                    <option value="9" v-if="orden.actividad == 9">Calidad</option>
-                                                    <option value="12">Inox</option>
-                                                    <option value="8">Vidrio</option>
-                                                    <option value="10">Lamina</option>
-                                                    <option value="11">Material</option>
-                                                    <option value="15">Aluminio</option>
-                                                    <option value="14">Contrato Externo</option>
-                                                    <option value="0">Anulado</option>
-                                                </select>
+                                                <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase" v-text="ObtenerActividadGeneral(orden.actividad)"></p>
                                             </div>
                                             <div class="col-3">
-                                                <button class="btn btn-soft-info btn-sm mt-1" @click="HabilitarCambiarActividad(orden.id)" v-if="!orden.editar_actividad && (orden.actividad != 9 && orden.actividad != 6) && (orden.actividad != 2 || (orden.actividad == 2 && orden.estado_corte != 1 && orden.estado_corte != 2))  && orden.actividad != 13 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+                                                <button class="btn btn-soft-info btn-sm mt-1" @click="HabilitarCambiarActividad(orden.id)" v-if="puedeEditarOrden(orden)">
                                                     <i class="ri-pencil-line"></i>
-                                                </button>
-                                                <button class="btn btn-soft-danger btn-sm mt-1 me-1" v-if="orden.editar_actividad" @click="CancelarCambioActividad(orden.id)">
-                                                    <i class="ri-close-fill fs-15"></i>
-                                                </button>
-                                                <button class="btn btn-soft-success btn-sm mt-1" v-if="orden.editar_actividad" @click="CambiarActividadOrden(orden)">
-                                                    <i class="ri-check-fill fs-15"></i>
                                                 </button>
                                             </div>
                                         </div>
