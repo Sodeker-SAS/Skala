@@ -73,6 +73,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.ids_cortadores',
                     'opr.valor_liquidacion_ensamble',
                     'opr.origen',
+                    'opr.solicitud_material',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -3181,6 +3182,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.ids_cortadores',
                     'opr.valor_liquidacion_ensamble',
                     'opr.origen',
+                    'opr.solicitud_material',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -5433,7 +5435,14 @@ class BaseOrdenesProduccionController extends Controller {
                 'ordenes_produccion_ensamble_responsables.fecha_fin',
             )
             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $id_orden)
-            ->get();
+            ->get()
+            ->map(function ($item) use ($id_orden) {
+                $item->observaciones = DB::table('ordenes_produccion_ensamble')
+                    ->where('id_orden_produccion', $id_orden)
+                    ->orderByDesc('id')
+                    ->value('observaciones');
+                return $item;
+            });
 
             $mensaje = [
                 "Titulo" => "Éxito",
@@ -5442,7 +5451,7 @@ class BaseOrdenesProduccionController extends Controller {
                 "ordenes_produccion_radicados_responsables" => $ordenes_produccion_radicados_responsables
             ];
         } catch (\Throwable $th) {
-            // dd($th);
+            dd($th);
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Error al buscar los registros",
@@ -5450,6 +5459,123 @@ class BaseOrdenesProduccionController extends Controller {
                 "ordenes_produccion_radicados_responsables" => []
             ];
         }
+        return json_encode($mensaje);
+    }
+    public function HabilitarSolicitudMaterialEnsamble()
+    {
+        $datos = json_decode($_POST['data']);
+        $id_orden = $datos->id_orden ?? null;
+
+        try {
+            if (empty($id_orden)) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Debe enviar el id de la orden",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $id_orden)->first();
+            if (!$ordenProduccion) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "No se encontró la orden de producción",
+                    "Tipo" => "error",
+                ]);
+            }
+
+            $ordenProduccion->estado_ensamble = 1;
+            $ordenProduccion->solicitud_material = 1;
+            $ordenProduccion->id_usuario_modifica = Auth::id();
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+            control_ensamble::where('id_radicado', $id_radicado)
+                ->where('estado', 3)
+                ->update([
+                    'estado' => 2,
+                    'id_usuario_modifica' => Auth::id(),
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se habilitó la solicitud de material correctamente",
+                "Tipo" => "success",
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al habilitar la solicitud de material",
+                "Tipo" => "error",
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+    public function FinalizarSolicitudMaterialEnsamble()
+    {
+        $datos = json_decode($_POST['data']);
+        $id_orden = $datos->id_orden ?? null;
+
+        try {
+            if (empty($id_orden)) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Debe enviar el id de la orden",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $id_orden)->first();
+            if (!$ordenProduccion) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "No se encontró la orden de producción",
+                    "Tipo" => "error",
+                ]);
+            }
+
+            $ordenProduccion->estado_ensamble = 2;
+            $ordenProduccion->id_usuario_modifica = Auth::id();
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+            $totalOrdenes = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->count();
+
+            $totalFinalizadas = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->where('estado_ensamble', 2)
+                ->count();
+
+            if ($totalOrdenes > 0 && $totalOrdenes == $totalFinalizadas) {
+                control_ensamble::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 2,
+                        'id_usuario_modifica' => Auth::id(),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se finalizó la orden correctamente",
+                "Tipo" => "success",
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al finalizar la orden",
+                "Tipo" => "error",
+            ];
+        }
+
         return json_encode($mensaje);
     }
     public function GenerarReporteOrdenesProduccion()

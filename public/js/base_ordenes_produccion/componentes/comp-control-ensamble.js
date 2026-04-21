@@ -281,6 +281,20 @@ Vue.component("comp-control-ensamble", {
                             }
                         });
                     }
+                    if (tipo == "finalizar") {
+                        // asignar las cantidades de unidades a los responsables
+                        this.$nextTick(() => {
+                            console.log(this.ordenes_produccion_radicados_responsables);
+                            
+                        this.ordenes_produccion_radicados_responsables.forEach(
+                            (responsable, index) => {
+                                    $("#txt_cantidad_unidades" + index).val(this.FormatearNumeroMostrar(responsable.cantidad_unidades));
+                                }
+                            );
+                        });
+
+                        this.registroOrden.observaciones = this.ordenes_produccion_radicados_responsables.length > 0 ? this.ordenes_produccion_radicados_responsables[0].observaciones : "";
+                    }
                 },
             ]);
         },
@@ -489,6 +503,101 @@ Vue.component("comp-control-ensamble", {
                     }
                 });
         },
+        HabilitarSolicitudMaterial() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de habilitar esta orden de producción para la solicitud de material?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, habilitar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        const registro = {
+                            id_orden: this.orden.id,
+                        };
+
+                        vue_global.ajax_peticion(
+                            "HabilitarSolicitudMaterialEnsamble",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+
+                                    if (respuesta.Tipo == "success") {
+                                        this.orden.estado_ensamble = 1;
+                                        this.orden.solicitud_material = 1;
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        FinalizarSolicitudMaterial() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de finalizar esta orden en ensamble?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, finalizar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        const registro = {
+                            id_orden: this.orden.id,
+                        };
+
+                        vue_global.ajax_peticion(
+                            "FinalizarSolicitudMaterialEnsamble",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+
+                                    if (respuesta.Tipo == "success") {
+                                        this.orden.estado_ensamble = 2;
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
     },
     computed: {
         estadoEnsambleComp() {
@@ -674,10 +783,14 @@ Vue.component("comp-control-ensamble", {
                             </div>
                         </div>
                     </div>
-                    <div v-if="orden.estado_ensamble == 1 && mostrarContenedor == 'tabla' && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" style="text-align: right;" class="me-2">
+                    <div v-if="orden.solicitud_material != 1 && orden.estado_ensamble == 1 && mostrarContenedor == 'tabla' && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" style="text-align: right;" class="me-2">
 
                         <button  class="btn btn-sm btn-info" @click="MostrarDetalleEnsamble('finalizar')">Finalizar</button>
 
+                    </div>
+                    <div v-if="(orden.estado_ensamble == 2 || orden.solicitud_material == 1) && mostrarContenedor == 'tabla' && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" style="text-align: right;" class="me-2">
+                        <button  class="btn btn-sm btn-success" v-if="orden.estado_ensamble == 2" @click="HabilitarSolicitudMaterial()">Habilitar Solicitud Material</button>
+                        <button  class="btn btn-sm btn-info" v-if="orden.solicitud_material == 1 && orden.estado_ensamble == 1" @click="FinalizarSolicitudMaterial()">Finalizar</button>
                     </div>
                 </div>
             </div>

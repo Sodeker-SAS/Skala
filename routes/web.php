@@ -716,6 +716,8 @@ Route::post('ListarDetallesTroquelado', [BaseOrdenesProduccionController::class,
 Route::post('GuardarDetalleEnsamble', [BaseOrdenesProduccionController::class,'GuardarDetalleEnsamble'])->middleware('auth');
 Route::post('ListarDetallesEnsamble', [BaseOrdenesProduccionController::class,'ListarDetallesEnsamble'])->middleware('auth');
 Route::post('MostarResponsablesEnsamble', [BaseOrdenesProduccionController::class,'MostarResponsablesEnsamble'])->middleware('auth');
+Route::post('HabilitarSolicitudMaterialEnsamble', [BaseOrdenesProduccionController::class,'HabilitarSolicitudMaterialEnsamble'])->middleware('auth');
+Route::post('FinalizarSolicitudMaterialEnsamble', [BaseOrdenesProduccionController::class,'FinalizarSolicitudMaterialEnsamble'])->middleware('auth');
 Route::post('obtenerDatosInicialesOrdenesProduccion', [BaseOrdenesProduccionController::class,'obtenerDatosInicialesOrdenesProduccion'])->middleware('auth');
 //rutas para seleccion multipe de opes
 
