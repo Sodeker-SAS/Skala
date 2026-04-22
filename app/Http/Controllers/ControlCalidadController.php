@@ -921,6 +921,7 @@ class ControlCalidadController extends Controller
                         'consecutivo_etiqueta' => $consecutivoReal,
                         'codigo_producto' => $codigoProducto,
                         'estado' => 1,
+                        'cantidad_impresiones'=> 1,
                         'observaciones' => $base->observaciones,
                         'cantidad' => $base->cantidad,
                         'id_usuario_crea' => Auth::id(),
@@ -1126,5 +1127,48 @@ class ControlCalidadController extends Controller
         }
         return json_encode($mensaje);
     }
-    
+
+    public function IncrementarCantidadImpresionesEtiqueta()
+    {
+        $datos = json_decode($_POST['data'] ?? '{}');
+        $idEtiqueta = isset($datos->id_etiqueta) ? (int) $datos->id_etiqueta : 0;
+
+        if ($idEtiqueta <= 0) {
+            return json_encode([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Identificador de etiqueta no válido',
+                'Tipo' => 'error',
+            ]);
+        }
+
+        try {
+            $afectados = DB::table('ordenes_produccion_detalles')
+                ->where('id', $idEtiqueta)
+                ->update([
+                    'cantidad_impresiones' => DB::raw('cantidad_impresiones + 1'),
+                    'id_usuario_modifica' => Auth::id(),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            if ($afectados === 0) {
+                return json_encode([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la etiqueta indicada',
+                    'Tipo' => 'error',
+                ]);
+            }
+
+            return json_encode([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Impresión registrada',
+                'Tipo' => 'success',
+            ]);
+        } catch (\Throwable $th) {
+            return json_encode([
+                'Titulo' => 'Error',
+                'Respuesta' => 'No fue posible registrar la impresión',
+                'Tipo' => 'error',
+            ]);
+        }
+    }
 }

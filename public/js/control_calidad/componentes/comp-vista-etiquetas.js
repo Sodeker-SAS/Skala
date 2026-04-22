@@ -48,6 +48,27 @@ Vue.component("comp-vista-etiquetas", {
             if (estadoNormalizado === "3") return "badge bg-soft-success my-2 text-success";
             return "badge bg-soft-secondary my-2 text-secondary";
         },
+        registrarImpresionEtiqueta(idEtiqueta) {
+            const id = idEtiqueta != null ? Number(idEtiqueta) : 0;
+            if (!id || Number.isNaN(id) || id <= 0) {
+                return;
+            }
+            try {
+                vue_global.ajax_peticion(
+                    "IncrementarCantidadImpresionesEtiqueta",
+                    { id_etiqueta: id },
+                    [
+                        (resp) => {
+                            if (!resp || resp.Tipo !== "success") {
+                                console.warn("No se pudo registrar la impresión de la etiqueta:", resp);
+                            }
+                        },
+                    ]
+                );
+            } catch (error) {
+                console.error("Error al registrar impresión de etiqueta:", error);
+            }
+        },
         async imprimirEtiqueta(etiqueta, orden, radicado) {
             const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
             if (!jsPDFCtor) {
@@ -209,6 +230,7 @@ Vue.component("comp-vista-etiquetas", {
                 doc.text("Sodeker SAS", QR_X + 32, PAGE_H - 11, { align: "center" });
 
                 doc.save(`Etiqueta_${etq.orden_produccion || "OP"}_${fechaActual}.pdf`);
+                this.registrarImpresionEtiqueta(etiqueta && etiqueta.id);
             } catch (error) {
                 console.error("Error al imprimir etiqueta:", error);
                 Swal.fire({
@@ -357,7 +379,7 @@ Vue.component("comp-vista-etiquetas", {
         </div>
 
         <div v-else class="accordion custom-accordionwithicon" id="accordion-radicados-vista">
-            <div class="accordion-item material-shadow" v-for="radicado in etiquetas_generadas" :key="radicado.id_radicado">
+            <div class="accordion-item material-shadow" v-for="radicado in etiquetas_generadas">
                 <h2 class="accordion-header" :id="'heading-radicado-' + radicado.id_radicado">
                     <button class="accordion-button collapsed py-2 px-3 button-radicado" type="button" data-bs-toggle="collapse"
                         :data-bs-target="'#collapse-radicado-' + radicado.id_radicado"
@@ -382,7 +404,7 @@ Vue.component("comp-vista-etiquetas", {
                     <div class="accordion-body p-2">
                         <div class="accordion custom-accordionwithicon"
                             :id="'accordion-ordenes-' + radicado.id_radicado">
-                            <div class="accordion-item" v-for="orden in radicado.ordenes_produccion" :key="orden.id">
+                            <div class="accordion-item" v-for="orden in radicado.ordenes_produccion" >
                                 <h2 class="accordion-header" :id="'heading-orden-' + radicado.id_radicado + '-' + orden.id">
                                     <button class="accordion-button btn-op-acordeon collapsed py-2" type="button" data-bs-toggle="collapse"
                                         :data-bs-target="'#collapse-orden-' + radicado.id_radicado + '-' + orden.id"
@@ -414,7 +436,7 @@ Vue.component("comp-vista-etiquetas", {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="etiqueta in orden.etiquetas" :key="etiqueta.id">
+                                                    <tr v-for="etiqueta in orden.etiquetas" >
                                                         <td class="fs-12 fw-medium" style="width: 6%">{{ etiqueta.pieza }}</td>
                                                         <td class="fs-12 text-break" style="width: 19%">
                                                             {{ etiqueta.tipo_etiqueta }} {{ etiqueta.consecutivo_etiqueta }}/{{ etiqueta.consecutivo_etiqueta_total }}

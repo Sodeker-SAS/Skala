@@ -1077,6 +1077,7 @@ Route::get('actualizar-calidad', [ControlCalidadController::class, 'CrearOrdenes
 Route::post('ObtenerFechaColombia', [ControlCalidadController::class, 'ObtenerFechaColombia'])->middleware('auth');
 Route::post('GuardarEtiquetasGeneradas', [ControlCalidadController::class, 'GuardarEtiquetasGeneradas'])->middleware('auth');
 Route::post('ListarEtiquetasGeneradas', [ControlCalidadController::class, 'ListarEtiquetasGeneradas'])->middleware('auth');
+Route::post('IncrementarCantidadImpresionesEtiqueta', [ControlCalidadController::class, 'IncrementarCantidadImpresionesEtiqueta'])->middleware('auth');
 Route::post('ListarTiposEtiquetasCalidad', [ControlCalidadController::class, 'ListarTiposEtiquetas'])->middleware('auth');
 
 //Rutas Control Silicona
