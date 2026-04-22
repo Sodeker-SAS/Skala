@@ -43,6 +43,20 @@ let vue_control_calidad = new Vue({
         filtroPiezasDevolver: "",
     },
     methods: {
+        destruirSelect2Filtros() {
+            $(".select2Filtro").each(function () {
+                const $select = $(this);
+                if ($select.data("select2")) {
+                    $select.select2("destroy");
+                }
+            });
+        },
+        inicializarSelect2Filtros() {
+            this.destruirSelect2Filtros();
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+        },
         reinicializarTooltips() {
             const selector = '[data-bs-toggle="tooltip"]';
             const elementos = document.querySelectorAll(selector);
@@ -224,6 +238,7 @@ let vue_control_calidad = new Vue({
             );
             this.ordenes_produccion_radicados = [];
             this.ordenes_produccion_radicadosold = [];
+            this.destruirSelect2Filtros();
             this.mostrarFiltros = false;
             vue_global.ajax_peticion("MostrarControlCalidad", registro, [
                 (respuesta) => {
@@ -543,6 +558,13 @@ let vue_control_calidad = new Vue({
                 $("#listado-control-calidad").css("display", "");
                 $("#listado-control-calidad-lines").css("display", "none");
             }
+            this.$nextTick(() => {
+                if (this.mostrarFiltros) {
+                    this.inicializarSelect2Filtros();
+                } else {
+                    this.destruirSelect2Filtros();
+                }
+            });
         },
         seleccionarOpcion(item, opcion, event) {
             const isChecked = event.target.checked;
@@ -962,15 +984,11 @@ let vue_control_calidad = new Vue({
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
             this.$nextTick(() => {
-                // Destruir cualquier instancia previa de Select2
-                $(".select2Filtro").each(function () {
-                    if ($(this).hasClass("select2-hidden-accessible")) {
-                        $(this).select2("destroy");
-                    }
-                });
-                $(".select2Filtro").select2({
-                    dropdownParent: $("#filtros"),
-                });
+                if (this.mostrarFiltros) {
+                    this.inicializarSelect2Filtros();
+                } else {
+                    this.destruirSelect2Filtros();
+                }
             });
         },
         Buscar() {
