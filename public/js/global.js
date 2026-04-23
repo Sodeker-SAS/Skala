@@ -102,7 +102,10 @@ var vue_global = new Vue({
                     console.error("Error en la solicitud:", error);
                     this.mensaje_carga = "";
                     this.ajax_estado = 0;
-                    this.manejar_error_ajax(error);
+                    const rutaActual = window.location.pathname.replace(/\/+$/, "");
+                    if (rutaActual == "/remisiones") {
+                        this.manejar_error_ajax(error);
+                    }
                 });
         },
         ajax_archivo_peticion(
