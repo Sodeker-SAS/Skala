@@ -38,8 +38,55 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
+        piezasSeleccionadas: 0,
+        todasSeleccionadas: false,
+        filtroPiezasDevolver: "",
     },
     methods: {
+        destruirSelect2Filtros() {
+            $(".select2Filtro").each(function () {
+                const $select = $(this);
+                if ($select.data("select2")) {
+                    $select.select2("destroy");
+                }
+            });
+        },
+        inicializarSelect2Filtros() {
+            this.destruirSelect2Filtros();
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+        },
+        reinicializarTooltips() {
+            const selector = '[data-bs-toggle="tooltip"]';
+            const elementos = document.querySelectorAll(selector);
+
+            if (!elementos.length) {
+                return;
+            }
+
+            // Compatibilidad: Bootstrap tooltip como plugin jQuery.
+            if (
+                typeof window.$ === "function" &&
+                window.$.fn &&
+                typeof window.$.fn.tooltip === "function"
+            ) {
+                window.$(selector).tooltip("dispose");
+                window.$(selector).tooltip();
+                return;
+            }
+
+            // Compatibilidad: Bootstrap 5 sin plugin jQuery.
+            if (window.bootstrap && typeof window.bootstrap.Tooltip === "function") {
+                elementos.forEach((el) => {
+                    const instancia = window.bootstrap.Tooltip.getInstance(el);
+                    if (instancia) {
+                        instancia.dispose();
+                    }
+                    new window.bootstrap.Tooltip(el);
+                });
+            }
+        },
         esDispositivoMovil() {
             const isMobile =
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -55,8 +102,7 @@ let vue_control_calidad = new Vue({
                 }
             }
             this.$nextTick(() => {
-                $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                $('[data-bs-toggle="tooltip"]').tooltip();
+                this.reinicializarTooltips();
             });
         },
         ObtenerRolUsuario() {
@@ -77,8 +123,7 @@ let vue_control_calidad = new Vue({
                         respuesta.operariosSupervisores;
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
-                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                        $('[data-bs-toggle="tooltip"]').tooltip();
+                        this.reinicializarTooltips();
                     });
                 },
             ]);
@@ -193,6 +238,7 @@ let vue_control_calidad = new Vue({
             );
             this.ordenes_produccion_radicados = [];
             this.ordenes_produccion_radicadosold = [];
+            this.destruirSelect2Filtros();
             this.mostrarFiltros = false;
             vue_global.ajax_peticion("MostrarControlCalidad", registro, [
                 (respuesta) => {
@@ -236,8 +282,7 @@ let vue_control_calidad = new Vue({
                             }
                         });
                         this.evitarCambioResponsable = false; // DESACTIVAR la bandera
-                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                        $('[data-bs-toggle="tooltip"]').tooltip();
+                        this.reinicializarTooltips();
                         $(".select2").select2({
                             dropdownParent: $("#listado-control-calidad-lines"),
                         });
@@ -253,8 +298,10 @@ let vue_control_calidad = new Vue({
             }
         },
         AbrirOffCanvasControlCalidad(orden, tipo) {
+            this.todasSeleccionadas = false;
             this.registroOrden = {};
             this.tipo = tipo;
+            this.filtroPiezasDevolver = "";
             $("#canvasControlCalidad").offcanvas("show");
             this.formulario_calidad_orden = [];
             if (orden.formulario_calidad == null) {
@@ -275,10 +322,86 @@ let vue_control_calidad = new Vue({
                 this.formulario_calidad_orden = formulario_calidad;
             }
             this.$nextTick(() => {
+                this.piezasSeleccionadas = 0;
                 this.registroOrden = JSON.parse(JSON.stringify(orden));
-                $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-                $('[data-bs-toggle="tooltip"]').tooltip();
+                let piezasDevolucion = [];
+                const piezasDevolucionRaw = this.registroOrden.piezasDevolucion;
+                if (Array.isArray(piezasDevolucionRaw)) {
+                    piezasDevolucion = piezasDevolucionRaw;
+                } else if (
+                    typeof piezasDevolucionRaw === "string" &&
+                    piezasDevolucionRaw.trim() !== ""
+                ) {
+                    try {
+                        const parsed = JSON.parse(piezasDevolucionRaw);
+                        piezasDevolucion = Array.isArray(parsed) ? parsed : [];
+                    } catch (error) {
+                        piezasDevolucion = [];
+                    }
+                }
+
+                const piezasDevolucionSet = new Set(
+                    (Array.isArray(piezasDevolucion) ? piezasDevolucion : [])
+                        .map((pieza) => {
+                            if (pieza && typeof pieza === "object") {
+                                return Number(
+                                    pieza.consecutivo ?? pieza.id ?? pieza.pieza ?? pieza
+                                );
+                            }
+                            return Number(pieza);
+                        })
+                        .filter((pieza) => !Number.isNaN(pieza))
+                );
+                const cantidad_estructuras = Number(this.registroOrden.cantidad_estructuras) || 0;
+                this.registroOrden.piezas = [];
+                for (let i = 1; i <= cantidad_estructuras; i++) {
+                    this.registroOrden.piezas.push({
+                        id: i,
+                        seleccionado: piezasDevolucionSet.has(i),
+                        consecutivo: i,
+                        orden_produccion: this.registroOrden.orden_produccion,
+                    });
+                }
+
+                //verificar el contador de piezas seleccionadas
+                this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
+                    (item) => item.seleccionado
+                ).length;
+                console.log(this.piezasSeleccionadas);
+                
+                this.todasSeleccionadas =
+                    this.piezasSeleccionadas === (this.registroOrden.piezas || []).length;
+                console.log(this.todasSeleccionadas);
+                
+                this.reinicializarTooltips();
             });
+        },
+        toggleSeleccion(pieza, desdeVModel = false){
+            if (!desdeVModel) {
+                pieza.seleccionado = !pieza.seleccionado;
+            }
+
+            this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
+                (item) => item.seleccionado
+            ).length;
+            this.todasSeleccionadas =
+                this.piezasSeleccionadas === (this.registroOrden.piezas || []).length;
+        },
+        toggleSeleccionarTodos(){
+            this.$nextTick(() => {
+                const seleccionarTodas = this.todasSeleccionadas;
+                console.log(seleccionarTodas);
+
+                this.registroOrden.piezas.forEach((pieza) => {
+                    pieza.seleccionado = seleccionarTodas;
+                });
+
+                this.piezasSeleccionadas = seleccionarTodas
+                    ? this.registroOrden.piezas.length
+                    : 0;
+                console.log(this.piezasSeleccionadas);
+            });
+            
         },
         ListarFormularioCalidad() {
             this.formulario_calidad = [];
@@ -435,6 +558,13 @@ let vue_control_calidad = new Vue({
                 $("#listado-control-calidad").css("display", "");
                 $("#listado-control-calidad-lines").css("display", "none");
             }
+            this.$nextTick(() => {
+                if (this.mostrarFiltros) {
+                    this.inicializarSelect2Filtros();
+                } else {
+                    this.destruirSelect2Filtros();
+                }
+            });
         },
         seleccionarOpcion(item, opcion, event) {
             const isChecked = event.target.checked;
@@ -509,6 +639,22 @@ let vue_control_calidad = new Vue({
                     tieneNo = true;
                 }
             }
+            if (tieneNo) {
+                
+                const cantidadPiezasSeleccionadas = (this.registroOrden.piezas || []).filter(
+                    (pieza) => pieza.seleccionado
+                ).length;
+                console.log(cantidadPiezasSeleccionadas);
+
+                if (cantidadPiezasSeleccionadas < 1) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe seleccionar las piezas a devolver.",
+                    });
+                    return false;
+                }
+            }
             if (
                 this.registroOrden.ubicacion == "" ||
                 this.registroOrden.ubicacion == null
@@ -549,6 +695,9 @@ let vue_control_calidad = new Vue({
                             observaciones: this.registroOrden.observaciones,
                             origen: this.registroOrden.origen,
                             modulo: "control-calidad",
+                            piezas: (this.registroOrden.piezas || [])
+                                .filter((pieza) => pieza.seleccionado)
+                                .map((pieza) => pieza.consecutivo),
                         };
                         vue_global.ajax_peticion(
                             "GuardarControlMaterial",
@@ -581,6 +730,7 @@ let vue_control_calidad = new Vue({
                                                 respuesta.estadoActual;
                                             orden.formulario_calidad =
                                                 respuesta.descripcionJson;
+                                            orden.piezas = orden.piezasDevolucion || [];
                                             orden.ubicacion =
                                                 this.registroOrden.ubicacion;
                                             orden.marca_bodega =
@@ -834,15 +984,11 @@ let vue_control_calidad = new Vue({
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
             this.$nextTick(() => {
-                // Destruir cualquier instancia previa de Select2
-                $(".select2Filtro").each(function () {
-                    if ($(this).hasClass("select2-hidden-accessible")) {
-                        $(this).select2("destroy");
-                    }
-                });
-                $(".select2Filtro").select2({
-                    dropdownParent: $("#filtros"),
-                });
+                if (this.mostrarFiltros) {
+                    this.inicializarSelect2Filtros();
+                } else {
+                    this.destruirSelect2Filtros();
+                }
             });
         },
         Buscar() {
@@ -1024,6 +1170,30 @@ let vue_control_calidad = new Vue({
                 },
             ]);
         },
+        async ObtenerFechaServidorColombia() {
+            try {
+                const respuesta = await new Promise((resolve, reject) => {
+                    vue_global.ajax_peticion("ObtenerFechaColombia", null, [
+                        (resp) => {
+                            if (resp && resp.Tipo === "success" && resp.fecha) {
+                                resolve(resp.fecha);
+                                return;
+                            }
+                            reject(resp);
+                        },
+                    ]);
+                });
+                return respuesta;
+            } catch (error) {
+                console.error("No fue posible obtener la fecha del servidor:", error);
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "No fue posible obtener la fecha del servidor (hora Colombia). Intente de nuevo.",
+                });
+                return null;
+            }
+        },
         async GenerarEtiquetaPD2_FAST() {
 
             /* ============================================================
@@ -1082,28 +1252,10 @@ let vue_control_calidad = new Vue({
                 return;
             }
 
-            /* ============================================================
-            2. GUARDAR ETIQUETAS (BACKEND DEVUELVE LAS REALES)
-            ============================================================ */
-            let registro = { etiquetas };
-            let fechaAcual = "";
-
-            let etiquetasFinales = await new Promise((resolve, reject) => {
-                vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
-                    (respuesta) => {
-                        if (respuesta.Tipo === "success") {
-                            resolve(respuesta.etiquetas);
-                            fechaAcual = respuesta.fecha ? respuesta.fecha : new Date().toISOString().split("T")[0];
-                        } else {
-                            reject(respuesta);
-                            fechaAcual = respuesta.fecha ? respuesta.fecha : new Date().toISOString().split("T")[0];
-                        }
-                    }
-                ]);
-            });
-
-            // 🔥 USAMOS LAS ETIQUETAS YA NORMALIZADAS
-            etiquetas = etiquetasFinales;
+            const fechaAcual = await this.ObtenerFechaServidorColombia();
+            if (!fechaAcual) {
+                return;
+            }
         
             /* ============================================================
                2. LIBRERÍAS
@@ -1186,7 +1338,9 @@ let vue_control_calidad = new Vue({
                 if (i > 0) doc.addPage([PAGE_W, PAGE_H], "landscape");
         
                 /* ---------- QR ---------- */
-                const qrKey = etq.codigo_producto;
+                const qrKey =
+                    etq.codigo_producto ||
+                    `${etq.orden_produccion || ""}-${etq.numero_estructura || ""}-${etq.id_tipo_etiqueta || ""}-${etq.indice || (i + 1)}`;
                 let qrImg;
         
                 if (qrCache.has(qrKey)) {
@@ -1332,7 +1486,40 @@ let vue_control_calidad = new Vue({
                8. GUARDAR
             ============================================================ */
             const fecha = fechaAcual ? fechaAcual : new Date().toISOString().split("T")[0];
-            doc.save(`Etiquetas_${fecha}.pdf`);
+            try {
+                doc.save(`Etiquetas_${fecha}.pdf`);
+            } catch (error) {
+                console.error("Error al generar/descargar el PDF de etiquetas:", error);
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "No fue posible generar el PDF. No se guardaron las etiquetas.",
+                });
+                return;
+            }
+
+            let registro = { etiquetas };
+            try {
+                await new Promise((resolve, reject) => {
+                    vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo === "success") {
+                                resolve(respuesta);
+                            } else {
+                                reject(respuesta);
+                            }
+                        }
+                    ]);
+                });
+            } catch (error) {
+                console.error("Error al guardar etiquetas generadas:", error);
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "El PDF se descargó, pero ocurrió un error al guardar las etiquetas.",
+                });
+                return;
+            }
 
             //cerrar el modal
             $("#modalGenerarEtiquetas").modal("hide");
@@ -1809,12 +1996,49 @@ let vue_control_calidad = new Vue({
                 });
             });
         },
+        AbrirModalVistaEtiquetas(){
+            this.$refs.compVistaEtiquetas.ListarEtiquetasGeneradas();
+            setTimeout(() => {
+                $("#modalVistaEtiquetas").modal("show");
+            }, 500);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
     },
     computed: {
+        hayOpcionesNoEnFormulario() {
+            return (this.formulario_calidad_orden || []).some(
+                (item) => Number(item?.no) === 1
+            );
+        },
+        piezasFiltradasDevolver() {
+            const piezas = this.registroOrden?.piezas || [];
+            const filtro = (this.filtroPiezasDevolver || "").toString().trim().toLowerCase();
+            const filtroNormalizado = filtro.replace(/\s+/g, "");
+
+            if (!filtro) {
+                return piezas;
+            }
+
+            return piezas.filter((pieza) => {
+                const orden = `${this.registroOrden?.orden_produccion || ""}`.toLowerCase();
+                const consecutivo = `${pieza?.consecutivo || ""}`.toLowerCase();
+
+                const textoSimple = `${orden} ${consecutivo}`;
+                const textoConGuion = `${orden}-${consecutivo}`;
+                const textoConGuionEspacio = `${orden}- ${consecutivo}`;
+                const textoNormalizado = textoConGuion.replace(/\s+/g, "");
+
+                return (
+                    textoSimple.includes(filtro) ||
+                    textoConGuion.includes(filtro) ||
+                    textoConGuionEspacio.includes(filtro) ||
+                    textoNormalizado.includes(filtroNormalizado)
+                );
+            });
+        },
         countSeleccionados() {
             return this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado

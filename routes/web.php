@@ -716,6 +716,9 @@ Route::post('ListarDetallesTroquelado', [BaseOrdenesProduccionController::class,
 Route::post('GuardarDetalleEnsamble', [BaseOrdenesProduccionController::class,'GuardarDetalleEnsamble'])->middleware('auth');
 Route::post('ListarDetallesEnsamble', [BaseOrdenesProduccionController::class,'ListarDetallesEnsamble'])->middleware('auth');
 Route::post('MostarResponsablesEnsamble', [BaseOrdenesProduccionController::class,'MostarResponsablesEnsamble'])->middleware('auth');
+Route::post('HabilitarSolicitudMaterialEnsamble', [BaseOrdenesProduccionController::class,'HabilitarSolicitudMaterialEnsamble'])->middleware('auth');
+Route::post('FinalizarSolicitudMaterialEnsamble', [BaseOrdenesProduccionController::class,'FinalizarSolicitudMaterialEnsamble'])->middleware('auth');
+Route::post('obtenerDatosInicialesOrdenesProduccion', [BaseOrdenesProduccionController::class,'obtenerDatosInicialesOrdenesProduccion'])->middleware('auth');
 //rutas para seleccion multipe de opes
 
 //reporte ordenes produccion
@@ -777,7 +780,7 @@ Route::post('GenerarReporteSemanalOpe', [BaseOrdenesProduccionController::class,
 Route::post('ImportarPlanillaProduccion', [BaseOrdenesProduccionController::class, 'ImportarPlanillaProduccion'])->middleware('auth');
 Route::post('GuardarDatosImportados', [BaseOrdenesProduccionController::class, 'GuardarDatosImportados'])->middleware('auth');
 Route::get('importarRadicaciones', [BaseOrdenesProduccionController::class, 'importarRadicaciones'])->middleware('auth');
-Route::post('CambiarActividadOrden', [BaseOrdenesProduccionController::class, 'CambiarActividadOrden'])->middleware('auth');
+Route::post('GuardarEdicionOrdenesSeleccionadas', [BaseOrdenesProduccionController::class, 'GuardarEdicionOrdenesSeleccionadas'])->middleware('auth');
 Route::get('actualizar-ordenes-lineas', [BaseOrdenesProduccionController::class, 'ActualizarOrdenesIdsProduccionLineas'])->middleware('auth');
 
 //Liquidacion Mano Obra
@@ -822,6 +825,7 @@ Route::post('EliminarRemisionLineEtiqueta', [remisionesController::class,'Elimin
 Route::post('CancelarRemision', [remisionesController::class,'CancelarRemision'])->middleware('auth');
 Route::post('AnularRemision', [remisionesController::class,'AnularRemision'])->middleware('auth');
 Route::post('FinalizarRemision', [remisionesController::class,'FinalizarRemision'])->middleware('auth');
+Route::post('GuardarObservacionesRemisionLine', [remisionesController::class,'GuardarObservacionesRemisionLine'])->middleware('auth');
 Route::post('ListarEtiquetasOrdenProduccion', [remisionesController::class,'ListarEtiquetasOrdenProduccion'])->middleware('auth');
 Route::post('AnularEtiquetasOrdenProduccion', [remisionesController::class,'AnularEtiquetasOrdenProduccion'])->middleware('auth');
 Route::get('generar-control-despachos-inicial', [remisionesController::class,'GeneraControlDespachosInicial'])->middleware('auth');
@@ -1070,7 +1074,10 @@ Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'Asig
 Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
 Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
 Route::get('actualizar-calidad', [ControlCalidadController::class, 'CrearOrdenesControlCalidad'])->middleware('auth');
+Route::post('ObtenerFechaColombia', [ControlCalidadController::class, 'ObtenerFechaColombia'])->middleware('auth');
 Route::post('GuardarEtiquetasGeneradas', [ControlCalidadController::class, 'GuardarEtiquetasGeneradas'])->middleware('auth');
+Route::post('ListarEtiquetasGeneradas', [ControlCalidadController::class, 'ListarEtiquetasGeneradas'])->middleware('auth');
+Route::post('IncrementarCantidadImpresionesEtiqueta', [ControlCalidadController::class, 'IncrementarCantidadImpresionesEtiqueta'])->middleware('auth');
 Route::post('ListarTiposEtiquetasCalidad', [ControlCalidadController::class, 'ListarTiposEtiquetas'])->middleware('auth');
 
 //Rutas Control Silicona

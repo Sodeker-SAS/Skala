@@ -73,6 +73,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.ids_cortadores',
                     'opr.valor_liquidacion_ensamble',
                     'opr.origen',
+                    'opr.solicitud_material',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -94,6 +95,9 @@ class BaseOrdenesProduccionController extends Controller {
                     'o.nombre as nombre_obra',
                     'o.id as id_obra',
                     'm.municipio as nombre_municipio',
+                    'm.id_municipio as id_municipio',
+                    'c.id as id_contrato',
+                    'opr.id_produccion_linea as id_linea_produccion',
                     DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
                     'prl.descripcion as linea_produccion',
                     DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
@@ -3178,6 +3182,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.ids_cortadores',
                     'opr.valor_liquidacion_ensamble',
                     'opr.origen',
+                    'opr.solicitud_material',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -3199,6 +3204,8 @@ class BaseOrdenesProduccionController extends Controller {
                     'o.nombre as nombre_obra',
                     'o.id as id_obra',
                     'm.municipio as nombre_municipio',
+                    'm.id_municipio as id_municipio',
+                    'c.id as id_contrato',
                     DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
                     'prl.descripcion as linea_produccion',
                     DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
@@ -3207,7 +3214,7 @@ class BaseOrdenesProduccionController extends Controller {
                     DB::raw('GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") as all_remisiones')
                 ])
                 ->whereNotNull('opr.orden_produccion')
-                ->orderBy('r.fecha_ok_ingenieria', 'desc')
+                ->orderBy('r.fecha_ok_ingenieria', 'asc')
                 ->groupBy('opr.id', 'ri.id', 'r.id', 'c.id', 'o.id', 'm.id_municipio', 'cl.id', 'prl.id', 'sp.id');
 
             // Aplicar filtros dinámicos (si no hay ningún filtro, traer todo pero solo órdenes con estado = 2)
@@ -3582,6 +3589,8 @@ class BaseOrdenesProduccionController extends Controller {
                     'o.nombre as nombre_obra',
                     'o.id as id_obra',
                     'm.municipio as nombre_municipio',
+                    'c.id as id_contrato',
+                    'opr.id_produccion_linea as id_linea_produccion',
                     DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
                     'prl.descripcion as linea_produccion',
                     DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
@@ -5110,6 +5119,18 @@ class BaseOrdenesProduccionController extends Controller {
                     'updated_at'            => $fechaActual,
                 ]);
 
+                // necesito guardar un historial de cambios de la orden para eso insertar un json en la tabla ordenes_produccion_radicados_historial
+                DB::table('ordenes_produccion_radicados_historial')->insert([
+                    'id_orden_produccion' => $ordenProduccion->id,
+                    'descripcion' => json_encode(
+                        ($ordenProduccion ? $ordenProduccion->toArray() : null),
+                        JSON_UNESCAPED_UNICODE
+                    ),
+                    'id_usuario_crea' => $usuarioCreaId,
+                    'id_usuario_modifica' => $usuarioCreaId,
+                    'created_at' => $fechaActual,
+                    'updated_at' => $fechaActual,
+                ]);
                 // 4. Verificar consolidados solo del mismo radicado
                 if (isset($consolidadosPorRadicado[$key->id_radicado])) {
                     foreach ($consolidadosPorRadicado[$key->id_radicado] as $consolidado) {
@@ -5265,69 +5286,92 @@ class BaseOrdenesProduccionController extends Controller {
             }
         }
     }
-    Public function CambiarActividadOrden(){
+    Public function GuardarEdicionOrdenesSeleccionadas(){
         $datos = json_decode($_POST['data']);
-        // dd($datos);
+        $ordenesPayload = $datos->ordenes ?? [$datos];
+        if (!is_array($ordenesPayload) || count($ordenesPayload) == 0) {
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "No se recibieron órdenes para actualizar.",
+                "Tipo" => "error"
+            ]);
+        }
+
+        $actualizadas = 0;
+        $conErrores = 0;
         try {
-            $ordenProduccion = ordenes_produccion_radicados::find($datos->id_orden);
+            DB::beginTransaction();
+            foreach ($ordenesPayload as $item) {
+                $orden = (object) $item;
+                $ordenProduccion = ordenes_produccion_radicados::find($orden->id_orden ?? 0);
+                if (!$ordenProduccion) {
+                    $conErrores++;
+                    continue;
+                }
 
-            $actividadAnterior = $ordenProduccion->actividad;
-
-            $ordenProduccion->actividad = $datos->actividad;
-            $ordenProduccion->id_sistema_produccion = $datos->sistema;
-            $ordenProduccion->descripcion = $datos->descripcion ?? null;
-            $ordenProduccion->numero_estructura = $datos->numero_estructura ?? null;
-            $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
-            $ordenProduccion->save();
-
-            $id_radicado = $ordenProduccion->id_radicado;
-
-            if (($datos->actividad == 0 || $actividadAnterior == 0) && $id_radicado) {
-                $procesos = ['corte', 'troquelado', 'ensamble', 'silicona', 'vidrio', 'calidad'];
-
-                foreach ($procesos as $proceso) {
-                    $campoEstado = "estado_$proceso";
-                    $tablaControl = "control_$proceso";
-
-                    // Base de la consulta
-                    $query = DB::table('ordenes_produccion_radicados')
-                        ->where('id_radicado', $id_radicado)
-                        ->whereNotNull('orden_produccion')
-                        // ->where('actividad', '!=', 0);
-                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15]);
-
-                    // Solo aplicar filtro 'origen = 2' en silicona
-                    if ($proceso == 'silicona') {
-                        $query->where('origen', 2);
-                    }
-
-                    $estados = $query->pluck($campoEstado);
-
-                    // Si no hay registros, se considera todo anulado y se pasa a estado 3
-                    if ($estados->isEmpty()) {
-                        DB::table($tablaControl)
-                            ->where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 3,
-                                'id_usuario_modifica' => Auth::id(),
-                                'updated_at' =>  date('y-m-d H:i:s')
-                            ]);
+                if($orden->id_radicado && $orden->id_radicado != 0 && $orden->id_radicado != $ordenProduccion->id_radicado) {
+                    // buscar el radicado en la tabla radicaciones
+                    $radicacion = radicaciones::find($orden->id_radicado);
+                    if (!$radicacion) {
+                        $conErrores++;
                         continue;
                     }
+                    $id_contrato = $radicacion->idContrato;
+                    $ordenProduccion->id_contrato = $id_contrato;
+                    $ordenProduccion->id_item_radicado = null;
+                }
 
-                    $estados = $estados->map(fn($estado) => (int) $estado);
+                $actividadAnterior = $ordenProduccion->actividad;
 
-                    if (in_array($proceso, ['ensamble', 'silicona'])) {
-                        if ($estados->contains(3)) {
-                            DB::table($tablaControl)
-                                ->where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 4,
-                                    'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
-                                ]);
-                        } elseif ($estados->every(fn($estado) => $estado == 2)) {
+                $ordenProduccion->id_radicado = $orden->id_radicado ?? null;
+                $ordenProduccion->actividad = $orden->actividad ?? null;
+                $ordenProduccion->id_sistema_produccion = $orden->sistema ?? null;
+                $ordenProduccion->descripcion = $orden->descripcion ?? null;
+                $ordenProduccion->numero_estructura = $orden->numero_estructura ?? null;
+                $ordenProduccion->id_produccion_linea = $orden->id_linea_produccion ?? null;
+                $ordenProduccion->color_aluminio = $orden->color_aluminio ?? null;
+                $ordenProduccion->orden_produccion = $orden->orden_produccion ?? null;
+                $ordenProduccion->cantidad_estructuras = $orden->cantidad_estructuras ?? null;
+                $ordenProduccion->largo = $orden->largo ?? null;
+                $ordenProduccion->alto = $orden->alto ?? null;
+                $ordenProduccion->area = $orden->area ?? null;
+                $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+                $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+                $ordenProduccion->save();
+
+                $ordenProduccionActualizada = $ordenProduccion->fresh();
+                DB::table('ordenes_produccion_radicados_historial')->insert([
+                    'id_orden_produccion' => $ordenProduccion->id,
+                    'descripcion' => json_encode(
+                        ($ordenProduccionActualizada ? $ordenProduccionActualizada->toArray() : $ordenProduccion->toArray()),
+                        JSON_UNESCAPED_UNICODE
+                    ),
+                    'id_usuario_crea' => Auth::id(),
+                    'id_usuario_modifica' => Auth::id(),
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+                $actualizadas++;
+
+               
+
+                $id_radicado = $ordenProduccion->id_radicado;
+                if ((($orden->actividad ?? null) == 0 || $actividadAnterior == 0) && $id_radicado) {
+                    $procesos = ['corte', 'troquelado', 'ensamble', 'silicona', 'vidrio', 'calidad'];
+                    foreach ($procesos as $proceso) {
+                        $campoEstado = "estado_$proceso";
+                        $tablaControl = "control_$proceso";
+
+                        $query = DB::table('ordenes_produccion_radicados')
+                            ->where('id_radicado', $id_radicado)
+                            ->whereNotNull('orden_produccion')
+                            ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15]);
+                        if ($proceso == 'silicona') {
+                            $query->where('origen', 2);
+                        }
+                        $estados = $query->pluck($campoEstado);
+                        if ($estados->isEmpty()) {
                             DB::table($tablaControl)
                                 ->where('id_radicado', $id_radicado)
                                 ->update([
@@ -5335,56 +5379,42 @@ class BaseOrdenesProduccionController extends Controller {
                                     'id_usuario_modifica' => Auth::id(),
                                     'updated_at' =>  date('y-m-d H:i:s')
                                 ]);
-                        } elseif ($estados->contains(1) || $estados->contains(2)) {
-                            DB::table($tablaControl)
-                                ->where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 2,
-                                    'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
-                                ]);
-                        }else {
-                                DB::table($tablaControl)
-                                    ->where('id_radicado', $id_radicado)
-                                    ->update([
-                                        'estado' => 1,
-                                        'id_usuario_modifica' => Auth::id(),
-                                        'updated_at' => date('y-m-d H:i:s')
-                                    ]);
+                            continue;
+                        }
+
+                        $estados = $estados->map(fn($estado) => (int) $estado);
+                        if (in_array($proceso, ['ensamble', 'silicona'])) {
+                            if ($estados->contains(3)) {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 4, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
+                            } elseif ($estados->every(fn($estado) => $estado == 2)) {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 3, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
+                            } elseif ($estados->contains(1) || $estados->contains(2)) {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 2, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
+                            } else {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 1, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
                             }
-                    } else {
-                        if ($estados->every(fn($estado) => $estado == 2)) {
-                            DB::table($tablaControl)
-                                ->where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 3,
-                                    'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' => date('y-m-d H:i:s')
-                                ]);
-                        } elseif ($estados->contains(1) || $estados->contains(2)) {
-                            DB::table($tablaControl)
-                                ->where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 2,
-                                    'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' => date('y-m-d H:i:s')
-                                ]);
                         } else {
-                            DB::table($tablaControl)
-                                ->where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 1,
-                                    'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' => date('y-m-d H:i:s')
-                                ]);
+                            if ($estados->every(fn($estado) => $estado == 2)) {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 3, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
+                            } elseif ($estados->contains(1) || $estados->contains(2)) {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 2, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
+                            } else {
+                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 1, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
+                            }
                         }
                     }
                 }
             }
-
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cambio la actividad correctamente","Tipo"=>"success"];
+            DB::commit();
+            $tipo = $conErrores > 0 ? "warning" : "success";
+            $titulo = $conErrores > 0 ? "Edición parcial" : "Éxito";
+            $mensajeTexto = $conErrores > 0
+                ? "Se actualizaron {$actualizadas} órdenes y {$conErrores} presentaron error."
+                : "Se actualizaron {$actualizadas} órdenes correctamente.";
+            $mensaje = ["Titulo" => $titulo, "Respuesta" => $mensajeTexto, "Tipo" => $tipo];
         } catch (\Throwable $th) {
             dd($th);
+            DB::rollBack();
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal, conctatese con el administrador del sitema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -5405,7 +5435,14 @@ class BaseOrdenesProduccionController extends Controller {
                 'ordenes_produccion_ensamble_responsables.fecha_fin',
             )
             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $id_orden)
-            ->get();
+            ->get()
+            ->map(function ($item) use ($id_orden) {
+                $item->observaciones = DB::table('ordenes_produccion_ensamble')
+                    ->where('id_orden_produccion', $id_orden)
+                    ->orderByDesc('id')
+                    ->value('observaciones');
+                return $item;
+            });
 
             $mensaje = [
                 "Titulo" => "Éxito",
@@ -5414,7 +5451,7 @@ class BaseOrdenesProduccionController extends Controller {
                 "ordenes_produccion_radicados_responsables" => $ordenes_produccion_radicados_responsables
             ];
         } catch (\Throwable $th) {
-            // dd($th);
+            dd($th);
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Error al buscar los registros",
@@ -5422,6 +5459,123 @@ class BaseOrdenesProduccionController extends Controller {
                 "ordenes_produccion_radicados_responsables" => []
             ];
         }
+        return json_encode($mensaje);
+    }
+    public function HabilitarSolicitudMaterialEnsamble()
+    {
+        $datos = json_decode($_POST['data']);
+        $id_orden = $datos->id_orden ?? null;
+
+        try {
+            if (empty($id_orden)) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Debe enviar el id de la orden",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $id_orden)->first();
+            if (!$ordenProduccion) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "No se encontró la orden de producción",
+                    "Tipo" => "error",
+                ]);
+            }
+
+            $ordenProduccion->estado_ensamble = 1;
+            $ordenProduccion->solicitud_material = 1;
+            $ordenProduccion->id_usuario_modifica = Auth::id();
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+            control_ensamble::where('id_radicado', $id_radicado)
+                ->where('estado', 3)
+                ->update([
+                    'estado' => 2,
+                    'id_usuario_modifica' => Auth::id(),
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se habilitó la solicitud de material correctamente",
+                "Tipo" => "success",
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al habilitar la solicitud de material",
+                "Tipo" => "error",
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+    public function FinalizarSolicitudMaterialEnsamble()
+    {
+        $datos = json_decode($_POST['data']);
+        $id_orden = $datos->id_orden ?? null;
+
+        try {
+            if (empty($id_orden)) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Debe enviar el id de la orden",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $id_orden)->first();
+            if (!$ordenProduccion) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "No se encontró la orden de producción",
+                    "Tipo" => "error",
+                ]);
+            }
+
+            $ordenProduccion->estado_ensamble = 2;
+            $ordenProduccion->id_usuario_modifica = Auth::id();
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+            $totalOrdenes = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->count();
+
+            $totalFinalizadas = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->where('estado_ensamble', 2)
+                ->count();
+
+            if ($totalOrdenes > 0 && $totalOrdenes == $totalFinalizadas) {
+                control_ensamble::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 2,
+                        'id_usuario_modifica' => Auth::id(),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se finalizó la orden correctamente",
+                "Tipo" => "success",
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al finalizar la orden",
+                "Tipo" => "error",
+            ];
+        }
+
         return json_encode($mensaje);
     }
     public function GenerarReporteOrdenesProduccion()
@@ -5464,6 +5618,30 @@ class BaseOrdenesProduccionController extends Controller {
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al generar el reporte", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function obtenerDatosInicialesOrdenesProduccion()
+    {
+        $municipios = [];
+        $lineas = [];
+        $radicados = [];
+        try {
+            $municipios = DB::table('municipios')
+                    ->Join('departamentos', 'municipios.departamento_id', '=', 'departamentos.id_departamento')
+                    ->select('municipios.id_municipio', 'municipios.municipio', 'departamentos.departamento')
+                    ->get();
+            $lineas = DB::table('produccion_lineas')
+                    ->select('id', 'descripcion')
+                    ->get();
+            $radicados = DB::table('radicaciones')
+                    ->Join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                    ->Join('obras', 'contratos.idObra', '=', 'obras.id')
+                    ->select('radicaciones.id', 'radicaciones.consecutivo', 'obras.nombre')
+                    ->get();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Datos obtenidos correctamente", "Tipo" => "success", "municipios" => $municipios, "lineas" => $lineas, "radicados" => $radicados];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error"];
         }
         return json_encode($mensaje);
     }

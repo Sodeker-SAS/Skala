@@ -71,28 +71,35 @@
                                     </ul>
                                 </div>
                             </div>
-                            <div class="col-2 d-flex align-items-center justify-content-end pe-4" style="gap: 10px;">
-                                <button type="button" class="btn  btn-soft-info shadow-none py-1"
-                                    @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                    data-bs-placement="top" title="Buscar Plano"><i
-                                        class="ri-file-search-line fs-20"></i></button>
-                                <div class="btn-group shadow me-2">
-                                    <button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()"><i
-                                            class=" ri-filter-line me-1 align-bottom"></i></button>
+                            <div class="col-2 d-flex align-items-center justify-content-end pe-4">
+                                <div class="btn-group">
                                     <button type="button"
-                                        class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split"
-                                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                        class="btn btn-soft-info btn-sm d-inline-flex align-items-center me-1 gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm dropdown-toggle"
+                                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="ri-download-2-line fs-17"></i><span class="fw-medium">Generar</span>
+                                    </button>
                                     <div class="dropdown-menu">
                                         <a class="dropdown-item d-flex align-items-center"
                                             @click="GenerarExcelControlVidrio()" style="cursor: pointer;">
-                                            <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
+                                            <i class="ri-file-excel-2-line me-1 fs-15 text-success"></i>&nbsp;Excel
                                         </a>
+                                        <div class="dropdown-divider"></div>
                                         <a class="dropdown-item d-flex align-items-center" @click="GenerarPdfVidrio()"
                                             style="cursor: pointer;">
-                                            <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
+                                            <i class="ri-file-pdf-line fs-15 me-1 text-danger"></i>&nbsp;PDF
                                         </a>
                                     </div>
                                 </div>
+                                <button type="button"
+                                    class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
+                                    @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Buscar Plano"><i
+                                        class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+                                <button type="button"
+                                    class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+                                    @click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+                                    title="Mostrar Filtros"><i class="ri-filter-3-line fs-17"></i><span
+                                        class="fw-medium">Filtros</span></button>
                             </div>
                         </div>
                     </div>
@@ -606,6 +613,12 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-12 col-md-10 px-0 mb-3">
+                                            <button type="button" @click="CambiarNav('todos')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2',
+                                                    { activeBtnFinalizado: estadoActivo == 'todos' }
+                                                ]">
+                                                Todos
+                                            </button>
                                             <button type="button" @click="CambiarNav('creado')"
                                                 :class="['btn btn-sm rounded-pill btn-light waves-effect',
                                                     { activeBtnFinalizado: estadoActivo == 'creado' }
@@ -631,21 +644,36 @@
                                                 Finalizado
                                             </button>
 
-                                            <button type="button" @click="CambiarNav('todos')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2',
-                                                    { activeBtnFinalizado: estadoActivo == 'todos' }
-                                                ]">
-                                                Todos
-                                            </button>
                                         </div>
-                                        <div class="col-12 col-md-2 text-end">
-                                            <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                        <div class="col-12 col-md-2 d-flex justify-content-end align-items-center gap-1">
+                                            <div class="btn-group">
+                                                <button type="button"
+                                                    class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 me-1 rounded-pill border border-info-subtle shadow-sm dropdown-toggle"
+                                                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="ri-download-2-line fs-17"></i><span class="fw-medium">Generar</span>
+                                                </button>
+                                                <div class="dropdown-menu dropdown-menu-end">
+                                                    <a class="dropdown-item d-flex align-items-center"
+                                                        @click="GenerarExcelControlVidrio()" style="cursor: pointer;">
+                                                        <i class="ri-file-excel-2-line me-1 fs-15 text-success"></i>&nbsp;Excel
+                                                    </a>
+                                                    <div class="dropdown-divider"></div>
+                                                    <a class="dropdown-item d-flex align-items-center"
+                                                        @click="GenerarPdfVidrio()" style="cursor: pointer;">
+                                                        <i class="ri-file-pdf-line fs-15 text-danger"></i>&nbsp;PDF
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <button type="button"
+                                                class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm"
                                                 @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Buscar Plano"><i
-                                                    class="ri-file-search-line fs-20"></i></button>
-                                            <button type="button" class="btn btn-primary shadow-none"
-                                                @click="MostrarFiltros()">
-                                                <i class="ri-filter-line align-bottom fs-14"></i>
+                                                    class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+                                            <button type="button"
+                                                class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+                                                @click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+                                                title="Mostrar Filtros">
+                                                <i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
                                             </button>
                                         </div>
                                     </div>
@@ -1397,7 +1425,7 @@
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
 
 
     <script src="{{ URL::asset('build/js/app.js') }}"></script>

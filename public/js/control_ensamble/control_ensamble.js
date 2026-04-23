@@ -66,6 +66,8 @@ let vue_control_ensamble = new Vue({
         todas_ordenes_seleccionadas: false,
         mostrarFiltrosSolicitudesMaterial: false,
         guardandoSolicitud: false,
+        /** Valor de #sel_obra antes de ir a solicitudes (el v-if destruye el DOM y Select2). */
+        filtroObraEnsambleGuardado: null,
     },
     methods: {
         esDispositivoMovil() {
@@ -241,6 +243,36 @@ let vue_control_ensamble = new Vue({
         },
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
+            this.reinicializarSelect2FiltrosEnsamble();
+        },
+        reinicializarSelect2FiltrosEnsamble() {
+            const $filtros = $("#filtros");
+            if (!$filtros.length || !$.fn.select2) {
+                return;
+            }
+            $(".select2Filtro").each(function () {
+                const $el = $(this);
+                if ($el.hasClass("select2-hidden-accessible")) {
+                    $el.select2("destroy");
+                }
+            });
+            $(".select2Filtro").select2({
+                dropdownParent: $filtros,
+            });
+            if (this.filtroObraEnsambleGuardado != null) {
+                const $obra = $("#sel_obra");
+                if ($obra.length) {
+                    const guardado = this.filtroObraEnsambleGuardado;
+                    this.filtroObraEnsambleGuardado = null;
+                    $obra.val(guardado).trigger("change");
+                }
+            }
+            if (
+                Array.isArray(this.control_ensambleold) &&
+                this.control_ensambleold.length
+            ) {
+                this.FiltrarOrdenesEnsamble();
+            }
         },
         FiltrarOrdenesEnsamble() {
             let id_radicado = $("#sel_obra").val();
@@ -1424,6 +1456,10 @@ let vue_control_ensamble = new Vue({
         //     this.tabActivo = tab;
         // },
         MostrarSolicitudMaterial() {
+            const $selObra = $("#sel_obra");
+            if ($selObra.length) {
+                this.filtroObraEnsambleGuardado = $selObra.val();
+            }
             this.vistaActiva = "solicitud_material";
             this.ListarRadicadosSolicitudMateriales();
             this.ListarSolicitudesMateriales();
@@ -3660,14 +3696,20 @@ let vue_control_ensamble = new Vue({
             ).length;
         },
     },
+    watch: {
+        vistaActiva(nueva) {
+            if (nueva === "control_ensamble") {
+                this.$nextTick(() => {
+                    this.reinicializarSelect2FiltrosEnsamble();
+                });
+            }
+        },
+    },
     mounted() {
         this.ObtenerRolUsuario();
         this.esDispositivoMovil();
         this.$nextTick(() => {
             vue_global.numeralFormatting("#txt_liquidacion_ensamble");
-            $(".select2Filtro").select2({
-                dropdownParent: $("#filtros"),
-            });
         });
     },
 });

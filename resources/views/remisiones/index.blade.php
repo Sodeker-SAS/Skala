@@ -58,6 +58,26 @@ Listado Remisiones
 				</div>
 			</div>
 		</div>
+		<div class="modal fade" id="modalVistaEtiquetas" tabindex="-1" role="dialog" aria-labelledby="modalVistaEtiquetasLabel" aria-hidden="true">
+			<div class="modal-dialog modal-fullscreen">
+				<div class="modal-content">
+					<div class="modal-header py-2 bg-light border-bottom">
+						<div>
+							<h5 class="modal-title" id="modalVistaEtiquetasLabel">Etiquetas Generadas</h5>
+							<p class="text-muted mb-0">
+								Consulta, busca y revisa las etiquetas generadas por radicado y orden de produccion.
+							</p>
+						</div>
+						<button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body pt-2">
+						<comp-vista-etiquetas
+						ref="compVistaEtiquetas"
+						></comp-vista-etiquetas>
+					</div>
+				</div>
+			</div>
+		</div>
         <div id="vista-principal-pc">
             <div id="barraSuperior" class="row">
                 <div class="col-12">
@@ -110,7 +130,7 @@ Listado Remisiones
 				</div>
 				<div class="card mb-1" v-if="moduloActivo == 'radicados'">
 					<div class="row">
-						<div class="col-11">
+						<div class="col-9">
 							<div class="d-flex justify-content-between align-items-center">
 								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
 									<li role="presentation" class="nav-item">
@@ -146,10 +166,16 @@ Listado Remisiones
 								</ul>
 							</div>
 						</div>
-						<div class="col-1 d-flex align-items-center justify-content-end">
-							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none me-3" @click="MostrarFiltrosRadicados()">
-								<i class="ri-filter-line align-bottom fs-14"></i>
-							</button>
+						<div class="col-3 d-flex align-items-center justify-content-end pe-4">
+							<button type="button"
+								class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+								@click="AbrirModalVistaEtiquetas()" data-bs-toggle="tooltip"
+								data-bs-placement="top" title="Mostrar Etiquetas"><i
+									class="ri-price-tag-3-line fs-17"></i><span class="fw-medium">Etiquetas</span></button>
+							<button type="button"
+								class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+								@click="MostrarFiltrosRadicados()" data-bs-toggle="tooltip" data-bs-placement="top"
+								title="Mostrar Filtros"><i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span></button>
 							<!-- <button type="button" class="btn btn-success ms-2" @click="NuevaRemision()">
 								<i class="ri-add-line me-1 align-middle"></i> Nueva Remisión
 							</button> -->
@@ -182,7 +208,7 @@ Listado Remisiones
 				</div>
 				<div class="card mb-1" v-if="moduloActivo == 'remisiones'">
 					<div class="row">
-						<div class="col-11">
+						<div class="col-lg-9 col-12 mb-3">
 							<div class="d-flex justify-content-between align-items-center">
 								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
 									<li role="presentation" class="nav-item">
@@ -228,10 +254,16 @@ Listado Remisiones
 								</ul>
 							</div>
 						</div>
-						<div class="col-1 d-flex align-items-center px-">
-							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none ms-auto me-3" @click="MostrarFiltrosRemisiones()">
-								<i class="ri-filter-line align-bottom fs-14"></i>
-							</button>
+						<div class="col-lg-3 col-12 mb-3 d-flex align-items-center justify-content-end pe-4">
+							<button type="button"
+								class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+								@click="AbrirModalVistaEtiquetas()" data-bs-toggle="tooltip"
+								data-bs-placement="top" title="Mostrar Etiquetas"><i
+									class="ri-price-tag-3-line fs-17"></i><span class="fw-medium">Etiquetas</span></button>
+							<button type="button"
+								class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+								@click="MostrarFiltrosRemisiones()" data-bs-toggle="tooltip" data-bs-placement="top"
+								title="Mostrar Filtros"><i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span></button>
 						</div>	
 					</div>
 				</div>
@@ -580,7 +612,7 @@ Listado Remisiones
 									<button class="btn btn-sm btn-danger" @click="AnularRemision()" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0">
 										<i class="ri-close-circle-line align-middle me-1"></i>Anular 
 									</button>
-									<button class="btn btn-sm btn-warning" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0" @click="HabilitarEdicionRemision()">
+									<button class="btn btn-sm btn-info" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0" @click="HabilitarEdicionRemision()">
 										<i class="ri-edit-line align-middle me-1"></i>Editar
 									</button>
 									<button class="btn btn-sm btn-danger" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado != 0" @click="DescargarPDFRemision()">
@@ -694,7 +726,7 @@ Listado Remisiones
 							<div id="accordionWithicon" class="accordion">
 								<div class="accordion-item" v-for="item in remisionesLines">
 									<h2 id="accordionWithicon" class="accordion-header">
-										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important;">
+										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important; background-color: #3577f11c !important; color: #3577f1 !important;">
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
 												<div class="me-auto">
 													<h5 class="fs-12 text-truncate mb-0 text-center">
@@ -730,7 +762,10 @@ Listado Remisiones
 									</h2>
 									<div id="collapse17579" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon" class="accordion-collapse collapse show">
 										<div class="accordion-body px-2">
-											<div class="accordion-item" v-for="pieza in item.piezas">
+											<label class="form-label">Observaciones</label>
+											<textarea class="form-control mb-3" placeholder="Ingrese Observaciones" v-model="item.observaciones" v-if="btnMostrarRemision != 'ver'" rows="2" @input="GuardarObservacionesRemisionLine(item.id_orden_produccion)"></textarea>
+											<p class="fs-12 text-muted text-truncate text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ item.observaciones }}</p>
+											<div class="accordion-item accordion-fill-success"  v-for="pieza in item.piezas">
 												<h2 id="accordionWithicon" class="accordion-header">
 													<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important;">
 														<div class="d-flex flex-wrap align-items-center w-100 gap-3">
@@ -913,6 +948,34 @@ Listado Remisiones
 		display: none !important;
 	}
 </style> 
+<style>
+	.vista-etiquetas .accordion-button {
+		font-size: 0.82rem;
+	}
+	.vista-etiquetas .table > :not(caption) > * > * {
+		padding: 0.45rem 0.4rem;
+		white-space: nowrap;
+		vertical-align: middle;
+	}
+	.vista-etiquetas .table thead th {
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+	.vista-etiquetas .btn-sm {
+		padding: 0.2rem 0.45rem;
+		font-size: 0.75rem;
+	}
+	@media (max-width: 768px) {
+		.vista-etiquetas .table > :not(caption) > * > * {
+			white-space: normal;
+		}
+	}
+	.accordion-button.button-radicado:not(.collapsed) {
+		color: #3577f1 !important;
+		background-color: #3577f11a !important;
+	}
+</style>
 @stop @section('js') 
 <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E=" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
@@ -928,12 +991,17 @@ Listado Remisiones
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js"></script>
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/transportadoras/componenetes/comp-modal-transportadora.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/vehiculos/componentes/comp-modal-vehiculos.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/conductores/componentes/comp-modal-conductores.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/control_calidad/componentes/comp-vista-etiquetas.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/remisiones/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/remisiones/remisiones.js?v={{ config('app.app_version') }}"></script>
 @stop

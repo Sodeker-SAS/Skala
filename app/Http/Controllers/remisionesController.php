@@ -237,6 +237,7 @@ class remisionesController extends Controller
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->select(
                         'radicaciones.id as id',
+                        'radicaciones.id as id_radicado',
                         'radicaciones.consecutivo as consecutivo',
                         'obras.nombre as nombre_obra'
                     )
@@ -325,7 +326,7 @@ class remisionesController extends Controller
                             // Ahora sí actualizamos el estado del detalle
                             DB::table('ordenes_produccion_detalles')
                                 ->where('id', $line->id_orden_produccion_detalle)
-                                ->update(['estado' => 2]);
+                                ->update(['estado' => 2, 'id_usuario_modifica' => $userId, 'updated_at' => date('Y-m-d H:i:s')]);
 
                             // buscar el id_orden_produccion en ordenes_produccion_radicados y actualizar el estado_despacho a 1
                             DB::table('ordenes_produccion_radicados')
@@ -482,6 +483,7 @@ class remisionesController extends Controller
                         'orden_produccion'    => $orden_produccion->orden_produccion,
                         'descripcion'         => $orden_produccion->descripcion ?? '',
                         'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
+                        'observaciones'       => $line->observaciones ?? '',
                         'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
                         'piezas'              => []
                     ];
@@ -653,6 +655,58 @@ class remisionesController extends Controller
         return json_encode($mensaje);
     }
 
+    public function GuardarObservacionesRemisionLine(){
+        $datos = json_decode($_POST['data']);
+        $id_remision = $datos->id_remision ?? null;
+        $id_orden_produccion = $datos->id_orden_produccion ?? null;
+        $observaciones = $datos->observaciones ?? null;
+
+        try {
+            if (!$id_remision || !$id_orden_produccion) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Datos incompletos para guardar observaciones.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            $idsDetalles = DB::table('ordenes_produccion_detalles')
+                ->where('id_orden_produccion', $id_orden_produccion)
+                ->pluck('id');
+
+            if ($idsDetalles->isEmpty()) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "No se encontraron detalles para la orden de producción.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            remisiones_lines::where('id_remision', $id_remision)
+                ->whereIn('id_orden_produccion_detalle', $idsDetalles)
+                ->update([
+                    'observaciones' => $observaciones,
+                    'id_usuario_modifica' => Auth()->id(),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Observaciones guardadas correctamente.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salio mal contactese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+
     public function EliminarRemisionLine(){
         $datos = json_decode($_POST['data']);
         try {
@@ -703,12 +757,48 @@ class remisionesController extends Controller
                 ->first();
 
             if($pieza && $pieza->estado_calidad != 2){
-                $mensaje = [
-                    "Titulo" => "Alerta", "Respuesta"=> "La orden de producción está pendiente en calidad", "Tipo"=> "warning"
-                ];
-                return json_encode($mensaje);
+                $id_orden_produccion = $pieza->id_orden_produccion ?? null;
+                $pieza_consecutivo = $pieza->pieza ?? null;
+                $ordenes_produccion_calidad_historial = DB::table('ordenes_produccion_calidad_historial')
+                    ->where('id_orden_produccion', $id_orden_produccion)
+                    ->orderBy('id', 'desc')
+                    ->first();
+                if ($ordenes_produccion_calidad_historial) {
+                    $piezas_devolucion = $ordenes_produccion_calidad_historial->piezas_devolucion ?? null;
+                    $piezas_devolucion = json_decode($piezas_devolucion, true);
+                    if (count($piezas_devolucion) > 0) {
+                        if (in_array($pieza_consecutivo, $piezas_devolucion)) {
+                            $codigoPieza = $pieza->codigo_producto ?? $codigo_producto ?? '';
+                            $mensaje = [
+                                "Titulo" => "Alerta",
+                                "Respuesta" => "La pieza {$pieza_consecutivo} se encuentra en calidad",
+                                "Tipo" => "warning",
+                            ];
+                            return json_encode($mensaje);
+                        }
+                    }
+                }else{
+                    $mensaje = [
+                        "Titulo" => "Alerta", "Respuesta"=> "La orden de producción está pendiente en calidad", "Tipo"=> "warning"
+                    ];   
+                    return json_encode($mensaje);
+                }
             }
-                
+
+            if ($pieza) {
+                $etiquetaEnOtraRemision = remisiones_lines::where('id_orden_produccion_detalle', $pieza->id_orden_produccion_detalle)
+                    ->where('id_remision', '!=', $id_remision)
+                    ->first();
+
+                if ($etiquetaEnOtraRemision) {
+                    $mensaje = [
+                        "Titulo" => "Alerta",
+                        "Respuesta" => "La etiqueta ya se encuentra asociada a otra remisión.",
+                        "Tipo" => "warning"
+                    ];
+                    return json_encode($mensaje);
+                }
+            }
 
                 
             if($pieza && $pieza->estado == 1){
@@ -857,6 +947,8 @@ class remisionesController extends Controller
                 $orden_produccion_detalle = ordenes_produccion_detalles::find($item->id_orden_produccion_detalle);
                 if($orden_produccion_detalle){
                     $orden_produccion_detalle->estado = 3;
+                    $orden_produccion_detalle->id_usuario_modifica = Auth()->id();
+                    $orden_produccion_detalle->updated_at = date('Y-m-d H:i:s');
                     $orden_produccion_detalle->save();
 
                     $id_orden_produccion = $orden_produccion_detalle->id_orden_produccion;
@@ -1158,6 +1250,7 @@ class remisionesController extends Controller
                             'orden_produccion'    => $orden_produccion->orden_produccion,
                             'descripcion'         => $orden_produccion->descripcion ?? '',
                             'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
+                            'observaciones'       => $line->observacion ?? '',
                             'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
                             'piezas'              => []
                         ];

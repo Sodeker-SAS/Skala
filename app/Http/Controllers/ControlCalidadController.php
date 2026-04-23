@@ -284,7 +284,7 @@ class ControlCalidadController extends Controller
 
                 $historial = $calidadHistorialPorOrden->get($item->id);
                 $item->formulario_calidad = $historial?->descripcion ?? null;
-
+                $item->piezasDevolucion = $historial?->piezas_devolucion ?? [];
                 $item->fecha_finalizacion_calidad = $item->estado_calidad == 2
                     ? ($registrosCalidad->max('fecha') ?? $fechaActual)
                     : $fechaActual;
@@ -451,8 +451,8 @@ class ControlCalidadController extends Controller
     }
     public function GuardarControlMaterial(){
         $datos = json_decode($_POST['data']);
-        // dd($datos);
         try {
+            DB::beginTransaction();
             $id_orden = $datos->id_orden;
             $formulario_calidad = $datos->formulario_calidad;
             $id_usuario = auth()->user()->id;
@@ -526,6 +526,7 @@ class ControlCalidadController extends Controller
             }
 
             $descripcionJson = json_encode($descripcionArray, JSON_UNESCAPED_UNICODE);
+            $piezasDevolucion = json_encode($datos->piezas ?? [], JSON_UNESCAPED_UNICODE);
 
             // 2. Guardar el historial
             if ($registroFinal) {
@@ -534,6 +535,7 @@ class ControlCalidadController extends Controller
                     'id_orden_produccion' => $id_orden,
                     'descripcion' => $descripcionJson,
                     'estado' => 1,
+                    'piezas_devolucion' => $piezasDevolucion,
                     'id_usuario_crea' => $id_usuario,
                     'id_usuario_modifica' => $id_usuario,
                     'created_at' => $date,
@@ -744,9 +746,11 @@ class ControlCalidadController extends Controller
                     ]);
                 }
             }
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];
+            DB::commit();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual, "piezasDevolucion"=>$piezasDevolucion];
         } catch (\Throwable $th) {
             dd($th);
+            DB::rollBack();
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -917,6 +921,7 @@ class ControlCalidadController extends Controller
                         'consecutivo_etiqueta' => $consecutivoReal,
                         'codigo_producto' => $codigoProducto,
                         'estado' => 1,
+                        'cantidad_impresiones'=> 1,
                         'observaciones' => $base->observaciones,
                         'cantidad' => $base->cantidad,
                         'id_usuario_crea' => Auth::id(),
@@ -966,6 +971,26 @@ class ControlCalidadController extends Controller
         }
     }
 
+    public function ObtenerFechaColombia()
+    {
+        try {
+            $ahoraColombia = date('Y-m-d');
+            $ahoraColombiaHora = date('Y-m-d H:i:s');
+
+            return response()->json([
+                "Tipo" => "success",
+                "fecha" => $ahoraColombia,
+                "fecha_hora" => $ahoraColombiaHora,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                "Tipo" => "error",
+                "Titulo" => "Error",
+                "Respuesta" => "No fue posible obtener la fecha del servidor",
+            ]);
+        }
+    }
+
 
     public function ListarTiposEtiquetas(){
         $tipos_etiquetas = [];
@@ -977,5 +1002,173 @@ class ControlCalidadController extends Controller
         }
         return json_encode($mensaje);
     }
-    
+    public function ListarEtiquetasGeneradas(){
+        $etiquetas_generadas = [];
+        $datos = json_decode($_POST['data'] ?? '{}');
+        $estado = isset($datos->estado) ? strval($datos->estado) : 'todos';
+        try {
+            $query = DB::table('ordenes_produccion_detalles as opd')
+                ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+                ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
+                ->join('contratos as c', 'r.idContrato', '=', 'c.id')
+                ->join('obras as o', 'c.idObra', '=', 'o.id')
+                ->leftJoin('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
+                ->leftJoin('users as uc', 'opd.id_usuario_crea', '=', 'uc.id')
+                ->leftJoin('users as um', 'opd.id_usuario_modifica', '=', 'um.id')
+                ->leftJoin('remisiones_lines as rl', 'opd.id', '=', 'rl.id_orden_produccion_detalle')
+                ->leftJoin('remisiones as rem', 'rl.id_remision', '=', 'rem.id')
+                ->leftJoin('users as urmc', 'rem.id_usuario_crea', '=', 'urmc.id')
+                ->select(
+                    'r.id as id_radicado',
+                    'r.consecutivo as consecutivo_radicado',
+                    'o.nombre as nombre_obra',
+                    'opr.id as id_orden_produccion',
+                    'opr.orden_produccion',
+                    'opr.ubicacion as ubicacion_orden',
+                    'opd.id as id_etiqueta',
+                    'opd.id_tipo_etiqueta',
+                    'te.descripcion as tipo_etiqueta',
+                    'opd.cantidad',
+                    'opd.codigo_producto',
+                    'opd.estado',
+                    'opd.novedades',
+                    'opd.created_at',
+                    'opd.updated_at',
+                    'uc.name as usuario_crea',
+                    'um.name as usuario_modifica',
+                    'opd.consecutivo_etiqueta',
+                    'opd.pieza',
+                    'rem.codigo as codigo_remision',
+                    'urmc.name as usuario_crea_remision',
+                    'rem.created_at as fecha_crea_remision',
+                );
+
+            if ($estado !== 'todos' && in_array($estado, ['0', '1', '2', '3'], true)) {
+                $query->where('opd.estado', intval($estado));
+            }
+
+            $registros = $query
+                ->orderBy('r.consecutivo', 'asc')
+                ->orderBy('opr.orden_produccion', 'asc')
+                ->orderBy('opd.pieza', 'asc')
+                ->orderBy('te.descripcion', 'asc')
+                ->orderBy('opd.consecutivo_etiqueta', 'asc')
+                ->get();
+
+            // Mapa para identificar consecutivo_etiqueta_total por orden y tipo de etiqueta
+            $maximosConsecutivoPorOrdenTipo = [];
+            foreach ($registros as $registro) {
+                $llave = $registro->id_orden_produccion . '_' . $registro->id_tipo_etiqueta;
+                if (!isset($maximosConsecutivoPorOrdenTipo[$llave])) {
+                    $maximosConsecutivoPorOrdenTipo[$llave] = (int) $registro->consecutivo_etiqueta;
+                    continue;
+                }
+                if ((int) $registro->consecutivo_etiqueta > $maximosConsecutivoPorOrdenTipo[$llave]) {
+                    $maximosConsecutivoPorOrdenTipo[$llave] = (int) $registro->consecutivo_etiqueta;
+                }
+            }
+
+            $radicadosAgrupados = [];
+            foreach ($registros as $registro) {
+                $idRadicado = $registro->id_radicado;
+                $idOrden = $registro->id_orden_produccion;
+                $llaveConsecutivo = $idOrden . '_' . $registro->id_tipo_etiqueta;
+
+                if (!isset($radicadosAgrupados[$idRadicado])) {
+                    $radicadosAgrupados[$idRadicado] = [
+                        'id_radicado' => $registro->id_radicado,
+                        'consecutivo_radicado' => $registro->consecutivo_radicado,
+                        'nombre_obra' => $registro->nombre_obra,
+                        'ordenes_produccion' => []
+                    ];
+                }
+
+                if (!isset($radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden])) {
+                    $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden] = [
+                        'id' => $registro->id_orden_produccion,
+                        'orden_produccion' => $registro->orden_produccion,
+                        'ubicacion' => $registro->ubicacion_orden,
+                        'etiquetas' => []
+                    ];
+                }
+
+                $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden]['etiquetas'][] = [
+                    'id' => $registro->id_etiqueta,
+                    'id_tipo_etiqueta' => $registro->id_tipo_etiqueta,
+                    'tipo_etiqueta' => $registro->tipo_etiqueta,
+                    'cantidad' => $registro->cantidad,
+                    'codigo_producto' => $registro->codigo_producto,
+                    'ubicacion' => $registro->ubicacion_orden,
+                    'nombre_usuario_crea' => $registro->usuario_crea,
+                    'created_at' => $registro->created_at,
+                    'estado' => $registro->estado,
+                    'novedades' => $registro->novedades,
+                    'updated_at' => $registro->updated_at,
+                    'nombre_usuario_modifica' => $registro->usuario_modifica,
+                    'consecutivo_etiqueta' => $registro->consecutivo_etiqueta,
+                    'consecutivo_etiqueta_total' => $maximosConsecutivoPorOrdenTipo[$llaveConsecutivo] ?? $registro->consecutivo_etiqueta,
+                    'pieza' => $registro->pieza,
+                    'codigo_remision' => $registro->codigo_remision,
+                    'usuario_crea_remision' => $registro->usuario_crea_remision,
+                    'fecha_crea_remision' => $registro->fecha_crea_remision,
+                ];
+            }
+
+            $etiquetas_generadas = [];
+            foreach ($radicadosAgrupados as $radicado) {
+                $radicado['ordenes_produccion'] = array_values($radicado['ordenes_produccion']);
+                $etiquetas_generadas[] = $radicado;
+            }
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron las etiquetas generadas de manera correcta","Tipo"=>"success","etiquetas_generadas"=>$etiquetas_generadas];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Ocurrió un error al listar las etiquetas generadas","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function IncrementarCantidadImpresionesEtiqueta()
+    {
+        $datos = json_decode($_POST['data'] ?? '{}');
+        $idEtiqueta = isset($datos->id_etiqueta) ? (int) $datos->id_etiqueta : 0;
+
+        if ($idEtiqueta <= 0) {
+            return json_encode([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Identificador de etiqueta no válido',
+                'Tipo' => 'error',
+            ]);
+        }
+
+        try {
+            $afectados = DB::table('ordenes_produccion_detalles')
+                ->where('id', $idEtiqueta)
+                ->update([
+                    'cantidad_impresiones' => DB::raw('cantidad_impresiones + 1'),
+                    'id_usuario_modifica' => Auth::id(),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            if ($afectados === 0) {
+                return json_encode([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la etiqueta indicada',
+                    'Tipo' => 'error',
+                ]);
+            }
+
+            return json_encode([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Impresión registrada',
+                'Tipo' => 'success',
+            ]);
+        } catch (\Throwable $th) {
+            return json_encode([
+                'Titulo' => 'Error',
+                'Respuesta' => 'No fue posible registrar la impresión',
+                'Tipo' => 'error',
+            ]);
+        }
+    }
 }

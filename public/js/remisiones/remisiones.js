@@ -74,6 +74,7 @@ var vue_remisiones = new Vue({
     mostrarComponenteAdjuntos: false,
     buscarAdjuntos: false,
     todos_seleccionados_piezas: true,
+    timeoutObservacionesPorOrden: {},
   },
   methods: {
     esDispositivoMovil() {
@@ -255,6 +256,12 @@ var vue_remisiones = new Vue({
           });
         }
       });
+    },
+    AbrirModalVistaEtiquetas() {
+      this.$refs.compVistaEtiquetas.ListarEtiquetasGeneradas();
+      setTimeout(() => {
+        $("#modalVistaEtiquetas").modal("show");
+      }, 500);
     },
     convertirFechaMostrar(fecha) {
       return vue_global.convertirFechaMostrar(fecha);
@@ -864,6 +871,23 @@ var vue_remisiones = new Vue({
         });
         return false;
       }
+
+      if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+        Swal.fire({
+          icon: "warning",
+          title: "Sin conexión",
+          text: "No tienes conexión a internet. Verifica tu red e intenta nuevamente.",
+        });
+        this.$nextTick(() => {
+          const input = document.getElementById("txt_buscar_pieza_orden_produccion");
+          if (input) {
+            input.focus();
+            input.select();
+          }
+        });
+        return false;
+      }
+
       const registro ={
         codigo_producto: codigo_producto,
         id_radicado: id_radicado,
@@ -880,7 +904,7 @@ var vue_remisiones = new Vue({
                 icon: "warning",
                 title: "¡Alerta!",
                 html: 'Código no encontrado.',
-                timer: 3000
+                // timer: 3000
               });
 
               this.$nextTick(() => {
@@ -898,7 +922,7 @@ var vue_remisiones = new Vue({
                 icon: "warning",
                 title: "¡Alerta!",
                 html: 'La etiqueta fue anulada.',
-                timer: 3000
+                // timer: 3000
               });
               this.$nextTick(() => {
                 const input = document.getElementById("txt_buscar_pieza_orden_produccion");
@@ -962,7 +986,7 @@ var vue_remisiones = new Vue({
                 icon: "warning",
                 title: "¡Alerta!",
                 html: 'Pieza ya agregada.',
-                timer: 3000
+                // timer: 3000
               });
 
               this.$nextTick(() => {
@@ -996,7 +1020,7 @@ var vue_remisiones = new Vue({
               icon: respuesta.Tipo,
               title: respuesta.Titulo,
               text: respuesta.Respuesta,
-              timer: 2500
+              // timer: 2500
             });
           }
           // Colocar el foco y seleccionar todo el input de búsqueda de pieza de orden de producción
@@ -1223,6 +1247,33 @@ var vue_remisiones = new Vue({
           ]);
         }
       });
+    },
+    GuardarObservacionesRemisionLine(id_orden_produccion) {
+      if (!id_orden_produccion) return;
+
+      if (this.timeoutObservacionesPorOrden[id_orden_produccion]) {
+        clearTimeout(this.timeoutObservacionesPorOrden[id_orden_produccion]);
+      }
+
+      this.timeoutObservacionesPorOrden[id_orden_produccion] = setTimeout(() => {
+        if (!this.registroFormulario?.id) return;
+
+        const item = this.remisionesLines.find(
+          (line) => line.id_orden_produccion == id_orden_produccion
+        );
+
+        if (!item) return;
+
+        const registro = {
+          id_remision: this.registroFormulario.id,
+          id_orden_produccion: id_orden_produccion,
+          observaciones: item.observaciones || "",
+        };
+
+        vue_global.ajax_peticion("GuardarObservacionesRemisionLine", registro, [
+          () => {}
+        ]);
+      }, 500);
     },
     CancelarRemision(){
       const ocultarVistasRemision = () => {
@@ -1525,7 +1576,7 @@ var vue_remisiones = new Vue({
       let detalles = this.remisionesLines;
       if (!encabezado) return;
 
-      const ROWS_PER_PAGE = 25; // Máximo 24 filas por página
+      const ROWS_PER_PAGE = 14; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
       const fileName = `REMISION_${encabezado.codigo || '001'}_${encabezado.consecutivo_radicado || ''}_${encabezado.nombre_obra || ''}.pdf`;
 

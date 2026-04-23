@@ -62,6 +62,7 @@ class ordenes_produccion_radicados extends Model
         'created_at',
         'updated_at',
         'id_usuario_modifica',
+        'solicitud_material',
     ];
 
 }
