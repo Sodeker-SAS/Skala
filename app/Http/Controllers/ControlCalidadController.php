@@ -1007,17 +1007,41 @@ class ControlCalidadController extends Controller
         $datos = json_decode($_POST['data'] ?? '{}');
         $estado = isset($datos->estado) ? strval($datos->estado) : 'todos';
         try {
-            $query = DB::table('ordenes_produccion_detalles as opd')
+            $tamanoLote = 500;
+            $baseQuery = DB::table('ordenes_produccion_detalles as opd')
                 ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
                 ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
                 ->join('contratos as c', 'r.idContrato', '=', 'c.id')
                 ->join('obras as o', 'c.idObra', '=', 'o.id')
                 ->leftJoin('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
                 ->leftJoin('users as uc', 'opd.id_usuario_crea', '=', 'uc.id')
-                ->leftJoin('users as um', 'opd.id_usuario_modifica', '=', 'um.id')
-                ->leftJoin('remisiones_lines as rl', 'opd.id', '=', 'rl.id_orden_produccion_detalle')
-                ->leftJoin('remisiones as rem', 'rl.id_remision', '=', 'rem.id')
-                ->leftJoin('users as urmc', 'rem.id_usuario_crea', '=', 'urmc.id')
+                ->leftJoin('users as um', 'opd.id_usuario_modifica', '=', 'um.id');
+
+            if ($estado !== 'todos' && in_array($estado, ['0', '1', '2', '3'], true)) {
+                $baseQuery->where('opd.estado', intval($estado));
+            }
+
+            // Calcula el consecutivo total por orden/tipo en una sola consulta agregada.
+            $maximosConsecutivoPorOrdenTipo = DB::table('ordenes_produccion_detalles as opd')
+                ->select(
+                    'opd.id_orden_produccion',
+                    'opd.id_tipo_etiqueta',
+                    DB::raw('MAX(opd.consecutivo_etiqueta) as max_consecutivo_etiqueta')
+                )
+                ->when($estado !== 'todos' && in_array($estado, ['0', '1', '2', '3'], true), function ($query) use ($estado) {
+                    $query->where('opd.estado', intval($estado));
+                })
+                ->groupBy('opd.id_orden_produccion', 'opd.id_tipo_etiqueta')
+                ->get();
+
+            $maximosConsecutivoPorOrdenTipoMap = [];
+            foreach ($maximosConsecutivoPorOrdenTipo as $item) {
+                $llave = $item->id_orden_produccion . '_' . $item->id_tipo_etiqueta;
+                $maximosConsecutivoPorOrdenTipoMap[$llave] = (int) $item->max_consecutivo_etiqueta;
+            }
+
+            $radicadosAgrupados = [];
+            (clone $baseQuery)
                 ->select(
                     'r.id as id_radicado',
                     'r.consecutivo as consecutivo_radicado',
@@ -1037,82 +1061,86 @@ class ControlCalidadController extends Controller
                     'uc.name as usuario_crea',
                     'um.name as usuario_modifica',
                     'opd.consecutivo_etiqueta',
-                    'opd.pieza',
-                    'rem.codigo as codigo_remision',
-                    'urmc.name as usuario_crea_remision',
-                    'rem.created_at as fecha_crea_remision',
-                );
+                    'opd.pieza'
+                )
+                ->orderBy('opd.id', 'asc')
+                ->chunkById($tamanoLote, function ($registros) use (&$radicadosAgrupados, $maximosConsecutivoPorOrdenTipoMap) {
+                    set_time_limit(30);
 
-            if ($estado !== 'todos' && in_array($estado, ['0', '1', '2', '3'], true)) {
-                $query->where('opd.estado', intval($estado));
-            }
+                    $idsEtiquetas = [];
+                    foreach ($registros as $registro) {
+                        $idsEtiquetas[] = (int) $registro->id_etiqueta;
+                    }
+                    $idsEtiquetas = array_values(array_unique($idsEtiquetas));
 
-            $registros = $query
-                ->orderBy('r.consecutivo', 'asc')
-                ->orderBy('opr.orden_produccion', 'asc')
-                ->orderBy('opd.pieza', 'asc')
-                ->orderBy('te.descripcion', 'asc')
-                ->orderBy('opd.consecutivo_etiqueta', 'asc')
-                ->get();
+                    $remisionPorEtiqueta = [];
+                    if (!empty($idsEtiquetas)) {
+                        $remisiones = DB::table('remisiones_lines as rl')
+                            ->join('remisiones as rem', 'rl.id_remision', '=', 'rem.id')
+                            ->leftJoin('users as urmc', 'rem.id_usuario_crea', '=', 'urmc.id')
+                            ->whereIn('rl.id_orden_produccion_detalle', $idsEtiquetas)
+                            ->select(
+                                'rl.id_orden_produccion_detalle as id_etiqueta',
+                                'rem.codigo as codigo_remision',
+                                'urmc.name as usuario_crea_remision',
+                                'rem.created_at as fecha_crea_remision'
+                            )
+                            ->orderBy('rem.created_at', 'desc')
+                            ->get();
 
-            // Mapa para identificar consecutivo_etiqueta_total por orden y tipo de etiqueta
-            $maximosConsecutivoPorOrdenTipo = [];
-            foreach ($registros as $registro) {
-                $llave = $registro->id_orden_produccion . '_' . $registro->id_tipo_etiqueta;
-                if (!isset($maximosConsecutivoPorOrdenTipo[$llave])) {
-                    $maximosConsecutivoPorOrdenTipo[$llave] = (int) $registro->consecutivo_etiqueta;
-                    continue;
-                }
-                if ((int) $registro->consecutivo_etiqueta > $maximosConsecutivoPorOrdenTipo[$llave]) {
-                    $maximosConsecutivoPorOrdenTipo[$llave] = (int) $registro->consecutivo_etiqueta;
-                }
-            }
+                        foreach ($remisiones as $remision) {
+                            if (!isset($remisionPorEtiqueta[$remision->id_etiqueta])) {
+                                $remisionPorEtiqueta[$remision->id_etiqueta] = $remision;
+                            }
+                        }
+                    }
 
-            $radicadosAgrupados = [];
-            foreach ($registros as $registro) {
-                $idRadicado = $registro->id_radicado;
-                $idOrden = $registro->id_orden_produccion;
-                $llaveConsecutivo = $idOrden . '_' . $registro->id_tipo_etiqueta;
+                    foreach ($registros as $registro) {
+                        $idRadicado = $registro->id_radicado;
+                        $idOrden = $registro->id_orden_produccion;
+                        $llaveConsecutivo = $idOrden . '_' . $registro->id_tipo_etiqueta;
+                        $remision = $remisionPorEtiqueta[$registro->id_etiqueta] ?? null;
 
-                if (!isset($radicadosAgrupados[$idRadicado])) {
-                    $radicadosAgrupados[$idRadicado] = [
-                        'id_radicado' => $registro->id_radicado,
-                        'consecutivo_radicado' => $registro->consecutivo_radicado,
-                        'nombre_obra' => $registro->nombre_obra,
-                        'ordenes_produccion' => []
-                    ];
-                }
+                        if (!isset($radicadosAgrupados[$idRadicado])) {
+                            $radicadosAgrupados[$idRadicado] = [
+                                'id_radicado' => $registro->id_radicado,
+                                'consecutivo_radicado' => $registro->consecutivo_radicado,
+                                'nombre_obra' => $registro->nombre_obra,
+                                'ordenes_produccion' => []
+                            ];
+                        }
 
-                if (!isset($radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden])) {
-                    $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden] = [
-                        'id' => $registro->id_orden_produccion,
-                        'orden_produccion' => $registro->orden_produccion,
-                        'ubicacion' => $registro->ubicacion_orden,
-                        'etiquetas' => []
-                    ];
-                }
+                        if (!isset($radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden])) {
+                            $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden] = [
+                                'id' => $registro->id_orden_produccion,
+                                'orden_produccion' => $registro->orden_produccion,
+                                'ubicacion' => $registro->ubicacion_orden,
+                                'etiquetas' => []
+                            ];
+                        }
 
-                $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden]['etiquetas'][] = [
-                    'id' => $registro->id_etiqueta,
-                    'id_tipo_etiqueta' => $registro->id_tipo_etiqueta,
-                    'tipo_etiqueta' => $registro->tipo_etiqueta,
-                    'cantidad' => $registro->cantidad,
-                    'codigo_producto' => $registro->codigo_producto,
-                    'ubicacion' => $registro->ubicacion_orden,
-                    'nombre_usuario_crea' => $registro->usuario_crea,
-                    'created_at' => $registro->created_at,
-                    'estado' => $registro->estado,
-                    'novedades' => $registro->novedades,
-                    'updated_at' => $registro->updated_at,
-                    'nombre_usuario_modifica' => $registro->usuario_modifica,
-                    'consecutivo_etiqueta' => $registro->consecutivo_etiqueta,
-                    'consecutivo_etiqueta_total' => $maximosConsecutivoPorOrdenTipo[$llaveConsecutivo] ?? $registro->consecutivo_etiqueta,
-                    'pieza' => $registro->pieza,
-                    'codigo_remision' => $registro->codigo_remision,
-                    'usuario_crea_remision' => $registro->usuario_crea_remision,
-                    'fecha_crea_remision' => $registro->fecha_crea_remision,
-                ];
-            }
+                        $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden]['etiquetas'][] = [
+                            'id' => $registro->id_etiqueta,
+                            'id_tipo_etiqueta' => $registro->id_tipo_etiqueta,
+                            'tipo_etiqueta' => $registro->tipo_etiqueta,
+                            'cantidad' => $registro->cantidad,
+                            'codigo_producto' => $registro->codigo_producto,
+                            'ubicacion' => $registro->ubicacion_orden,
+                            'nombre_usuario_crea' => $registro->usuario_crea,
+                            'created_at' => $registro->created_at,
+                            'estado' => $registro->estado,
+                            'novedades' => $registro->novedades,
+                            'updated_at' => $registro->updated_at,
+                            'nombre_usuario_modifica' => $registro->usuario_modifica,
+                            'consecutivo_etiqueta' => $registro->consecutivo_etiqueta,
+                            'consecutivo_etiqueta_total' => $maximosConsecutivoPorOrdenTipoMap[$llaveConsecutivo] ?? $registro->consecutivo_etiqueta,
+                            'pieza' => $registro->pieza,
+                            'codigo_remision' => $remision->codigo_remision ?? null,
+                            'usuario_crea_remision' => $remision->usuario_crea_remision ?? null,
+                            'fecha_crea_remision' => $remision->fecha_crea_remision ?? null,
+                        ];
+                    }
+                }, 'opd.id', 'id_etiqueta');
 
             $etiquetas_generadas = [];
             foreach ($radicadosAgrupados as $radicado) {
@@ -1120,9 +1148,12 @@ class ControlCalidadController extends Controller
                 $etiquetas_generadas[] = $radicado;
             }
 
+            usort($etiquetas_generadas, function ($a, $b) {
+                return ($a['consecutivo_radicado'] ?? 0) <=> ($b['consecutivo_radicado'] ?? 0);
+            });
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron las etiquetas generadas de manera correcta","Tipo"=>"success","etiquetas_generadas"=>$etiquetas_generadas];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Ocurrió un error al listar las etiquetas generadas","Tipo"=>"error"];
         }
         return json_encode($mensaje);
