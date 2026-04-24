@@ -1075,6 +1075,7 @@ Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'Guardar
 Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
 Route::get('actualizar-calidad', [ControlCalidadController::class, 'CrearOrdenesControlCalidad'])->middleware('auth');
 Route::post('ObtenerFechaColombia', [ControlCalidadController::class, 'ObtenerFechaColombia'])->middleware('auth');
+Route::post('ObtenerFechaCreacionEtiqueta', [ControlCalidadController::class, 'ObtenerFechaCreacionEtiqueta'])->middleware('auth');
 Route::post('GuardarEtiquetasGeneradas', [ControlCalidadController::class, 'GuardarEtiquetasGeneradas'])->middleware('auth');
 Route::post('ListarEtiquetasGeneradas', [ControlCalidadController::class, 'ListarEtiquetasGeneradas'])->middleware('auth');
 Route::post('IncrementarCantidadImpresionesEtiqueta', [ControlCalidadController::class, 'IncrementarCantidadImpresionesEtiqueta'])->middleware('auth');

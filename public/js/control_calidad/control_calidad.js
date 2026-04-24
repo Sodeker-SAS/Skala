@@ -1252,10 +1252,28 @@ let vue_control_calidad = new Vue({
                 return;
             }
 
-            const fechaAcual = await this.ObtenerFechaServidorColombia();
-            if (!fechaAcual) {
-                return;
-            }
+            /* ============================================================
+            2. GUARDAR ETIQUETAS (BACKEND DEVUELVE LAS REALES)
+            ============================================================ */
+            let registro = { etiquetas };
+            let fechaAcual = "";
+
+            let etiquetasFinales = await new Promise((resolve, reject) => {
+                vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
+                    (respuesta) => {
+                        if (respuesta.Tipo === "success") {
+                            resolve(respuesta.etiquetas);
+                            fechaAcual = respuesta.fecha ? respuesta.fecha : new Date().toISOString().split("T")[0];
+                        } else {
+                            reject(respuesta);
+                            fechaAcual = respuesta.fecha ? respuesta.fecha : new Date().toISOString().split("T")[0];
+                        }
+                    }
+                ]);
+            });
+
+            // 🔥 USAMOS LAS ETIQUETAS YA NORMALIZADAS
+            etiquetas = etiquetasFinales;
         
             /* ============================================================
                2. LIBRERÍAS
@@ -1338,9 +1356,7 @@ let vue_control_calidad = new Vue({
                 if (i > 0) doc.addPage([PAGE_W, PAGE_H], "landscape");
         
                 /* ---------- QR ---------- */
-                const qrKey =
-                    etq.codigo_producto ||
-                    `${etq.orden_produccion || ""}-${etq.numero_estructura || ""}-${etq.id_tipo_etiqueta || ""}-${etq.indice || (i + 1)}`;
+                const qrKey = etq.codigo_producto;
                 let qrImg;
         
                 if (qrCache.has(qrKey)) {
@@ -1486,44 +1502,341 @@ let vue_control_calidad = new Vue({
                8. GUARDAR
             ============================================================ */
             const fecha = fechaAcual ? fechaAcual : new Date().toISOString().split("T")[0];
-            try {
-                doc.save(`Etiquetas_${fecha}.pdf`);
-            } catch (error) {
-                console.error("Error al generar/descargar el PDF de etiquetas:", error);
-                Swal.fire({
-                    icon: "error",
-                    title: "Error",
-                    text: "No fue posible generar el PDF. No se guardaron las etiquetas.",
-                });
-                return;
-            }
-
-            let registro = { etiquetas };
-            try {
-                await new Promise((resolve, reject) => {
-                    vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
-                        (respuesta) => {
-                            if (respuesta.Tipo === "success") {
-                                resolve(respuesta);
-                            } else {
-                                reject(respuesta);
-                            }
-                        }
-                    ]);
-                });
-            } catch (error) {
-                console.error("Error al guardar etiquetas generadas:", error);
-                Swal.fire({
-                    icon: "warning",
-                    title: "Alerta",
-                    text: "El PDF se descargó, pero ocurrió un error al guardar las etiquetas.",
-                });
-                return;
-            }
+            doc.save(`Etiquetas_${fecha}.pdf`);
 
             //cerrar el modal
             $("#modalGenerarEtiquetas").modal("hide");
         },
+        // async GenerarEtiquetaPD2_FAST() {
+
+        //     /* ============================================================
+        //         1. RECOLECTAR ETIQUETAS (TEMPORALES)
+        //     ============================================================ */
+        //     let etiquetas = [];
+        //     let compOrdenesProduccion = this.$refs.compOrdenProduccionEtiqueta;
+
+        //     if (Array.isArray(compOrdenesProduccion)) {
+        //         for (let c = 0; c < compOrdenesProduccion.length; c++) {
+        //             const comp = compOrdenesProduccion[c];
+        //             for (let e = 0; e < comp.estructurasSeleccionadas.length; e++) {
+        //                 const estructura = comp.estructurasSeleccionadas[e];
+        //                 for (let t = 0; t < comp.etiquetas.length; t++) {
+        //                     const etiqueta = comp.etiquetas[t];
+        //                     console.log(etiqueta);
+        //                     for (let i = 0; i < etiqueta.cantidad_etiquetas; i++) {
+        //                         console.log(etiqueta.id_tipo_etiqueta);
+        //                         if (etiqueta.id_tipo_etiqueta == 0 || etiqueta.id_tipo_etiqueta == null || etiqueta.id_tipo_etiqueta == undefined) {
+        //                             console.log("entro");
+        //                             Swal.fire({
+        //                                 icon: "warning",
+        //                                 title: "¡Alerta!",
+        //                                 text: `Seleccione el tipo etiqueta para la OP: ${estructura.orden_produccion}`,
+        //                             });
+                                    
+        //                             return false;  
+        //                         }
+        //                         etiquetas.push({
+        //                             id_orden_produccion: comp.item.id,
+        //                             consecutivo_radicado: this.registro.consecutivo_radicado,
+        //                             nombre_obra: this.registro.nombre_obra,
+        //                             numero_estructura: estructura.consecutivo,
+        //                             orden_produccion: estructura.orden_produccion,
+        //                             id_tipo_etiqueta: etiqueta.id_tipo_etiqueta,
+        //                             tipo_estructura_nombre: etiqueta.tipo_estructura,
+        //                             codido_tipo_etiqueta: etiqueta.codido_tipo_etiqueta,
+        //                             ubicacion: estructura.ubicacion,
+        //                             cantidad_estructuras: estructura.cantidad_estructuras,
+        //                             observaciones: etiqueta.observaciones,
+        //                             cantidad: etiqueta.cantidad,
+
+        //                             // ⚠️ TEMPORALES
+        //                             indice: i + 1,
+        //                             cantidad_etiquetas: etiqueta.cantidad_etiquetas,
+        //                             codigo_producto: null,
+        //                         });
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+
+        //     if (!etiquetas.length) {
+        //         Swal.fire("Sin etiquetas", "No hay etiquetas para generar", "warning");
+        //         return;
+        //     }
+
+        //     const fechaAcual = await this.ObtenerFechaServidorColombia();
+        //     if (!fechaAcual) {
+        //         return;
+        //     }
+        
+        //     /* ============================================================
+        //        2. LIBRERÍAS
+        //     ============================================================ */
+        //     const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        //     const QRCodeLib = window.QRCode || window.qrcode;
+        
+        //     if (!jsPDFCtor || !QRCodeLib) {
+        //         alert("Faltan librerías jsPDF o QRCode");
+        //         return;
+        //     }
+        
+        //     /* ============================================================
+        //        3. HELPERS
+        //     ============================================================ */
+        //     async function getQrDataUrl(text, opts = {}) {
+        //         const safeText = text != null ? String(text) : "";
+        //         const size = opts.width || 256;
+        //         const ecLevel = opts.errorCorrectionLevel || "M";
+            
+        //         // 1️⃣ QRCode (qrcode.js moderno)
+        //         if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+        //             return await window.QRCode.toDataURL(safeText, {
+        //                 width: size,
+        //                 margin: 1,
+        //                 errorCorrectionLevel: ecLevel,
+        //             });
+        //         }
+            
+        //         // 2️⃣ QRCode con canvas
+        //         if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        //             const canvas = document.createElement("canvas");
+        //             await window.QRCode.toCanvas(canvas, safeText, {
+        //                 width: size,
+        //                 margin: 1,
+        //                 errorCorrectionLevel: ecLevel,
+        //             });
+        //             return canvas.toDataURL("image/png");
+        //         }
+            
+        //         // 3️⃣ qrcode-generator (fallback)
+        //         if (typeof window.qrcode === "function") {
+        //             const qr = window.qrcode(0, ecLevel);
+        //             qr.addData(safeText);
+        //             qr.make();
+        //             return qr.createDataURL(4, 2);
+        //         }
+            
+        //         throw new Error("No se encontró ninguna librería QR compatible");
+        //     }
+            
+        
+        //     /* ============================================================
+        //        4. CONFIG PDF (90mm x 40mm)
+        //     ============================================================ */
+        //     const PT_MM = 2.83465;
+        //     const PAGE_W = 90 * PT_MM;
+        //     const PAGE_H = 40 * PT_MM;
+        
+        //     const doc = new jsPDFCtor({
+        //         unit: "pt",
+        //         format: [PAGE_W, PAGE_H],
+        //         orientation: "landscape",
+        //         compress: true,
+        //     });
+        
+        //     doc.setFont("Helvetica");
+        
+        //     /* ============================================================
+        //        5. CACHE DE QR (CLAVE DE VELOCIDAD)
+        //     ============================================================ */
+        //     const qrCache = new Map();
+        
+        //     /* ============================================================
+        //        6. GENERACIÓN ULTRA RÁPIDA
+        //     ============================================================ */
+        //     for (let i = 0; i < etiquetas.length; i++) {
+        //         const etq = etiquetas[i];
+        
+        //         if (i > 0) doc.addPage([PAGE_W, PAGE_H], "landscape");
+        
+        //         /* ---------- QR ---------- */
+        //         const qrKey =
+        //             etq.codigo_producto ||
+        //             `${etq.orden_produccion || ""}-${etq.numero_estructura || ""}-${etq.id_tipo_etiqueta || ""}-${etq.indice || (i + 1)}`;
+        //         let qrImg;
+        
+        //         if (qrCache.has(qrKey)) {
+        //             qrImg = qrCache.get(qrKey);
+        //         } else {
+        //             qrImg = await getQrDataUrl(qrKey);
+        //             qrCache.set(qrKey, qrImg);
+        //         }
+        
+        //        /* ======================================================
+        //         7. DIBUJO (DISEÑO) — OPTIMIZADO SIN CAMBIOS VISUALES
+        //         ====================================================== */
+
+        //         // ===== CONSTANTES DE LAYOUT =====
+        //         const M_LEFT = 12 * PT_MM;
+        //         const M_TOP  = 4 * PT_MM;
+        //         const COL_LEFT_W = 50 * PT_MM;
+
+        //         const QR_X = PAGE_W - (28 * PT_MM);
+        //         const QR_Y = M_TOP + 6;
+        //         const QR_S = 16.5 * PT_MM;
+
+        //         // ===== FUENTE BASE =====
+        //         doc.setFont("Helvetica", "bold");
+
+        //         // ===== COLUMNA IZQUIERDA =====
+
+        //         // Radicado
+        //         doc.setFontSize(10.5);
+        //         doc.text(
+        //             etq.consecutivo_radicado,
+        //             M_LEFT + 1.5,
+        //             M_TOP + 5
+        //         );
+
+        //         // Nombre obra (con salto automático)
+        //         doc.setFontSize(9.5);
+        //         const obraLines = doc.splitTextToSize(
+        //             etq.nombre_obra,
+        //             COL_LEFT_W
+        //         );
+        //         doc.text(
+        //             obraLines,
+        //             M_LEFT + 1.5,
+        //             M_TOP + 17.5
+        //         );
+
+        //         // Detalles (NO SE TOCAN POSICIONES)
+        //         doc.setFontSize(8.5);
+
+        //         doc.text(
+        //             `Cant: ${etq.cantidad}`,
+        //             M_LEFT + 1.5,
+        //             M_TOP + 57.3
+        //         );
+        //         doc.text(
+        //             `Pza: ${etq.numero_estructura}/${etq.cantidad_estructuras}`,
+        //             M_LEFT + 1.5,
+        //             M_TOP + 67.3
+        //         );
+
+        //         doc.text(
+        //             `Tipo: ${etq.tipo_estructura_nombre} - ${etq.indice}/${etq.cantidad_etiquetas}`,
+        //             M_LEFT + 1.5,
+        //             M_TOP + 77.3
+        //         );
+
+        //         // Ubicación con salto de línea inteligente para evitar superposición con marca
+        //         doc.setFontSize(8.5);
+        //         const ubicacionTexto = `${etq.ubicacion || 'SIN DEFINIR'}`;
+                
+        //         // Calcular el ancho máximo permitido antes de llegar a la marca "Sodeker SAS"
+        //         // La marca está centrada en QR_X + 32, necesitamos calcular dónde empieza realmente
+        //         const MARCA_CENTER_X = QR_X + 32;
+        //         // Estimar el ancho del texto "Sodeker SAS" con fuente 8.5 (aproximadamente 50pt)
+        //         const MARCA_TEXT_WIDTH = 50; // Ancho aproximado de "Sodeker SAS"
+        //         const MARCA_START_X = MARCA_CENTER_X - (MARCA_TEXT_WIDTH / 2);
+        //         // Dejamos un margen de seguridad de 8mm antes de donde empieza la marca
+        //         const MAX_WIDTH_UBICACION = MARCA_START_X - M_LEFT - (8 * PT_MM);
+                
+        //         // Dividir el texto en líneas respetando palabras completas
+        //         // splitTextToSize automáticamente evita cortar palabras a la mitad
+        //         const ubicacionLines = doc.splitTextToSize(
+        //             ubicacionTexto,
+        //             MAX_WIDTH_UBICACION
+        //         );
+                
+        //         // Dibujar cada línea de ubicación
+        //         const LINE_HEIGHT = 10; // Altura entre líneas
+        //         ubicacionLines.forEach((line, index) => {
+        //             doc.text(
+        //                 index === 0 ? `Ubic: ${line}` : line,
+        //                 M_LEFT + 1.5,
+        //                 M_TOP + 87.3 + (index * LINE_HEIGHT)
+        //             );
+        //         }); 
+        //         /* ---------- COLUMNA DERECHA (CENTRADO REAL) ---------- */
+
+        //         const COL_DER_CENTER_X = PAGE_W - (15 * PT_MM);
+        //         const SHIFT_UP = 3 * PT_MM;
+
+        //         // QR
+        //         const QR_X_FINAL = COL_DER_CENTER_X - (QR_S / 2);
+        //         doc.addImage(
+        //             qrImg,
+        //             "PNG",
+        //             QR_X_FINAL,
+        //             QR_Y - SHIFT_UP,
+        //             QR_S,
+        //             QR_S
+        //         );
+
+        //         // Código producción
+        //         doc.setFontSize(10);
+        //         doc.setFont(undefined, "bold");
+        //         doc.text(
+        //             String(etq.orden_produccion),
+        //             COL_DER_CENTER_X,
+        //             (QR_Y - SHIFT_UP) + QR_S + (4 * PT_MM),
+        //             { align: "center" }
+        //         );
+        //         // Fecha
+        //         doc.setFontSize(7.5);
+        //         doc.text(
+        //             fechaAcual,
+        //             COL_DER_CENTER_X,
+        //             (QR_Y - SHIFT_UP) + QR_S + (7.5 * PT_MM),
+        //             { align: "center" }
+        //         );
+
+        //         // Marca
+        //         doc.setFontSize(8.5);
+        //         doc.text(
+        //             "Sodeker SAS",
+        //             QR_X + 32,
+        //             PAGE_H - 11,
+        //             { align: "center" }
+        //         );
+
+        //     }
+        
+        //     /* ============================================================
+        //        8. GUARDAR
+        //     ============================================================ */
+        //     const fecha = fechaAcual ? fechaAcual : new Date().toISOString().split("T")[0];
+        //     try {
+        //         doc.save(`Etiquetas_${fecha}.pdf`);
+        //     } catch (error) {
+        //         console.error("Error al generar/descargar el PDF de etiquetas:", error);
+        //         Swal.fire({
+        //             icon: "error",
+        //             title: "Error",
+        //             text: "No fue posible generar el PDF. No se guardaron las etiquetas.",
+        //         });
+        //         return;
+        //     }
+
+        //     let registro = { etiquetas };
+        //     try {
+        //         await new Promise((resolve, reject) => {
+        //             vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
+        //                 (respuesta) => {
+        //                     if (respuesta.Tipo === "success") {
+        //                         resolve(respuesta);
+        //                     } else {
+        //                         reject(respuesta);
+        //                     }
+        //                 }
+        //             ]);
+        //         });
+        //     } catch (error) {
+        //         console.error("Error al guardar etiquetas generadas:", error);
+        //         Swal.fire({
+        //             icon: "warning",
+        //             title: "Alerta",
+        //             text: "El PDF se descargó, pero ocurrió un error al guardar las etiquetas.",
+        //         });
+        //         return;
+        //     }
+
+        //     //cerrar el modal
+        //     $("#modalGenerarEtiquetas").modal("hide");
+        // },
         // async GenerarEtiquetaPD2_FAST() {
 
         //     /* ============================================================
