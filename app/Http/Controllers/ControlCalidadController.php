@@ -1202,4 +1202,46 @@ class ControlCalidadController extends Controller
             ]);
         }
     }
+
+    public function ObtenerFechaCreacionEtiqueta()
+    {
+        $datos = json_decode($_POST['data'] ?? '{}');
+        $idEtiqueta = isset($datos->id_etiqueta) ? (int) $datos->id_etiqueta : 0;
+
+        if ($idEtiqueta <= 0) {
+            return json_encode([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Identificador de etiqueta no válido',
+                'Tipo' => 'error',
+            ]);
+        }
+
+        try {
+            $etiqueta = DB::table('ordenes_produccion_detalles')
+                ->where('id', $idEtiqueta)
+                ->select('created_at')
+                ->first();
+
+            if (!$etiqueta || empty($etiqueta->created_at)) {
+                return json_encode([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la fecha de creación de la etiqueta',
+                    'Tipo' => 'error',
+                ]);
+            }
+
+            return json_encode([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Fecha de creación consultada correctamente',
+                'Tipo' => 'success',
+                'fecha' => substr((string) $etiqueta->created_at, 0, 10),
+            ]);
+        } catch (\Throwable $th) {
+            return json_encode([
+                'Titulo' => 'Error',
+                'Respuesta' => 'No fue posible consultar la fecha de creación',
+                'Tipo' => 'error',
+            ]);
+        }
+    }
 }

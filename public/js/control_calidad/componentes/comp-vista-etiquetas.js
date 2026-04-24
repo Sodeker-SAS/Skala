@@ -109,25 +109,30 @@ Vue.component("comp-vista-etiquetas", {
                 throw new Error("No se encontró ninguna librería QR compatible");
             }
 
-            const obtenerFechaServidorColombia = () =>
+            const obtenerFechaCreacionEtiqueta = (idEtiqueta) =>
                 new Promise((resolve) => {
+                    const id = idEtiqueta != null ? Number(idEtiqueta) : 0;
+                    if (!id || Number.isNaN(id) || id <= 0) {
+                        resolve(null);
+                        return;
+                    }
                     try {
-                        vue_global.ajax_peticion("ObtenerFechaColombia", null, [
+                        vue_global.ajax_peticion("ObtenerFechaCreacionEtiqueta", { id_etiqueta: id }, [
                             (resp) => {
                                 if (resp && resp.Tipo === "success" && resp.fecha) {
-                                    resolve(resp.fecha);
+                                    resolve(String(resp.fecha).split(" ")[0].split("T")[0]);
                                     return;
                                 }
                                 resolve(null);
                             },
                         ]);
                     } catch (error) {
-                        console.error("No fue posible obtener la fecha del servidor:", error);
+                        console.error("No fue posible obtener la fecha de creación de la etiqueta:", error);
                         resolve(null);
                     }
                 });
 
-            const fechaActual = (await obtenerFechaServidorColombia()) || new Date().toISOString().split("T")[0];
+            const fechaActual = (await obtenerFechaCreacionEtiqueta(etiqueta?.id)) || new Date().toISOString().split("T")[0];
 
             const etq = {
                 consecutivo_radicado: radicado?.consecutivo_radicado || "",
