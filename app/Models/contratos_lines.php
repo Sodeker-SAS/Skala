@@ -51,6 +51,7 @@ class contratos_lines extends Model
         'campo48',    
         'campo50',
         'idContrato',
+        'id_sistema_contrato_line',
         'revisado',
         'separado',
         'idLinea',
