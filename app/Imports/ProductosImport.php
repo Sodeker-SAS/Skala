@@ -19,6 +19,7 @@ use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Services\SistemaContratoLineResolver;
 use stdClass;
 
 date_default_timezone_set('America/Bogota');
@@ -651,6 +652,12 @@ class ProductosImport implements ToCollection, WithStartRow
             if ($desiredValue!=null &&  $desiredValue!='') {               
                 $actualizarRegistro->linea_8=$desiredValue;
             }
+            $idSistemaLine = SistemaContratoLineResolver::resolveIdDesdeSerie(
+                (string) ($actualizarRegistro->campo4 ?? '')
+            );
+            if ($idSistemaLine !== null) {
+                $actualizarRegistro->id_sistema_contrato_line = $idSistemaLine;
+            }
             // dd($actualizarRegistro);
             $actualizarRegistro->idAdjuntoCotizacion= $this->idAdjuntoCotizacion;
             $actualizarRegistro->save();
@@ -785,6 +792,7 @@ class ProductosImport implements ToCollection, WithStartRow
     {
         return 1; // Especifica el número de fila desde donde comienza la importación
     }
+
     public function removeX(&$array) {
         foreach ($array as &$value) {
             if (is_array($value)) {
