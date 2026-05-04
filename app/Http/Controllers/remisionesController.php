@@ -729,16 +729,16 @@ class remisionesController extends Controller
         $id_radicado = $datos->id_radicado ?? null;
         $id_remision = $datos->id_remision ?? null;
         $pieza = null;
-        $codigo_producto_sin_guiones = str_replace('-', '', (string) $codigo_producto);
+        $codigo_producto_normalizado = str_replace(["-", "'"], '', (string) $codigo_producto);
         try {
             //buscar en ordenes_produccion_detalles por el campo codigo_producto
             $pieza = DB::table('ordenes_produccion_detalles as opd')
                 ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
                 ->join('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
-                ->where(function ($query) use ($codigo_producto, $codigo_producto_sin_guiones) {
+                ->where(function ($query) use ($codigo_producto, $codigo_producto_normalizado) {
                     $query->where('opd.codigo_producto', $codigo_producto)
                         ->orWhere('opd.codigo_producto_temp', $codigo_producto)
-                        ->orWhereRaw("REPLACE(opd.codigo_producto_temp, '-', '') = ?", [$codigo_producto_sin_guiones]);
+                        ->orWhereRaw("REPLACE(REPLACE(opd.codigo_producto_temp, '-', ''), \"'\", '') = ?", [$codigo_producto_normalizado]);
                 })
                 ->where('opr.id_radicado', $id_radicado)
                 ->whereIn('opd.estado', [1, 0])
