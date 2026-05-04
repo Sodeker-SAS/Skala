@@ -19,6 +19,7 @@ use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Services\SistemaContratoLineResolver;
 use stdClass;
 
 date_default_timezone_set('America/Bogota');
@@ -651,7 +652,7 @@ class ProductosImport implements ToCollection, WithStartRow
             if ($desiredValue!=null &&  $desiredValue!='') {               
                 $actualizarRegistro->linea_8=$desiredValue;
             }
-            $idSistemaLine = $this->resolverIdSistemaContratoLinePrioritario(
+            $idSistemaLine = SistemaContratoLineResolver::resolveIdDesdeSerie(
                 (string) ($actualizarRegistro->campo4 ?? '')
             );
             if ($idSistemaLine !== null) {
@@ -792,39 +793,6 @@ class ProductosImport implements ToCollection, WithStartRow
         return 1; // Especifica el número de fila desde donde comienza la importación
     }
 
-    /**
-     * Catálogo global sistemas_contratos_lines: id, prioridad, sistema, estado, …
-     * La serie (campo4) lista sistemas separados por coma; entre los que existan en la tabla
-     * se elige el de menor valor en prioridad (mayor prioridad).
-     */
-    protected function resolverIdSistemaContratoLinePrioritario(string $serieCsv): ?int
-    {
-        $tokens = [];
-        foreach (explode(',', $serieCsv) as $part) {
-            $t = strtoupper(trim((string) $part));
-            if ($t !== '') {
-                $tokens[] = $t;
-            }
-        }
-        if ($tokens === []) {
-            return null;
-        }
-
-        $row = DB::table('sistemas_contratos_lines')
-            ->where(function ($q) use ($tokens) {
-                foreach ($tokens as $t) {
-                    $q->orWhereRaw('UPPER(TRIM(sistema)) = ?', [$t]);
-                }
-            })
-            ->where(function ($q) {
-                $q->whereNull('estado')->orWhere('estado', 1);
-            })
-            ->orderBy('prioridad', 'asc')
-            ->orderBy('id', 'asc')
-            ->first();
-
-        return $row !== null ? (int) $row->id : null;
-    }
     public function removeX(&$array) {
         foreach ($array as &$value) {
             if (is_array($value)) {
