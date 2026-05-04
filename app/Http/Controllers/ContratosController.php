@@ -130,9 +130,9 @@ class ContratosController extends Controller
                 if ($idActual != 2) {
                     $query->where('contratos.idCliente', '!=', '241');
                 }
-                if ($Tipouser == 'compras') {
-                    $query->where('contratos.estado', '=', 'RADICADO');
-                }
+                // if ($Tipouser == 'compras') {
+                //     $query->where('contratos.estado', '=', 'RADICADO');
+                // }
                 $query->groupBy('contratos.id')
                     ->orderBy('contratos.fechaCrea', 'desc');
                 $contratos = $query->get();
