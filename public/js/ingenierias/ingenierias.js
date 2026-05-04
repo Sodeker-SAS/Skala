@@ -2058,6 +2058,7 @@ var vue_ingenierias = new Vue({
                 "Responsable",
                 "Metros",
                 "Ciudad",
+                "Descripción",
             ];
 
             if (typeof ExcelJS === "undefined") {
@@ -2112,6 +2113,7 @@ var vue_ingenierias = new Vue({
                     },
                 },
                 { header: "Ciudad", key: "ciudad", width: 18 },
+                { header: "Descripción", key: "descripcion", width: 25 },
             ];
 
             let totalMetros = 0;
@@ -2133,53 +2135,31 @@ var vue_ingenierias = new Vue({
                     responsable: registro.responsable,
                     metros: parseFloat(registro.metros || 0),
                     ciudad: registro.ciudad,
+                    descripcion: registro.descripcion,
                 });
 
                 totalMetros += parseFloat(registro.metros || 0);
                 totalValor += parseFloat(registro.valor || 0);
             });
 
-            // === Fila de totales (comentada) ===
-            /*
-            const totalRow = worksheet.addRow({
-                fecha_radicado: "",
-                fecha_ok_ingenieria: "",
-                codigo: "",
-                obra: "",
-                valor: totalValor,
-                acabado: "",
-                dias_ok: "",
-                dias_ingenieria: "",
-                dias_totales: "",
-                linea_trabajo: "",
-                responsable: "",
-                metros: totalMetros,
-                ciudad: "TOTALES",
+            // Ajustar el ancho al contenido sin bajar del ancho inicial del encabezado
+            const minColumnWidths = worksheet.columns.map(
+                (column) => column.width || 10
+            );
+
+            worksheet.columns.forEach((column, index) => {
+                let maxLength = String(column.header || "").length;
+
+                column.eachCell({ includeEmpty: true }, (cell) => {
+                    const cellValue =
+                        cell.value === null || cell.value === undefined
+                            ? ""
+                            : String(cell.value);
+                    maxLength = Math.max(maxLength, cellValue.length);
+                });
+
+                column.width = Math.max(minColumnWidths[index], maxLength + 2);
             });
-        
-            // Estilo para la fila total
-            totalRow.eachCell((cell, colNumber) => {
-                const columnKey = worksheet.columns[colNumber - 1]?.key;
-                const alignRight = columnKey === "metros" || columnKey === "valor";
-        
-                cell.font = { bold: true };
-                cell.alignment = {
-                    horizontal: alignRight ? "right" : "center",
-                    vertical: "middle",
-                };
-                cell.fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "FFDDDDDD" },
-                };
-                cell.border = {
-                    top: { style: "thin" },
-                    left: { style: "thin" },
-                    bottom: { style: "thin" },
-                    right: { style: "thin" },
-                };
-            });
-            */
 
             // Estilo de encabezado
             const headerRow = worksheet.getRow(1);

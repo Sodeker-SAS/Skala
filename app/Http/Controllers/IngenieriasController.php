@@ -2355,7 +2355,8 @@ class IngenieriasController extends Controller
                             'fecha_inicio_ingenieria',
                             'fecha_ok_comercial',
                             'idLineaIng',
-                            'idContrato'
+                            'idContrato',
+                            'observaciones',
                         )
                         ->where('id', $idRadicado)
                         ->first();
@@ -2406,6 +2407,7 @@ class IngenieriasController extends Controller
                         'responsable'           => $registro->nombresResponsables,
                         'metros'                => $registro->suma_valor,
                         'ciudad'                => $registro->nomMunicipio,
+                        'descripcion'           => $item->observaciones ?? '',
                     ];
                 }
             }
