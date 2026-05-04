@@ -698,6 +698,10 @@
                                                         <h6 class="mb-1 fw-semibold text-uppercase">Medido por</h6>
                                                         <p class="text-uppercase">@{{registroRadicadoData.medidoPor}}</p>
                                                     </div>
+                                                    <div class="col-4">
+                                                        <h6 class="mb-1 fw-semibold text-uppercase">Radicado por</h6>
+                                                        <p class="text-uppercase">@{{registroRadicadoData.radicadoPor}}</p>
+                                                    </div>
                                                     {{-- <div class="col-4">
                                                         <h6 class="mb-1 fw-semibold text-uppercase">Valor</h6>
                                                         <p class="text-uppercase">$ @{{milesNumerosConDecimales(registroRadicadoData.valor)}}</p>
