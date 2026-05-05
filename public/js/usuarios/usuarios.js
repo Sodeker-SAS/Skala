@@ -25,6 +25,7 @@ var vm = new Vue({
             idMunicipio: "",
         },
         botonMostrar: "",
+        tipoUser: null,
     },
     methods: {
         vaciarCampos() {
@@ -179,6 +180,8 @@ var vm = new Vue({
                     console.log(respuesta);
                     this.usuarios = respuesta.usuarios;
                     this.missucursales = respuesta.missucursales;
+                    
+                    this.tipoUser = respuesta.tipoUser;
 
                     this.$nextTick(() => {
                         $("#table_usuarios").dataTable({
@@ -612,6 +615,7 @@ var vm = new Vue({
             (respuesta) => {
                 console.log(respuesta.usuarios);
                 this.usuarios = respuesta.usuarios;
+                this.tipoUser = respuesta.tipoUser;
                 this.roles = respuesta.roles;
                 this.zonas = respuesta.zonas;
                 this.sucursales = respuesta.sucursales;

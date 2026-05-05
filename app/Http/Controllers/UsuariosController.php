@@ -34,33 +34,34 @@ class UsuariosController extends Controller
         $departamentos = "";
         $municipios = "";
         $missucursales = "";
+        $tipoUser = Auth::user()->roles->first()->name;
         try {
-            //$missucursales = sucursales::get();
-            // $roles =  Role::get();
             $roles =  DB::table('roles')
                 ->select('roles.*')
-                // ->where('roles.id', '<>', '8')
+                ->when($tipoUser == 'gestion_humana', function ($query) {
+                    $query->whereIn('roles.id', [47, 48]);
+                })
                 ->get();
-            // $usuarios =  User::get();
             $usuarios =  DB::table('users')
                 // ->select('users.*')
                 ->selectRaw('users.id,users.name,users.identificacion,users.estado,roles.description as descript')
                 ->join('role_user', 'users.id', '=', 'role_user.user_id')
                 ->join('roles', 'roles.id', '=', 'role_user.role_id')
+                ->when($tipoUser == 'gestion_humana', function ($query) {
+                    $query->whereIn('roles.id', [47, 48]);
+                })
                 ->get();
-            // $zonas=DB::table('maestra_zonas')->get();
-            // $sucursales=DB::table('maestra_sucursales')->get();
 
             $departamentos = DB::table('departamentos')
                 ->get();
             $municipios = DB::table('municipios')
                 ->get();
             $mensaje = [
-                "Titulo" => "Éxito", "Respuesta" => "la informaci&oacuten satisfatoria", "Tipo" => "success", "usuarios" => $usuarios, "roles" => $roles, "zonas" => $zonas, "sucursales" => $sucursales, "departamentos" => $departamentos, "municipios" => $municipios, "missucursales" => $missucursales
+                "Titulo" => "Éxito", "Respuesta" => "la informaci&oacuten satisfatoria", "Tipo" => "success", "usuarios" => $usuarios, "roles" => $roles, "zonas" => $zonas, "sucursales" => $sucursales, "departamentos" => $departamentos, "municipios" => $municipios, "missucursales" => $missucursales, "tipoUser" => $tipoUser
             ];
         } catch (\Exception $e) {
             $mensaje = [
-                "Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "usuarios" => $usuarios, "roles" => $roles, "zonas" => $zonas, "sucursales" => $sucursales, "departamentos" => $departamentos, "municipios" => $municipios, "missucursales" => $missucursales
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "usuarios" => $usuarios, "roles" => $roles, "zonas" => $zonas, "sucursales" => $sucursales, "departamentos" => $departamentos, "municipios" => $municipios, "missucursales" => $missucursales, "tipoUser" => $tipoUser
             ];
         }
         return json_encode($mensaje);

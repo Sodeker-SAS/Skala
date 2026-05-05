@@ -44,6 +44,7 @@
                         <th>Nombre</th>
                         <th>Identificación</th>
                         <th>Rol</th>
+                        <th>Estado</th>
                         <th class="all"> Acciones</th>
                     </thead>
                     <tbody>
@@ -53,9 +54,13 @@
                             <td>@{{user.identificacion}}</td>
                             <td>@{{user.descript}}</td>
                             <td>
+                                <span v-if="user.estado == 1" class="badge bg-soft-success text-success text-uppercase">Activo</span>
+                                <span v-else class="badge bg-soft-danger text-danger text-uppercase">Inactivo</span>
+                            </td>
+                            <td>
                                 <a class="link-primary"  @click="Mostrar(user.id,'ver')" title="Editar" href="#!" style="margin-inline: 5px"><i class="ri-eye-line align-middle fs-16"  ></i>&nbsp;</a>
                                 <a class="link-primary"  @click="Mostrar(user.id,'editar')" title="Editar" href="#!" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"  ></i>&nbsp;</a>
-                                <a class="link-danger"  @click="Eliminar(user.id)" title="Eliminar" href="#!" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"  ></i>&nbsp;</a>
+                                <a class="link-danger"  @click="Eliminar(user.id)" title="Eliminar" href="#!" style="margin-inline: 5px" v-if="tipoUser != 'gestion_humana'"><i class="ri-delete-bin-6-line align-middle fs-16"  ></i>&nbsp;</a>
                             </td>
                         </tr>
                     </tbody>
