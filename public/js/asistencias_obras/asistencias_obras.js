@@ -832,6 +832,14 @@ var vue_asistencia_obras = new Vue({
                 return hits[0];
             };
 
+            const resolverEstiloNovedad = (tipoNovedad) => {
+                const tipo = valorUpper(tipoNovedad || "");
+                if (tipo.includes("RETIRADO")) return "retirado";
+                if (tipo.includes("VACACION")) return "novedad";
+                if (tipo.includes("INCAPACIDAD")) return "novedad";
+                return "novedad";
+            };
+
             const construirDiasParaPersona = (idPersonal, persona) => {
                 return fechasRango.map((fecha) => {
                     if (
@@ -853,7 +861,7 @@ var vue_asistencia_obras = new Vue({
                         return {
                             fecha,
                             tipo: valorUpper(nv.tipo || ""),
-                            tipoCellStyle: "novedad",
+                            tipoCellStyle: resolverEstiloNovedad(nv.tipo),
                             novedad: valorUpper(nv.observaciones || ""),
                             hora_ingreso: "",
                             obra: "",
@@ -950,8 +958,8 @@ var vue_asistencia_obras = new Vue({
 
             const workbook = new ExcelJS.Workbook();
             const colorEncabezado = "405189";
-            const colorRojo = "FF4444";
-            const colorAmarilloRetirado = "FFCC00";
+            const colorRojoSuaveRetirado = "F55A3A";
+            const colorNaranjaSuaveAusentismo = "FFD580";
             const colorVerdeNovedad = "4CAF50";
             const bordeCelda = {
                 top: { style: "thin", color: { argb: "000000" } },
@@ -1049,12 +1057,18 @@ var vue_asistencia_obras = new Vue({
                             if (d.tipoCellStyle === "retirado") {
                                 aplicarRellenoCelda(
                                     row.getCell(colTipo),
-                                    colorAmarilloRetirado
+                                    colorRojoSuaveRetirado
                                 );
                             } else if (d.tipoCellStyle === "ausentismo") {
-                                aplicarRellenoCelda(row.getCell(colTipo), colorRojo);
+                                aplicarRellenoCelda(
+                                    row.getCell(colTipo),
+                                    colorNaranjaSuaveAusentismo
+                                );
                             } else if (d.tipoCellStyle === "sin_reporte") {
-                                aplicarRellenoCelda(row.getCell(colTipo), colorRojo);
+                                aplicarRellenoCelda(
+                                    row.getCell(colTipo),
+                                    colorNaranjaSuaveAusentismo
+                                );
                             } else if (d.tipoCellStyle === "novedad") {
                                 aplicarRellenoCelda(
                                     row.getCell(colTipo),
