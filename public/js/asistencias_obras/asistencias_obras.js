@@ -14,6 +14,12 @@ var vue_asistencia_obras = new Vue({
             horaIngreso: "",
             horaSalida: "",
         },
+        /** Textos originales de encabezado detectados en el Excel (identificacion, nombre, fecha, entrada, salida) */
+        encabezadosImportacionExcel: {},
+        /** Filas leídas tras el encabezado */
+        registrosImportacionExcel: [],
+        filaEncabezadoImportacionExcel: null,
+        personasNoImportadasAsistenciasObras: [],
     },
     methods: {
         IniciarTabla(idtabla) {
@@ -143,6 +149,115 @@ var vue_asistencia_obras = new Vue({
         },
         MostrarFiltros() {
             this.mostrarFiltro = !this.mostrarFiltro;
+        },
+        AbrirModalImportarExcelAsistenciasObras() {
+            const input = document.getElementById("file_asistencias_obras_excel");
+            if (input) {
+                input.value = "";
+            }
+            const el = document.getElementById("modal_importar_excel_asistencias_obras");
+            if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(el).show();
+            } else if (window.jQuery && $(el).modal) {
+                $(el).modal("show");
+            }
+        },
+        cerrarModalImportarExcelAsistenciasObras() {
+            const el = document.getElementById("modal_importar_excel_asistencias_obras");
+            if (!el) {
+                return;
+            }
+            if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                const inst = bootstrap.Modal.getInstance(el);
+                if (inst) {
+                    inst.hide();
+                }
+            } else if (window.jQuery && $(el).modal) {
+                $(el).modal("hide");
+            }
+        },
+        abrirModalPersonasNoEncontradasAsistenciasObras() {
+            const el = document.getElementById(
+                "modal_personas_no_encontradas_asistencias_obras"
+            );
+            if (!el) {
+                return;
+            }
+            if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(el).show();
+            } else if (window.jQuery && $(el).modal) {
+                $(el).modal("show");
+            }
+        },
+        showLoadingImportacion(title) {
+            Swal.fire({
+                title: title,
+                text: "Por favor, espere...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                },
+            });
+        },
+        hideLoadingImportacion() {
+            Swal.close();
+        },
+        ImportarExcelAsistenciasObras() {
+            const inputFile = document.getElementById("file_asistencias_obras_excel");
+            if (!inputFile || !inputFile.files.length) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Debe seleccionar un archivo antes de subir.",
+                });
+                return;
+            }
+            this.encabezadosImportacionExcel = {};
+            this.registrosImportacionExcel = [];
+            this.filaEncabezadoImportacionExcel = null;
+            this.personasNoImportadasAsistenciasObras = [];
+            this.showLoadingImportacion("Importando");
+            vue_global.ajax_archivo_peticion(
+                "ImportarExcelAsistenciaObras",
+                "file_asistencias_obras_excel",
+                null,
+                [
+                    (respuesta) => {
+                        this.hideLoadingImportacion();
+                        const r =
+                            typeof respuesta === "string"
+                                ? JSON.parse(respuesta)
+                                : respuesta;
+                        const personasNoEncontradas = Array.isArray(r.personales)
+                            ? r.personales
+                            : [];
+                        this.personasNoImportadasAsistenciasObras =
+                            personasNoEncontradas;
+                        Swal.fire({
+                            icon: r.Tipo === "success" ? "success" : r.Tipo === "warning" ? "warning" : "error",
+                            title: r.Titulo,
+                            text:
+                                r.Tipo === "success" && Array.isArray(r.registros)
+                                    ? `${r.Respuesta} (${r.registros.length} registro(s)).`
+                                    : r.Respuesta,
+                            timer: r.Tipo === "success" ? 2000 : undefined,
+                        });
+                        if (r.Tipo === "success") {
+                            this.encabezadosImportacionExcel = r.encabezados || {};
+                            this.registrosImportacionExcel = r.registros || [];
+                            this.filaEncabezadoImportacionExcel =
+                                r.fila_encabezado != null ? r.fila_encabezado : null;
+                            this.cerrarModalImportarExcelAsistenciasObras();
+                            this.ListarAsistenciaObras();
+                        }
+                        if (personasNoEncontradas.length > 0) {
+                            this.$nextTick(() => {
+                                this.abrirModalPersonasNoEncontradasAsistenciasObras();
+                            });
+                        }
+                    },
+                ]
+            );
         },
         ListarPersonal() {
             vue_global.ajax_peticion("ListarPersonal", null, [

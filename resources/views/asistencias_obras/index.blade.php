@@ -9,7 +9,7 @@
         <div id="asistencia_obras">
             <div class="card mb-1">
                 <div class="row py-3">
-                    <div class="col-10">
+                    <div class="col-8">
                         {{-- <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success">
                             <li role="presentation" class="nav-item">
                                 <a data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="true" class="nav-link All py-3">
@@ -19,16 +19,32 @@
                         </ul> --}}
                     </div>
 
-                    <div class="col-2 d-flex justify-content-end align-items-center">
+                    <div class="col-4 d-flex justify-content-end align-items-center pe-4">
                         {{-- <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
                             <label for="customSwitchsizelg" class="label-control">Estado</label>
                             <div dir="ltr" class="form-check form-switch form-switch-success form-switch-md flex-grow-2">
                                 <input id="chk_estado" type="checkbox" checked="checked" class="form-check-input accionEquipos">
                             </div>
                         </div> --}}
-                        <button type="button" class="btn btn-primary btn-sm me-2" @click="MostrarFiltros()"> <i class="ri-filter-line align-bottom"></i>&nbsp;Filtros</button>
+                        <button type="button"
+                            class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm me-1"
+                            data-bs-toggle="tooltip" data-bs-placement="top" title="Mostrar Filtros"
+                            @click="MostrarFiltros()">
+                            <i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
+                        </button>
+                        <button type="button"
+                            class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
+                            data-bs-toggle="tooltip" data-bs-placement="top" title="Importar Biométrico"
+                            @click="AbrirModalImportarExcelAsistenciasObras()">
+                            <i class="ri-upload-2-line fs-17"></i><span class="fw-medium">Importar Biométrico</span>
+                        </button>
                         <!-- <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObras()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button> -->
-                        <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObrasAgrupadas()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
+                        <button type="button"
+                            class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm "
+                            data-bs-toggle="tooltip" data-bs-placement="top" title="Exportar Datos"
+                            @click="ObtenerDatosAsistenciasObrasAgrupadas()">
+                            <i class="ri-file-excel-2-line fs-17"></i><span class="fw-medium">Exportar</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -162,6 +178,67 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_importar_excel_asistencias_obras" tabindex="-1" role="dialog" aria-labelledby="modal_importar_excel_asistencias_obras" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Importar asistencias biométrico</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted small mb-2">El archivo debe incluir las columnas: <strong>identificación</strong>, <strong>nombre</strong>, <strong>fecha</strong>, <strong>Hora entrada</strong> y <strong>Hora salida</strong>.</p>
+                        <input type="file" id="file_asistencias_obras_excel" name="file_asistencias_obras_excel" class="form-control" accept=".xls,.xlsx" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="ImportarExcelAsistenciasObras()">Subir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_personas_no_encontradas_asistencias_obras" tabindex="-1" role="dialog" aria-labelledby="modal_personas_no_encontradas_asistencias_obras" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Personas no encontradas en el sistema</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-3 text-muted">
+                            No se pudo registrar la asistencia de estas personas porque no existen en el sistema.
+                            Debe crearlas primero y volver a importar el archivo Excel para registrar su asistencia.
+                        </p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Identificación</th>
+                                        <th scope="col">Nombre</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(item, index) in personasNoImportadasAsistenciasObras" :key="'persona_no_encontrada_' + index">
+                                        <td v-text="index + 1"></td>
+                                        <td class="text-uppercase" v-text="item.identificacion || 'SIN IDENTIFICACIÓN'"></td>
+                                        <td class="text-uppercase" v-text="item.nombre || 'SIN NOMBRE'"></td>
+                                    </tr>
+                                    <tr v-if="!personasNoImportadasAsistenciasObras.length">
+                                        <td colspan="3" class="text-center text-muted">No hay personas pendientes por mostrar.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Entendido</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
