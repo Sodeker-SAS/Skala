@@ -1985,6 +1985,12 @@
                                             Adjuntos
                                         </a>
                                     </li>
+                                    <li class="nav-item" v-if="registroRadicado.idTipo == 1">
+                                        <a class="nav-link fw-semibold" id="txt_a_control" data-bs-toggle="tab" href="#project-control" @click="reinicializarTooltips()"
+                                            role="tab" aria-selected="false" tabindex="-1">
+                                            Control
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
                             <!-- end card body -->
@@ -2938,6 +2944,67 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="tab-pane fade" id="project-control" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <div class="row g-3 align-items-center">
+                                                    <div class="col-6">
+                                                        <div class="d-flex align-items-center flex-wrap gap-2">
+                                                            <h5 class="card-title mb-0 flex-grow-1">Control Items</h5>
+                                                        </div>
+                                                        <p class="text-muted mb-0 mt-2 fs-13">Listado de items para control de planta.</p>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="d-flex align-items-center justify-content-md-end">
+                                                            <input type="text" class="form-control" v-model.trim="filtroControlItems" placeholder="Buscar..." style="max-width: 320px;">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card-body" style="margin-left: 0px !important; margin-right: 0px !important;">
+                                                <div class="table-responsive table-card">
+                                                    <table class="table align-middle table-centered table-nowrap mb-0 table-hover table-striped">
+                                                        <thead class="text-muted table-light">
+                                                            <tr>
+                                                                <th scope="col">Item</th>
+                                                                <th scope="col">Tipo</th>
+                                                                <th scope="col">Ubicación</th>
+                                                                <th scope="col" class="text-center">Total órdenes</th>
+                                                                <th scope="col">Estado</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="item in itemsContratosRadicadosFiltrados">
+                                                                <td>
+                                                                    <span class="fw-medium text-uppercase">@{{ item.campo2 }}</span>
+                                                                </td>
+                                                                <td class="text-uppercase">@{{ item.campo6 }}</td>
+                                                                <td>
+                                                                    <span class="text-muted text-uppercase">@{{ item.campo8 }}</span>
+                                                                </td>
+                                                                <td class="text-center">
+                                                                    <span class="fw-semibold">@{{ item.total_ordenes_item }}</span>
+                                                                </td>
+                                                                <td class="text-nowrap">
+                                                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_corte ? 'pendiente' : item.estado_corte == 1 ? 'en_proceso' : 'finalizado']" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Corte' + ((item.count_opes_corte ?? 0) > 0 ? ' (' + (item.count_opes_corte ?? 0) + ')' : '')">C</span>
+                                                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_troquelado ? 'pendiente' : item.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Troquelado' + ((item.count_opes_troquelado ?? 0) > 0 ? ' (' + (item.count_opes_troquelado ?? 0) + ')' : '')">T</span>
+                                                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_ensamble ? 'pendiente' : item.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Ensamble' + ((item.count_opes_ensamble ?? 0) > 0 ? ' (' + (item.count_opes_ensamble ?? 0) + ')' : '')">E</span>
+                                                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_silicona ? 'pendiente' : item.estado_silicona == 1 ? 'en_proceso' : 'finalizado']" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Silicona' + ((item.count_opes_silicona ?? 0) > 0 ? ' (' + (item.count_opes_silicona ?? 0) + ')' : '')">S</span>
+                                                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_calidad ? 'pendiente' : item.estado_calidad == 1 ? 'en_proceso' : 'finalizado']" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Calidad' + ((item.count_opes_calidad ?? 0) > 0 ? ' (' + (item.count_opes_calidad ?? 0) + ')' : '')">CA</span>
+                                                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_despacho ? 'pendiente' : item.estado_despacho == 1 ? 'en_proceso' : 'finalizado']" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Despacho' + ((item.count_opes_despacho ?? 0) > 0 ? ' (' + (item.count_opes_despacho ?? 0) + ')' : '')">D</span>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
                         </div>
                     </div>
                     <!-- end col -->

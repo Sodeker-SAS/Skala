@@ -1097,8 +1097,73 @@ class radicacionController extends Controller{
         $itemsRadicado = "";
         try {
             $idRadicado=$datos->idRadicado;
+            $ordenesProduccionResumen = DB::table('ordenes_produccion_radicados')
+                ->select(
+                    'id_item_radicado',
+                    DB::raw('COUNT(*) as total_ordenes_item'),
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(CASE WHEN estado_corte = 2 THEN 1 ELSE 0 END) = COUNT(*) THEN 2
+                            WHEN SUM(CASE WHEN estado_corte IN (1, 3) THEN 1 ELSE 0 END) > 0 THEN 1
+                            ELSE NULL
+                        END as estado_corte
+                    "),
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(CASE WHEN estado_troquelado = 2 THEN 1 ELSE 0 END) = COUNT(*) THEN 2
+                            WHEN SUM(CASE WHEN estado_troquelado IN (1, 3) THEN 1 ELSE 0 END) > 0 THEN 1
+                            ELSE NULL
+                        END as estado_troquelado
+                    "),
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(CASE WHEN estado_ensamble = 2 THEN 1 ELSE 0 END) = COUNT(*) THEN 2
+                            WHEN SUM(CASE WHEN estado_ensamble IN (1, 3) THEN 1 ELSE 0 END) > 0 THEN 1
+                            ELSE NULL
+                        END as estado_ensamble
+                    "),
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(CASE WHEN estado_calidad = 2 THEN 1 ELSE 0 END) = COUNT(*) THEN 2
+                            WHEN SUM(CASE WHEN estado_calidad IN (1, 3) THEN 1 ELSE 0 END) > 0 THEN 1
+                            ELSE NULL
+                        END as estado_calidad
+                    "),
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(CASE WHEN estado_despacho = 2 THEN 1 ELSE 0 END) = COUNT(*) THEN 2
+                            WHEN SUM(CASE WHEN estado_despacho IN (1, 3) THEN 1 ELSE 0 END) > 0 THEN 1
+                            ELSE NULL
+                        END as estado_despacho
+                    "),
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(CASE WHEN estado_silicona = 2 THEN 1 ELSE 0 END) = COUNT(*) THEN 2
+                            WHEN SUM(CASE WHEN estado_silicona IN (1, 3) THEN 1 ELSE 0 END) > 0 THEN 1
+                            ELSE NULL
+                        END as estado_silicona
+                    "),
+                    DB::raw('SUM(CASE WHEN estado_corte IN (1, 3) THEN 1 ELSE 0 END) as count_opes_corte'),
+                    DB::raw('SUM(CASE WHEN estado_troquelado IN (1, 3) THEN 1 ELSE 0 END) as count_opes_troquelado'),
+                    DB::raw('SUM(CASE WHEN estado_ensamble IN (1, 3) THEN 1 ELSE 0 END) as count_opes_ensamble'),
+                    DB::raw('SUM(CASE WHEN estado_calidad IN (1, 3) THEN 1 ELSE 0 END) as count_opes_calidad'),
+                    DB::raw('SUM(CASE WHEN estado_despacho IN (1, 3) THEN 1 ELSE 0 END) as count_opes_despacho'),
+                    DB::raw('SUM(CASE WHEN estado_silicona IN (1, 3) THEN 1 ELSE 0 END) as count_opes_silicona')
+                )
+                ->whereNotNull('orden_produccion')
+                ->groupBy('id_item_radicado');
+
             $itemsRadicado = DB::table('radicaciones_items')
                 ->leftJoin('contratos_lines', 'radicaciones_items.idItemContrato', '=', 'contratos_lines.id')
+                ->leftJoinSub($ordenesProduccionResumen, 'ordenes_resumen', function ($join) {
+                    $join->on('radicaciones_items.id', '=', 'ordenes_resumen.id_item_radicado');
+                })
                 ->where('radicaciones_items.idRadicacion', $idRadicado)
                 ->select(
                     'radicaciones_items.id',
@@ -1154,6 +1219,19 @@ class radicacionController extends Controller{
                     'contratos_lines.formato_cotizacion as formato_cotizacion',
                     'contratos_lines.estado as estadoContratosLines',
                     'contratos_lines.porcentaje_descuento',
+                    DB::raw('COALESCE(ordenes_resumen.total_ordenes_item, 0) as total_ordenes_item'),
+                    'ordenes_resumen.estado_corte',
+                    'ordenes_resumen.estado_troquelado',
+                    'ordenes_resumen.estado_ensamble',
+                    'ordenes_resumen.estado_calidad',
+                    'ordenes_resumen.estado_despacho',
+                    'ordenes_resumen.estado_silicona',
+                    DB::raw('COALESCE(ordenes_resumen.count_opes_corte, 0) as count_opes_corte'),
+                    DB::raw('COALESCE(ordenes_resumen.count_opes_troquelado, 0) as count_opes_troquelado'),
+                    DB::raw('COALESCE(ordenes_resumen.count_opes_ensamble, 0) as count_opes_ensamble'),
+                    DB::raw('COALESCE(ordenes_resumen.count_opes_calidad, 0) as count_opes_calidad'),
+                    DB::raw('COALESCE(ordenes_resumen.count_opes_despacho, 0) as count_opes_despacho'),
+                    DB::raw('COALESCE(ordenes_resumen.count_opes_silicona, 0) as count_opes_silicona'),
                     DB::raw('(SELECT COUNT(*) FROM radicaciones_items as ri WHERE ri.idItemContrato = radicaciones_items.idItemContrato) as vecesItemRadicado')
                 )
                 // ->orderBy('radicaciones_items.estadoItem', 'desc')

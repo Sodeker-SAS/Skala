@@ -96,34 +96,6 @@
                         </li>
                     @endif
 
-                    @if (Auth::user()->hasRole('gestion_humana'))
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="personal">
-                                <i class="ri-group-line"></i> <span>Personal</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="cargos">
-                                <i class="ri-briefcase-line"></i> <span>Cargos</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="empresas">
-                                <i class="ri-building-line"></i> <span>Empresas</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="asistencia-obras">
-                                <i class="ri-survey-line"></i> <span>Asistencia Obras</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="menu-seleccionar-obra">
-                                <i class="ri-survey-line "></i> <span>Ingreso Personal</span>
-                            </a>
-                        </li>
-                    @endif
-
                     @if (Auth::user()->hasRole('admin') ||
                             Auth::user()->hasRole('compras') ||
                             Auth::user()->hasRole('almacen') ||
@@ -172,6 +144,33 @@
                             <a class="nav-link menu-link" href="remisiones">
                                 <i class="las la-hard-hat fs-23"></i> <span>Remisiones</span>
                             </a>
+                        </li>
+                    @endif
+                    @if (Auth::user()->hasRole('gestion_humana') || Auth::user()->hasRole('admin'))
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="#asistencia-obras" data-bs-toggle="collapse" role="button"
+                                aria-expanded="false" aria-controls="sidebarApps">
+                                <i class="ri ri-group-line"></i> <span>Asistencia Obras</span>
+                            </a>
+                            <div class="collapse menu-dropdown" id="asistencia-obras">
+                                <ul class="nav nav-sm flex-column">
+                                    <li class="nav-item">
+                                        <a href="menu-seleccionar-obra" class="nav-link">Ingreso Personal</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="asistencia-obras" class="nav-link">Asistencia Obras</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="personal" class="nav-link">Personal</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="cargos" class="nav-link">Cargos</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="empresas" class="nav-link">Empresas</a>
+                                    </li>
+                                </ul>
+                            </div>
                         </li>
                     @endif
                     @if (Auth::user()->hasRole('admin') ||
@@ -486,7 +485,7 @@
                         </li>
                     @endif
 
-                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('asistentecomercial'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('asistentecomercial') || Auth::user()->hasRole('gestion_humana'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#usersApps" data-bs-toggle="collapse" role="button"
                                 aria-expanded="false" aria-controls="usersApps">
@@ -497,9 +496,11 @@
                                     <li class="nav-item">
                                         <a href="usuarios" class="nav-link">Usuarios</a>
                                     </li>
-                                    <li class="nav-item">
-                                        <a href="roles" class="nav-link">Roles</a>
-                                    </li>
+                                    @if (Auth::user()->hasRole('admin'))
+                                        <li class="nav-item">
+                                            <a href="roles" class="nav-link">Roles</a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </div>
                         </li>

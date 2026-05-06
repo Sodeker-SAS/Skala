@@ -14,6 +14,13 @@ var vue_asistencia_obras = new Vue({
             horaIngreso: "",
             horaSalida: "",
         },
+        fechaFiltroMostrada: "TODAS",
+        /** Textos originales de encabezado detectados en el Excel (identificacion, nombre, fecha, entrada, salida) */
+        encabezadosImportacionExcel: {},
+        /** Filas leídas tras el encabezado */
+        registrosImportacionExcel: [],
+        filaEncabezadoImportacionExcel: null,
+        personasNoImportadasAsistenciasObras: [],
     },
     methods: {
         IniciarTabla(idtabla) {
@@ -64,11 +71,20 @@ var vue_asistencia_obras = new Vue({
         AplicarFiltroDiaActual() {
             const hoy = this.ObtenerFechaActualYMD();
             this.registroFiltro.fechas = this.ObtenerFechaActualParaFiltro();
+            this.fechaFiltroMostrada = this.FormatearFechaFiltroMostrada(
+                this.registroFiltro.fechas
+            );
             this.registroFiltro.fechaInicio = hoy;
             this.registroFiltro.fechaFin = hoy;
             this.asistencia_obras = this.asistencia_obrasold.filter(
                 (item) => item.fecha_ingreso === hoy
             );
+        },
+        FormatearFechaFiltroMostrada(textoFecha) {
+            if (!textoFecha || !String(textoFecha).trim()) {
+                return "TODAS";
+            }
+            return String(textoFecha).replace(/\s+to\s+/gi, " a ").trim();
         },
         FormatoFecha(fecha) {
             if (fecha == null || fecha == undefined || fecha == "") {
@@ -143,6 +159,115 @@ var vue_asistencia_obras = new Vue({
         },
         MostrarFiltros() {
             this.mostrarFiltro = !this.mostrarFiltro;
+        },
+        AbrirModalImportarExcelAsistenciasObras() {
+            const input = document.getElementById("file_asistencias_obras_excel");
+            if (input) {
+                input.value = "";
+            }
+            const el = document.getElementById("modal_importar_excel_asistencias_obras");
+            if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(el).show();
+            } else if (window.jQuery && $(el).modal) {
+                $(el).modal("show");
+            }
+        },
+        cerrarModalImportarExcelAsistenciasObras() {
+            const el = document.getElementById("modal_importar_excel_asistencias_obras");
+            if (!el) {
+                return;
+            }
+            if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                const inst = bootstrap.Modal.getInstance(el);
+                if (inst) {
+                    inst.hide();
+                }
+            } else if (window.jQuery && $(el).modal) {
+                $(el).modal("hide");
+            }
+        },
+        abrirModalPersonasNoEncontradasAsistenciasObras() {
+            const el = document.getElementById(
+                "modal_personas_no_encontradas_asistencias_obras"
+            );
+            if (!el) {
+                return;
+            }
+            if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(el).show();
+            } else if (window.jQuery && $(el).modal) {
+                $(el).modal("show");
+            }
+        },
+        showLoadingImportacion(title) {
+            Swal.fire({
+                title: title,
+                text: "Por favor, espere...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                },
+            });
+        },
+        hideLoadingImportacion() {
+            Swal.close();
+        },
+        ImportarExcelAsistenciasObras() {
+            const inputFile = document.getElementById("file_asistencias_obras_excel");
+            if (!inputFile || !inputFile.files.length) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Debe seleccionar un archivo antes de subir.",
+                });
+                return;
+            }
+            this.encabezadosImportacionExcel = {};
+            this.registrosImportacionExcel = [];
+            this.filaEncabezadoImportacionExcel = null;
+            this.personasNoImportadasAsistenciasObras = [];
+            this.showLoadingImportacion("Importando");
+            vue_global.ajax_archivo_peticion(
+                "ImportarExcelAsistenciaObras",
+                "file_asistencias_obras_excel",
+                null,
+                [
+                    (respuesta) => {
+                        this.hideLoadingImportacion();
+                        const r =
+                            typeof respuesta === "string"
+                                ? JSON.parse(respuesta)
+                                : respuesta;
+                        const personasNoEncontradas = Array.isArray(r.personales)
+                            ? r.personales
+                            : [];
+                        this.personasNoImportadasAsistenciasObras =
+                            personasNoEncontradas;
+                        Swal.fire({
+                            icon: r.Tipo === "success" ? "success" : r.Tipo === "warning" ? "warning" : "error",
+                            title: r.Titulo,
+                            text:
+                                r.Tipo === "success" && Array.isArray(r.registros)
+                                    ? `${r.Respuesta} (${r.registros.length} registro(s)).`
+                                    : r.Respuesta,
+                            timer: r.Tipo === "success" ? 2000 : undefined,
+                        });
+                        if (r.Tipo === "success") {
+                            this.encabezadosImportacionExcel = r.encabezados || {};
+                            this.registrosImportacionExcel = r.registros || [];
+                            this.filaEncabezadoImportacionExcel =
+                                r.fila_encabezado != null ? r.fila_encabezado : null;
+                            this.cerrarModalImportarExcelAsistenciasObras();
+                            this.ListarAsistenciaObras();
+                        }
+                        if (personasNoEncontradas.length > 0) {
+                            this.$nextTick(() => {
+                                this.abrirModalPersonasNoEncontradasAsistenciasObras();
+                            });
+                        }
+                    },
+                ]
+            );
         },
         ListarPersonal() {
             vue_global.ajax_peticion("ListarPersonal", null, [
@@ -270,6 +395,9 @@ var vue_asistencia_obras = new Vue({
                 this.registroFiltro.fechaInicio = "";
                 this.registroFiltro.fechaFin = "";
             }
+            this.fechaFiltroMostrada = this.FormatearFechaFiltroMostrada(
+                this.registroFiltro.fechas
+            );
             // Obtener valores seleccionados del filtro
             let idPersonas = $("#sel_nombre").val();
             let idObras = $("#sel_obras").val();
@@ -832,6 +960,14 @@ var vue_asistencia_obras = new Vue({
                 return hits[0];
             };
 
+            const resolverEstiloNovedad = (tipoNovedad) => {
+                const tipo = valorUpper(tipoNovedad || "");
+                if (tipo.includes("RETIRADO")) return "retirado";
+                if (tipo.includes("VACACION")) return "novedad";
+                if (tipo.includes("INCAPACIDAD")) return "novedad";
+                return "novedad";
+            };
+
             const construirDiasParaPersona = (idPersonal, persona) => {
                 return fechasRango.map((fecha) => {
                     if (
@@ -853,7 +989,7 @@ var vue_asistencia_obras = new Vue({
                         return {
                             fecha,
                             tipo: valorUpper(nv.tipo || ""),
-                            tipoCellStyle: "novedad",
+                            tipoCellStyle: resolverEstiloNovedad(nv.tipo),
                             novedad: valorUpper(nv.observaciones || ""),
                             hora_ingreso: "",
                             obra: "",
@@ -950,8 +1086,8 @@ var vue_asistencia_obras = new Vue({
 
             const workbook = new ExcelJS.Workbook();
             const colorEncabezado = "405189";
-            const colorRojo = "FF4444";
-            const colorAmarilloRetirado = "FFCC00";
+            const colorRojoSuaveRetirado = "F55A3A";
+            const colorNaranjaSuaveAusentismo = "FFD580";
             const colorVerdeNovedad = "4CAF50";
             const bordeCelda = {
                 top: { style: "thin", color: { argb: "000000" } },
@@ -1049,12 +1185,18 @@ var vue_asistencia_obras = new Vue({
                             if (d.tipoCellStyle === "retirado") {
                                 aplicarRellenoCelda(
                                     row.getCell(colTipo),
-                                    colorAmarilloRetirado
+                                    colorRojoSuaveRetirado
                                 );
                             } else if (d.tipoCellStyle === "ausentismo") {
-                                aplicarRellenoCelda(row.getCell(colTipo), colorRojo);
+                                aplicarRellenoCelda(
+                                    row.getCell(colTipo),
+                                    colorNaranjaSuaveAusentismo
+                                );
                             } else if (d.tipoCellStyle === "sin_reporte") {
-                                aplicarRellenoCelda(row.getCell(colTipo), colorRojo);
+                                aplicarRellenoCelda(
+                                    row.getCell(colTipo),
+                                    colorNaranjaSuaveAusentismo
+                                );
                             } else if (d.tipoCellStyle === "novedad") {
                                 aplicarRellenoCelda(
                                     row.getCell(colTipo),

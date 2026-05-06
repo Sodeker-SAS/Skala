@@ -875,6 +875,7 @@ Route::post('EliminarEmpresa', [EmpresasController::class, 'Eliminar'])->middlew
 //Rutas Asistencias Obras
 Route::get('asistencia-obras', [AsistenciaObrasController::class,'index'])->middleware('auth')->name('asistencia-obras');
 Route::post('ListarAsistenciaObras', [AsistenciaObrasController::class,'ListarAsistenciaObras'])->middleware('auth');
+Route::post('ImportarExcelAsistenciaObras', [AsistenciaObrasController::class, 'ImportarExcelAsistenciaObras'])->middleware('auth');
 
 // Rutas Items SAP
 Route::get('/items-sap', [PreciosIntalacionesSapItemsController::class,'index'])->middleware('auth');

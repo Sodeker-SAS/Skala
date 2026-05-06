@@ -205,8 +205,62 @@ var vue_radicacion = new Vue({
         BtnMostrarOrdenCarpeta: false,
         BtnMostrarRemisionCarpeta: false,
         idOrdenCarpeta: "",
+        filtroControlItems: "",
+        estadosActividadClass: {
+            pendiente: "bg-light text-body",
+            en_proceso: "bg-warning text-light",
+            finalizado: "bg-success text-light",
+        },
+    },
+    computed: {
+        itemsContratosRadicadosFiltrados() {
+            const busqueda = (this.filtroControlItems || "")
+                .toString()
+                .trim()
+                .toLowerCase();
+
+            if (!busqueda) return this.itemsContratosRadicados;
+
+            return this.itemsContratosRadicados.filter((item) => {
+                const itemTexto = (item?.campo2 ?? "").toString().toLowerCase();
+                const tipoTexto = (item?.campo6 ?? "").toString().toLowerCase();
+                const ubicacionTexto = (item?.campo8 ?? "")
+                    .toString()
+                    .toLowerCase();
+                const totalOrdenesTexto = (item?.total_ordenes_item ?? "")
+                    .toString()
+                    .toLowerCase();
+
+                return (
+                    itemTexto.includes(busqueda) ||
+                    tipoTexto.includes(busqueda) ||
+                    ubicacionTexto.includes(busqueda) ||
+                    totalOrdenesTexto.includes(busqueda)
+                );
+            });
+        },
+    },
+    watch: {
+        filtroControlItems() {
+            this.$nextTick(() => {
+                this.reinicializarTooltips();
+            });
+        },
     },
     methods: {
+        reinicializarTooltips() {
+            const $tooltips = $('[data-bs-toggle="tooltip"]');
+            if ($tooltips.length === 0) return;
+
+            $tooltips.each(function () {
+                const inst = bootstrap.Tooltip.getInstance(this);
+                if (inst) {
+                    inst.dispose();
+                }
+            });
+
+            $tooltips.tooltip();
+        },
         handleChangeVidrio(event) {
             const selectedId = event.target.value; // Get the selected value (ID)
             console.log("Selected ID:", selectedId);
@@ -1135,6 +1189,7 @@ var vue_radicacion = new Vue({
             $("#txt_a_adjuntos").removeClass("active show");
             $("#project-activities").removeClass("fade active show");
             $("#project-documents").removeClass("fade active show");
+            $("#project-control").removeClass("fade active show");
             $("#txt_a_detalle").addClass("active show");
             $("#project-overview").addClass("fade active show");
             // alert("entro");
