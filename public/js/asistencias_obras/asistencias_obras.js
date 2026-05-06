@@ -14,6 +14,7 @@ var vue_asistencia_obras = new Vue({
             horaIngreso: "",
             horaSalida: "",
         },
+        fechaFiltroMostrada: "TODAS",
         /** Textos originales de encabezado detectados en el Excel (identificacion, nombre, fecha, entrada, salida) */
         encabezadosImportacionExcel: {},
         /** Filas leídas tras el encabezado */
@@ -70,11 +71,20 @@ var vue_asistencia_obras = new Vue({
         AplicarFiltroDiaActual() {
             const hoy = this.ObtenerFechaActualYMD();
             this.registroFiltro.fechas = this.ObtenerFechaActualParaFiltro();
+            this.fechaFiltroMostrada = this.FormatearFechaFiltroMostrada(
+                this.registroFiltro.fechas
+            );
             this.registroFiltro.fechaInicio = hoy;
             this.registroFiltro.fechaFin = hoy;
             this.asistencia_obras = this.asistencia_obrasold.filter(
                 (item) => item.fecha_ingreso === hoy
             );
+        },
+        FormatearFechaFiltroMostrada(textoFecha) {
+            if (!textoFecha || !String(textoFecha).trim()) {
+                return "TODAS";
+            }
+            return String(textoFecha).replace(/\s+to\s+/gi, " a ").trim();
         },
         FormatoFecha(fecha) {
             if (fecha == null || fecha == undefined || fecha == "") {
@@ -385,6 +395,9 @@ var vue_asistencia_obras = new Vue({
                 this.registroFiltro.fechaInicio = "";
                 this.registroFiltro.fechaFin = "";
             }
+            this.fechaFiltroMostrada = this.FormatearFechaFiltroMostrada(
+                this.registroFiltro.fechas
+            );
             // Obtener valores seleccionados del filtro
             let idPersonas = $("#sel_nombre").val();
             let idObras = $("#sel_obras").val();

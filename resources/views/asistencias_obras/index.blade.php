@@ -8,15 +8,17 @@
     <div id="app">
         <div id="asistencia_obras">
             <div class="card mb-1">
-                <div class="row py-3">
-                    <div class="col-8">
-                        {{-- <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success">
-                            <li role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="true" class="nav-link All py-3">
-                                    Detalles
-                                </a>
-                            </li>
-                        </ul> --}}
+                <div class="row py-2 g-2 align-items-center">
+                    <div class="col-8 ps-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-title bg-soft-info text-info rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+                                <i class="ri-calendar-2-line fs-5"></i>
+                            </span>
+                            <div class="d-flex flex-column">
+                                <small class="text-muted fw-semibold mb-0">FECHA FILTRADA</small>
+                                <span class="text-dark fw-semibold text-uppercase" v-text="fechaFiltroMostrada"></span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-4 d-flex justify-content-end align-items-center pe-4">
@@ -26,25 +28,25 @@
                                 <input id="chk_estado" type="checkbox" checked="checked" class="form-check-input accionEquipos">
                             </div>
                         </div> --}}
-                        <button type="button"
-                            class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm me-1"
-                            data-bs-toggle="tooltip" data-bs-placement="top" title="Mostrar Filtros"
-                            @click="MostrarFiltros()">
-                            <i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
-                        </button>
-                        <button type="button"
-                            class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
-                            data-bs-toggle="tooltip" data-bs-placement="top" title="Importar Biométrico"
-                            @click="AbrirModalImportarExcelAsistenciasObras()">
-                            <i class="ri-upload-2-line fs-17"></i><span class="fw-medium">Importar Biométrico</span>
-                        </button>
-                        <!-- <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObras()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button> -->
-                        <button type="button"
-                            class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm "
-                            data-bs-toggle="tooltip" data-bs-placement="top" title="Exportar Datos"
-                            @click="ObtenerDatosAsistenciasObrasAgrupadas()">
-                            <i class="ri-file-excel-2-line fs-17"></i><span class="fw-medium">Exportar</span>
-                        </button>
+                            <button type="button"
+                                class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-3 py-2 rounded-pill border border-primary-subtle shadow-sm me-1"
+                                data-bs-toggle="tooltip" data-bs-placement="top" title="Mostrar Filtros"
+                                @click="MostrarFiltros()">
+                                <i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
+                            </button>
+                            <button type="button"
+                                class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-3 py-2 rounded-pill border border-info-subtle shadow-sm me-1"
+                                data-bs-toggle="tooltip" data-bs-placement="top" title="Importar Biométrico"
+                                @click="AbrirModalImportarExcelAsistenciasObras()">
+                                <i class="ri-upload-2-line fs-17"></i><span class="fw-medium">Importar Biométrico</span>
+                            </button>
+                            <!-- <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObras()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button> -->
+                            <button type="button"
+                                class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-3 py-2 rounded-pill border border-success-subtle shadow-sm"
+                                data-bs-toggle="tooltip" data-bs-placement="top" title="Exportar Datos"
+                                @click="ObtenerDatosAsistenciasObrasAgrupadas()">
+                                <i class="ri-file-excel-2-line fs-17"></i><span class="fw-medium">Exportar</span>
+                            </button>
                     </div>
                 </div>
             </div>
