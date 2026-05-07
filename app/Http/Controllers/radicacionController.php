@@ -1159,10 +1159,36 @@ class radicacionController extends Controller{
                 ->whereNotNull('orden_produccion')
                 ->groupBy('id_item_radicado');
 
+            $controlPinturaResumen = DB::table('control_pintura_lines')
+                ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
+                ->select(
+                    'id_radicado',
+                    DB::raw("
+                        CASE
+                            WHEN COUNT(*) = 0 THEN NULL
+                            WHEN SUM(
+                                CASE
+                                    WHEN estado_recibe_pintura = 2
+                                        AND estado_pintura = 2
+                                        AND estado_almacen = 2
+                                    THEN 1
+                                    ELSE 0
+                                END
+                            ) = COUNT(*) THEN 2
+                            ELSE 1
+                        END as estado_pintura
+                    ")
+                )
+                ->where('control_pintura.estado', '<>', 0)
+                ->groupBy('id_radicado');
+
             $itemsRadicado = DB::table('radicaciones_items')
                 ->leftJoin('contratos_lines', 'radicaciones_items.idItemContrato', '=', 'contratos_lines.id')
                 ->leftJoinSub($ordenesProduccionResumen, 'ordenes_resumen', function ($join) {
                     $join->on('radicaciones_items.id', '=', 'ordenes_resumen.id_item_radicado');
+                })
+                ->leftJoinSub($controlPinturaResumen, 'pintura_resumen', function ($join) {
+                    $join->on('radicaciones_items.idRadicacion', '=', 'pintura_resumen.id_radicado');
                 })
                 ->where('radicaciones_items.idRadicacion', $idRadicado)
                 ->select(
@@ -1226,6 +1252,7 @@ class radicacionController extends Controller{
                     'ordenes_resumen.estado_calidad',
                     'ordenes_resumen.estado_despacho',
                     'ordenes_resumen.estado_silicona',
+                    'pintura_resumen.estado_pintura',
                     DB::raw('COALESCE(ordenes_resumen.count_opes_corte, 0) as count_opes_corte'),
                     DB::raw('COALESCE(ordenes_resumen.count_opes_troquelado, 0) as count_opes_troquelado'),
                     DB::raw('COALESCE(ordenes_resumen.count_opes_ensamble, 0) as count_opes_ensamble'),
@@ -1237,6 +1264,8 @@ class radicacionController extends Controller{
                 // ->orderBy('radicaciones_items.estadoItem', 'desc')
                 ->orderByRaw('contratos_lines.campo2 + 0 asc')
                 ->get();
+                // dd($itemsRadicado);
+
             // <!-- dd($itemsRadicado); -->
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"se realizó  la consulta","Tipo"=>"success","itemsRadicado"=>$itemsRadicado]; 
         } catch(\Exception $e) {
