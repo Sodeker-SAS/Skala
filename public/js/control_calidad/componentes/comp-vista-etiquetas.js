@@ -143,10 +143,7 @@ Vue.component("comp-vista-etiquetas", {
                 indice: etiqueta?.consecutivo_etiqueta || 1,
                 cantidad_etiquetas: etiqueta?.consecutivo_etiqueta_total || 1,
                 cantidad: etiqueta?.cantidad || 1,
-                cantidad_estructuras:
-                    etiqueta?.cantidad_estructuras ||
-                    etiqueta?.consecutivo_etiqueta_total ||
-                    1,
+                cantidad_estructuras: orden?.cantidad_estructuras || 1,
                 ubicacion: etiqueta?.ubicacion || orden?.ubicacion || "SIN DEFINIR",
                 codigo_producto: etiqueta?.codigo_producto || null,
             };
@@ -420,7 +417,10 @@ Vue.component("comp-vista-etiquetas", {
                                                 <small class="text-muted d-block">Orden Produccion</small>
                                                 <span class="fw-semibold text-muted fs-13">{{ orden.orden_produccion }}</span>
                                             </div>
-                                            
+                                            <div class="text-center me-3">
+                                                <small class="text-muted d-block">Cant. Piezas</small>
+                                                <span class="fw-semibold text-muted fs-13">{{ orden.cantidad_estructuras }}</span>
+                                            </div>
                                         </div>
                                     </button>
                                 </h2>
