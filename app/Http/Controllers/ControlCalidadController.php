@@ -1048,6 +1048,7 @@ class ControlCalidadController extends Controller
                     'o.nombre as nombre_obra',
                     'opr.id as id_orden_produccion',
                     'opr.orden_produccion',
+                    'opr.cantidad_estructuras',
                     'opr.ubicacion as ubicacion_orden',
                     'opd.id as id_etiqueta',
                     'opd.id_tipo_etiqueta',
@@ -1114,6 +1115,7 @@ class ControlCalidadController extends Controller
                             $radicadosAgrupados[$idRadicado]['ordenes_produccion'][$idOrden] = [
                                 'id' => $registro->id_orden_produccion,
                                 'orden_produccion' => $registro->orden_produccion,
+                                'cantidad_estructuras' => $registro->cantidad_estructuras,
                                 'ubicacion' => $registro->ubicacion_orden,
                                 'etiquetas' => []
                             ];
