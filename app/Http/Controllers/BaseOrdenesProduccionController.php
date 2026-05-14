@@ -4682,7 +4682,7 @@ class BaseOrdenesProduccionController extends Controller {
                 }
                 // Buscar radicación
                 if (!$key->idRadicado) {
-                    $radicacion = DB::table('radicaciones')->where('consecutivo', 'like', "%{$key->n_obra}%")->first();
+                    $radicacion = DB::table('radicaciones')->where('consecutivo', 'like', "%{$key->n_obra}")->first();
                     if ($radicacion) {
                         $key->idRadicado = $radicacion->id;
                         $key->idContrato = $radicacion->idContrato;

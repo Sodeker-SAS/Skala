@@ -645,7 +645,7 @@ class ControlPinturaController extends Controller
                 if ($pedido) {
                     $radicado = DB::table('radicaciones')
                         ->select('id')
-                        ->where('consecutivo', 'LIKE', "%$pedido%")
+                        ->where('consecutivo', 'LIKE', "%$pedido")
                         ->first();
                     if ($radicado && !in_array($radicado->id, $radicadoIds)) {
                         $radicadoIds[] = $radicado->id;
@@ -703,7 +703,7 @@ class ControlPinturaController extends Controller
 
                 $radicado = DB::table('radicaciones')
                     ->select('id')
-                    ->where('consecutivo', 'LIKE', "%$pedido%")
+                    ->where('consecutivo', 'LIKE', "%$pedido")
                     ->first();
                 $id_radicado = $radicado->id ?? null;
                 if (!$id_radicado) continue;
