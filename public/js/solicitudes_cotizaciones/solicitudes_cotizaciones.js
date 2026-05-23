@@ -129,6 +129,8 @@ var vue_solicitudes_cotizaciones = new Vue({
                     this.estado_solicitud_cotizacion = respuesta.solicitud.estado_presupuesto;
                     this.adjuntos = respuesta.adjuntos;
                     this.registroSolicitud.obra = respuesta.solicitud.obra;
+                    this.registroSolicitud.id_tercero = respuesta.solicitud.id_tercero;
+                    this.registroSolicitud.id_obra = respuesta.solicitud.id_obra;
                     this.registroSolicitud.fecha_creacion = this.formatoFechaTimestamp(respuesta.solicitud.created_at);
                     this.registroSolicitud.presupuestador = respuesta.solicitud.presupuestador ? respuesta.solicitud.presupuestador : null;
                     this.registroSolicitud.asesor = respuesta.solicitud.nombre_creador;
@@ -444,6 +446,15 @@ var vue_solicitudes_cotizaciones = new Vue({
                     },
                 ]
             );
+        },
+        AbrirCrearCotizacion() {
+            const params = new URLSearchParams({
+                crear: 1,
+                id_tercero: this.registroSolicitud.id_tercero || '',
+                id_obra: this.registroSolicitud.id_obra || '',
+                id_solicitud: this.registroSolicitud.id || '',
+            });
+            window.open('/cotizaciones?' + params.toString(), '_blank');
         },
         GuardarCodigoCotizacion() {
             let registro = {

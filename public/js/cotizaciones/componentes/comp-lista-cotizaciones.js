@@ -134,17 +134,28 @@ Vue.component("comp-lista-cotizaciones", {
         VerificarRuta() {
             const params = new URLSearchParams(window.location.search);
             const idCotizacion = params.get("id");
+            const crear = params.get("crear");
 
             if (idCotizacion && /^\d+$/.test(idCotizacion)) {
-                // Limpiar la URL quitando el parámetro id
                 history.replaceState(null, "", window.location.pathname);
-
-                // Ejecutar la función para mostrar la cotización
                 if (typeof this.MostrarCotizacion === "function") {
                     this.MostrarCotizacion(idCotizacion);
                 } else {
                     console.log("No se encontró la función MostrarCotizacion");
                 }
+            } else if (crear === '1') {
+                history.replaceState(null, "", window.location.pathname);
+                const idTercero = params.get("id_tercero");
+                const idObra = params.get("id_obra");
+                const idSolicitud = params.get("id_solicitud");
+                if (idTercero || idObra || idSolicitud) {
+                    vue_cotizaciones.datosPrecargados = {
+                        idTercero: idTercero ? parseInt(idTercero) : null,
+                        idObra: idObra ? parseInt(idObra) : null,
+                        idSolicitud: idSolicitud ? parseInt(idSolicitud) : null,
+                    };
+                }
+                this.NuevaCotizacion();
             }
         },
         AbrirFiltros(event) {

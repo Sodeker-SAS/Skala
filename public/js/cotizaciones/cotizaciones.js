@@ -6,6 +6,7 @@ var vue_cotizaciones = new Vue({
         idCotizacion: null, // ID de la cotización a editar o mostrar
         items: [],
         tipoUser: "",
+        datosPrecargados: { idTercero: null, idSolicitud: null },
     },
     methods: {
         ObtenerRolUsuario() {

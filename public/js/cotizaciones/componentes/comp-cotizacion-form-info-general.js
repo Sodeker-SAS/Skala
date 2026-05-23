@@ -328,6 +328,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         idCotizacion: this.idCotizacion,
         idTercero: this.registro.idTercero,
         idObra: this.registro.idObra,
+        idSolicitudCotizacion: this.registro.idSolicitudCotizacion || null,
         clasificacionCot: this.registro.clasificacionCot,
         clasificacionObra: this.registro.clasificacionObra,
         fechaContratacion: this.registro.fechaContratacion,
@@ -541,19 +542,16 @@ Vue.component("comp-cotizacion-form-info-general", {
     },
 
     ListarSolicitudesCotizacion() {
-      vue_global.ajax_peticion("ListarSolicitudesAsociadas", null, [
-          (respuesta) => {
-              Swal.fire({
-                  icon: respuesta.Tipo,
-                  title: respuesta.Titulo,
-                  text: respuesta.Respuesta,
-                  timer: 1500,
-              });
-              if (respuesta.Tipo == "success") {
-                this.solicitudesCotizacionAsociadas = respuesta.solicitudes || [];
-              }
-          },
-      ]);
+      return new Promise(resolve => {
+        vue_global.ajax_peticion("ListarSolicitudesAsociadas", null, [
+            (respuesta) => {
+                if (respuesta.Tipo == "success") {
+                    this.solicitudesCotizacionAsociadas = respuesta.solicitudes || [];
+                }
+                resolve();
+            },
+        ]);
+      });
     },
 
     ActualizarCodigoSolicitudCotizacion(idSolicitud) {
@@ -598,18 +596,52 @@ Vue.component("comp-cotizacion-form-info-general", {
 
   async mounted() {
     this.InitFormulario();
-    this.ListarSolicitudesCotizacion();
 
-    if ([ 'editar','mostrar'].includes(this.tipoVista)) {
+    if (['editar', 'mostrar'].includes(this.tipoVista)) {
       await this.ObtenerDatosInicialesCotizacion();
       await this.ObtenerInformacionGeneralCotizacion();
-    }
-    else {
-      this.habilitarGuardadoAutomatico = true; // Habilita guardado automático en modo "crear"
+      this.ListarSolicitudesCotizacion();
+    } else {
+      const precargados = vue_cotizaciones.datosPrecargados;
+      const tienePrecargados = precargados && (precargados.idTercero || precargados.idSolicitud);
+
+      if (tienePrecargados) {
+        await this.ObtenerDatosInicialesCotizacion();
+        await this.ListarSolicitudesCotizacion();
+
+        if (precargados.idTercero) {
+          await this.initAutocompleteTerceros(precargados.idTercero);
+          await this.ListarObrasTercero(precargados.idTercero);
+          await this.initAutocompleteObra(precargados.idObra || null);
+        }
+
+        if (precargados.idSolicitud) {
+          this.registro.idSolicitudCotizacion = precargados.idSolicitud;
+          this.registro.tieneSolicitudAsociada = true;
+          await this.$nextTick();
+          $("#sel-solicitud-asociada").val(1).trigger('change');
+          await this.$nextTick();
+          $("#sel-solicitud-cotizacion").val(precargados.idSolicitud);
+        }
+
+        vue_cotizaciones.datosPrecargados = { idTercero: null, idSolicitud: null };
+      } else {
+        this.ListarSolicitudesCotizacion();
+      }
+
+      this.habilitarGuardadoAutomatico = true;
     }
   },
 
   watch: {
+    idCotizacion(newId) {
+      if (!newId) return;
+      // Cuando el ID de la cotización recién creada llega, guardar datos precargados
+      if (this.registro.idTercero) {
+        this.GuardarInformacionGeneralCotizacion();
+      }
+    },
+
     registro: {
       handler(newValue, oldValue) {
         this.GuardarInformacionGeneralCotizacion();

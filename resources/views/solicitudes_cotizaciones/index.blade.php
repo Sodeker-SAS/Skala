@@ -224,6 +224,9 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
                         <button v-show="tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion == 1" type="button" class="btn btn-sm btn-success" @click="AsignarPresupuestador()">Asignar Presupuestador</button>
+                        <button v-show="tipo_user == 'presupuestos'" type="button" class="btn btn-sm btn-primary" @click="AbrirCrearCotizacion()">
+                            <i class="ri-add-line align-bottom"></i> Crear Cotización
+                        </button>
                     </div>
                 </div>
             </div>

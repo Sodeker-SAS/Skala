@@ -409,6 +409,7 @@ class CotizacionesController extends Controller {
                 // 3) Datos base desde request
                 $cotizacion->id_tercero               = $datos->idTercero;
                 $cotizacion->id_obra                  = $datos->idObra;
+                $cotizacion->id_solicitud_cotizacion  = !empty($datos->idSolicitudCotizacion) ? $datos->idSolicitudCotizacion : null;
                 $cotizacion->id_clasificacion_cot     = $datos->clasificacionCot;
                 $cotizacion->id_clasificacion_obra    = $datos->clasificacionObra;
                 $cotizacion->fecha_estimada_contratacion = $datos->fechaContratacion;
@@ -418,6 +419,12 @@ class CotizacionesController extends Controller {
                 $cotizacion->id_usuario_modifica      = auth()->id();
                 $cotizacion->updated_at               = $now;
                 $cotizacion->save();
+
+                if (!empty($datos->idSolicitudCotizacion)) {
+                    DB::table('solicitudes_cotizaciones')
+                        ->where('id', $datos->idSolicitudCotizacion)
+                        ->update(['codigo_cotizacion' => $cotizacion->codigo]);
+                }
 
                 // 4) Determinar configuración aplicable
                 $id_tipo_iva             = (int) ($datos->idTipoIva ?? 0);
