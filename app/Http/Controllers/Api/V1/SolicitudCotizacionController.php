@@ -15,6 +15,7 @@ use App\Models\terceros;
 use App\Models\obras;
 use App\Models\municipios;
 use Carbon\Carbon;
+use App\Services\BrevoService;
 
 class SolicitudCotizacionController extends Controller
 {
@@ -122,6 +123,13 @@ class SolicitudCotizacionController extends Controller
                 }
             }
 
+            // Notificar a asistentes comerciales (no crítico si falla)
+            try {
+                $this->notificarAsisteComercial($solicitud, $nombre_negocio, $nombre_cliente, $tipo_negocio, $municipio_negocio, $nombre_creador);
+            } catch (\Throwable $th) {
+                Log::warning('⚠️ No se pudo enviar correo de notificación:', ['message' => $th->getMessage()]);
+            }
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Solicitud creada correctamente',
@@ -210,6 +218,79 @@ class SolicitudCotizacionController extends Controller
     private function getTipoCotizacionId(string $nombre): ?int
     {
         return optional(clasificacion_cotizaciones::whereRaw('LOWER(nombre) = ?', [strtolower($nombre)])->first())->id; //El optional evita error si no encuentra devuelve null o el id
+    }
+
+    private function notificarAsisteComercial($solicitud, $nombre_negocio, $nombre_cliente, $tipo_negocio, $municipio, $creador): void
+    {
+        $emails = DB::table('users')
+            ->join('role_user', 'role_user.user_id', '=', 'users.id')
+            ->join('roles', 'role_user.role_id', '=', 'roles.id')
+            ->where('roles.id', 14)
+            ->whereNotNull('users.email')
+            ->pluck('users.email')
+            ->toArray();
+
+        if (empty($emails)) return;
+
+        $to = array_map(fn($e) => ['email' => $e], $emails);
+
+        $asunto = 'Nueva solicitud de cotización disponible — ' . $nombre_negocio;
+
+        $imgSrc = 'http://skala.sodeker.com/storage/imagenes/logoSkala.png';
+
+        $cuerpo = "
+            <p>Se ha creado una nueva solicitud de cotización y está disponible para ser asignada a un presupuestador.</p>
+            <table style='width:100%; border-collapse:collapse; margin-top:15px;'>
+                <tr><td style='padding:8px; font-weight:600; color:#0c213a; width:40%;'>Negocio / Obra</td><td style='padding:8px;'>{$nombre_negocio}</td></tr>
+                <tr style='background:#f8f9fa;'><td style='padding:8px; font-weight:600; color:#0c213a;'>Cliente</td><td style='padding:8px;'>{$nombre_cliente}</td></tr>
+                <tr><td style='padding:8px; font-weight:600; color:#0c213a;'>Tipo de negocio</td><td style='padding:8px;'>{$tipo_negocio}</td></tr>
+                <tr style='background:#f8f9fa;'><td style='padding:8px; font-weight:600; color:#0c213a;'>Municipio</td><td style='padding:8px;'>{$municipio}</td></tr>
+                <tr><td style='padding:8px; font-weight:600; color:#0c213a;'>Código solicitud</td><td style='padding:8px;'>#{$solicitud->codigo}</td></tr>
+                <tr style='background:#f8f9fa;'><td style='padding:8px; font-weight:600; color:#0c213a;'>Creado por</td><td style='padding:8px;'>{$creador}</td></tr>
+            </table>
+            <p style='margin-top:20px;'>Ingresa a <a href='https://skala.sodeker.com' style='color:#0c213a;font-weight:600;'>Skala</a> para asignarla a un presupuestador.</p>
+        ";
+
+        $html = "<!DOCTYPE html>
+        <html>
+        <head><title>{$asunto}</title>
+        <style>
+            .container { background-color: #ffff; padding: 30px; border-radius: 10px; max-width: 600px; margin: 0 auto; }
+        </style>
+        </head>
+        <body>
+            <div style='width:100%; font-family: Roboto, sans-serif; background-color: transparent; margin:0; padding:0;'>
+            <table style='width:100%; background-color: transparent; margin:0;'>
+                <tr>
+                <td></td>
+                <td style='display:block; max-width:1200px; margin:0 auto;'>
+                    <div style='max-width:1200px; margin:0 auto; padding:0;'>
+                    <table style='width:100%; border-radius:3px; margin:0; border:none;'>
+                        <tr>
+                        <td style='color:#495057; padding:10px; border-radius:7px; background-color:#fff;'>
+                            <div style='text-align:center; margin-bottom:15px;'>
+                            <img src='{$imgSrc}' alt='Skala' height='50'>
+                            </div>
+                            <p style='line-height:1.5; font-size:24px; text-align:center; font-weight:500;'>{$asunto}</p>
+                            <p>{$cuerpo}</p>
+                        </td>
+                        </tr>
+                    </table>
+                    <div style='text-align:center; margin:0 auto;'>
+                        <p style='font-size:14px; color:#98a6ad; margin:20px 0 0;'>Skala. Diseñado &amp; Desarrollado por Sodeker SAS</p>
+                    </div>
+                    </div>
+                </td>
+                </tr>
+            </table>
+            </div>
+        </body>
+        </html>";
+
+        $brevo = new BrevoService();
+        $brevo->sendEmail($to, $asunto, $html);
+
+        Log::info('📧 Correo enviado a asistentes comerciales:', ['emails' => $emails, 'solicitud' => $solicitud->codigo]);
     }
 
     public function updateEtapaSolicitudCotizacion(Request $request)
