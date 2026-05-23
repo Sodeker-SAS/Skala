@@ -50,12 +50,12 @@ class SolicitudCotizacionController extends Controller
 
                 'cliente' => 'required|array',
                 'cliente.nombre' => 'required|string|max:255',
-                'cliente.telefono' => 'required|string|max:20',
+                'cliente.telefono' => 'nullable|string|max:20',
                 'cliente.correo' => 'nullable|string|max:100',
 
                 'creador' => 'required|array',
                 'creador.nombre' => 'required|string|max:255',
-                'creador.identificacion' => 'required|string|max:20',
+                'creador.identificacion' => 'nullable|string|max:20',
 
                 'adjuntos' => 'nullable|array',
             ])->validate();
