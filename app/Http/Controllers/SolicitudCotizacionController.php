@@ -23,19 +23,25 @@ class SolicitudCotizacionController extends Controller
     public function Listar() {
         $solicitudes_cotizaciones = [];
         try{
-            $solicitudes_cotizaciones = DB::table('solicitudes_cotizaciones')
-                                        ->leftJoin('obras', 'solicitudes_cotizaciones.id_obra', 'obras.id')
-                                        ->leftJoin('users', 'solicitudes_cotizaciones.id_presupuestador', 'users.id')
-                                        ->leftJoin('users as u', 'solicitudes_cotizaciones.id_usuario_crea', 'u.id')
-                                        ->leftJoin('terceros', 'solicitudes_cotizaciones.id_tercero', 'terceros.id')
-                                        ->select(
-                                            'solicitudes_cotizaciones.*',
-                                            'obras.nombre as obra',
-                                            'users.name as presupuestador',
-                                            'u.name as asesor',
-                                            'terceros.nombres as tercero',
-                                        )
-                                        ->get();
+            $query = DB::table('solicitudes_cotizaciones')
+                        ->leftJoin('obras', 'solicitudes_cotizaciones.id_obra', 'obras.id')
+                        ->leftJoin('users', 'solicitudes_cotizaciones.id_presupuestador', 'users.id')
+                        ->leftJoin('users as u', 'solicitudes_cotizaciones.id_usuario_crea', 'u.id')
+                        ->leftJoin('terceros', 'solicitudes_cotizaciones.id_tercero', 'terceros.id')
+                        ->select(
+                            'solicitudes_cotizaciones.*',
+                            'obras.nombre as obra',
+                            'users.name as presupuestador',
+                            'u.name as asesor',
+                            'terceros.nombres as tercero',
+                        );
+
+            $puedeVerTodo = Auth::user()->roles()->whereIn('roles.id', [1, 14])->exists();
+            if (!$puedeVerTodo) {
+                $query->where('solicitudes_cotizaciones.id_presupuestador', Auth::user()->id);
+            }
+
+            $solicitudes_cotizaciones = $query->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "solicitudes_cotizaciones" => $solicitudes_cotizaciones
             ];
