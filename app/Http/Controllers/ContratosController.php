@@ -4876,10 +4876,109 @@ class ContratosController extends Controller
     public function ObtenerIdsExportarContratos(Request $request) {
         $datos = json_decode($_POST['data']);
         try {
-            $request->session()->put('contratos',$datos->registros);
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta con éxito","Tipo"=>"success"];
-        } catch (\Throwable $th) { 
-            // dd($th);
+            $ArrayIds = json_decode($datos->ids);
+
+            // 1) Suma de área contratada
+            $sumAreaContratadaSub = DB::table('contratos_lines as cl')
+                ->select('cl.idContrato', DB::raw('SUM(COALESCE(cl.campo16,0)) as totalAreaContratada'))
+                ->whereIn('cl.idContrato', $ArrayIds)
+                ->where('cl.estado', '=', 1)
+                ->groupBy('cl.idContrato');
+
+            // 2) Suma de área radicada
+            $areaRadicadaSub = DB::table('radicaciones as r')
+                ->leftjoin('radicaciones_items as ri', 'ri.idRadicacion', '=', 'r.id')
+                ->leftjoin('radicaciones_items_detalles as rid', 'rid.idItemRadicacion', '=', 'ri.id')
+                ->whereIn('r.idContrato', $ArrayIds)
+                ->where('r.estado', '!=', 6)
+                ->where('ri.estadoItem', 1)
+                ->where('rid.estado', 1)
+                ->groupBy('r.idContrato')
+                ->select('r.idContrato', DB::raw('SUM(COALESCE(rid.area,0)) as areaRadicada'));
+
+            // 3) Primer radicado
+            $radicadoPrimeroSub = DB::table('radicaciones as rp')
+                ->whereIn('rp.idContrato', $ArrayIds)
+                ->groupBy('rp.idContrato')
+                ->select('rp.idContrato', DB::raw('MIN(rp.consecutivo) as consecutivo_min'));
+
+            // 4) Valor total radicado
+            $valorRadicadoSub = DB::table('radicaciones as vr')
+                ->whereIn('vr.idContrato', $ArrayIds)
+                ->where('vr.estado', '!=', 6)
+                ->groupBy('vr.idContrato')
+                ->select('vr.idContrato', DB::raw('SUM(COALESCE(vr.valor_radicado_total, 0)) as valorTotalRadicado'));
+
+            // 5) Valor radicado facturable
+            $valorRadicadoFacturableSub = DB::table('radicaciones as vrf')
+                ->whereIn('vrf.idContrato', $ArrayIds)
+                ->where('vrf.estado', '!=', 6)
+                ->where('vrf.estado_facturacion', 1)
+                ->groupBy('vrf.idContrato')
+                ->select('vrf.idContrato', DB::raw('SUM(COALESCE(vrf.valor_radicado_total, 0)) as valorRadicadoFacturable'));
+
+            // 6) Valor radicado no facturable
+            $valorRadicadoNoFacturableSub = DB::table('radicaciones as vrnf')
+                ->whereIn('vrnf.idContrato', $ArrayIds)
+                ->where('vrnf.estado', '!=', 6)
+                ->where('vrnf.estado_facturacion', 0)
+                ->groupBy('vrnf.idContrato')
+                ->select('vrnf.idContrato', DB::raw('SUM(COALESCE(vrnf.valor_radicado_total, 0)) as valorRadicadoNoFacturable'));
+
+            // 7) Totales del contrato
+            $contratoTotalesSub = DB::table('contratos_totales as ct')
+                ->whereIn('ct.idContrato', $ArrayIds)
+                ->groupBy('ct.idContrato')
+                ->select(
+                    'ct.idContrato',
+                    DB::raw('MAX(ct.precio_total) as precio_total'),
+                    DB::raw('MAX(ct.sub_total_2) as sub_total_2')
+                );
+
+            // 8) Consulta principal
+            $contratos = DB::table('contratos as c')
+                ->selectRaw('
+                    c.consecutivo as codigo,
+                    YEAR(c.fechaInicio) as anio,
+                    t.identificacion as nit,
+                    t.nombres as cliente,
+                    o.nombre as nombreObra,
+                    m.municipio as ciudad,
+                    d.departamento,
+                    l.descripcion as nombreLinea,
+                    t.razon_social as razonSocial,
+                    ct_agg.precio_total as valor,
+                    c.fechaInicio,
+                    c.fechaFin,
+                    u.name as asesor,
+                    COALESCE(cls.totalAreaContratada, 0) as totalAreaContratada,
+                    DATE(c.fechaCrea) as fechaCreacion,
+                    COALESCE(SUBSTRING(rp.consecutivo_min, -3), "000") as consecutivo_radicado,
+                    ct_agg.sub_total_2 as valor_antes_iva,
+                    COALESCE(ar.areaRadicada, 0) as areaRadicada,
+                    COALESCE(vr_total.valorTotalRadicado, 0) as valorTotalRadicado,
+                    COALESCE(vr_fact.valorRadicadoFacturable, 0) as valorRadicadoFacturable,
+                    COALESCE(vr_nofact.valorRadicadoNoFacturable, 0) as valorRadicadoNoFacturable
+                ')
+                ->leftJoin('terceros as t', 't.id', '=', 'c.idCliente')
+                ->leftJoin('obras as o', 'o.id', '=', 'c.idObra')
+                ->leftJoin('lineas as l', 'l.id', '=', 'c.idLinea')
+                ->leftJoin('municipios as m', 'm.id_municipio', '=', 'c.idMunicipio')
+                ->leftJoin('departamentos as d', 'd.id_departamento', '=', 'm.departamento_id')
+                ->leftJoin('users as u', 'u.id', '=', 'c.idUsuarioCrea')
+                ->leftJoinSub($contratoTotalesSub, 'ct_agg', fn($j) => $j->on('ct_agg.idContrato', '=', 'c.id'))
+                ->leftJoinSub($sumAreaContratadaSub, 'cls', fn($j) => $j->on('cls.idContrato', '=', 'c.id'))
+                ->leftJoinSub($radicadoPrimeroSub, 'rp', fn($j) => $j->on('rp.idContrato', '=', 'c.id'))
+                ->leftJoinSub($areaRadicadaSub, 'ar', fn($j) => $j->on('ar.idContrato', '=', 'c.id'))
+                ->leftJoinSub($valorRadicadoSub, 'vr_total', fn($j) => $j->on('vr_total.idContrato', '=', 'c.id'))
+                ->leftJoinSub($valorRadicadoFacturableSub, 'vr_fact', fn($j) => $j->on('vr_fact.idContrato', '=', 'c.id'))
+                ->leftJoinSub($valorRadicadoNoFacturableSub, 'vr_nofact', fn($j) => $j->on('vr_nofact.idContrato', '=', 'c.id'))
+                ->whereIn('c.id', $ArrayIds)
+                ->orderBy('fechaCreacion', 'desc')
+                ->get();
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta con éxito","Tipo"=>"success","datosExportar"=>$contratos];
+        } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -4889,7 +4988,6 @@ class ContratosController extends Controller
     public function ContratosExport(Request $request){
         $registros = $request->session()->get('contratos');
         $contratos=json_decode($registros);
-        // dd($contratos);
         $ArrayIds=[];
         foreach ($contratos as $key ) {
             array_push( $ArrayIds,$key->id);
