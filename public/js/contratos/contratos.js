@@ -4731,17 +4731,147 @@ var vue_contratos = new Vue({
                 }
             });
         },
-        ObtenerIdsExportarContratos() { 
+        ObtenerIdsExportarContratos() {
             var registro = {
-                registros: JSON.stringify(this.contratos),
+                ids: JSON.stringify(this.contratos.map((c) => c.id)),
             };
             vue_global.ajax_peticion("ObtenerIdsExportarContratos", registro, [
-                (respuesta) => { 
+                (respuesta) => {
                     if (respuesta.Tipo == "success") {
-                        window.open("/ContratosExport", "_blank");
+                        this.DescargarExcelContratos(respuesta.datosExportar);
                     }
                 },
             ]);
+        },
+        DescargarExcelContratos(datosExportar) {
+            if (typeof ExcelJS === "undefined") {
+                const script = document.createElement("script");
+                script.src =
+                    "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js";
+                script.onload = () => this.DescargarExcelContratos(datosExportar);
+                document.head.appendChild(script);
+                return;
+            }
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Contratos");
+
+            worksheet.columns = [
+                { header: "Año", key: "anio", width: 10 },
+                { header: "Ciudad", key: "ciudad", width: 18 },
+                { header: "Nit", key: "nit", width: 16 },
+                { header: "Cliente", key: "cliente", width: 28 },
+                {
+                    header: "Valor Antes IVA",
+                    key: "valor_antes_iva",
+                    width: 20,
+                    style: { numFmt: '"$"#,##0.00', alignment: { horizontal: "right" } },
+                },
+                {
+                    header: "Valor Total",
+                    key: "valor",
+                    width: 20,
+                    style: { numFmt: '"$"#,##0.00', alignment: { horizontal: "right" } },
+                },
+                { header: "Código Obra", key: "codigo", width: 16 },
+                { header: "Nombre Obra", key: "nombreObra", width: 28 },
+                { header: "Fecha Inicio", key: "fechaInicio", width: 16 },
+                { header: "Fecha Fin", key: "fechaFin", width: 16 },
+                { header: "Asesor", key: "asesor", width: 20 },
+                {
+                    header: "Área Contratada",
+                    key: "totalAreaContratada",
+                    width: 18,
+                    style: { numFmt: "#,##0.00", alignment: { horizontal: "right" } },
+                },
+                {
+                    header: "Área Radicada",
+                    key: "areaRadicada",
+                    width: 16,
+                    style: { numFmt: "#,##0.00", alignment: { horizontal: "right" } },
+                },
+                {
+                    header: "Valor Total Radicado",
+                    key: "valorTotalRadicado",
+                    width: 22,
+                    style: { numFmt: '"$"#,##0.00', alignment: { horizontal: "right" } },
+                },
+                {
+                    header: "Valor Radicado Facturable",
+                    key: "valorRadicadoFacturable",
+                    width: 26,
+                    style: { numFmt: '"$"#,##0.00', alignment: { horizontal: "right" } },
+                },
+                {
+                    header: "Valor Radicado No Facturable",
+                    key: "valorRadicadoNoFacturable",
+                    width: 28,
+                    style: { numFmt: '"$"#,##0.00', alignment: { horizontal: "right" } },
+                },
+                { header: "Primer Radicado", key: "consecutivo_radicado", width: 18 },
+            ];
+
+            const minColumnWidths = worksheet.columns.map((col) => col.width || 10);
+
+            datosExportar.forEach((registro) => {
+                const cliente = registro.cliente || registro.razonSocial || "";
+                worksheet.addRow({
+                    anio: registro.anio,
+                    ciudad: registro.ciudad ? registro.ciudad.toUpperCase() : "",
+                    nit: registro.nit,
+                    cliente: cliente.toUpperCase(),
+                    valor_antes_iva: parseFloat(registro.valor_antes_iva || 0),
+                    valor: parseFloat(registro.valor || 0),
+                    codigo: String(registro.codigo || ""),
+                    nombreObra: registro.nombreObra,
+                    fechaInicio: registro.fechaInicio,
+                    fechaFin: registro.fechaFin,
+                    asesor: registro.asesor ? registro.asesor.toUpperCase() : "",
+                    totalAreaContratada: parseFloat(registro.totalAreaContratada || 0),
+                    areaRadicada: parseFloat(registro.areaRadicada || 0),
+                    valorTotalRadicado: parseFloat(registro.valorTotalRadicado || 0),
+                    valorRadicadoFacturable: parseFloat(registro.valorRadicadoFacturable || 0),
+                    valorRadicadoNoFacturable: parseFloat(registro.valorRadicadoNoFacturable || 0),
+                    consecutivo_radicado: registro.consecutivo_radicado,
+                });
+            });
+
+            worksheet.columns.forEach((column, index) => {
+                let maxLength = String(column.header || "").length;
+                column.eachCell({ includeEmpty: true }, (cell) => {
+                    const cellValue =
+                        cell.value === null || cell.value === undefined
+                            ? ""
+                            : String(cell.value);
+                    maxLength = Math.max(maxLength, cellValue.length);
+                });
+                column.width = Math.max(minColumnWidths[index], maxLength + 2);
+            });
+
+            const headerRow = worksheet.getRow(1);
+            headerRow.eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+                cell.alignment = { horizontal: "center", vertical: "middle" };
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FF405189" },
+                };
+                cell.border = {
+                    top: { style: "thin" },
+                    left: { style: "thin" },
+                    bottom: { style: "thin" },
+                    right: { style: "thin" },
+                };
+            });
+
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], { type: "application/octet-stream" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "skala_contratos.xlsx";
+                link.click();
+            });
         },
         ObtenerIdsExportarContratosLines() {
             var registro = {
