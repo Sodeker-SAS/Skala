@@ -471,8 +471,8 @@
                                 </div>
                                 <div
                                     class="row border-bottom mx-1 px-0"
-                                    :class="{ 'alert-danger alert-border-left': item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.campos_obligatorios_vacios || item.no_encontro_item_radicado }"
-                                    :style="(item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.campos_obligatorios_vacios || item.no_encontro_item_radicado ) ? 'background-color: #f065480a !important;' : ''"
+                                    :class="{ 'alert-danger alert-border-left': item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.orden_duplicada_excel || item.campos_obligatorios_vacios || item.no_encontro_item_radicado }"
+                                    :style="(item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.orden_duplicada_excel || item.campos_obligatorios_vacios || item.no_encontro_item_radicado ) ? 'background-color: #f065480a !important;' : ''"
                                     v-for="(item, index) in datos_importados"
                                     :key="item.id"
                                 >
@@ -583,7 +583,7 @@
                                         <button class="btn btn-soft-danger btn-sm mt-1 ms-2" @click="EliminarDatoImportado(item.id)">
                                             <i class="ri-delete-bin-6-line align-bottom"></i>
                                         </button>
-                                        <button class="btn btn-soft-info btn-sm mt-1 ms-2" @click="MostrarAlertaImportado(item.id,item.mostrarAlerta)" v-if="item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.campos_obligatorios_vacios || item.no_encontro_item_radicado">
+                                        <button class="btn btn-soft-info btn-sm mt-1 ms-2" @click="MostrarAlertaImportado(item.id,item.mostrarAlerta)" v-if="item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.orden_duplicada_excel || item.campos_obligatorios_vacios || item.no_encontro_item_radicado">
                                             <i class="ri-error-warning-line align-middle fs-13"></i>
                                         </button>
 

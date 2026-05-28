@@ -24,6 +24,7 @@ use App\Models\control_ensamble;
 use App\Models\control_corte;
 use App\Models\control_vidrio;
 use App\Models\control_despachos;
+use App\Models\control_silicona;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Imports\planillaProduccionImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 date_default_timezone_set('America/Bogota');
 
 class BaseOrdenesProduccionController extends Controller {
@@ -40,7 +42,7 @@ class BaseOrdenesProduccionController extends Controller {
 
     public function ListarBaseOrdenesProduccion() {
         try {
-            $ordenesProduccion = DB::table('ordenes_produccion_radicados as opr')
+            $ordenes = DB::table('ordenes_produccion_radicados as opr')
                 ->leftjoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
                 ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
                 ->join('contratos as c', 'opr.id_contrato', '=', 'c.id')
@@ -49,117 +51,14 @@ class BaseOrdenesProduccionController extends Controller {
                 ->leftjoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
                 ->leftJoin('produccion_lineas as prl', 'opr.id_produccion_linea', '=', 'prl.id')
                 ->leftJoin('produccion_sistemas as sp', 'opr.id_sistema_produccion', '=', 'sp.id')
-                ->leftJoin('ordenes_produccion_corte as opc', 'opr.id', '=', 'opc.id_orden_produccion')
-                ->leftJoin('ordenes_produccion_troquelado as opt', 'opr.id', '=', 'opt.id_orden_produccion')
-                ->leftJoin('ordenes_produccion_ensamble as ope', 'opr.id', '=', 'ope.id_orden_produccion')
-                ->leftJoin('ordenes_produccion_despachos as opd', 'opr.id', '=', 'opd.id_orden_produccion')
-                ->select([  
-                    'opr.id',
-                    'opr.id_item_radicado',
-                    'opr.numero_estructura',
-                    'opr.orden_produccion',
-                    'opr.largo',
-                    'opr.alto',
-                    'opr.area',
-                    'opr.color_aluminio as color_aluminio_import',
-                    'opr.ubicacion', 
-                    'opr.cantidad_perfiles_total as cantidad_perfiles',
-                    'opr.cantidad_estructuras', 
-                    'opr.descripcion',
-                    'opr.id_sistema_produccion',
-                    'opr.fecha_despacho',
-                    'opr.estado',
-                    'opr.actividad',
-                    'opr.ids_cortadores',
-                    'opr.valor_liquidacion_ensamble',
-                    'opr.origen',
-                    'opr.solicitud_material',
-                    DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
-                    DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
-                    DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
-                    DB::raw('CASE WHEN opr.estado_ensamble = 0 THEN NULL ELSE opr.estado_ensamble END as estado_ensamble'),
-                    DB::raw('CASE WHEN opr.estado_liquidacion_ensamble = 0 THEN NULL ELSE opr.estado_liquidacion_ensamble END as estado_liquidacion_ensamble'),
-                    DB::raw('CASE WHEN opr.estado_silicona = 0 THEN NULL ELSE opr.estado_silicona END as estado_silicona'),
-                    DB::raw('CASE WHEN opr.estado_calidad = 0 THEN NULL ELSE opr.estado_calidad END as estado_calidad'),
-                    DB::raw('CASE WHEN opr.estado_despacho = 0 THEN NULL ELSE opr.estado_despacho END as estado_despacho'),
-                    'cl.color as color_aluminio',
-                    'opr.id_usuario_crea',
-                    DB::raw('DATE(opr.created_at) as created_at'),
-                    'opr.id_usuario_modifica',
-                    DB::raw('DATE(opr.updated_at) as updated_at'),
-                    'r.id as id_radicado',
-                    'r.consecutivo as consecutivo_radicado',
-                    'r.fechaCrea as fecha_radicado',
-                    'r.fecha_bajar_planta',
-                    'r.fecha_ok_ingenieria',
-                    'o.nombre as nombre_obra',
-                    'o.id as id_obra',
-                    'm.municipio as nombre_municipio',
-                    'm.id_municipio as id_municipio',
-                    'c.id as id_contrato',
-                    'opr.id_produccion_linea as id_linea_produccion',
-                    DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
-                    'prl.descripcion as linea_produccion',
-                    DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
-                    DB::raw('GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
-                    DB::raw('GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") as all_ensambladores'),
-                    DB::raw('GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") as all_remisiones')
-                ])
-                // ->where('opr.estado', '!=', 1)
-                // ->where('opr.estado', '!=', 3)
+                ->select($this->selectColumnsBaseOrdenesProduccion())
                 ->where('opr.estado', 2)
                 ->where('opr.orden_produccion', 'not like', '%Sin Definir%')
                 ->whereNotNull('opr.orden_produccion')
-                ->groupBy('opr.id') // Agrupamos por el id de la orden para evitar duplicados
                 ->orderBy('r.fecha_ok_ingenieria', 'asc')
-                ->get()
-                ->map(function ($orden) {
-                    $cortadoresRaw = !empty($orden->all_cortadores) ? $orden->all_cortadores : $orden->ids_cortadores;
-                    // Convertimos all_cortadores, all_troqueladores y all_ensambladores en arrays y eliminamos duplicados
-                    // $idsCortadores = array_unique(explode(',', $orden->all_cortadores ?? ''));
-                    $idsCortadores = array_unique(array_filter(explode(',', $cortadoresRaw)));
-                    $idsTroqueladores = array_unique(explode(',', $orden->all_troqueladores ?? ''));
-                    // $idsEnsambladores = array_unique(explode(',', $orden->all_ensambladores));
-                    $idsEnsambladores = array_unique(explode(',', $orden->all_ensambladores ?? ''));
+                ->get();
 
-                    // Consultamos la información de los cortadores
-                    $cortadores = DB::table('users')
-                        ->whereIn('id', $idsCortadores)
-                        ->select('id', 'name')
-                        ->get()
-                        ->toArray();
-
-                    // Consultamos la información de los troqueladores
-                    $troqueladores = DB::table('users')
-                        ->whereIn('id', $idsTroqueladores)
-                        ->select('id', 'name')
-                        ->get()
-                        ->toArray();
-
-                    // Consultamos la información de los ensambladores
-                    $ensambladores = DB::table('users')
-                        ->whereIn('id', $idsEnsambladores)
-                        ->select('id', 'name')
-                        ->get()
-                        ->toArray();
-
-                    // Convertimos $orden a un array y agregamos los arrays de cortadores, troqueladores y ensambladores
-                    $orden->editar_actividad = false;
-                    $ordenArray = (array) $orden;
-                    $ordenArray['cortadores'] = $cortadores;
-                    $ordenArray['troqueladores'] = $troqueladores;
-                    $ordenArray['ensambladores'] = $ensambladores;
-
-                    //buscar el ordenes_produccion_ensamble el ultimo registro y tomar el campo observaciones
-                    $ordenEnsamble = DB::table('ordenes_produccion_ensamble')
-                        ->where('id_orden_produccion', $orden->id)
-                        ->orderByDesc('id') // o cualquier campo relevante
-                        ->first();
-                        $ordenArray['observaciones'] = $ordenEnsamble ? $ordenEnsamble->observaciones : null;
-
-                    return $ordenArray;
-                })
-                ->toArray();
+            $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($ordenes);
 
             $cantidadTotalOrdenesProduccion = DB::table('ordenes_produccion_radicados as opr')
                                                 // ->where('opr.estado', '!=', 1)
@@ -262,8 +161,6 @@ class BaseOrdenesProduccionController extends Controller {
                 "Titulo"=>"Error",
                 "Respuesta"=>"Error al listar la informaci&oacuten",
                 "Tipo"=>"error"];
-
-            dd($th);
         }
 
         return json_encode($mensaje);
@@ -290,6 +187,7 @@ class BaseOrdenesProduccionController extends Controller {
                 "ordenes_pintura"=>$ordenes_pintura
             ];
         } catch (\Throwable $th) {
+            Log::error("Error al listar la información de las ordenes de producción: " . $th->getMessage());
             $mensaje = [
                 "Titulo"=>"Error",
                 "Respuesta"=>"Error al listar la informaci&oacuten",
@@ -2664,14 +2562,52 @@ class BaseOrdenesProduccionController extends Controller {
         $fechaCrea = date('Y-m-d H:i:s');
         try {
 
+            $estado_silicona = 2;
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id)->first();
-            $ordenProduccion->estado_silicona = 2;
-            $ordenProduccion->actividad = 6;
+            $ordenProduccion->estado_silicona = $estado_silicona;
+            if (in_array($ordenProduccion->actividad, [1, 2, 3, 4, 7]) && $estado_silicona == 2) {
+                $ordenProduccion->actividad = 9;
+            } else if (in_array($ordenProduccion->actividad, [1, 2, 3, 4]) && $estado_silicona != 2) {
+                $ordenProduccion->actividad = 7;
+            }
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
 
-            $estado_silicona = $ordenProduccion->estado_silicona;
+            $id_radicado = $ordenProduccion->id_radicado;
+            $estadosSilicona = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                ->where('origen', 2)
+                ->pluck('estado_silicona');
+
+            if ($estadosSilicona->isNotEmpty()) {
+                $estadosSilicona = $estadosSilicona->map(fn($estado) => (int) $estado);
+
+                if ($estadosSilicona->contains(3)) {
+                    control_silicona::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 4,
+                            'id_usuario_modifica' => $idUsuarioCrea,
+                            'updated_at' => $fechaCrea,
+                        ]);
+                } elseif ($estadosSilicona->every(fn($estado) => $estado == 2)) {
+                    control_silicona::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => $idUsuarioCrea,
+                            'updated_at' => $fechaCrea,
+                        ]);
+                } elseif ($estadosSilicona->contains(1) || $estadosSilicona->contains(2)) {
+                    control_silicona::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => $idUsuarioCrea,
+                            'updated_at' => $fechaCrea,
+                        ]);
+                }
+            }
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
@@ -3349,24 +3285,9 @@ class BaseOrdenesProduccionController extends Controller {
                         $q->where('opr.estado_despacho', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
                     }
                 })
-                ->get()
-                ->map(function ($orden) {
-                    $idsCortadores = array_unique(array_filter(explode(',', $orden->all_cortadores ?? '')));
-                    $idsTroqueladores = array_unique(array_filter(explode(',', $orden->all_troqueladores ?? '')));
-                    $idsEnsambladores = array_unique(array_filter(explode(',', $orden->all_ensambladores ?? '')));
+                ->get();
 
-                    $cortadores = DB::table('users')->whereIn('id', $idsCortadores)->select('id', 'name')->get()->toArray();
-                    $troqueladores = DB::table('users')->whereIn('id', $idsTroqueladores)->select('id', 'name')->get()->toArray();
-                    $ensambladores = DB::table('users')->whereIn('id', $idsEnsambladores)->select('id', 'name')->get()->toArray();
-
-                    $orden->editar_actividad = false;
-                    $ordenArray = (array) $orden;
-                    $ordenArray['cortadores'] = $cortadores;
-                    $ordenArray['troqueladores'] = $troqueladores;
-                    $ordenArray['ensambladores'] = $ensambladores;
-                    return $ordenArray;
-
-                })->toArray();
+            $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($ordenesProduccion, false);
 
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -4638,6 +4559,14 @@ class BaseOrdenesProduccionController extends Controller {
 
             $datos_importados = json_decode($temporales);
 
+            $conteoOrdenesProduccion = [];
+            foreach ($datos_importados as $fila) {
+                $ordenProduccion = trim((string) ($fila->{'N° OP'} ?? ''));
+                if ($ordenProduccion !== '') {
+                    $conteoOrdenesProduccion[$ordenProduccion] = ($conteoOrdenesProduccion[$ordenProduccion] ?? 0) + 1;
+                }
+            }
+
             $resultado = [];
 
             foreach ($datos_importados as $key) {
@@ -4672,6 +4601,7 @@ class BaseOrdenesProduccionController extends Controller {
                 $key->no_encontro_radicado = false;
                 $key->no_encontro_sistema = false;
                 $key->orden_ya_existe = false;
+                $key->orden_duplicada_excel = false;
                 $key->campos_obligatorios_vacios = false;
                 $key->mostrarAlerta = false;
                 $key->colores = null;
@@ -4788,9 +4718,12 @@ class BaseOrdenesProduccionController extends Controller {
                 }
 
                 // Verificar existencia de orden de producción
-                $key->orden_ya_existe = !empty($key->orden_produccion) && DB::table('ordenes_produccion_radicados')
-                    ->where('orden_produccion', $key->orden_produccion)
+                $ordenProduccionNormalizada = trim((string) ($key->orden_produccion ?? ''));
+                $key->orden_ya_existe = $ordenProduccionNormalizada !== '' && DB::table('ordenes_produccion_radicados')
+                    ->where('orden_produccion', $ordenProduccionNormalizada)
                     ->exists();
+                $key->orden_duplicada_excel = $ordenProduccionNormalizada !== ''
+                    && ($conteoOrdenesProduccion[$ordenProduccionNormalizada] ?? 0) > 1;
 
                 // Almacenar resultado
                 $resultado[] = [
@@ -4820,6 +4753,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'no_encontro_radicado' => $key->no_encontro_radicado,
                     'no_encontro_sistema' => $key->no_encontro_sistema,
                     'orden_ya_existe' => $key->orden_ya_existe,
+                    'orden_duplicada_excel' => $key->orden_duplicada_excel,
                     'campos_obligatorios_vacios' => $key->campos_obligatorios_vacios,
                     'no_encontro_item_radicado' => $key->no_encontro_item_radicado,
                     'nombre_tipo' => $key->nombre_tipo,
@@ -5033,6 +4967,29 @@ class BaseOrdenesProduccionController extends Controller {
             $hostWithProtocol = $request->getSchemeAndHttpHost();
             $string = $request->data;
             $datos = json_decode($string);
+
+            $ordenesProduccionEnLote = [];
+            foreach ($datos->datos_importados as $item) {
+                $ordenProduccion = trim((string) ($item->orden_produccion ?? ''));
+                if ($ordenProduccion === '') {
+                    continue;
+                }
+                if (isset($ordenesProduccionEnLote[$ordenProduccion])) {
+                    return json_encode([
+                        'Titulo' => 'Error',
+                        'Respuesta' => "La orden de producción {$ordenProduccion} está duplicada en los datos importados.",
+                        'Tipo' => 'error',
+                    ]);
+                }
+                $ordenesProduccionEnLote[$ordenProduccion] = true;
+                if (DB::table('ordenes_produccion_radicados')->where('orden_produccion', $ordenProduccion)->exists()) {
+                    return json_encode([
+                        'Titulo' => 'Error',
+                        'Respuesta' => "La orden de producción {$ordenProduccion} ya existe en Skala.",
+                        'Tipo' => 'error',
+                    ]);
+                }
+            }
 
             $usuarioCreaId = Auth::user()->id;
 
@@ -5644,5 +5601,139 @@ class BaseOrdenesProduccionController extends Controller {
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error"];
         }
         return json_encode($mensaje);
+    }
+
+    /**
+     * Columnas base para listados de órdenes de producción.
+     * Las agregaciones usan subconsultas para evitar JOINs que multiplican filas.
+     */
+    private function selectColumnsBaseOrdenesProduccion(): array
+    {
+        return [
+            'opr.id',
+            'opr.id_item_radicado',
+            'opr.numero_estructura',
+            'opr.orden_produccion',
+            'opr.largo',
+            'opr.alto',
+            'opr.area',
+            'opr.color_aluminio as color_aluminio_import',
+            'opr.ubicacion',
+            'opr.cantidad_perfiles_total as cantidad_perfiles',
+            'opr.cantidad_estructuras',
+            'opr.descripcion',
+            'opr.id_sistema_produccion',
+            'opr.fecha_despacho',
+            'opr.estado',
+            'opr.actividad',
+            'opr.ids_cortadores',
+            'opr.valor_liquidacion_ensamble',
+            'opr.origen',
+            'opr.solicitud_material',
+            DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
+            DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
+            DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
+            DB::raw('CASE WHEN opr.estado_ensamble = 0 THEN NULL ELSE opr.estado_ensamble END as estado_ensamble'),
+            DB::raw('CASE WHEN opr.estado_liquidacion_ensamble = 0 THEN NULL ELSE opr.estado_liquidacion_ensamble END as estado_liquidacion_ensamble'),
+            DB::raw('CASE WHEN opr.estado_silicona = 0 THEN NULL ELSE opr.estado_silicona END as estado_silicona'),
+            DB::raw('CASE WHEN opr.estado_calidad = 0 THEN NULL ELSE opr.estado_calidad END as estado_calidad'),
+            DB::raw('CASE WHEN opr.estado_despacho = 0 THEN NULL ELSE opr.estado_despacho END as estado_despacho'),
+            'cl.color as color_aluminio',
+            'opr.id_usuario_crea',
+            DB::raw('DATE(opr.created_at) as created_at'),
+            'opr.id_usuario_modifica',
+            DB::raw('DATE(opr.updated_at) as updated_at'),
+            'r.id as id_radicado',
+            'r.consecutivo as consecutivo_radicado',
+            'r.fechaCrea as fecha_radicado',
+            'r.fecha_bajar_planta',
+            'r.fecha_ok_ingenieria',
+            'o.nombre as nombre_obra',
+            'o.id as id_obra',
+            'm.municipio as nombre_municipio',
+            'm.id_municipio as id_municipio',
+            'c.id as id_contrato',
+            'opr.id_produccion_linea as id_linea_produccion',
+            DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
+            'prl.descripcion as linea_produccion',
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") FROM ordenes_produccion_corte opc WHERE opc.id_orden_produccion = opr.id) as all_cortadores'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") FROM ordenes_produccion_troquelado opt WHERE opt.id_orden_produccion = opr.id) as all_troqueladores'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") FROM ordenes_produccion_ensamble ope WHERE ope.id_orden_produccion = opr.id) as all_ensambladores'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") FROM ordenes_produccion_despachos opd WHERE opd.id_orden_produccion = opr.id) as all_remisiones'),
+        ];
+    }
+
+    /**
+     * Enriquece órdenes con operarios y observaciones en consultas por lote (evita N+1).
+     */
+    private function enrichOrdenesProduccionWithOperarios($ordenes, bool $includeObservaciones = true): array
+    {
+        if ($ordenes->isEmpty()) {
+            return [];
+        }
+
+        $allUserIds = [];
+        foreach ($ordenes as $orden) {
+            $cortadoresRaw = !empty($orden->all_cortadores) ? $orden->all_cortadores : ($orden->ids_cortadores ?? '');
+            foreach (array_filter(explode(',', (string) $cortadoresRaw)) as $id) {
+                $allUserIds[(int) $id] = true;
+            }
+            foreach (array_filter(explode(',', (string) ($orden->all_troqueladores ?? ''))) as $id) {
+                $allUserIds[(int) $id] = true;
+            }
+            foreach (array_filter(explode(',', (string) ($orden->all_ensambladores ?? ''))) as $id) {
+                $allUserIds[(int) $id] = true;
+            }
+        }
+
+        $usersById = collect();
+        if (!empty($allUserIds)) {
+            $usersById = DB::table('users')
+                ->whereIn('id', array_keys($allUserIds))
+                ->select('id', 'name')
+                ->get()
+                ->keyBy('id');
+        }
+
+        $observacionesByOrden = collect();
+        if ($includeObservaciones) {
+            $ordenIds = $ordenes->pluck('id')->all();
+            $observacionesByOrden = DB::table('ordenes_produccion_ensamble as ope')
+                ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_ensamble GROUP BY id_orden_produccion) as last_ope'), function ($join) {
+                    $join->on('ope.id_orden_produccion', '=', 'last_ope.id_orden_produccion')
+                        ->on('ope.id', '=', 'last_ope.max_id');
+                })
+                ->whereIn('ope.id_orden_produccion', $ordenIds)
+                ->pluck('ope.observaciones', 'ope.id_orden_produccion');
+        }
+
+        $mapUsers = function (array $ids) use ($usersById): array {
+            $result = [];
+            foreach ($ids as $id) {
+                $user = $usersById->get($id);
+                if ($user) {
+                    $result[] = (object) ['id' => $user->id, 'name' => $user->name];
+                }
+            }
+            return $result;
+        };
+
+        return $ordenes->map(function ($orden) use ($mapUsers, $observacionesByOrden, $includeObservaciones) {
+            $cortadoresRaw = !empty($orden->all_cortadores) ? $orden->all_cortadores : ($orden->ids_cortadores ?? '');
+            $idsCortadores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $cortadoresRaw)))));
+            $idsTroqueladores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($orden->all_troqueladores ?? ''))))));
+            $idsEnsambladores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($orden->all_ensambladores ?? ''))))));
+
+            $ordenArray = (array) $orden;
+            $ordenArray['editar_actividad'] = false;
+            $ordenArray['cortadores'] = $mapUsers($idsCortadores);
+            $ordenArray['troqueladores'] = $mapUsers($idsTroqueladores);
+            $ordenArray['ensambladores'] = $mapUsers($idsEnsambladores);
+            if ($includeObservaciones) {
+                $ordenArray['observaciones'] = $observacionesByOrden->get($orden->id);
+            }
+
+            return $ordenArray;
+        })->all();
     }
 }
