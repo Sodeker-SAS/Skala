@@ -1381,92 +1381,8 @@ class ControlPinturaController extends Controller
         $ordenes_pintura = [];
         $radicados = [];
         try {
-            $radicados_validos = DB::table('control_pintura_lines as cpl')
-            ->join('radicaciones as r', 'cpl.id_radicado', '=', 'r.id')
-            ->leftJoin('control_corte as cc', 'cpl.id_radicado', '=', 'cc.id_radicado')
-            ->leftJoin('contratos as ct', 'r.idContrato', '=', 'ct.id')
-            ->leftJoin('obras as o', 'ct.idObra', '=', 'o.id')
-            ->whereNull('cc.id') // Excluir si ya tiene orden de corte
-            ->groupBy('cpl.id_radicado') // Agrupar para traer solo un registro por radicado
-            ->select(
-                // DB::raw('MIN(cpl.id_control_pintura) as id_control_pintura'), // Tomamos cualquiera (ej. la menor)
-                'r.id as id_radicado',
-                'r.consecutivo as consecutivo_radicado',
-                'o.nombre as nombre_obra',
-                'cpl.id_control_pintura'
-            );
-
-            $ordenes_pintura = DB::table('control_pintura as cp')
-                ->joinSub($radicados_validos, 'rv', function ($join) {
-                    $join->on('cp.id', '=', 'rv.id_control_pintura');
-                })
-                ->leftJoin('users as uc', 'cp.id_usuario_crea', '=', 'uc.id')
-                ->whereNotIn('cp.estado', [0, 4])
-                ->groupBy('cp.id')
-                ->orderBy('cp.consecutivo', 'desc')
-                ->select(
-                    'cp.id',
-                    'cp.consecutivo',
-                    'cp.fecha',
-                    'uc.name as nombre_elaboro',
-                    DB::raw('JSON_ARRAYAGG(JSON_OBJECT(
-                        "id", rv.id_radicado,
-                        "consecutivo", rv.consecutivo_radicado,
-                        "nombre_obra", rv.nombre_obra,
-                        "id_control_pintura", rv.id_control_pintura
-                    )) as radicados')
-                )
-                ->get()
-                ->filter(function ($orden) {
-                    $orden->radicados = json_decode($orden->radicados, true);
-                    return count($orden->radicados) > 0;
-                })
-                ->map(function ($orden) {
-                    // Agrega bandera a cada radicado
-                    $orden->radicados = collect($orden->radicados)->map(function ($r) {
-                        $r['seleccionado'] = false;
-                        return $r;
-                    })->toArray();
-
-                    // Agrega bandera a la orden
-                    $orden->todos_seleccionados = false;
-                    return $orden;
-                })
-                ->values();
-
-            $radicados = DB::table('radicaciones as r')
-                ->join('ordenes_produccion_radicados as opr', 'r.id', '=', 'opr.id_radicado')
-                ->leftJoin('control_pintura_lines as cpl', 'r.id', '=', 'cpl.id_radicado')
-                ->leftJoin('control_pintura as cp', 'cp.id', '=', 'cpl.id_control_pintura')
-                ->leftJoin('control_corte as cc', 'r.id', '=', 'cc.id_radicado')
-                ->leftJoin('contratos as ct', 'r.idContrato', '=', 'ct.id')
-                ->leftJoin('obras as o', 'ct.idObra', '=', 'o.id')
-                ->whereNotNull('opr.orden_produccion')
-                ->where('opr.estado', '!=', 3) // estado válido
-                ->where('opr.actividad', '!=', 0) // estado válido
-                ->whereNull('cc.id') // no existe en corte
-                ->whereIn('r.estado', [4, 9]) // estado válido
-                ->where(function ($query) {
-                    $query->whereNull('cpl.id') // no existe en pintura
-                        ->orWhere(function ($q) {
-                            $q->whereNotNull('cpl.id')
-                                ->whereNotIn('cp.estado', [0, 4]); // estado válido
-                        });
-                })
-                ->select(
-                    'r.id as id_radicado',
-                    'r.consecutivo as consecutivo_radicado',
-                    'o.nombre as nombre_obra',
-                    DB::raw('IF(cpl.id IS NOT NULL, true, false) as existeOrdenPintura')
-                )
-                ->groupBy('r.id', 'r.consecutivo', 'o.nombre', 'cpl.id')
-                ->orderBy('r.consecutivo', 'asc')
-                ->get()
-                ->map(function ($radicado) {
-                    $radicado->seleccionado = false;
-                    return $radicado;
-                })
-                ->values();
+            $ordenes_pintura = $this->obtenerOrdenesPinturaParaOrdenCorte();
+            $radicados = $this->obtenerRadicadosParaOrdenCorte();
 
             $mensaje = [
                 "Titulo" => "Éxito",
@@ -1476,7 +1392,6 @@ class ControlPinturaController extends Controller
                 "radicados" => $radicados
             ];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Error al obtener los datos",
@@ -1487,5 +1402,135 @@ class ControlPinturaController extends Controller
         }
 
         return json_encode($mensaje);
+    }
+
+    /**
+     * Órdenes de pintura con radicados elegibles para corte (sin JSON_ARRAYAGG ni joinSub).
+     */
+    private function obtenerOrdenesPinturaParaOrdenCorte()
+    {
+        $radicadosValidos = DB::table('control_pintura_lines as cpl')
+            ->join('radicaciones as r', 'cpl.id_radicado', '=', 'r.id')
+            ->join('contratos as ct', 'r.idContrato', '=', 'ct.id')
+            ->join('obras as o', 'ct.idObra', '=', 'o.id')
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('control_corte as cc')
+                    ->whereColumn('cc.id_radicado', 'cpl.id_radicado');
+            })
+            ->select(
+                'r.id as id_radicado',
+                'r.consecutivo as consecutivo_radicado',
+                'o.nombre as nombre_obra',
+                'cpl.id_control_pintura'
+            )
+            ->get();
+
+        if ($radicadosValidos->isEmpty()) {
+            return collect();
+        }
+
+        $idsControlPintura = $radicadosValidos
+            ->pluck('id_control_pintura')
+            ->unique()
+            ->values()
+            ->all();
+
+        $ordenesBase = DB::table('control_pintura as cp')
+            ->leftJoin('users as uc', 'cp.id_usuario_crea', '=', 'uc.id')
+            ->whereIn('cp.id', $idsControlPintura)
+            ->whereNotIn('cp.estado', [0, 4])
+            ->select(
+                'cp.id',
+                'cp.consecutivo',
+                'cp.fecha',
+                'uc.name as nombre_elaboro'
+            )
+            ->orderBy('cp.consecutivo', 'desc')
+            ->get()
+            ->keyBy('id');
+
+        $radicadosPorOrden = $radicadosValidos->groupBy('id_control_pintura');
+
+        return $ordenesBase->map(function ($orden) use ($radicadosPorOrden) {
+            $radicados = ($radicadosPorOrden->get($orden->id) ?? collect())
+                ->unique('id_radicado')
+                ->map(function ($radicado) {
+                    return [
+                        'id' => $radicado->id_radicado,
+                        'consecutivo' => $radicado->consecutivo_radicado,
+                        'nombre_obra' => $radicado->nombre_obra,
+                        'id_control_pintura' => $radicado->id_control_pintura,
+                        'seleccionado' => false,
+                    ];
+                })
+                ->values()
+                ->all();
+
+            if (empty($radicados)) {
+                return null;
+            }
+
+            $orden->radicados = $radicados;
+            $orden->todos_seleccionados = false;
+
+            return $orden;
+        })->filter()->values();
+    }
+
+    /**
+     * Radicados con OPR válida, sin orden de corte, usando EXISTS en lugar de JOINs que multiplican filas.
+     */
+    private function obtenerRadicadosParaOrdenCorte()
+    {
+        return DB::table('radicaciones as r')
+            ->join('contratos as ct', 'r.idContrato', '=', 'ct.id')
+            ->join('obras as o', 'ct.idObra', '=', 'o.id')
+            ->whereIn('r.estado', [4, 9])
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('ordenes_produccion_radicados as opr')
+                    ->whereColumn('opr.id_radicado', 'r.id')
+                    ->whereNotNull('opr.orden_produccion')
+                    ->where('opr.estado', '!=', 3)
+                    ->where('opr.actividad', '!=', 0);
+            })
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('control_corte as cc')
+                    ->whereColumn('cc.id_radicado', 'r.id');
+            })
+            ->where(function ($query) {
+                $query->whereNotExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('control_pintura_lines as cpl')
+                        ->whereColumn('cpl.id_radicado', 'r.id');
+                })->orWhereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('control_pintura_lines as cpl')
+                        ->join('control_pintura as cp', 'cp.id', '=', 'cpl.id_control_pintura')
+                        ->whereColumn('cpl.id_radicado', 'r.id')
+                        ->whereNotIn('cp.estado', [0, 4]);
+                });
+            })
+            ->select(
+                'r.id as id_radicado',
+                'r.consecutivo as consecutivo_radicado',
+                'o.nombre as nombre_obra',
+                DB::raw('EXISTS(
+                    SELECT 1
+                    FROM control_pintura_lines cpl2
+                    INNER JOIN control_pintura cp2 ON cp2.id = cpl2.id_control_pintura
+                    WHERE cpl2.id_radicado = r.id AND cp2.estado NOT IN (0, 4)
+                ) as existeOrdenPintura')
+            )
+            ->orderBy('r.consecutivo', 'asc')
+            ->get()
+            ->map(function ($radicado) {
+                $radicado->existeOrdenPintura = (bool) $radicado->existeOrdenPintura;
+                $radicado->seleccionado = false;
+                return $radicado;
+            })
+            ->values();
     }
 }

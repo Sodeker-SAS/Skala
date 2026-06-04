@@ -3293,6 +3293,7 @@ var vue_base_ordenes_produccion = new Vue({
                                         a.radicado_ya_existe ||
                                         a.no_encontro_item_radicado ||
                                         a.orden_ya_existe ||
+                                        a.orden_duplicada_excel ||
                                         a.campos_obligatorios_vacios;
                                     const bPrioridad =
                                         b.no_encontro_radicado ||
@@ -3300,6 +3301,7 @@ var vue_base_ordenes_produccion = new Vue({
                                         b.radicado_ya_existe ||
                                         b.no_encontro_item_radicado ||
                                         b.orden_ya_existe ||
+                                        b.orden_duplicada_excel ||
                                         b.campos_obligatorios_vacios;
                                     // Si 'a' tiene más prioridad (true), se coloca antes que 'b'
                                     if (aPrioridad && !bPrioridad) return -1;
@@ -3317,6 +3319,20 @@ var vue_base_ordenes_produccion = new Vue({
                     },
                 ]
             );
+        },
+        recalcularOrdenesDuplicadasExcel() {
+            const conteo = {};
+            this.datos_importados.forEach((item) => {
+                const orden = String(item.orden_produccion ?? "").trim();
+                if (orden !== "") {
+                    conteo[orden] = (conteo[orden] || 0) + 1;
+                }
+            });
+            this.datos_importados.forEach((item) => {
+                const orden = String(item.orden_produccion ?? "").trim();
+                item.orden_duplicada_excel =
+                    orden !== "" && (conteo[orden] || 0) > 1;
+            });
         },
         EliminarDatoImportado(id) {
             const swalWithBootstrapButtons = Swal.mixin({
@@ -3342,6 +3358,7 @@ var vue_base_ordenes_produccion = new Vue({
                         this.datos_importados = this.datos_importados.filter(
                             (item) => item.id != id
                         );
+                        this.recalcularOrdenesDuplicadasExcel();
                         Swal.fire(
                             "Éxito",
                             "el registro se a eliminado correctamente.",
@@ -3360,13 +3377,15 @@ var vue_base_ordenes_produccion = new Vue({
                 });
                 return false;
             }
-            //necesito que verifique si aguno de los datos importados tiene alguna de estas variables true item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.campos_obligatorios_vacios no lo deje seguir y retorne una alerta
+            this.recalcularOrdenesDuplicadasExcel();
+            //necesito que verifique si aguno de los datos importados tiene alguna de estas variables true item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.orden_duplicada_excel || item.campos_obligatorios_vacios no lo deje seguir y retorne una alerta
             let error = false;
             this.datos_importados.forEach((item, index) => {
                 if (
                     item.no_encontro_radicado ||
                     item.no_encontro_sistema ||
                     item.orden_ya_existe ||
+                    item.orden_duplicada_excel ||
                     item.campos_obligatorios_vacios
                 ) {
                     error = true;
@@ -3472,6 +3491,11 @@ var vue_base_ordenes_produccion = new Vue({
 
             if (item.orden_ya_existe) {
                 alerts.push({ message: "La orden ya existe en Skala." });
+            }
+            if (item.orden_duplicada_excel) {
+                alerts.push({
+                    message: "La orden de producción está duplicada en el Excel.",
+                });
             }
             if (item.no_encontro_radicado) {
                 alerts.push({
