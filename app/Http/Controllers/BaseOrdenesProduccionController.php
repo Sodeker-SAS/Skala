@@ -4548,16 +4548,113 @@ class BaseOrdenesProduccionController extends Controller {
     //     return json_encode($mensaje);
     // }
     public function ImportarPlanillaProduccion(Request $request){
+        $logFatalPlanilla = function () {
+            $error = error_get_last();
+            if ($error && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+                Log::critical('[PlanillaProduccion] Error fatal PHP al importar', $error);
+            }
+        };
+        register_shutdown_function($logFatalPlanilla);
+
          try {
+            // @ini_set('memory_limit', '512M');
+            // @set_time_limit(300);
+
             $archivoExcel = request()->file('fileDato');
             if (!$archivoExcel) {
+                Log::warning('[PlanillaProduccion] Solicitud sin archivo', [
+                    'tiene_fileDato' => $request->hasFile('fileDato'),
+                    'archivos_recibidos' => array_keys($request->allFiles()),
+                ]);
                 return response()->json(['Titulo' => 'Error', 'Respuesta' => 'No se encontró el archivo.', 'Tipo' => 'error'], 400);
             }
-            // Importación de Excel
-            Excel::import(new planillaProduccionImport(), $archivoExcel);
+
+            $rutaTemporal = $archivoExcel->getRealPath();
+
+            Log::info('[PlanillaProduccion] Archivo recibido', [
+                'nombre_original' => $archivoExcel->getClientOriginalName(),
+                'extension' => $archivoExcel->getClientOriginalExtension(),
+                'mime' => $archivoExcel->getMimeType(),
+                'tamanio_bytes' => $archivoExcel->getSize(),
+                'error_upload' => $archivoExcel->getError(),
+                'ruta_temporal' => $rutaTemporal,
+                'memoria_limite' => ini_get('memory_limit'),
+                'memoria_usada_mb' => round(memory_get_usage(true) / 1048576, 2),
+            ]);
+
+            try {
+                $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($rutaTemporal);
+                $reader->setReadDataOnly(true);
+                $infoHojas = $reader->listWorksheetInfo($rutaTemporal);
+                Log::info('[PlanillaProduccion] Metadatos del Excel (sin cargar todas las celdas)', [
+                    'hojas' => $infoHojas,
+                ]);
+            } catch (\Throwable $metaEx) {
+                Log::warning('[PlanillaProduccion] No se pudo leer metadatos del Excel', [
+                    'mensaje' => $metaEx->getMessage(),
+                ]);
+            }
+
+            Log::info('[PlanillaProduccion] Iniciando Excel::import');
+
+            try {
+                Excel::import(new planillaProduccionImport(), $archivoExcel);
+            } catch (\Throwable $excelEx) {
+                Log::error('[PlanillaProduccion] Excel::import lanzó excepción', [
+                    'mensaje' => $excelEx->getMessage(),
+                    'archivo' => $excelEx->getFile(),
+                    'linea' => $excelEx->getLine(),
+                    'clase' => get_class($excelEx),
+                ]);
+                throw $excelEx;
+            }
+
+            Log::info('[PlanillaProduccion] Excel::import finalizó', [
+                'memoria_usada_mb' => round(memory_get_usage(true) / 1048576, 2),
+            ]);
+
             $temporales = session('datos_importados');
 
+            if ($temporales === null) {
+                Log::error('[PlanillaProduccion] La sesión datos_importados quedó vacía después del import');
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se pudieron leer los datos del archivo. Revise storage/logs/laravel.log',
+                    'Tipo' => 'error',
+                    'datos_importados' => [],
+                ], 500);
+            }
+
             $datos_importados = json_decode($temporales);
+
+            if (!is_array($datos_importados)) {
+                Log::error('[PlanillaProduccion] JSON de datos_importados inválido', [
+                    'json_error' => json_last_error_msg(),
+                    'preview' => is_string($temporales) ? substr($temporales, 0, 500) : null,
+                ]);
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'Error al decodificar los datos importados. Revise storage/logs/laravel.log',
+                    'Tipo' => 'error',
+                    'datos_importados' => [],
+                ], 500);
+            }
+
+            if (count($datos_importados) === 0) {
+                Log::warning('[PlanillaProduccion] Importación sin filas válidas', [
+                    'archivo' => $archivoExcel->getClientOriginalName(),
+                ]);
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'El archivo no contiene filas válidas o el encabezado no coincide. Revise storage/logs/laravel.log',
+                    'Tipo' => 'error',
+                    'datos_importados' => [],
+                ], 422);
+            }
+
+            Log::info('[PlanillaProduccion] Datos listos para procesar', [
+                'total_filas' => count($datos_importados),
+            ]);
 
             $conteoOrdenesProduccion = [];
             foreach ($datos_importados as $fila) {
@@ -4765,10 +4862,20 @@ class BaseOrdenesProduccionController extends Controller {
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros importados correctamente","Tipo"=>"success","datos_importados"=>$resultado];
         } catch (\Throwable $th) {
-            // dd($th);
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al importar los registros","Tipo"=>"error","datos_importados"=>[]];
+            Log::error('[PlanillaProduccion] Excepción al importar', [
+                'mensaje' => $th->getMessage(),
+                'archivo' => $th->getFile(),
+                'linea' => $th->getLine(),
+                'trace' => $th->getTraceAsString(),
+            ]);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al importar los registros: ' . $th->getMessage(),
+                'Tipo' => 'error',
+                'datos_importados' => [],
+            ], 500);
         }
-        return json_encode($mensaje);
+        return response()->json($mensaje);
     }
     //funcion para generar un id de maximo 5 digitos aleatorios
     public function generarId(){
