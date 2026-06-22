@@ -110,6 +110,7 @@ class ControlVidrioController extends Controller
                     DB::raw('MIN(cvg.id) as id'),
                     'cvg.id_radicado',
                     'cvg.estado',
+                    'o.id as id_obra',
                     'o.nombre as nombre_obra',
                     'r.consecutivo as consecutivo_radicado',
                     'cvg.fecha',
@@ -119,6 +120,7 @@ class ControlVidrioController extends Controller
                 ->groupBy(
                     'cvg.id_radicado',
                     'cvg.estado',
+                    'o.id',
                     'o.nombre',
                     'r.consecutivo',
                     'cvg.fecha',

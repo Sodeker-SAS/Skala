@@ -92,12 +92,12 @@
 				<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
 					<div class="row">
 						<div class="col">
-							<label class="label-control">Cod radicado</label>
-							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
-						</div>
-						<div class="col">
 							<label class="label-control">Consecutivo</label>
 							<input type="number" id="txt_consecutivo_filtro" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarOrdenesSilicona()">
+						</div>
+						<div class="col">
+							<label class="label-control">Cod radicado</label>
+							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
 						</div>
 						<div class="col">
 							<label class="label-control">Obra</label>
@@ -425,12 +425,12 @@
 						<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
 							<div class="row">
 								<div class="col-12 col-md-6 mb-3">
-									<label class="label-control">Cod radicado</label>
-									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
-								</div>
-								<div class="col-12 col-md-6 mb-3">
 									<label class="label-control">Consecutivo</label>
 									<input type="number" id="txt_consecutivo_filtro" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarOrdenesSilicona()">
+								</div>
+								<div class="col-12 col-md-6 mb-3">
+									<label class="label-control">Cod radicado</label>
+									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
 								</div>
 								<div class="col-12 col-md-6">
 									<div class="row">

@@ -184,10 +184,10 @@ Listado Remisiones
 				</div>
 				<div class="card mb-1 p-3" id="filtros-radicados" v-if="mostrarFiltrosRadicados && moduloActivo == 'radicados'">
 					<div class="row">
-						<div class="col">
+						{{-- <div class="col">
 							<label class="label-control">Consecutivo</label>
 							<input type="number" id="txt_consecutivo_filtro_radicados" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarRadicados()">
-						</div>
+						</div> --}}
 						<div class="col">
 							<label class="label-control">Cod radicado</label>
 							<input type="number" id="txt_cod_rad_filtro_radicados" class="form-control "
