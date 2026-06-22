@@ -29,6 +29,7 @@ class ControlSiliconaController extends Controller
                     DB::raw('MIN(control_silicona.id) as id'),
                     'control_silicona.id_radicado',
                     'control_silicona.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_silicona.fecha',
@@ -37,6 +38,7 @@ class ControlSiliconaController extends Controller
                 ->groupBy(
                     'control_silicona.id_radicado',
                     'control_silicona.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_silicona.fecha',

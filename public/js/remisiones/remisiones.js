@@ -415,7 +415,19 @@ var vue_remisiones = new Vue({
           "ListarOrdenesProduccionRadicadosFiltro", null,
           [
               (respuesta) => {
-                  this.obras = respuesta.obras;
+                  // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                  const obrasVistas = new Set();
+                  this.obras = (respuesta.obras || [])
+                      .filter((obra) => {
+                          if (obrasVistas.has(obra.id_obra)) {
+                              return false;
+                          }
+                          obrasVistas.add(obra.id_obra);
+                          return true;
+                      })
+                      .sort((a, b) =>
+                          (a.nombre_obra || "").localeCompare(b.nombre_obra || "")
+                      );
               },
           ]
       );
@@ -423,37 +435,34 @@ var vue_remisiones = new Vue({
     FiltrarRadicados() {
       this.estadoActivo = 'todos';
       let consecutivo_radicado = $("#txt_cod_rad_filtro_radicados").val()?.toLowerCase() || "";
+      let consecutivo_control = $("#txt_consecutivo_filtro_radicados").val()?.toString().toLowerCase() || "";
       let id_obra = $("#sel_obra_filtro_radicados").val();
-      console.log('id_obra', id_obra);
-      console.log('consecutivo_radicado', consecutivo_radicado);
-      if ((id_obra && id_obra != "todos") || consecutivo_radicado != "") {
-        console.log('entro');
+      if ((id_obra && id_obra != "todos") || consecutivo_radicado != "" || consecutivo_control != "") {
         this.control_despachos = this.control_despachosold.filter((item) => {
           let cumpleIdObra = id_obra && id_obra != "todos"
-            ? item.id_radicado == id_obra
+            ? item.id_obra == id_obra
             : true;
           let cumpleConsecutivo = consecutivo_radicado != ""
             ? item.consecutivo_radicado?.toLowerCase().includes(consecutivo_radicado)
             : true;
-          return cumpleIdObra && cumpleConsecutivo;
+          let cumpleConsecutivoControl = consecutivo_control != ""
+            ? (item.consecutivo?.toString().toLowerCase() || "").includes(consecutivo_control)
+            : true;
+          return cumpleIdObra && cumpleConsecutivo && cumpleConsecutivoControl;
         });
       } else {
         this.control_despachos = structuredClone(this.control_despachosold);
       }
-    },  
+    },
     FiltrarRemisiones() {
       this.estadoActivoRemision = 'todos';
       let consecutivo_remision = $("#txt_cod_rem_filtro_remisiones").val()?.toLowerCase() || "";
       let codigo_radicado = $("#txt_rad_filtro_remisiones").val()?.toLowerCase() || "";
       let id_obra = $("#sel_obra_filtro_remisiones").val();
-      console.log('id_obra', id_obra);
-      console.log('consecutivo_remision', consecutivo_remision);
-      console.log('codigo_radicado', codigo_radicado);
       if ((id_obra && id_obra != "todos") || consecutivo_remision != "" || codigo_radicado != "") {
-        console.log('entro');
         this.remisiones = this.remisionesold.filter((item) => {
           let cumpleIdObra = id_obra && id_obra != "todos"
-            ? item.id_radicado == id_obra
+            ? item.id_obra == id_obra
             : true;
           let cumpleConsecutivo = consecutivo_remision != ""
             ? item.codigo?.toLowerCase().includes(consecutivo_remision)

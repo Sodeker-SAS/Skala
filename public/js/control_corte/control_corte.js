@@ -480,30 +480,43 @@ let vue_control_corte = new Vue({
             this.mostrarFiltros = !this.mostrarFiltros;
         },
         FiltrarOrdenesCorte() {
-            let id_radicado = $("#sel_obra").val();
+            let id_obra = $("#sel_obra").val();
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            let consecutivo_control =
+                $("#txt_consecutivo_filtro").val()?.toString().toLowerCase() ||
+                "";
             this.estadoActivo = "todos";
 
             let resultado = [];
 
             if (
-                (id_radicado && id_radicado != "todos") ||
-                consecutivo_radicado != ""
+                (id_obra && id_obra != "todos") ||
+                consecutivo_radicado != "" ||
+                consecutivo_control != ""
             ) {
                 resultado = this.control_corteold.filter((item) => {
-                    let cumpleIdRadicado =
-                        id_radicado && id_radicado != "todos"
-                            ? item.id_radicado == id_radicado
+                    let cumpleObra =
+                        id_obra && id_obra != "todos"
+                            ? item.id_obra == id_obra
                             : true;
                     let cumpleConsecutivo =
                         consecutivo_radicado != ""
-                            ? item.consecutivo_radicado
+                            ? (item.consecutivo_radicado || "")
                                   .toLowerCase()
                                   .includes(consecutivo_radicado)
                             : true;
+                    let cumpleConsecutivoControl =
+                        consecutivo_control != ""
+                            ? (item.consecutivo?.toString().toLowerCase() || "")
+                                  .includes(consecutivo_control)
+                            : true;
 
-                    return cumpleIdRadicado && cumpleConsecutivo;
+                    return (
+                        cumpleObra &&
+                        cumpleConsecutivo &&
+                        cumpleConsecutivoControl
+                    );
                 });
             } else {
                 resultado = this.control_corteold.slice(); // Copiar todos los registros
@@ -522,7 +535,21 @@ let vue_control_corte = new Vue({
                 null,
                 [
                     (respuesta) => {
-                        this.obras = respuesta.obras;
+                        // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                        const obrasVistas = new Set();
+                        this.obras = (respuesta.obras || [])
+                            .filter((obra) => {
+                                if (obrasVistas.has(obra.id_obra)) {
+                                    return false;
+                                }
+                                obrasVistas.add(obra.id_obra);
+                                return true;
+                            })
+                            .sort((a, b) =>
+                                (a.nombre_obra || "").localeCompare(
+                                    b.nombre_obra || ""
+                                )
+                            );
                     },
                 ]
             );

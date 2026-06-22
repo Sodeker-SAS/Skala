@@ -37,6 +37,7 @@ class ControlEnsambleController extends Controller
                     DB::raw('MIN(control_ensamble.id) as id'),
                     'control_ensamble.id_radicado',
                     'control_ensamble.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_ensamble.fecha',
@@ -45,6 +46,7 @@ class ControlEnsambleController extends Controller
                 ->groupBy(
                     'control_ensamble.id_radicado',
                     'control_ensamble.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_ensamble.fecha',

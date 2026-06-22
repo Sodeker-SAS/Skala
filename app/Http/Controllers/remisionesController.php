@@ -30,6 +30,7 @@ class remisionesController extends Controller
                     ->where('remisiones.estado', '!=', 3)
                     ->select(
                         'remisiones.*',
+                        'obras.id as id_obra',
                         'obras.nombre as nombre_obra',
                         'radicaciones.consecutivo as consecutivo_radicado',
                         DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad")
@@ -62,6 +63,7 @@ class remisionesController extends Controller
                     DB::raw('MIN(control_despachos.id) as id'),
                     'control_despachos.id_radicado',
                     'control_despachos.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_despachos.fecha',
@@ -72,6 +74,7 @@ class remisionesController extends Controller
                 ->groupBy(
                     'control_despachos.id_radicado',
                     'control_despachos.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_despachos.fecha',
@@ -238,10 +241,11 @@ class remisionesController extends Controller
                     ->select(
                         'radicaciones.id as id',
                         'radicaciones.id as id_radicado',
+                        'obras.id as id_obra',
                         'radicaciones.consecutivo as consecutivo',
                         'obras.nombre as nombre_obra'
                     )
-                    ->groupBy('radicaciones.id', 'radicaciones.consecutivo', 'obras.nombre')
+                    ->groupBy('radicaciones.id', 'radicaciones.consecutivo', 'obras.id', 'obras.nombre')
                     ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Radicados de manera correcta", "Tipo"=> "success", "obras" => $obras,

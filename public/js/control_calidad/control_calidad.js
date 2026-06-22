@@ -178,34 +178,47 @@ let vue_control_calidad = new Vue({
             this.control_calidad = filtrado;
         },
         FiltrarOrdenesCalidad() {
-            let id_radicado = $("#sel_obra").val();
-            console.log(id_radicado);
+            let id_obra = $("#sel_obra").val();
 
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+
+            let consecutivo_calidad =
+                $("#txt_consecutivo_calidad").val()?.toString().toLowerCase() ||
+                "";
             this.estadoActivo = "todos";
 
             let resultado = [];
 
-            if (id_radicado != "todos" || consecutivo_radicado != "") {
+            if (
+                id_obra != "todos" ||
+                consecutivo_radicado != "" ||
+                consecutivo_calidad != ""
+            ) {
                 resultado = this.control_calidadold.filter((item) => {
-                    let cumpleIdRadicado =
-                        id_radicado != "todos"
-                            ? item.id_radicado == id_radicado
-                            : true;
+                    let cumpleObra =
+                        id_obra != "todos" ? item.id_obra == id_obra : true;
 
                     let cumpleConsecutivo =
                         consecutivo_radicado != ""
-                            ? item.consecutivo_radicado
+                            ? (item.consecutivo_radicado || "")
                                   .toLowerCase()
                                   .includes(consecutivo_radicado)
                             : true;
 
-                    return cumpleIdRadicado && cumpleConsecutivo;
+                    let cumpleConsecutivoCalidad =
+                        consecutivo_calidad != ""
+                            ? (item.consecutivo?.toString().toLowerCase() || "")
+                                  .includes(consecutivo_calidad)
+                            : true;
+
+                    return (
+                        cumpleObra &&
+                        cumpleConsecutivo &&
+                        cumpleConsecutivoCalidad
+                    );
                 });
             } else {
-                console.log("entro");
-
                 resultado = this.control_calidadold.slice(); // copia completa
             }
 
@@ -312,7 +325,7 @@ let vue_control_calidad = new Vue({
                         ...formulario,
                         si: 0,
                         no: 0,
-                        no_aplica: 0,
+                        no_aplica: 1,
                         novedades: "",
                     }));
             } else {
@@ -1130,7 +1143,21 @@ let vue_control_calidad = new Vue({
                 null,
                 [
                     (respuesta) => {
-                        this.obras = respuesta.obras;
+                        // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                        const obrasVistas = new Set();
+                        this.obras = (respuesta.obras || [])
+                            .filter((obra) => {
+                                if (obrasVistas.has(obra.id_obra)) {
+                                    return false;
+                                }
+                                obrasVistas.add(obra.id_obra);
+                                return true;
+                            })
+                            .sort((a, b) =>
+                                (a.nombre_obra || "").localeCompare(
+                                    b.nombre_obra || ""
+                                )
+                            );
                     },
                 ]
             );

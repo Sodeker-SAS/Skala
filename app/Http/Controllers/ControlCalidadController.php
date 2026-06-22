@@ -64,6 +64,7 @@ class ControlCalidadController extends Controller
                     DB::raw('MIN(control_calidad.id) as id'),
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_calidad.fecha',
@@ -75,6 +76,7 @@ class ControlCalidadController extends Controller
                 ->groupBy(
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_calidad.fecha',

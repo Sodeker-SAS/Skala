@@ -555,6 +555,7 @@ class ControlCorteController extends Controller
                     DB::raw('MIN(control_corte.id) as id'),
                     'control_corte.id_radicado',
                     'control_corte.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_corte.fecha',
@@ -564,6 +565,7 @@ class ControlCorteController extends Controller
                 ->groupBy(
                     'control_corte.id_radicado',
                     'control_corte.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo'
                 )

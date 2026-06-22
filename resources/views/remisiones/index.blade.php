@@ -185,6 +185,10 @@ Listado Remisiones
 				<div class="card mb-1 p-3" id="filtros-radicados" v-if="mostrarFiltrosRadicados && moduloActivo == 'radicados'">
 					<div class="row">
 						<div class="col">
+							<label class="label-control">Consecutivo</label>
+							<input type="number" id="txt_consecutivo_filtro_radicados" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarRadicados()">
+						</div>
+						<div class="col">
 							<label class="label-control">Cod radicado</label>
 							<input type="number" id="txt_cod_rad_filtro_radicados" class="form-control "
 								placeholder="Código radicado" @keyup.enter="FiltrarRadicados()">
@@ -195,8 +199,7 @@ Listado Remisiones
 								<select id="sel_obra_filtro_radicados" class="form-control select2FiltroRadicados"
 									@keyup.enter="FiltrarRadicados()">
 									<option value="todos">Todos</option>
-									<option :value="item.id" v-for="item in obras"
-										v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+									<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 								</select>
 								<button type="button" class="btn btn-primary mx-3"
 									@click="FiltrarRadicados()">
@@ -285,8 +288,7 @@ Listado Remisiones
 							    <select id="sel_obra_filtro_remisiones" class="form-control select2FiltroRemisiones"
 								@keyup.enter="FiltrarRemisiones()">
 								    <option value="todos">Todos</option>
-									<option :value="item.id" v-for="item in obras"
-										v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+									<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 								</select>
 								<button type="button" class="btn btn-primary mx-3"
 									@click="FiltrarRemisiones()">

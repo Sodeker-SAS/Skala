@@ -30,12 +30,13 @@ class ControlTroqueladoController extends Controller
                     DB::raw('MIN(control_troquelado.id) as id'), // o MAX si prefieres
                     'control_troquelado.id_radicado',
                     'control_troquelado.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_troquelado.fecha',
                     'control_troquelado.consecutivo'
                 )
-                ->groupBy('control_troquelado.id_radicado', 'control_troquelado.estado', 'obras.nombre', 'radicaciones.consecutivo')
+                ->groupBy('control_troquelado.id_radicado', 'control_troquelado.estado', 'obras.id', 'obras.nombre', 'radicaciones.consecutivo')
                 ->get();
             // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
             $idsRadicados = $control_troquelado->pluck('id_radicado')->unique()->toArray();

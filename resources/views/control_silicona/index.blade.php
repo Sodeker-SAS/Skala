@@ -96,11 +96,15 @@
 							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
 						</div>
 						<div class="col">
+							<label class="label-control">Consecutivo</label>
+							<input type="number" id="txt_consecutivo_filtro" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarOrdenesSilicona()">
+						</div>
+						<div class="col">
 							<label class="label-control">Obra</label>
 							<div class="d-flex">
 								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesSilicona()" >
 									<option  value="todos">Todos</option>
-									<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+									<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 								</select>
 								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesSilicona()">
 									<i class=" ri-search-line me-1 align-bottom"></i>
@@ -424,13 +428,17 @@
 									<label class="label-control">Cod radicado</label>
 									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
 								</div>
+								<div class="col-12 col-md-6 mb-3">
+									<label class="label-control">Consecutivo</label>
+									<input type="number" id="txt_consecutivo_filtro" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarOrdenesSilicona()">
+								</div>
 								<div class="col-12 col-md-6">
 									<div class="row">
 										<div class="col-9 pe-0">
 											<label class="label-control">Obra</label>
 											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesSilicona()" >
 												<option  value="todos">Todos</option>
-												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+												<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 											</select>
 										</div>
 										<div class="col-3 pe-0 mt-auto">
