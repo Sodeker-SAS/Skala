@@ -63,6 +63,16 @@
 													v-text="control_troqueladoold.filter(item => item.estado == 3).length"></span>
 										</a>
 									</li>
+									<li role="presentation" class="nav-item">
+										<a id="devolucion" data-bs-toggle="tab" href="#home4devolucion" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('devolucion')"
+											:class="{ 'active': estadoActivo == 'devolucion' }">
+											<i class="ri-repeat-fill me-1 align-bottom"></i>&nbsp;Devolución &nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="control_troqueladoold.filter(item => item.estado == 4).length"></span>
+										</a>
+									</li>
 								</ul>
 							</div>
 						</div>
@@ -160,7 +170,7 @@
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
-									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+									<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span>
 								</div>
 								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
 									<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
@@ -275,7 +285,7 @@
 								<div class="col-2 py-2">
 									<div class="row">
 										<div class="col-2 d-flex  justify-content-center px-0">
-											<div class="form-check mt-0" v-show="item.habilitadoTroquelado && item.estado_troquelado != 2 && item.actividad != 0">
+											<div class="form-check mt-0" v-show="item.habilitadoTroquelado && item.estado_troquelado != 2 && item.estado_troquelado != 3 && item.actividad != 0">
 												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 											</div>
 										</div>
@@ -291,16 +301,17 @@
 									{{-- <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p> --}}
 								</div>
 								<div class="col-5 py-2">
-									<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.habilitadoTroquelado && item.actividad != 0">
+									<div v-if="item.estado_troquelado != 2 && item.estado_troquelado != 3 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.habilitadoTroquelado && item.actividad != 0">
 										<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado" multiple="multiple" >
 											<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="item.estado_troquelado == 2 || (tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="(item.estado_troquelado == 2 || item.estado_troquelado == 3) || (tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
 								</div>
 								<div class="col-1 text-center py-2">
-									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_troquelado != 3 && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_troquelado == 2 && item.habilitadoTroquelado && item.actividad != 0">Finalizado</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.estado_troquelado == 3 && item.actividad != 0">Devolución</span>
 									<span class="badge bg-soft-dark text-dark" v-show="!item.habilitadoTroquelado && item.actividad != 0">Pendiente En Corte</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
@@ -315,6 +326,9 @@
 									</button>
 									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'ver','ver')" v-show="item.estado_troquelado == 2">
 										<i class="ri-eye-line fs-15"></i>
+									</button>
+									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasDevolucionTroquelado(item)" v-show="item.estado_troquelado == 3 && item.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar Devolución">
+										<i class="ri-repeat-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 										Asignar Troquelador/es
@@ -358,6 +372,12 @@
 										<button type="button" @click="CambiarNav('finalizado')"
 											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
 											Finalizado
+										</button>
+
+										<button type="button" @click="CambiarNav('devolucion')"
+											:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'devolucion' }]">
+											Devolución
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 4).length"></span>
 										</button>
 
 										<button type="button" @click="CambiarNav('todos')"
@@ -447,6 +467,7 @@
 												<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
 												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+												<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span>
 											</div>
 											<div class="col-2 align-items-center text-center py-2  px-0">
 												<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
@@ -525,7 +546,7 @@
 														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
 														{{-- estado Corte: <strong>@{{item.habilitadoTroquelado}}</strong> --}}
 													</div>
-													<div class="form-check mt-0" v-show="item.habilitadoTroquelado && item.estado_troquelado != 2 && item.actividad != 0">
+													<div class="form-check mt-0" v-show="item.habilitadoTroquelado && item.estado_troquelado != 2 && item.estado_troquelado != 3 && item.actividad != 0">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
@@ -534,17 +555,18 @@
 												<span v-show="item.habilitadoTroquelado">
 													<h6 class="text-muted">Troquelador/es:</h6>
 													<div class="mt-1 mb-2">
-														<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
+														<div v-if="item.estado_troquelado != 2 && item.estado_troquelado != 3 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 															<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado mt-2" multiple="multiple">
 																<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 															</select>
 														</div>
-														<strong   v-if="item.estado_troquelado == 2 || (tipoUser != 'troquelador' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
+														<strong   v-if="(item.estado_troquelado == 2 || item.estado_troquelado == 3) || (tipoUser != 'troquelador' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
-													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-1" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
+													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-1" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_troquelado != 3 && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
 													<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado_troquelado == 2 && item.habilitadoTroquelado && item.actividad != 0">Finalizado</span>
+													<span class="badge bg-soft-danger text-danger ms-2 mb-1" v-show="item.estado_troquelado == 3 && item.actividad != 0">Devolución</span>
 													<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="!item.habilitadoTroquelado && item.actividad != 0">Pendiente En Corte</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-1" v-show="item.actividad == 0">Anulado</span>
 												</div>
@@ -568,6 +590,11 @@
 												<div class="col-12" v-show="item.estado_troquelado == 2">
 													<button class="btn btn-soft-dark btn-sm mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'ver','ver')" >
 														<i class="ri-eye-line fs-18"></i>
+													</button>
+												</div>
+												<div class="col-12" v-show="item.estado_troquelado == 3 && item.actividad != 0">
+													<button class="btn btn-soft-secondary btn-sm mt-0 w-100" @click="AbrirOffCanvasDevolucionTroquelado(item)">
+														<i class="ri-repeat-fill fs-18 me-1 align-middle"></i> Gestionar Devolución
 													</button>
 												</div>
 											</div>
@@ -639,16 +666,18 @@
 			</div>
 			<div class="offcanvas-body px-3">
 				<comp-control-troquelado
-					v-if="mostrarComponente"
+					v-if="mostrarComponente && tipo != 'devolucion'"
 					:orden="registroDetalleLine"
 					:fecha="registroDetalleLine.fecha_inicio_troquelado"
 					:accion="accion"
 					:tipo-accion="tipo"
 				></comp-control-troquelado>
+				<comp-motivos-devolucion v-show="tipo == 'devolucion'" :motivos="registroDetalleLine.formulario_calidad"></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top">
 				<div class=" p-2">
-					<button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
+					<button class="btn btn-success w-100 mb-2" @click="ReenviarDevolucionesTroquelado()" v-show="tipo == 'devolucion' && registroDetalleLine.estado_troquelado == 3">Reenviar Devolución</button>
+					<button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close" v-if="tipo != 'devolucion'">Cerrar</button>
 				</div>
 			</div>
 		</div>
@@ -752,6 +781,7 @@
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/componentes/comp-control-troquelado.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/control_troquelado.js?v={{ config('app.app_version') }}"></script>

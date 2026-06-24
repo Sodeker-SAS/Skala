@@ -706,12 +706,18 @@ class BaseOrdenesProduccionController extends Controller {
                 $registro->cortadores = $cortadores;
             }
 
+            // Motivo de la devolución (formulario de calidad más reciente de la orden)
+            $formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                ->where('id_orden_produccion', $datos->idOrdenProduccion)
+                ->orderByDesc('id')
+                ->value('descripcion');
 
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
-                "listaRegistros"=>$listaRegistros
+                "listaRegistros"=>$listaRegistros,
+                "formulario_calidad"=>$formulario_calidad
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -1011,11 +1017,18 @@ class BaseOrdenesProduccionController extends Controller {
                 $registro->troqueladores = $troqueladores;
             }
 
+            // Motivo de la devolución (formulario de calidad más reciente de la orden)
+            $formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                ->where('id_orden_produccion', $datos->idOrdenProduccion)
+                ->orderByDesc('id')
+                ->value('descripcion');
+
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
-                "listaRegistros"=>$listaRegistros
+                "listaRegistros"=>$listaRegistros,
+                "formulario_calidad"=>$formulario_calidad
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -2018,11 +2031,18 @@ class BaseOrdenesProduccionController extends Controller {
                 $registro->ensambladores = $ensambladores;
             }
 
+            // Motivo de la devolución (formulario de calidad más reciente de la orden)
+            $formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                ->where('id_orden_produccion', $datos->idOrdenProduccion)
+                ->orderByDesc('id')
+                ->value('descripcion');
+
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
-                "listaRegistros"=>$listaRegistros
+                "listaRegistros"=>$listaRegistros,
+                "formulario_calidad"=>$formulario_calidad
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -2538,11 +2558,18 @@ class BaseOrdenesProduccionController extends Controller {
         try {
             $listaRegistros = ordenes_produccion_silicona::where('id_orden_produccion', $datos->idOrdenProduccion)->where('estado', 1)->get();
 
+            // Motivo de la devolución (formulario de calidad más reciente de la orden)
+            $formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                ->where('id_orden_produccion', $datos->idOrdenProduccion)
+                ->orderByDesc('id')
+                ->value('descripcion');
+
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
-                "listaRegistros"=>$listaRegistros
+                "listaRegistros"=>$listaRegistros,
+                "formulario_calidad"=>$formulario_calidad
             ];
         } catch (\Throwable $th) {
             $mensaje = [

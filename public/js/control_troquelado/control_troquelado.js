@@ -102,6 +102,11 @@ let vue_control_troquelado = new Vue({
                         (item) => item.estado == 3
                     );
                     break;
+                case "devolucion":
+                    this.control_troquelado = this.control_troqueladoold.filter(
+                        (item) => item.estado == 4
+                    );
+                    break;
                 case "todos":
                     this.control_troquelado =
                         this.control_troqueladoold.slice();
@@ -453,6 +458,93 @@ let vue_control_troquelado = new Vue({
                 this.mostrarComponente = true;
                 $("#canvasControlTroquelado").offcanvas("show");
             });
+        },
+        parseMotivosDevolucion(formularioCalidad) {
+            let parsed = [];
+            try {
+                parsed =
+                    typeof formularioCalidad === "string"
+                        ? JSON.parse(formularioCalidad || "[]")
+                        : formularioCalidad || [];
+            } catch (error) {
+                parsed = [];
+            }
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed.filter((item) => item.no == 1);
+        },
+        AbrirOffCanvasDevolucionTroquelado(orden) {
+            this.mostrarComponente = false;
+            let ordenCopia = { ...orden };
+            ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                ordenCopia.formulario_calidad
+            );
+
+            this.registroDetalleLine = ordenCopia;
+            this.accion = "";
+            this.$nextTick(() => {
+                this.tipo = "devolucion";
+                this.mostrarComponente = true;
+                $("#canvasControlTroquelado").offcanvas("show");
+            });
+        },
+        ReenviarDevolucionesTroquelado() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de gestionar la devolución de esta orden?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, gestionar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroDetalleLine.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevolucionesTroquelado",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlTroquelado();
+
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroDetalleLine.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_troquelado = 2;
+                                        }
+                                        $("#canvasControlTroquelado").offcanvas(
+                                            "hide"
+                                        );
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
         getClasRadicado() {
             //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase

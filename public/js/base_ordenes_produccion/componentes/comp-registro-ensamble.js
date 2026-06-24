@@ -30,10 +30,12 @@ Vue.component("comp-registro-ensamble", {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
+                devolucion: "alert-danger alert-border-left",
             },
 
             informacionObtenida: false,
             estado: 0,
+            formularioCalidad: "",
         };
     },
     methods: {
@@ -190,6 +192,7 @@ Vue.component("comp-registro-ensamble", {
                     this.listaRegistros = respuesta.listaRegistros || []; // Asegúrate de que es un array
                     this.usuarios = respuesta.users || [];
                     this.listasUsuarios = respuesta.ensambladores || [];
+                    this.formularioCalidad = respuesta.formulario_calidad || "";
 
                     if (this.listaRegistros.length == 0) {
                         this.bandera = 1;
@@ -600,6 +603,58 @@ Vue.component("comp-registro-ensamble", {
                 cantidadLetras
             );
         },
+        GestionarDevolucion() {
+            // Mostrar el detalle de la devolución (motivos de calidad)
+            this.mostrarContenedor = "devolucion";
+            this.mostrarContenedores = 1;
+        },
+        ReenviarDevolucionesEnsamble() {
+            // Mismo comportamiento que el "Reenviar Devolución" de control_ensamble
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de gestionar la devolución de esta orden?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, gestionar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = { id_orden: this.orden.id };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevoluviones",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.orden.estado_ensamble = 2;
+                                        this.mostrarContenedor = "tabla";
+                                        this.mostrarContenedores = 0;
+                                        this.ListarDetallesEnsamble();
+                                        vue_base_ordenes_produccion.InicializarComponentes();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
     },
     computed: {
         estadoEnsambleComp() {
@@ -608,6 +663,8 @@ Vue.component("comp-registro-ensamble", {
                     ? "pendiente"
                     : this.orden.estado_ensamble == 1
                     ? "en_proceso"
+                    : this.orden.estado_ensamble == 3
+                    ? "devolucion"
                     : "finalizado"
             ];
         },
@@ -750,12 +807,21 @@ Vue.component("comp-registro-ensamble", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_ensamble != 2 && finalizado == false" style="text-align: right;" class="me-2">
+            <div class="px-2" v-show="mostrarContenedor === 'devolucion'">
+                <comp-motivos-devolucion :motivos="formularioCalidad"></comp-motivos-devolucion>
+            </div>
+            <div v-if="this.orden.estado_ensamble != 2 && this.orden.estado_ensamble != 3 && finalizado == false" style="text-align: right;" class="me-2">
 
                     <!--<button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarEnsamble(orden.id)">Finalizar</button>
 
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>-->
 
+            </div>
+            <div v-show="orden.estado_ensamble == 3" style="text-align: right;" class="me-2">
+                <button v-show="mostrarContenedor !== 'devolucion'" class="btn btn-sm btn-soft-danger" @click="GestionarDevolucion()">
+                    <i class="ri-repeat-fill align-middle me-1"></i> Gestionar Devolución
+                </button>
+                <button v-show="mostrarContenedor === 'devolucion'" class="btn btn-sm btn-success mt-3" @click="ReenviarDevolucionesEnsamble()">Reenviar Devolución</button>
             </div>
         </div>
         </div>

@@ -941,6 +941,7 @@ Route::post('GuardarEntregaPerfilCorte', [ControlCorteController::class, 'Guarda
 Route::post('ListarControlCorteLinesOks', [ControlCorteController::class, 'ListarControlCorteLinesOks'])->middleware('auth');
 Route::post('GuardarDetalleControlCorte', [ControlCorteController::class, 'GuardarDetalleControlCorte'])->middleware('auth');
 Route::post('GuardarCortadorControlCorte', [ControlCorteController::class, 'GuardarCortadorControlCorte'])->middleware('auth');
+Route::post('ReenviarDevoluvionesCorte', [ControlCorteController::class, 'ReenviarDevoluvionesCorte'])->middleware('auth');
 
 //Rutas para control troquelado
 Route::get('control-troquelado', [ControlTroqueladoController::class, 'index'])->middleware('auth')->name('control-troquelado');
@@ -950,6 +951,7 @@ Route::post('GuardarTroqueladorControlTroquelado', [ControlTroqueladoController:
 Route::post('GuardarDetalleControlTroquelado', [ControlTroqueladoController::class, 'GuardarDetalleControlTroquelado'])->middleware('auth');
 Route::post('AsignarTroquelador', [ControlTroqueladoController::class, 'AsignarTroquelador'])->middleware('auth');
 Route::post('AsignarTroqueladorMultiple', [ControlTroqueladoController::class, 'AsignarTroqueladorMultiple'])->middleware('auth');
+Route::post('ReenviarDevolucionesTroquelado', [ControlTroqueladoController::class, 'ReenviarDevolucionesTroquelado'])->middleware('auth');
 Route::post('FinalizarOrdenTroquelado', [ControlTroqueladoController::class, 'FinalizarOrdenTroquelado'])->middleware('auth');
 Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
 

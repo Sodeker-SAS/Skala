@@ -41,6 +41,13 @@ let vue_control_calidad = new Vue({
         piezasSeleccionadas: 0,
         todasSeleccionadas: false,
         filtroPiezasDevolver: "",
+        procesoDevolucionSeleccionado: "",
+        procesosDevolucion: [
+            { valor: "corte", nombre: "Corte", icono: "ri-scissors-cut-line" },
+            { valor: "troquelado", nombre: "Troquelado", icono: "ri-tools-fill" },
+            { valor: "ensamble", nombre: "Ensamble", icono: "ri-hammer-line" },
+            { valor: "silicona", nombre: "Silicona", icono: "ri-drop-line" },
+        ],
     },
     methods: {
         destruirSelect2Filtros() {
@@ -315,6 +322,7 @@ let vue_control_calidad = new Vue({
             this.registroOrden = {};
             this.tipo = tipo;
             this.filtroPiezasDevolver = "";
+            this.procesoDevolucionSeleccionado = "";
             $("#canvasControlCalidad").offcanvas("show");
             this.formulario_calidad_orden = [];
             if (orden.formulario_calidad == null) {
@@ -376,6 +384,11 @@ let vue_control_calidad = new Vue({
                     });
                 }
 
+                // Preseleccionar el proceso al que ya fue devuelta la orden.
+                // El proceso se identifica por su estado: el que tenga estado == 3 está en devolución.
+                this.procesoDevolucionSeleccionado =
+                    this.derivarProcesoDevolucion(this.registroOrden);
+
                 //verificar el contador de piezas seleccionadas
                 this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
                     (item) => item.seleccionado
@@ -388,6 +401,37 @@ let vue_control_calidad = new Vue({
                 
                 this.reinicializarTooltips();
             });
+        },
+        enDevolucion(item) {
+            // La orden está en devolución si alguno de los procesos tiene su estado en 3.
+            if (!item) {
+                return false;
+            }
+            return (
+                Number(item.estado_corte) === 3 ||
+                Number(item.estado_troquelado) === 3 ||
+                Number(item.estado_ensamble) === 3 ||
+                Number(item.estado_silicona) === 3
+            );
+        },
+        derivarProcesoDevolucion(orden) {
+            // Si un proceso tiene su estado en 3 (devolución), ese es el proceso al que se devolvió.
+            if (!orden) {
+                return "";
+            }
+            if (Number(orden.estado_corte) === 3) {
+                return "corte";
+            }
+            if (Number(orden.estado_troquelado) === 3) {
+                return "troquelado";
+            }
+            if (Number(orden.estado_ensamble) === 3) {
+                return "ensamble";
+            }
+            if (Number(orden.estado_silicona) === 3) {
+                return "silicona";
+            }
+            return "";
         },
         toggleSeleccion(pieza, desdeVModel = false){
             if (!desdeVModel) {
@@ -653,7 +697,16 @@ let vue_control_calidad = new Vue({
                 }
             }
             if (tieneNo) {
-                
+
+                if (!this.procesoDevolucionSeleccionado) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe seleccionar el proceso de producción al que desea devolver la orden.",
+                    });
+                    return false;
+                }
+
                 const cantidadPiezasSeleccionadas = (this.registroOrden.piezas || []).filter(
                     (pieza) => pieza.seleccionado
                 ).length;
@@ -708,6 +761,7 @@ let vue_control_calidad = new Vue({
                             observaciones: this.registroOrden.observaciones,
                             origen: this.registroOrden.origen,
                             modulo: "control-calidad",
+                            proceso_devolucion: this.procesoDevolucionSeleccionado || null,
                             piezas: (this.registroOrden.piezas || [])
                                 .filter((pieza) => pieza.seleccionado)
                                 .map((pieza) => pieza.consecutivo),

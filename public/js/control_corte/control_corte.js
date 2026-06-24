@@ -62,7 +62,7 @@ let vue_control_corte = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_corte != 2 && item.actividad != 0
+                        item.estado_corte != 2 && item.estado_corte != 3 && item.actividad != 0
                             ? this.todos_seleccionados
                             : false;
                 }
@@ -148,9 +148,103 @@ let vue_control_corte = new Vue({
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
         },
+        parseMotivosDevolucion(formularioCalidad) {
+            let parsed = [];
+            try {
+                parsed =
+                    typeof formularioCalidad === "string"
+                        ? JSON.parse(formularioCalidad || "[]")
+                        : formularioCalidad || [];
+            } catch (error) {
+                parsed = [];
+            }
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed.filter((item) => item.no == 1);
+        },
+        AbrirOffCanvasControlCorte(orden, tipo) {
+            this.mostrarComponente = false;
+            let ordenCopia = { ...orden };
+
+            if (tipo == "devolucion") {
+                ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                    ordenCopia.formulario_calidad
+                );
+            }
+
+            this.registroDetalleLine = ordenCopia;
+            this.$nextTick(() => {
+                this.tipo = tipo;
+                this.mostrarComponente = true;
+                $("#canvasControlCorte").offcanvas("show");
+            });
+        },
+        ReenviarDevoluvionesCorte() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de gestionar la devolución de esta orden?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, gestionar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroDetalleLine.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevoluvionesCorte",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlCorte();
+
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroDetalleLine.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_corte = 2;
+                                        }
+                                        $("#canvasControlCorte").offcanvas(
+                                            "hide"
+                                        );
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
         AbrirOffcanvasRecibirParcialesCorte(item, tipo) {
             this.mostrarComponente = false;
-            this.registroDetalleLine = item;
+            let ordenCopia = { ...item };
+            ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                ordenCopia.formulario_calidad
+            );
+
+            this.registroDetalleLine = ordenCopia;
             this.$nextTick(() => {
                 this.tipo = tipo;
                 this.mostrarComponente = true;
@@ -185,6 +279,11 @@ let vue_control_corte = new Vue({
                 case "finalizado":
                     this.control_corte = this.control_corteold.filter(
                         (item) => item.estado == 3
+                    );
+                    break;
+                case "devolucion":
+                    this.control_corte = this.control_corteold.filter(
+                        (item) => item.estado == 4
                     );
                     break;
                 case "todos":

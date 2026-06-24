@@ -742,32 +742,8 @@
 				:tipo = "tipo"
 				>
 				</comp-control-silicona>
-				<div v-show="tipo == 'devolucion'" class="mt-4">
-					{{-- <h6 class="my-3 text-uppercase fw-semibold text-muted"></h6> --}}
-					{{-- <td class="row">
-						<div class="col-12 pb-2 border-bottom" v-for="item in registroOrden.formulario_calidad">
-							<h5 class="fs-13 my-1"><a class="text-reset" v-text="item.descripcion"></a></h5>
-							<span class="text-muted fs-13" v-text="item.observaciones"></span>
-						</div>
-					</td> --}}
-					<table class="table align-middle  table-centered  mb-0">
-						<thead class="text-muted table-light">
-							<tr>
-								<th scope="col">Motivo Devolución</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr v-for="item in registroOrden.formulario_calidad">
-								<td class="px-1">
-									<div>
-										<h5 class="fs-13 my-1"><a class="text-reset text-uppercase" v-text="item.descripcion"></a></h5>
-										<span class="text-muted fs-13" v-text="item.novedades"></span>
-									</div>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
+				<comp-motivos-devolucion v-show="tipo == 'devolucion'"
+					:motivos="registroOrden.formulario_calidad"></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top"  v-show="tipo == 'devolucion' && registroOrden.estado_silicona == 3">
 				<div class=" p-2">
@@ -842,6 +818,7 @@
 <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>

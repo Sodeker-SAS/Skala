@@ -105,8 +105,9 @@ class ControlTroqueladoController extends Controller
                             ELSE 1
                         END,
                         CASE
-                            WHEN ordenes_produccion_radicados.estado_troquelado IS NULL OR ordenes_produccion_radicados.estado_troquelado = 0 THEN 0
-                            WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 0
+                            WHEN ordenes_produccion_radicados.estado_troquelado = 3 THEN 0
+                            WHEN ordenes_produccion_radicados.estado_troquelado IS NULL OR ordenes_produccion_radicados.estado_troquelado = 0 THEN 1
+                            WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 1
                             WHEN ordenes_produccion_radicados.estado_troquelado = 2 THEN 2
                             ELSE 3
                         END,
@@ -135,6 +136,12 @@ class ControlTroqueladoController extends Controller
                         $item->nuevos_troquelador = false;
                         $item->ids_troquelador = $ids;
                         $item->nombre_troquelador = implode(' - ', $nombres);
+
+                        // Motivo de la devolución (formulario de calidad más reciente de la orden)
+                        $item->formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                            ->where('id_orden_produccion', $item->id)
+                            ->orderByDesc('id')
+                            ->value("descripcion");
                         // Evaluar habilitadoTroquelado
                         $hasFechaFin = DB::table('ordenes_produccion_corte')
                             ->where('id_orden_produccion', $item->id)
@@ -148,6 +155,78 @@ class ControlTroqueladoController extends Controller
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function ReenviarDevolucionesTroquelado(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $ordenProduccion = ordenes_produccion_radicados::find($datos->id_orden);
+            // Confirmar la devolución: la orden vuelve a quedar finalizada en troquelado y avanza al siguiente proceso
+            $ordenProduccion->estado_troquelado = 2;
+            $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            $estadosTroquelado = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                ->pluck('estado_troquelado');
+
+            if ($estadosTroquelado->isNotEmpty()) {
+                $estadosTroquelado = $estadosTroquelado->map(fn($estado) => (int) $estado);
+
+                // 👉 Si alguno tiene estado_troquelado = 3 → la devolución sigue pendiente → estado 4
+                if ($estadosTroquelado->contains(3)) {
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 4,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // ✅ Todos son 2 → finalizado → estado 3
+                elseif ($estadosTroquelado->every(fn($estado) => $estado === 2)) {
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // 🔁 Si hay mezcla de 1 y 2 → en proceso → estado 2
+                elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+            } else {
+                // Si no hay registros activos, se consideran todos anulados → estado 3
+                control_troquelado::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se gestionó la devolución de manera correcta.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
         }
         return json_encode($mensaje);
     }
