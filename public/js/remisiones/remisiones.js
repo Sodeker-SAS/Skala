@@ -75,8 +75,29 @@ var vue_remisiones = new Vue({
     buscarAdjuntos: false,
     todos_seleccionados_piezas: true,
     timeoutObservacionesPorOrden: {},
+    mostrarComponenteNovedades: false,
+    novedadOrden: {},
   },
   methods: {
+    CantidadNovedadesPendientesRemisiones(item) {
+      return item.novedades_pendientes || 0;
+    },
+    ActualizarNovedadesPendientesRemisiones(cantidad) {
+      // El componente genérico emite la cantidad de novedades pendientes
+      // para mantener actualizado el badge de la orden en el listado.
+      this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+    },
+    AbrirOffcanvasNovedadesRemisiones(item) {
+      // Abre el offcanvas de novedades. El componente genérico
+      // comp-novedades-ordenes carga las novedades de la orden desde el
+      // backend usando el proceso = '6' (Remisiones).
+      this.mostrarComponenteNovedades = false;
+      this.novedadOrden = item;
+      this.$nextTick(() => {
+        this.mostrarComponenteNovedades = true;
+        $("#canvasNovedadesRemisiones").offcanvas("show");
+      });
+    },
     esDispositivoMovil() {
       let isMobile =
           /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -281,6 +302,13 @@ var vue_remisiones = new Vue({
           this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
           $('#listado-principal').css('display', 'none');
           $('#listado-ordenes-produccion-radicados').css('display', '');
+          this.$nextTick(() => {
+            const $tooltipElements = $('[data-bs-toggle="tooltip"]');
+            if ($tooltipElements.length > 0) {
+              $tooltipElements.tooltip("dispose");
+              $tooltipElements.tooltip();
+            }
+          });
         }
       ]);
     },

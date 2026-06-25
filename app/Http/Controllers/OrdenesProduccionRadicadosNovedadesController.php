@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ordenes_produccion_radicados_novedades;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\User;
+
+date_default_timezone_set('America/Bogota');
+
+/**
+ * Controlador genérico de NOVEDADES para órdenes de producción.
+ *
+ * Es transversal a todos los procesos (Corte, Troquelado, Ensamble, Silicona,
+ * Calidad y Remisiones). El proceso siempre llega como parámetro desde el
+ * módulo que consume el componente, por lo que aquí no hay lógica acoplada a
+ * un área específica.
+ */
+class OrdenesProduccionRadicadosNovedadesController extends Controller
+{
+    /**
+     * Lista las novedades de una orden de producción para un proceso dado.
+     * Espera: { idOrdenProduccion, proceso }
+     */
+    public function ListarNovedadesOrden()
+    {
+        $datos = json_decode($_POST['data']);
+        try {
+            $idOrdenProduccion = $datos->idOrdenProduccion ?? null;
+            $proceso = isset($datos->proceso) ? (string) $datos->proceso : null;
+
+            $novedades = $this->ObtenerNovedades($idOrdenProduccion);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Novedades listadas correctamente",
+                "Tipo" => "success",
+                "novedades" => $novedades,
+                "pendientes" => $novedades->where('estado', '1')->count(),
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    /**
+     * Crea una novedad en estado Pendiente.
+     * Espera: { idOrdenProduccion, proceso, descripcion }
+     */
+    public function CrearNovedadOrden()
+    {
+        $datos = json_decode($_POST['data']);
+        try {
+            $idOrdenProduccion = $datos->idOrdenProduccion ?? null;
+            $proceso = isset($datos->proceso) ? (string) $datos->proceso : null;
+            $descripcion = isset($datos->descripcion) ? trim($datos->descripcion) : '';
+
+            if ($descripcion === '') {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "La descripción de la novedad es obligatoria.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            if (empty($idOrdenProduccion) || empty($proceso)) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "No se pudo identificar la orden o el proceso.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            $novedad = new ordenes_produccion_radicados_novedades();
+            $novedad->fecha = date('Y-m-d H:i:s');
+            $novedad->id_orden_produccion = $idOrdenProduccion;
+            $novedad->proceso = $proceso;
+            $novedad->descripcion = $descripcion;
+            $novedad->estado = ordenes_produccion_radicados_novedades::ESTADO_PENDIENTE;
+            $novedad->id_usuario_crea = Auth::user()->id;
+            $novedad->created_at = date('Y-m-d H:i:s');
+            $novedad->updated_at = date('Y-m-d H:i:s');
+            $novedad->save();
+
+            $novedades = $this->ObtenerNovedades($idOrdenProduccion);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Novedad registrada correctamente",
+                "Tipo" => "success",
+                "novedades" => $novedades,
+                "pendientes" => $novedades->where('estado', '1')->count(),
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    /**
+     * Finaliza una novedad pendiente.
+     * Espera: { id, observacionCierre }
+     */
+    public function FinalizarNovedadOrden()
+    {
+        $datos = json_decode($_POST['data']);
+        try {
+            $novedad = ordenes_produccion_radicados_novedades::find($datos->id ?? null);
+
+            if (!$novedad) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "La novedad no existe.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            if ((string) $novedad->estado !== ordenes_produccion_radicados_novedades::ESTADO_PENDIENTE) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Solo se pueden finalizar novedades pendientes.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            $observacion = isset($datos->observacionCierre) ? trim($datos->observacionCierre) : '';
+            // Proceso desde el que se finaliza la novedad (lo envía el módulo consumidor)
+            $procesoCierre = isset($datos->procesoCierre) ? (string) $datos->procesoCierre : null;
+
+            $novedad->estado = ordenes_produccion_radicados_novedades::ESTADO_FINALIZADO;
+            $novedad->fecha_cierre = date('Y-m-d H:i:s');
+            $novedad->proceso_cierre = $procesoCierre;
+            $novedad->observacion_cierre = $observacion !== '' ? $observacion : null;
+            $novedad->id_usuario_modifica = Auth::user()->id;
+            $novedad->updated_at = date('Y-m-d H:i:s');
+            $novedad->save();
+
+            $novedades = $this->ObtenerNovedades($novedad->id_orden_produccion);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Novedad finalizada correctamente",
+                "Tipo" => "success",
+                "novedades" => $novedades,
+                "pendientes" => $novedades->where('estado', '1')->count(),
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    /**
+     * Obtiene todas las novedades de una orden de producción normalizadas para
+     * el frontend, sin filtrar por proceso: desde cualquier área se ven las
+     * novedades registradas en las demás. Las fechas se devuelven como timestamp
+     * en milisegundos para reutilizar el helper formatoFechaTimestamp del frontend.
+     */
+    private function ObtenerNovedades($idOrdenProduccion)
+    {
+        return DB::table('ordenes_produccion_radicados_novedades as n')
+            ->leftJoin('users as uc', 'n.id_usuario_crea', '=', 'uc.id')
+            ->leftJoin('users as um', 'n.id_usuario_modifica', '=', 'um.id')
+            ->select(
+                'n.id',
+                'n.fecha',
+                'n.proceso',
+                'n.descripcion',
+                'n.estado',
+                'n.fecha_cierre',
+                'n.proceso_cierre',
+                'n.observacion_cierre',
+                'uc.name as nombre_crea',
+                'um.name as nombre_modifica'
+            )
+            ->where('n.id_orden_produccion', $idOrdenProduccion)
+            ->orderByDesc('n.id')
+            ->get()
+            ->map(function ($n) {
+                $n->fecha = $n->fecha ? strtotime($n->fecha) * 1000 : null;
+                $n->fecha_cierre = $n->fecha_cierre ? strtotime($n->fecha_cierre) * 1000 : null;
+                return $n;
+            });
+    }
+}

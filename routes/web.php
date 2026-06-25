@@ -52,6 +52,7 @@ use App\Http\Controllers\AsistenciaObrasController;
 use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
 use App\Http\Controllers\ControlCorteController;
+use App\Http\Controllers\OrdenesProduccionRadicadosNovedadesController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
@@ -942,6 +943,11 @@ Route::post('ListarControlCorteLinesOks', [ControlCorteController::class, 'Lista
 Route::post('GuardarDetalleControlCorte', [ControlCorteController::class, 'GuardarDetalleControlCorte'])->middleware('auth');
 Route::post('GuardarCortadorControlCorte', [ControlCorteController::class, 'GuardarCortadorControlCorte'])->middleware('auth');
 Route::post('ReenviarDevoluvionesCorte', [ControlCorteController::class, 'ReenviarDevoluvionesCorte'])->middleware('auth');
+
+//Rutas genéricas para novedades de órdenes de producción (transversal a todos los procesos)
+Route::post('ListarNovedadesOrden', [OrdenesProduccionRadicadosNovedadesController::class, 'ListarNovedadesOrden'])->middleware('auth');
+Route::post('CrearNovedadOrden', [OrdenesProduccionRadicadosNovedadesController::class, 'CrearNovedadOrden'])->middleware('auth');
+Route::post('FinalizarNovedadOrden', [OrdenesProduccionRadicadosNovedadesController::class, 'FinalizarNovedadOrden'])->middleware('auth');
 
 //Rutas para control troquelado
 Route::get('control-troquelado', [ControlTroqueladoController::class, 'index'])->middleware('auth')->name('control-troquelado');

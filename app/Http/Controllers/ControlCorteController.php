@@ -670,6 +670,12 @@ class ControlCorteController extends Controller
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id')
                             ->value("descripcion");
+
+                        // Novedades pendientes de corte (proceso = 1) para el badge
+                        $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                            ->where('id_orden_produccion', $item->id)
+                            ->where('estado', '1')
+                            ->count();
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];

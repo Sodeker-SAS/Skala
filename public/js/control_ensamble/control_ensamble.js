@@ -64,6 +64,8 @@ let vue_control_ensamble = new Vue({
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
         todas_ordenes_seleccionadas: false,
+        mostrarComponenteNovedades: false,
+        novedadOrden: {},
         mostrarFiltrosSolicitudesMaterial: false,
         guardandoSolicitud: false,
         /** Valor de #sel_obra antes de ir a solicitudes (el v-if destruye el DOM y Select2). */
@@ -989,6 +991,25 @@ let vue_control_ensamble = new Vue({
         },
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
+        },
+        CantidadNovedadesPendientesEnsamble(item) {
+            return item.novedades_pendientes || 0;
+        },
+        ActualizarNovedadesPendientesEnsamble(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+        },
+        AbrirOffcanvasNovedadesEnsamble(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '3' (Ensamble).
+            this.mostrarComponenteNovedades = false;
+            this.novedadOrden = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesEnsamble").offcanvas("show");
+            });
         },
         AbrirOffCanvasControlEnsamble(orden, tipo) {
             this.registroOrden = {};

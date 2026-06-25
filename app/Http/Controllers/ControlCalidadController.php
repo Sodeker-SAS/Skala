@@ -322,6 +322,12 @@ class ControlCalidadController extends Controller
                 $item->nuevoResponsable = false;
                 $item->codigos_supervisores = null;
 
+                // Novedades pendientes de calidad (proceso = 5) para el badge
+                $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                    ->where('id_orden_produccion', $item->id)
+                    ->where('estado', '1')
+                    ->count();
+
                 if ($item->origen == 2) {
                     $item->fecha_finalizacion_ensamble = $fechasSilicona->get($item->id);
                 } else {

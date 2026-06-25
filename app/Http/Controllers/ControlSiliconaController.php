@@ -160,6 +160,12 @@ class ControlSiliconaController extends Controller
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id') // ordena del más reciente al más antiguo
                             ->value("descripcion");
+
+                        // Novedades pendientes de silicona (proceso = 4) para el badge
+                        $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                            ->where('id_orden_produccion', $item->id)
+                            ->where('estado', '1')
+                            ->count();
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];

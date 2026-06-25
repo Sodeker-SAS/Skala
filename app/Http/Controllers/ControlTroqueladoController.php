@@ -142,6 +142,12 @@ class ControlTroqueladoController extends Controller
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id')
                             ->value("descripcion");
+
+                        // Novedades pendientes de troquelado (proceso = 2) para el badge
+                        $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                            ->where('id_orden_produccion', $item->id)
+                            ->where('estado', '1')
+                            ->count();
                         // Evaluar habilitadoTroquelado
                         $hasFechaFin = DB::table('ordenes_produccion_corte')
                             ->where('id_orden_produccion', $item->id)

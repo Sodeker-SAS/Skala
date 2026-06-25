@@ -40,6 +40,20 @@ Listado Remisiones
 				</div>
 			</div>
 		</div>
+		<div tabindex="-1" id="canvasNovedadesRemisiones" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 align-items-center justify-content-start">
+					<h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + novedadOrden.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<comp-novedades-ordenes
+				v-if="mostrarComponenteNovedades"
+				:id-orden-produccion="novedadOrden.id"
+				:proceso="'6'"
+				@actualizar-pendientes="ActualizarNovedadesPendientesRemisiones"
+			></comp-novedades-ordenes>
+		</div>
 		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog"
 			aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
 			<div class="modal-dialog modal-fullscreen" role="document">
@@ -554,12 +568,16 @@ Listado Remisiones
 											class="btn btn-sm btn-soft-danger"
 											data-bs-toggle="tooltip"
 											data-bs-placement="top"
-											data-bs-original-title="Anular Etiquetas"
+											title="Anular Etiquetas"
 											v-if="item.cantidad_piezas_pendientes > 0"
 											@click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
 										>
-											<!-- <i class="ri-close-circle-line"></i> -->
-											Anular Etiq.
+											<i class="ri-forbid-line"></i>
+											<!-- Anular Etiq. -->
+										</button>
+										<button type="button" class="btn btn-sm btn-soft-info position-relative" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades" @click="AbrirOffcanvasNovedadesRemisiones(item)">
+											<i class="ri-chat-3-line align-middle"></i>
+											<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
 										</button>
 									</div>
 									<!-- <div class="col-1 text-end">
@@ -757,7 +775,22 @@ Listado Remisiones
 													<p class="text-muted mb-0 text-center">PIEZAS</p>
 												</div>
 												<div class="ms-2">
-													<span class="badge bg-danger-subtle text-danger" v-if="item.cantidad_piezas_por_orden > 0 && btnMostrarRemision != 'ver'" style="cursor: pointer; text-decoration: underline;" @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id_orden_produccion)">Anular Etiquetas<i class="ri-arrow-right-up-line align-bottom"></i></span>
+													<div class="btn-group">
+														<a class="btn btn-sm btn-primary dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+															Acciones
+														</a>
+														<div class="dropdown-menu dropdown-menu-end">
+															<a class="dropdown-item" href="javascript:void(0);" @click="AbrirOffcanvasNovedadesRemisiones({ id: item.id_orden_produccion, orden_produccion: item.orden_produccion })">
+																<i class="ri-chat-3-line align-bottom me-1"></i> Novedades
+															</a>
+															<template v-if="item.cantidad_piezas_por_orden > 0 && btnMostrarRemision != 'ver'">
+																<div class="dropdown-divider"></div>
+																<a class="dropdown-item text-danger" href="javascript:void(0);" @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id_orden_produccion)">
+																	<i class="ri-forbid-line align-bottom me-1"></i> Anular Etiquetas
+																</a>
+															</template>
+														</div>
+													</div>
 												</div>
 											</div>
 										</button>
@@ -1005,5 +1038,6 @@ Listado Remisiones
 <script src="/js/conductores/componentes/comp-modal-conductores.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_calidad/componentes/comp-vista-etiquetas.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/remisiones/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/remisiones/remisiones.js?v={{ config('app.app_version') }}"></script>
 @stop

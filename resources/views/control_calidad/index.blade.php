@@ -42,7 +42,7 @@
                                                 <i class="ri-add-circle-line me-1 align-bottom"></i>&nbsp;Creado &nbsp;
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                                    v-text="control_calidadold.filter(item => item.estado == 1).length"></span>
+                                                    v-text="control_calidadold.filter(item => item.estado == 1 && !item.tiene_ordenes_devolucion).length"></span>
                                             </a>
                                         </li>
                                         <li role="presentation" class="nav-item">
@@ -53,7 +53,7 @@
                                                 <i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso &nbsp;
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                                    v-text="control_calidadold.filter(item => item.estado == 2).length"></span>
+                                                    v-text="control_calidadold.filter(item => item.estado == 2 && !item.tiene_ordenes_devolucion).length"></span>
                                             </a>
                                         </li>
                                         <li role="presentation" class="nav-item">
@@ -65,7 +65,7 @@
                                                 &nbsp;
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                                    v-text="control_calidadold.filter(item => item.estado == 3).length"></span>
+                                                    v-text="control_calidadold.filter(item => item.estado == 3 && !item.tiene_ordenes_devolucion).length"></span>
                                             </a>
                                         </li>
                                         <li role="presentation" class="nav-item">
@@ -633,11 +633,15 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
                                                     <i class="ri-eye-line fs-15"></i>
                                                 </button>
-                                                <button class="btn btn-soft-danger btn-sm ms-1" style="padding-top: .438rem !important; padding-bottom: .438rem !important;"
+                                                <button class="btn btn-soft-danger btn-sm ms-1 mt-0"
                                                     v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')"
                                                     @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Anular Etiquetas">
-                                                    Anular Etiq.
+                                                    <i class="ri-forbid-line fs-15"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-soft-info btn-sm ms-1 mt-0 position-relative" @click="AbrirOffcanvasNovedadesCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
+                                                    <i class="ri-chat-3-line fs-15"></i>
+                                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
                                                 </button>
                                             </div>
                                         </div>
@@ -680,7 +684,7 @@
                                                     ]">
                                                     Creado
                                                     <span class="badge bg-danger ms-1 rounded-pill my-1"
-                                                        v-text="control_calidadold.filter((item) => item.estado == 1).length"></span>
+                                                        v-text="control_calidadold.filter((item) => item.estado == 1 && !item.tiene_ordenes_devolucion).length"></span>
                                                 </button>
 
                                                 <button type="button" @click="CambiarNav('en_proceso')"
@@ -689,7 +693,7 @@
                                                     ]">
                                                     En Proceso
                                                     <span class="badge bg-danger ms-1 rounded-pill my-1 "
-                                                        v-text="control_calidadold.filter((item) => item.estado == 2).length"></span>
+                                                        v-text="control_calidadold.filter((item) => item.estado == 2 && !item.tiene_ordenes_devolucion).length"></span>
                                                 </button>
 
                                                 <button type="button" @click="CambiarNav('finalizado')"
@@ -1032,13 +1036,18 @@
                                                             <i class="ri-eye-line fs-17"></i>
                                                         </button>
                                                     </div>
-                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')">
-                                                        <button class="btn btn-soft-danger btn-sm mt-0 w-100 py-2 fs-16"
-                                                            style="padding-top: .706rem !important; padding-bottom: .706rem !important;"
+                                                    <div :class="item.tiene_etiquetas_activas && (item.estado_calidad == 2 || item.estado_calidad == 1 && item.responsables.length > 0) ? 'col-6 px-1' : 'col-12 px-1'" v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')">
+                                                        <button class="btn btn-soft-danger btn-sm mt-0 w-100 py-2 "
                                                             @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Anular Etiquetas">
-                                                            Anular Etiq.
+                                                            <i class="ri-forbid-line fs-17 me-1 align-middle"></i> Anular Etiq.
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-12 px-1 mt-1">
+                                                        <button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 py-2 position-relative" @click="AbrirOffcanvasNovedadesCalidad(item)">
+                                                            <i class="ri-chat-3-line fs-17 me-1 align-middle"></i> Novedades
+                                                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
                                                         </button>
                                                     </div>
                                                 </div>
@@ -1052,6 +1061,20 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            <div tabindex="-1" id="canvasNovedadesCalidad" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="offcanvas-header bg-light">
+                    <div class="d-flex w-100 align-items-center justify-content-start">
+                        <h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + novedadOrden.orden_produccion"></h5>
+                    </div>
+                    <button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+                </div>
+                <comp-novedades-ordenes
+                    v-if="mostrarComponenteNovedades"
+                    :id-orden-produccion="novedadOrden.id"
+                    :proceso="'5'"
+                    @actualizar-pendientes="ActualizarNovedadesPendientesCalidad"
+                ></comp-novedades-ordenes>
             </div>
             <div tabindex="-1" id="canvasControlCalidad" aria-labelledby="offcanvasRightLabel"
                 class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog"
@@ -1591,5 +1614,6 @@
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
     <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/control_calidad/tools.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/control_calidad/control_calidad.js?v={{ config('app.app_version') }}"></script>
 @stop

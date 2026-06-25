@@ -32,8 +32,29 @@ let vue_control_silicona = new Vue({
         tipo: "",
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
+        mostrarComponenteNovedades: false,
+        novedadOrden: {},
     },
     methods: {
+        CantidadNovedadesPendientesSilicona(item) {
+            return item.novedades_pendientes || 0;
+        },
+        ActualizarNovedadesPendientesSilicona(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+        },
+        AbrirOffcanvasNovedadesSilicona(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '4' (Silicona).
+            this.mostrarComponenteNovedades = false;
+            this.novedadOrden = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesSilicona").offcanvas("show");
+            });
+        },
         esDispositivoMovil() {
             const isMobile =
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(

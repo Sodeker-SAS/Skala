@@ -301,12 +301,15 @@
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item,'editar')"
+									<button class="btn btn-soft-danger btn-sm mt-0 " @click="AbrirOffcanvasRecibirParcialesCorte(item,'editar')"
 									v-show="item.estado_corte != 2 && item.estado_corte != 3 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0"
+									data-bs-toggle="tooltip" data-bs-placement="top" title="Corte Parcial"
 									>
 										<i class="ri-close-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.estado_corte != 3 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
+									<button class="btn btn-soft-success btn-sm mt-0 " @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.estado_corte != 3 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0"
+									data-bs-toggle="tooltip" data-bs-placement="top" title="Cortado"
+									>
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasControlCorte(item,'devolucion')"
@@ -314,10 +317,20 @@
 									>
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-dark btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item,'ver')"
+									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffcanvasRecibirParcialesCorte(item,'ver')"
 									v-show="item.estado_corte == 2"
+									data-bs-toggle="tooltip" data-bs-placement="top" title="Ver"
 									>
 									<i class="ri-eye-line fs-15"></i>
+									</button>
+									<button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative" @click="AbrirOffcanvasNovedadesCorte(item)"
+									data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades"
+									>
+										<i class="ri-chat-3-line fs-15"></i>
+										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+											v-show="CantidadNovedadesPendientesCorte(item) > 0"
+											v-text="CantidadNovedadesPendientesCorte(item)">
+										</span>
 									</button>
 								</div>
 							</div>
@@ -582,14 +595,23 @@
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
-												<div class="col-12" v-show="item.estado_corte == 3 && item.actividad != 0">
+												<div class="col-12 px-1" v-show="item.estado_corte == 3 && item.actividad != 0">
 													<button class="btn btn-soft-secondary mt-0 w-100" @click="AbrirOffCanvasControlCorte(item,'devolucion')">
-														<i class="ri-repeat-fill fs-18 me-1 align-middle"></i> Gestionar Devolución
+														<i class="ri-repeat-fill fs-17 me-1 align-middle"></i> Gestionar Devolución
 													</button>
 												</div>
-												<div class="col-12" v-show="item.estado_corte == 2">
+												<div class="col-12 px-1" v-show="item.estado_corte == 2">
 													<button class="btn btn-soft-dark btn-sm mt-0 w-100" @click="AbrirOffcanvasRecibirParcialesCorte(item,'ver')" >
 														<i class="ri-eye-line fs-18"></i>
+													</button>
+												</div>
+												<div class="col-12 px-1 mt-1">
+													<button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative" @click="AbrirOffcanvasNovedadesCorte(item)">
+														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
+														<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+															v-show="CantidadNovedadesPendientesCorte(item) > 0"
+															v-text="CantidadNovedadesPendientesCorte(item)">
+														</span>
 													</button>
 												</div>
 											</div>
@@ -633,6 +655,20 @@
 					<button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close" v-if="tipo != 'devolucion'">Cerrar</button>
 				</div>
 			</div>
+		</div>
+		<div tabindex="-1" id="canvasNovedadesCorte" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 align-items-center justify-content-start">
+					<h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + registroDetalleLine.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<comp-novedades-ordenes
+				v-if="mostrarComponenteNovedades"
+				:id-orden-produccion="registroDetalleLine.id"
+				:proceso="'1'"
+				@actualizar-pendientes="ActualizarNovedadesPendientesCorte"
+			></comp-novedades-ordenes>
 		</div>
 		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos"
 			aria-labelledby="offcanvasRightLabel">
@@ -807,6 +843,7 @@
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_corte/componentes/comp-parciales-corte.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_corte/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_corte/control_corte.js?v={{ config('app.app_version') }}"></script>
 @stop

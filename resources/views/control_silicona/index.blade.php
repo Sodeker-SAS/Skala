@@ -353,6 +353,10 @@
 									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
+									<button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative" @click="AbrirOffcanvasNovedadesSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
+										<i class="ri-chat-3-line fs-15"></i>
+										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
+									</button>
 								</div>
 							</div>
 						</div>
@@ -627,6 +631,12 @@
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
+												<div class="col-12 mt-1">
+													<button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative" @click="AbrirOffcanvasNovedadesSilicona(item)">
+														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
+														<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
+													</button>
+												</div>
 											</div>
 											<hr>
 										</div>
@@ -752,6 +762,20 @@
 				</div>
 			</div>
 		</div>
+		<div tabindex="-1" id="canvasNovedadesSilicona" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 align-items-center justify-content-start">
+					<h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + novedadOrden.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<comp-novedades-ordenes
+				v-if="mostrarComponenteNovedades"
+				:id-orden-produccion="novedadOrden.id"
+				:proceso="'4'"
+				@actualizar-pendientes="ActualizarNovedadesPendientesSilicona"
+			></comp-novedades-ordenes>
+		</div>
 	</div>
 </div>
 @stop
@@ -824,6 +848,7 @@
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_silicona/componentes/comp-control-silicona.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_silicona/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_silicona/control_silicona.js?v={{ config('app.app_version') }}"></script>
 @stop
 

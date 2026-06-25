@@ -163,6 +163,12 @@ class remisionesController extends Controller
                     ->pluck('pieza');
                 // El total de piezas en estado 1 es la cantidad de diferentes piezas que tienen al menos una etiqueta en estado 1
                 $op->cantidad_piezas_pendientes = $piezasConEstado1->count();
+
+                // Novedades pendientes de la orden (de cualquier proceso) para el badge
+                $op->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                    ->where('id_orden_produccion', $op->id)
+                    ->where('estado', '1')
+                    ->count();
             }
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Ordenes de Producción de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados

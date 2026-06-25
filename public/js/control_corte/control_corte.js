@@ -34,6 +34,7 @@ let vue_control_corte = new Vue({
             finalizado: "bg-success text-light",
         },
         mostrarComponente: false,
+        mostrarComponenteNovedades: false,
         navDetallesOrden: "recepcion",
         btnMostrar: "",
         estadoActivo: "creado",
@@ -54,6 +55,8 @@ let vue_control_corte = new Vue({
                     this.operariosCorte = respuesta.operariosCorte;
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
                     });
                 },
             ]);
@@ -141,6 +144,8 @@ let vue_control_corte = new Vue({
                                 ),
                             });
                         }
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
                     });
                 },
             ]);
@@ -236,6 +241,25 @@ let vue_control_corte = new Vue({
                         );
                     }
                 });
+        },
+        CantidadNovedadesPendientesCorte(item) {
+            return item.novedades_pendientes || 0;
+        },
+        ActualizarNovedadesPendientesCorte(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.registroDetalleLine, "novedades_pendientes", cantidad);
+        },
+        AbrirOffcanvasNovedadesCorte(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '1' (Corte).
+            this.mostrarComponenteNovedades = false;
+            this.registroDetalleLine = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesCorte").offcanvas("show");
+            });
         },
         AbrirOffcanvasRecibirParcialesCorte(item, tipo) {
             this.mostrarComponente = false;

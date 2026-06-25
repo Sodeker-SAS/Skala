@@ -165,6 +165,12 @@ class ControlEnsambleController extends Controller
                             ->orderByDesc('id') // ordena del más reciente al más antiguo
                             ->value("descripcion");
 
+                        // Novedades pendientes de ensamble (proceso = 3) para el badge
+                        $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                            ->where('id_orden_produccion', $item->id)
+                            ->where('estado', '1')
+                            ->count();
+
                         //buscar el ordenes_produccion_ensamble el ultimo registro y tomar el campo observaciones
                         $ordenEnsamble = DB::table('ordenes_produccion_ensamble')
                             ->where('id_orden_produccion', $item->id)

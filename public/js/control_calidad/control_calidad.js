@@ -38,6 +38,8 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
+        mostrarComponenteNovedades: false,
+        novedadOrden: {},
         piezasSeleccionadas: 0,
         todasSeleccionadas: false,
         filtroPiezasDevolver: "",
@@ -50,6 +52,25 @@ let vue_control_calidad = new Vue({
         ],
     },
     methods: {
+        CantidadNovedadesPendientesCalidad(item) {
+            return item.novedades_pendientes || 0;
+        },
+        ActualizarNovedadesPendientesCalidad(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+        },
+        AbrirOffcanvasNovedadesCalidad(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '5' (Calidad).
+            this.mostrarComponenteNovedades = false;
+            this.novedadOrden = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesCalidad").offcanvas("show");
+            });
+        },
         destruirSelect2Filtros() {
             $(".select2Filtro").each(function () {
                 const $select = $(this);
@@ -154,17 +175,17 @@ let vue_control_calidad = new Vue({
             switch (this.estadoActivo) {
                 case "en_proceso":
                     filtrado = this.control_calidadold.filter(
-                        (item) => item.estado == 2
+                        (item) => item.estado == 2 && !item.tiene_ordenes_devolucion
                     );
                     break;
                 case "creado":
                     filtrado = this.control_calidadold.filter(
-                        (item) => item.estado == 1
+                        (item) => item.estado == 1 && !item.tiene_ordenes_devolucion
                     );
                     break;
                 case "finalizado":
                     filtrado = this.control_calidadold.filter(
-                        (item) => item.estado == 3
+                        (item) => item.estado == 3 && !item.tiene_ordenes_devolucion
                     );
                     break;
                 case "todos":

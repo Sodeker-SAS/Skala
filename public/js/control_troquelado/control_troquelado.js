@@ -35,8 +35,28 @@ let vue_control_troquelado = new Vue({
         tipo: "",
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
+        mostrarComponenteNovedades: false,
     },
     methods: {
+        CantidadNovedadesPendientesTroquelado(item) {
+            return item.novedades_pendientes || 0;
+        },
+        ActualizarNovedadesPendientesTroquelado(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.registroDetalleLine, "novedades_pendientes", cantidad);
+        },
+        AbrirOffcanvasNovedadesTroquelado(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '2' (Troquelado).
+            this.mostrarComponenteNovedades = false;
+            this.registroDetalleLine = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesTroquelado").offcanvas("show");
+            });
+        },
         esDispositivoMovil() {
             const isMobile =
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(

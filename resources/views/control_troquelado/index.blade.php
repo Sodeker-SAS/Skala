@@ -316,7 +316,7 @@
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasTroquelado(item,'parcial', 'editar')"
+									<button class="btn btn-soft-danger btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'parcial', 'editar')"
 									v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0"
 									>
 										<i class="ri-close-fill fs-15"></i>
@@ -332,6 +332,15 @@
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 										Asignar Troquelador/es
+									</button>
+									<button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative" @click="AbrirOffcanvasNovedadesTroquelado(item)"
+									data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades"
+									>
+										<i class="ri-chat-3-line fs-15"></i>
+										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+											v-show="CantidadNovedadesPendientesTroquelado(item) > 0"
+											v-text="CantidadNovedadesPendientesTroquelado(item)">
+										</span>
 									</button>
 								</div>
 							</div>
@@ -355,48 +364,48 @@
 					<div class="col-12 px-1">
 						<div class="card mb-1" id="card-movil">
 							<div class="card-body">
-								<div class="row">
-									<div class="col-12 col-md-10 px-0 mb-3">
-										<button type="button" @click="CambiarNav('creado')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
-											Creado
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 1).length"></span>
-										</button>
+								<div class="row align-items-center">
+									<div class="col-12 px-1">
+										<div class="d-flex flex-wrap align-items-center">
+											<button type="button" @click="CambiarNav('todos')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+												Todos
+											</button>
+											<button type="button" @click="CambiarNav('creado')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+												Creado
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 1).length"></span>
+											</button>
 
-										<button type="button" @click="CambiarNav('en_proceso')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
-											En Proceso
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 2).length"></span>
-										</button>
+											<button type="button" @click="CambiarNav('en_proceso')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+												En Proceso
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 2).length"></span>
+											</button>
 
-										<button type="button" @click="CambiarNav('finalizado')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
-											Finalizado
-										</button>
-
-										<button type="button" @click="CambiarNav('devolucion')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'devolucion' }]">
-											Devolución
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 4).length"></span>
-										</button>
-
-										<button type="button" @click="CambiarNav('todos')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
-											Todos
-										</button>
-									</div>
-									<div class="col-12 col-md-2 text-end">
-										<button type="button"
-											class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
-											@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-											data-bs-placement="top" title="Buscar Plano"><i
-												class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
-										<button type="button"
-											class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
-											@click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
-											title="Mostrar Filtros">
-											<i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
-										</button>
+											<button type="button" @click="CambiarNav('finalizado')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+												Finalizado
+											</button>
+											<button type="button" @click="CambiarNav('devolucion')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'devolucion' }]">
+												Devolución
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 4).length"></span>
+											</button>
+											<div class="ms-auto text-nowrap mb-2">
+												<button type="button"
+													class="btn btn-soft-success btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-success-subtle shadow-sm me-1"
+													@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+													data-bs-placement="top" title="Buscar Plano"><i
+														class="ri-file-search-line fs-17"></i><span class="fw-medium">Planos</span></button>
+												<button type="button"
+													class="btn btn-soft-primary btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle shadow-sm"
+													@click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top"
+													title="Mostrar Filtros">
+													<i class="ri-filter-3-line fs-17"></i><span class="fw-medium">Filtros</span>
+												</button>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
@@ -597,6 +606,15 @@
 														<i class="ri-repeat-fill fs-18 me-1 align-middle"></i> Gestionar Devolución
 													</button>
 												</div>
+												<div class="col-12 mt-1">
+													<button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative" @click="AbrirOffcanvasNovedadesTroquelado(item)">
+														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
+														<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+															v-show="CantidadNovedadesPendientesTroquelado(item) > 0"
+															v-text="CantidadNovedadesPendientesTroquelado(item)">
+														</span>
+													</button>
+												</div>
 											</div>
 											<hr>
 										</div>
@@ -680,6 +698,20 @@
 					<button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close" v-if="tipo != 'devolucion'">Cerrar</button>
 				</div>
 			</div>
+		</div>
+		<div tabindex="-1" id="canvasNovedadesTroquelado" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 align-items-center justify-content-start">
+					<h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + registroDetalleLine.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<comp-novedades-ordenes
+				v-if="mostrarComponenteNovedades"
+				:id-orden-produccion="registroDetalleLine.id"
+				:proceso="'2'"
+				@actualizar-pendientes="ActualizarNovedadesPendientesTroquelado"
+			></comp-novedades-ordenes>
 		</div>
 		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos"
 			aria-labelledby="offcanvasRightLabel">
@@ -782,6 +814,7 @@
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/componentes/comp-control-troquelado.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_troquelado/control_troquelado.js?v={{ config('app.app_version') }}"></script>
