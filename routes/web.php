@@ -75,6 +75,7 @@ use App\Http\Controllers\SolicitudCotizacionController;
 use App\Http\Controllers\ClasificacionCotizacionController;
 use App\Http\Controllers\AcabadosController;
 use App\Http\Controllers\TipoEtiquetaController;
+use App\Http\Controllers\InstalacionController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -1233,3 +1234,10 @@ Route::post('MostrarTipoEtiqueta', [TipoEtiquetaController::class, 'Mostrar'])->
 Route::post('ActualizarTipoEtiqueta', [TipoEtiquetaController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarTipoEtiqueta', [TipoEtiquetaController::class, 'Eliminar'])->middleware('auth');
 Route::post('AnularTipoEtiqueta', [TipoEtiquetaController::class, 'Anular'])->middleware('auth');
+
+
+//Instación
+Route::get('instalacion', [InstalacionController::class, 'index'])->middleware('auth')->name('instalacion');
+Route::post('listarRemisionesPorItemContrato', [InstalacionController::class, 'listarRemisionesPorItemContrato'])->middleware('auth');
+Route::post('ObtenerInformacionGeneralRemision', [InstalacionController::class, 'obtenerInformacionGeneralRemision'])->middleware('auth');
+Route::post('listarDetalleArticulosRemision', [InstalacionController::class, 'listarDetalleArticulosRemision'])->middleware('auth');

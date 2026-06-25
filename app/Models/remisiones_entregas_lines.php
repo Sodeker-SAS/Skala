@@ -13,7 +13,7 @@ class remisiones_entregas_lines extends Model
     protected $fillable = [
         'id_remision_entrega',
         'id_remision_line',
-        'cantidad_recibida',
+        'cantidad',
         'observaciones',
         'estado',
         'created_by',
