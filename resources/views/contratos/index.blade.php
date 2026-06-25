@@ -4769,9 +4769,12 @@
 
                                             <div class="card ventanas-contrato mb-2"
                                                 style="border-left: 5px solid {{ $color }}; cursor: pointer;"
-                                                data-bs-toggle="modal" data-bs-target="#myModal"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#instalacion-dropdown-{{ $loop->index }}"
+                                                aria-expanded="false"
                                                 data-referencia="{{ $ventana['referencia'] }}">
-                                                <div class="card-body">
+                                                {{-- data-bs-toggle="modal" data-bs-target="#myModal" disabled temporarily, replaced by inline dropdown above --}}
+                                                <div class="card-body ventana-header">
                                                     <div class="d-flex align-items-center">
                                                         <div class="flex-grow-1 ms-3 col-2">
                                                             <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
@@ -4803,7 +4806,8 @@
                                                                 {{ $statusText }}
                                                             </small>
                                                         </div>
-                                                        <div class="flex-shrink-0 align-self-center col-1">
+                                                        <div class="flex-shrink-0 align-self-center col-1"
+                                                            style="position: relative; left: -40px;">
 
 
                                                             <svg width="70" height="70">
@@ -4828,7 +4832,87 @@
                                                             </svg>
 
                                                         </div>
+                                                        <div class="flex-shrink-0 align-self-center ms-1">
+                                                            <i class="ri-arrow-right-s-fill ventana-toggle-icon"
+                                                                style="margin-left: -25px !important;font-size: 22px; color: #878a99;"></i>
+                                                        </div>
                                                     </div><!-- end card body -->
+                                                </div>
+                                                <div class="collapse" id="instalacion-dropdown-{{ $loop->index }}">
+                                                    <div class="card-body d-flex align-items-center border-top"
+                                                        style=" cursor: default;">
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                OP</p>
+                                                            <span
+                                                                class=" mb-0"><span>600540100002</span></span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Medidas</p>
+                                                            <span class=" mb-0"><span>H
+                                                                    10000 X L 2000</span></span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2 text-center">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Sistema</p>
+                                                            <span
+                                                                class=" mb-0"><span>INOX</span></span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Cantidad</p>
+                                                            <span class=" mb-0"><span>x1</span></span>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center col-2">
+                                                            <span class=" mb-0"><span
+                                                                    class="badge bg-soft-success text-success">En proceso</span></span>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center col-1">
+                                                            <span class="fw-bold text-success" style="margin-left: -20px;">92%</span>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center ms-1" style="visibility: hidden;">
+                                                            <i style="font-size: 22px;"></i>
+                                                        </div>
+                                                    </div>
+                                                    <hr class="my-0"
+                                                        style="border-top: 2px dashed #adb5bd; margin: 0 3rem; cursor: default;">
+                                                    <div class="card-body d-flex align-items-center"
+                                                        style="cursor: default;">
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                OP</p>
+                                                            <span
+                                                                class=" mb-0"><span>600540100002</span></span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Medidas</p>
+                                                            <span class=" mb-0"><span>H
+                                                                    10000 X L 2000</span></span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2 text-center">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Sistema</p>
+                                                            <span
+                                                                class=" mb-0"><span>INOX</span></span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Cantidad</p>
+                                                            <span class=" mb-0"><span>x1</span></span>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center col-2">
+                                                            <span class=" mb-0"><span
+                                                                    class="badge bg-soft-success text-success">Completado</span></span>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center col-1">
+                                                            <span class="fw-bold text-success" style="margin-left: -20px;">100%</span>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center ms-1" style="visibility: hidden;">
+                                                            <i style="font-size: 22px;"></i>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         @endforeach
@@ -6026,11 +6110,33 @@
                 }
 
                 .ventanas-contrato {
+                    overflow: hidden;
+                }
+
+                .ventanas-contrato .card-body {
+                    margin-left: 0;
+                    margin-right: 0;
+                }
+
+                .ventana-header {
                     transition: background-color 0.15s ease;
                 }
 
-                .ventanas-contrato:hover {
+                .ventanas-contrato:not(:has(.collapse.show)):hover .ventana-header {
                     background-color: #f3f6f9;
+                }
+
+                .ventanas-contrato:has(.collapse.show) .ventana-header {
+                    background-color: #f3f6f9;
+                }
+
+                .ventana-toggle-icon {
+                    display: inline-block;
+                    transition: transform 0.2s ease-in-out;
+                }
+
+                .ventanas-contrato.is-open .ventana-toggle-icon {
+                    transform: rotate(-90deg);
                 }
 
                 .user-chat {
@@ -6191,6 +6297,18 @@
             </script>
 
             <script>
+                document.querySelectorAll('.ventanas-contrato .collapse').forEach(function(dropdown) {
+                    const card = dropdown.closest('.ventanas-contrato');
+
+                    dropdown.addEventListener('show.bs.collapse', function() {
+                        card.classList.add('is-open');
+                    });
+
+                    dropdown.addEventListener('hide.bs.collapse', function() {
+                        card.classList.remove('is-open');
+                    });
+                });
+
                 document.querySelectorAll('.progress-circle').forEach(circle => {
 
                     const percentage = parseFloat(
