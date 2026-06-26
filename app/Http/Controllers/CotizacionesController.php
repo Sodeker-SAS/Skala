@@ -210,17 +210,19 @@ class CotizacionesController extends Controller {
                 $query->where(function($q) {
                     $q->where(function($subQ) {
                         $subQ->where('ct.estado', 1)
-                             ->where('ct.total', '<=', 500_000_000);
-                    })->orWhere('c.estado', 3);
-                });
-            }elseif ($id_usuario == 174) { // Ingeniero Carlos aprueba cotizaciones mayores a 500 millones + todas en estado 3
-                $query->where(function($q) {
-                    $q->where(function($subQ) {
-                        $subQ->where('ct.estado', 1)
-                             ->where('ct.total', '>', 500_000_000);
+                            ->where('ct.total', '>', 0);
                     })->orWhere('c.estado', 3);
                 });
             }
+            
+            // elseif ($id_usuario == 174) { // Ingeniero Carlos aprueba cotizaciones mayores a 500 millones + todas en estado 3
+            //     $query->where(function($q) {
+            //         $q->where(function($subQ) {
+            //             $subQ->where('ct.estado', 1)
+            //                  ->where('ct.total', '>', 500_000_000);
+            //         })->orWhere('c.estado', 3);
+            //     });
+            // }
 
             $cotizaciones = $query->get();
 
@@ -8423,19 +8425,25 @@ class CotizacionesController extends Controller {
             $arrayCorreos=[];
 
             if ($estado == 1) {
-                if ($total_cotizacion <= 500_000_000) {
-                    $correosAdministradores = DB::table('users')
-                        ->select('email')
-                        ->where('id', 71) // id 71 silvia
-                        ->get();
-                }
+                
+                $correosAdministradores = DB::table('users')
+                    ->select('email')
+                    ->where('id', 71) // id 71 silvia Novoa
+                    ->get();
+
+                // if ($total_cotizacion <= 500_000_000) {
+                //     $correosAdministradores = DB::table('users')
+                //         ->select('email')
+                //         ->where('id', 71) // id 71 silvia
+                //         ->get();
+                // }
     
-                if ($total_cotizacion > 500_000_000) {
-                    $correosAdministradores = DB::table('users')
-                        ->select('email')
-                        ->where('id', 174) // id 174 carlos
-                        ->get();
-                }
+                // if ($total_cotizacion > 500_000_000) {
+                //     $correosAdministradores = DB::table('users')
+                //         ->select('email')
+                //         ->where('id', 174) // id 174 carlos
+                //         ->get();
+                // }
     
     
                 if (count($correosAdministradores) > 0) {
