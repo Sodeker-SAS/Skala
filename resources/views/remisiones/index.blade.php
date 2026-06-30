@@ -746,7 +746,7 @@ Listado Remisiones
 							<div id="accordionWithicon" class="accordion">
 								<div class="accordion-item" v-for="item in remisionesLines">
 									<h2 id="accordionWithicon" class="accordion-header">
-										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important; background-color: #3577f11c !important; color: #3577f1 !important;">
+										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" :style="EstiloEncabezadoOrdenProduccion(item)">
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
 												<div class="me-auto">
 													<h5 class="fs-12 text-truncate mb-0 text-center">
@@ -776,12 +776,14 @@ Listado Remisiones
 												</div>
 												<div class="ms-2">
 													<div class="btn-group">
-														<a class="btn btn-sm btn-primary dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+														<a class="btn btn-sm btn-primary dropdown-toggle position-relative" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 															Acciones
+															<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
 														</a>
 														<div class="dropdown-menu dropdown-menu-end">
-															<a class="dropdown-item" href="javascript:void(0);" @click="AbrirOffcanvasNovedadesRemisiones({ id: item.id_orden_produccion, orden_produccion: item.orden_produccion })">
-																<i class="ri-chat-3-line align-bottom me-1"></i> Novedades
+															<a class="dropdown-item d-flex align-items-center justify-content-between" href="javascript:void(0);" @click="AbrirOffcanvasNovedadesRemisiones(item)">
+																<span><i class="ri-chat-3-line align-bottom me-1"></i> Novedades</span>
+																<span class="badge bg-danger rounded-pill" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
 															</a>
 															<template v-if="item.cantidad_piezas_por_orden > 0 && btnMostrarRemision != 'ver'">
 																<div class="dropdown-divider"></div>

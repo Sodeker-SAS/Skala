@@ -495,6 +495,7 @@ class remisionesController extends Controller
                         'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
                         'observaciones'       => $line->observaciones ?? '',
                         'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
+                        'novedades_pendientes' => $this->contarNovedadesPendientes($id_orden),
                         'piezas'              => []
                     ];
                 }
@@ -874,6 +875,10 @@ class remisionesController extends Controller
                 }else{
                     $pieza->id_remision_line = $remision_line->id;
                 }
+            }
+
+            if ($pieza) {
+                $pieza->novedades_pendientes = $this->contarNovedadesPendientes($pieza->id_orden_produccion);
             }
 
             $mensaje = [
@@ -1267,6 +1272,7 @@ class remisionesController extends Controller
                             'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
                             'observaciones'       => $line->observacion ?? '',
                             'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
+                            'novedades_pendientes' => $this->contarNovedadesPendientes($id_orden),
                             'piezas'              => []
                         ];
                     }
@@ -1339,5 +1345,13 @@ class remisionesController extends Controller
             ];
         }
         return json_encode($mensaje);
+    }
+
+    private function contarNovedadesPendientes($idOrdenProduccion)
+    {
+        return DB::table('ordenes_produccion_radicados_novedades')
+            ->where('id_orden_produccion', $idOrdenProduccion)
+            ->where('estado', '1')
+            ->count();
     }
 }

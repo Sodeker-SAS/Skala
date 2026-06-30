@@ -82,17 +82,63 @@ var vue_remisiones = new Vue({
     CantidadNovedadesPendientesRemisiones(item) {
       return item.novedades_pendientes || 0;
     },
+    EstiloEncabezadoOrdenProduccion(item) {
+      if (this.CantidadNovedadesPendientesRemisiones(item) > 0) {
+        return {
+          paddingTop: ".6rem",
+          paddingBottom: ".6rem",
+          backgroundColor: "#f7b84b1c",
+          color: "#f7b84b",
+        };
+      }
+      return {
+        paddingTop: ".6rem",
+        paddingBottom: ".6rem",
+        backgroundColor: "#3577f11c",
+        color: "#3577f1",
+      };
+    },
+    ObtenerOrdenesConNovedadesPendientes() {
+      return (this.remisionesLines || []).filter(
+        (item) => this.CantidadNovedadesPendientesRemisiones(item) > 0
+      );
+    },
+    ValidarNovedadesPendientesRemision() {
+      const ordenesConNovedades = this.ObtenerOrdenesConNovedadesPendientes();
+      if (ordenesConNovedades.length === 0) {
+        return true;
+      }
+
+      const ordenesTexto = ordenesConNovedades
+        .map(
+          (item) =>
+            `${item.orden_produccion} (${this.CantidadNovedadesPendientesRemisiones(item)})`
+        )
+        .join(", ");
+
+      Swal.fire({
+        icon: "warning",
+        title: "Novedades pendientes",
+        html: `Finalice las novedades pendientes en: <strong>${ordenesTexto}</strong>`,
+      });
+      return false;
+    },
     ActualizarNovedadesPendientesRemisiones(cantidad) {
-      // El componente genérico emite la cantidad de novedades pendientes
-      // para mantener actualizado el badge de la orden en el listado.
       this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+      const orden = this.remisionesLines.find(
+        (item) => item.id_orden_produccion == this.novedadOrden.id
+      );
+      if (orden) {
+        this.$set(orden, "novedades_pendientes", cantidad);
+      }
     },
     AbrirOffcanvasNovedadesRemisiones(item) {
-      // Abre el offcanvas de novedades. El componente genérico
-      // comp-novedades-ordenes carga las novedades de la orden desde el
-      // backend usando el proceso = '6' (Remisiones).
       this.mostrarComponenteNovedades = false;
-      this.novedadOrden = item;
+      this.novedadOrden = {
+        id: item.id_orden_produccion || item.id,
+        orden_produccion: item.orden_produccion,
+        novedades_pendientes: item.novedades_pendientes || 0,
+      };
       this.$nextTick(() => {
         this.mostrarComponenteNovedades = true;
         $("#canvasNovedadesRemisiones").offcanvas("show");
@@ -985,11 +1031,13 @@ var vue_remisiones = new Vue({
                 descripcion: pieza.descripcion,
                 ubicacion: pieza.ubicacion,
                 cantidad_piezas_por_orden: pieza.cantidad_piezas_por_orden,
+                novedades_pendientes: pieza.novedades_pendientes || 0,
                 piezas: []
               };
               this.remisionesLines.push(encabezado);
             }else{
               encabezado.cantidad_piezas_por_orden = pieza.cantidad_piezas_por_orden;
+              encabezado.novedades_pendientes = pieza.novedades_pendientes || 0;
             }
 
             /* ======================================================
@@ -1407,6 +1455,9 @@ var vue_remisiones = new Vue({
       });
     },
     ConfirmarGuardadoRemision(){
+      if (!this.ValidarNovedadesPendientesRemision()) {
+        return false;
+      }
       //Verificar que este lleno los siguientes campos id_transportadora, id_conductor, id_vehiculo uno por uno
       if (this.registroFormulario.id_transportadora == 0) {
         Swal.fire({
@@ -1519,6 +1570,9 @@ var vue_remisiones = new Vue({
       });
     },
     FinalizarRemision(){
+      if (!this.ValidarNovedadesPendientesRemision()) {
+        return false;
+      }
       //mostrar alerta de confirmacion
       const swalWithBootstrapButtons = Swal.mixin({
         customClass: {

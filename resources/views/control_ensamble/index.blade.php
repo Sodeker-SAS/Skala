@@ -1141,7 +1141,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                     <h6 class="mb-0">Liquidación</h6>
                                 </div>
                                 <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
@@ -1150,7 +1150,7 @@
                                 <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                     <h6 class="mb-0">Estado</h6>
                                 </div>
-                                <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                     <h6 class="mb-0">Acciones</h6>
                                 </div>
                             </div>
@@ -1185,7 +1185,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-2 py-2 text-center">
+                                    <div class="col-1 py-2 px-1 text-center">
                                         <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0"
                                             v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></p>
                                     </div>
@@ -1207,7 +1207,7 @@
                                         <span class="badge bg-soft-danger text-danger"
                                             v-show="item.estado_ensamble == 3">Devolución</span>
                                     </div>
-                                    <div class="col-1 py-2 text-center">
+                                    <div class="col-2 py-2 text-center">
 
                                         <button class="btn btn-soft-info btn-sm "
                                             @click="AbrirOffCanvasControlEnsamble(item,'responsables')"
