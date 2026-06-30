@@ -124,6 +124,7 @@ Route::post('obtenerSucursales', [UsuariosController::class,'obtenerSucursales']
 Route::post('actualizarFechaVencimiento', [UsuariosController::class,'actualizarFechaVencimiento'])->middleware('auth');
 Route::post('enviarMailCreacionUsuario', [UsuariosController::class,'enviarMailCreacion'])->middleware('auth');
 Route::get('ReEnviarMailCreacion/{idUsuario}', [UsuariosController::class, 'ReEnviarMailCreacion']);
+Route::post('ReEnviarMailCreacion', [UsuariosController::class, 'ReEnviarMailCreacionPost'])->middleware('auth');
 
 // Rutas roles
 Route::resource('roles', rolesController::class)->middleware('auth');
