@@ -353,7 +353,7 @@
 									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
-									<button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative" @click="AbrirOffcanvasNovedadesSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
+									<button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesSilicona(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
 										<i class="ri-chat-3-line fs-15"></i>
 										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
 									</button>
@@ -632,9 +632,9 @@
 													</button>
 												</div>
 												<div class="col-12 mt-1">
-													<button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative" @click="AbrirOffcanvasNovedadesSilicona(item)">
+													<button type="button" :class="['btn btn-sm mt-0 w-100', CantidadNovedadesPendientesSilicona(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesSilicona(item)">
 														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
-														<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
+														<span class="badge rounded-pill bg-danger ms-1" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
 													</button>
 												</div>
 											</div>

@@ -323,7 +323,7 @@
 									>
 									<i class="ri-eye-line fs-15"></i>
 									</button>
-									<button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative" @click="AbrirOffcanvasNovedadesCorte(item)"
+									<button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesCorte(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesCorte(item)"
 									data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades"
 									>
 										<i class="ri-chat-3-line fs-15"></i>
@@ -606,9 +606,9 @@
 													</button>
 												</div>
 												<div class="col-12 px-1 mt-1">
-													<button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative" @click="AbrirOffcanvasNovedadesCorte(item)">
+													<button type="button" :class="['btn btn-sm mt-0 w-100', CantidadNovedadesPendientesCorte(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesCorte(item)">
 														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
-														<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+														<span class="badge rounded-pill bg-danger ms-1"
 															v-show="CantidadNovedadesPendientesCorte(item) > 0"
 															v-text="CantidadNovedadesPendientesCorte(item)">
 														</span>

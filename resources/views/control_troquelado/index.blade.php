@@ -328,12 +328,12 @@
 										<i class="ri-eye-line fs-15"></i>
 									</button>
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasDevolucionTroquelado(item)" v-show="item.estado_troquelado == 3 && item.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar Devolución">
-										<i class="ri-repeat-fill fs-15"></i>
+										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 										Asignar Troquelador/es
 									</button>
-									<button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative" @click="AbrirOffcanvasNovedadesTroquelado(item)"
+									<button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesTroquelado(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesTroquelado(item)"
 									data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades"
 									>
 										<i class="ri-chat-3-line fs-15"></i>
@@ -607,9 +607,9 @@
 													</button>
 												</div>
 												<div class="col-12 mt-1">
-													<button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative" @click="AbrirOffcanvasNovedadesTroquelado(item)">
+													<button type="button" :class="['btn btn-sm mt-0 w-100', CantidadNovedadesPendientesTroquelado(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesTroquelado(item)">
 														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
-														<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+														<span class="badge rounded-pill bg-danger ms-1"
 															v-show="CantidadNovedadesPendientesTroquelado(item) > 0"
 															v-text="CantidadNovedadesPendientesTroquelado(item)">
 														</span>
@@ -684,7 +684,7 @@
 			</div>
 			<div class="offcanvas-body px-3">
 				<comp-control-troquelado
-					v-if="mostrarComponente && tipo != 'devolucion'"
+					v-if="mostrarComponente"
 					:orden="registroDetalleLine"
 					:fecha="registroDetalleLine.fecha_inicio_troquelado"
 					:accion="accion"

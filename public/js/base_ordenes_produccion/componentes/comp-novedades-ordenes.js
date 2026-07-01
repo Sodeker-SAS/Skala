@@ -131,12 +131,19 @@ Vue.component("comp-novedades-ordenes", {
                 },
             ]);
         },
-        /** Asigna el listado y normaliza el estado de expandido + pendientes */
-        AplicarNovedades(novedades) {
+        /**
+         * Asigna el listado y normaliza el estado expandido/colapsado.
+         * Pendientes: expandidas por defecto. Finalizadas: colapsadas, salvo la
+         * recién finalizada en esta sesión (idRecienFinalizada).
+         */
+        AplicarNovedades(novedades, opciones = {}) {
+            const idRecienFinalizada = opciones.idRecienFinalizada || null;
             this.novedades = novedades;
             this.novedades.forEach((n) => {
-                if (this.expandido[n.id] === undefined) {
+                if (idRecienFinalizada && n.id === idRecienFinalizada) {
                     this.$set(this.expandido, n.id, true);
+                } else if (this.expandido[n.id] === undefined) {
+                    this.$set(this.expandido, n.id, n.estado != 2);
                 }
             });
             this.$emit("actualizar-pendientes", this.cantidadPendientes);
@@ -205,7 +212,9 @@ Vue.component("comp-novedades-ordenes", {
             vue_global.ajax_peticion("FinalizarNovedadOrden", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
-                        this.AplicarNovedades(respuesta.novedades || []);
+                        this.AplicarNovedades(respuesta.novedades || [], {
+                            idRecienFinalizada: novedad.id,
+                        });
                         this.CancelarFinalizar();
                         Swal.fire({
                             icon: "success",

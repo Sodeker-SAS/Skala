@@ -639,7 +639,7 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Anular Etiquetas">
                                                     <i class="ri-forbid-line fs-15"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-soft-info btn-sm ms-1 mt-0 position-relative" @click="AbrirOffcanvasNovedadesCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
+                                                <button type="button" :class="['btn btn-sm ms-1 mt-0 position-relative', CantidadNovedadesPendientesCalidad(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
                                                     <i class="ri-chat-3-line fs-15"></i>
                                                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
                                                 </button>
@@ -1045,9 +1045,9 @@
                                                         </button>
                                                     </div>
                                                     <div class="col-12 px-1 mt-1">
-                                                        <button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 py-2 position-relative" @click="AbrirOffcanvasNovedadesCalidad(item)">
+                                                        <button type="button" :class="['btn btn-sm mt-0 w-100 py-2', CantidadNovedadesPendientesCalidad(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesCalidad(item)">
                                                             <i class="ri-chat-3-line fs-17 me-1 align-middle"></i> Novedades
-                                                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
+                                                            <span class="badge rounded-pill bg-danger ms-1" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
                                                         </button>
                                                     </div>
                                                 </div>
@@ -1151,7 +1151,7 @@
                                 <textarea class="form-control" v-model="registroOrden.observaciones" placeholder="Ingrese Observaciones"
                                     :disabled="tipo == 'ver'"></textarea>
                             </div>
-                            <h6 v-if="hayOpcionesNoEnFormulario" class="py-3 text-uppercase fw-semibold d-flex align-items-center gap-2 border-top border-top-dashed border-bottom border-bottom-dashed"><i class="ri-arrow-go-back-line text-muted fs-16"></i>
+                            <h6 v-if="hayOpcionesNoEnFormulario" class="py-3 text-uppercase fw-semibold d-flex align-items-center gap-2 border-top border-top-dashed border-bottom border-bottom-dashed"><i class="ri-arrow-go-back-line text-danger fs-16"></i>
                                 Devolución
                             </h6>
                             <div class="mb-3 mt-2" v-if="hayOpcionesNoEnFormulario">

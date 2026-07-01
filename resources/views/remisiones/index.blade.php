@@ -575,7 +575,7 @@ Listado Remisiones
 											<i class="ri-forbid-line"></i>
 											<!-- Anular Etiq. -->
 										</button>
-										<button type="button" class="btn btn-sm btn-soft-info position-relative" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades" @click="AbrirOffcanvasNovedadesRemisiones(item)">
+										<button type="button" :class="['btn btn-sm position-relative', CantidadNovedadesPendientesRemisiones(item) > 0 ? 'btn-info' : 'btn-soft-info']" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades" @click="AbrirOffcanvasNovedadesRemisiones(item)">
 											<i class="ri-chat-3-line align-middle"></i>
 											<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
 										</button>

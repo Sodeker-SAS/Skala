@@ -47,7 +47,7 @@ Vue.component("comp-motivos-devolucion", {
         },
     },
     template: /* vue-html */ `
-        <div class="mt-3">
+        <div class="mt-4">
             <div class="d-flex align-items-center gap-2 mb-2">
                 <div class="flex-grow-1">
                     <h6 class="text-uppercase fw-semibold mb-0 fs-13" v-text="titulo"></h6>

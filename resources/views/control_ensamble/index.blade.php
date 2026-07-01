@@ -1234,7 +1234,7 @@
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
                                             <i class="ri-eye-line fs-15"></i>
                                         </button>
-                                        <button type="button" class="btn btn-soft-info btn-sm mt-0 position-relative"
+                                        <button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesEnsamble(item) > 0 ? 'btn-info' : 'btn-soft-info']"
                                             @click="AbrirOffcanvasNovedadesEnsamble(item)"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
                                             <i class="ri-chat-3-line fs-15"></i>
@@ -1574,10 +1574,10 @@
                                                         </button>
                                                     </div>
                                                     <div class="col-12 mt-1">
-                                                        <button type="button" class="btn btn-soft-info btn-sm mt-0 w-100 position-relative"
+                                                        <button type="button" :class="['btn btn-sm mt-0 w-100', CantidadNovedadesPendientesEnsamble(item) > 0 ? 'btn-info' : 'btn-soft-info']"
                                                             @click="AbrirOffcanvasNovedadesEnsamble(item)">
                                                             <i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
-                                                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                                            <span class="badge rounded-pill bg-danger ms-1"
                                                                 v-show="CantidadNovedadesPendientesEnsamble(item) > 0"
                                                                 v-text="CantidadNovedadesPendientesEnsamble(item)">
                                                             </span>
