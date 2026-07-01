@@ -1264,3 +1264,4 @@ Route::get('instalacion', [InstalacionController::class, 'index'])->middleware('
 Route::post('listarRemisionesPorItemContrato', [InstalacionController::class, 'listarRemisionesPorItemContrato'])->middleware('auth');
 Route::post('ObtenerInformacionGeneralRemision', [InstalacionController::class, 'obtenerInformacionGeneralRemision'])->middleware('auth');
 Route::post('listarDetalleArticulosRemision', [InstalacionController::class, 'listarDetalleArticulosRemision'])->middleware('auth');
+Route::post('listarOrdenesProduccionItemContrato', [InstalacionController::class, 'listarOrdenesProduccionItemContrato'])->middleware('auth');

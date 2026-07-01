@@ -4685,68 +4685,9 @@
 
                             <div class="tab-pane fade" id="instalacion-control" role="tabpanel">
                                 <div class="row" id="instalacion-contrato">
-                                    @php
-                                        $ventanas = [
-                                            [
-                                                'referencia' => 'V-01',
-                                                'H' => 10000,
-                                                'L' => 5000,
-                                                'cantidad' => 1,
-                                                'avance' => 96,
-                                            ],
-                                            [
-                                                'referencia' => 'V-02',
-                                                'H' => 8000,
-                                                'L' => 4000,
-                                                'cantidad' => 2,
-                                                'avance' => 65,
-                                            ],
-                                            [
-                                                'referencia' => 'V-03',
-                                                'H' => 12000,
-                                                'L' => 6000,
-                                                'cantidad' => 1,
-                                                'avance' => 25,
-                                            ],
-                                            [
-                                                'referencia' => 'V-04',
-                                                'H' => 9000,
-                                                'L' => 4500,
-                                                'cantidad' => 3,
-                                                'avance' => 80,
-                                            ],
-                                            [
-                                                'referencia' => 'V-05',
-                                                'H' => 11000,
-                                                'L' => 5500,
-                                                'cantidad' => 1,
-                                                'avance' => 50,
-                                            ],
-                                            [
-                                                'referencia' => 'V-06',
-                                                'H' => 7000,
-                                                'L' => 3500,
-                                                'cantidad' => 2,
-                                                'avance' => 10,
-                                            ],
-                                            [
-                                                'referencia' => 'V-07',
-                                                'H' => 13000,
-                                                'L' => 6500,
-                                                'cantidad' => 1,
-                                                'avance' => 90,
-                                            ],
-                                            [
-                                                'referencia' => 'V-08',
-                                                'H' => 6000,
-                                                'L' => 3000,
-                                                'cantidad' => 2,
-                                                'avance' => 0,
-                                            ],
-                                        ];
-                                    @endphp
+                                    
                                     <div class="col-8">
-                                        @foreach ($ventanas as $ventana)
+                                        {{-- @foreach ($ventanas as $ventana)
                                             @php
                                                 if ($ventana['avance'] >= 90) {
                                                     $color = '#14b8a6';
@@ -4766,181 +4707,146 @@
                                                     $statusText = 'Sin instalar';
                                                 }
                                             @endphp
+                                        @endforeach --}}
+
+                                        <div v-for="(producto, index) in productos">
 
                                             <div class="card ventanas-contrato mb-2"
-                                                style="border-left: 5px solid {{ $color }}; cursor: pointer;"
-                                                data-bs-toggle="collapse"
-                                                data-bs-target="#instalacion-dropdown-{{ $loop->index }}"
-                                                aria-expanded="false"
-                                                data-referencia="{{ $ventana['referencia'] }}">
-                                                {{-- data-bs-toggle="modal" data-bs-target="#myModal" disabled temporarily, replaced by inline dropdown above --}}
-                                                <div class="card-body ventana-header">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Referencia</p>
-                                                            <span
-                                                                class=" mb-0 fw-bold text-info"><span>{{ $ventana['referencia'] }}</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Medidas</p>
-                                                            <span class=" mb-0"><span>H
-                                                                    {{ number_format($ventana['H'], 0, ',', '.') }} X L
-                                                                    {{ number_format($ventana['L'], 0, ',', '.') }}</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2 text-center">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Cantidad</p>
-                                                            <span
-                                                                class=" mb-0"><span>x{{ $ventana['cantidad'] }}</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Area Total</p>
-                                                            <span class=" mb-0"><span>{{ number_format(($ventana['H'] * $ventana['L'] * $ventana['cantidad']) / 1000000, 2, ',', '.') }}
-                                                                    m2</span></span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center col-2">
-                                                            <small class="{{ $statusClass }} fw-semibold">
-                                                                {{ $statusText }}
-                                                            </small>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center col-1"
-                                                            style="position: relative; left: -40px;">
+                                                    style="border-left: 5px solid {{ '#f7b84b' }};"
+                                                    data-referencia="@{{ producto.campo6 }}">
 
 
-                                                            <svg width="70" height="70">
-                                                                <!-- Background circle -->
-                                                                <circle cx="35" cy="35" r="25"
-                                                                    stroke="#e5e5e5" stroke-width="6"
-                                                                    fill="none" />
+                                                    {{-- data-bs-toggle="modal" data-bs-target="#myModal" disabled temporarily, replaced by inline dropdown above --}}
+                                                    <div class="card-body ventana-header"
+                                                        style="cursor: pointer;"
+                                                        data-bs-toggle="collapse"
+                                                        aria-expanded="false"
+                                                        :data-bs-target="'#instalacion-dropdown-' + index"
+                                                        @click="listarOrdenesProduccionItemContrato(producto.id)">
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="flex-grow-1 ms-3 col-2">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Referencia</p>
+                                                                <span
+                                                                    class=" mb-0 fw-bold text-info"><span>@{{ producto.campo6 }}</span></span>
+                                                            </div>
+                                                            <div class="flex-grow-1 ms-3 col-2">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Medidas</p>
+                                                                <span class=" mb-0"><span>H
+                                                                        @{{ formatearNumero(producto.campo12) }} X L
+                                                                        @{{ formatearNumero(producto.campo10) }}</span></span>
+                                                            </div>
+                                                            <div class="flex-grow-1 ms-3 col-2 text-center">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Cantidad</p>
+                                                                <span
+                                                                    class=" mb-0"><span>x@{{ producto.campo14 }}</span></span>
+                                                            </div>
+                                                            <div class="flex-grow-1 ms-3 col-2">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Area Total</p>
+                                                                <span class=" mb-0"><span>@{{ formatearNumero(producto.campo16) }}
+                                                                        m2</span></span>
+                                                            </div>
+                                                            <div class="flex-shrink-0 align-self-center col-2">
+                                                                <small class="{{ 'text-warning' }} fw-semibold">
+                                                                    @{{ 'En proceso' }}
+                                                                </small>
+                                                            </div>
+                                                            <div class="flex-shrink-0 align-self-center col-1"
+                                                                style="position: relative; left: -40px;">
+    
+    
+                                                                <svg width="70" height="70">
+                                                                    <!-- Background circle -->
+                                                                    <circle cx="35" cy="35" r="25"
+                                                                        stroke="#e5e5e5" stroke-width="6"
+                                                                        fill="none" />
+    
+                                                                    <!-- Progress circle -->
+                                                                    <circle class="progress-circle" cx="35"
+                                                                        cy="35" r="25"
+                                                                        stroke="#f7b84b" stroke-width="6"
+                                                                        fill="none" transform="rotate(-90 35 35)"
+                                                                        :stroke-dasharray="2 * Math.PI * 25"
+                                                                        :stroke-dashoffset="2 * Math.PI * 25 * (1 - 80 / 100)" />
 
-                                                                <!-- Progress circle -->
-                                                                <circle class="progress-circle" cx="35"
-                                                                    cy="35" r="25"
-                                                                    data-percent="{{ $ventana['avance'] }}"
-                                                                    stroke="{{ $color }}" stroke-width="6"
-                                                                    fill="none" transform="rotate(-90 35 35)" />
-
-                                                                <!-- Percentage text -->
-                                                                <text class="progress-text" x="35" y="39"
-                                                                    text-anchor="middle" font-size="13"
-                                                                    font-weight="bold">
-                                                                    {{ $ventana['avance'] }}%
-                                                                </text>
-                                                            </svg>
-
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center ms-1">
-                                                            <i class="ri-arrow-right-s-fill ventana-toggle-icon"
-                                                                style="margin-left: -25px !important;font-size: 22px; color: #878a99;"></i>
-                                                        </div>
-                                                    </div><!-- end card body -->
-                                                </div>
-                                                <div class="collapse" id="instalacion-dropdown-{{ $loop->index }}">
-                                                    <div class="card-body d-flex align-items-center border-top"
-                                                        style=" cursor: default;">
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                OP</p>
-                                                            <span
-                                                                class=" mb-0"><span>600540100002</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Medidas</p>
-                                                            <span class=" mb-0"><span>H
-                                                                    10000 X L 2000</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2 text-center">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Sistema</p>
-                                                            <span
-                                                                class=" mb-0"><span>INOX</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Cantidad</p>
-                                                            <span class=" mb-0"><span>x1</span></span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center col-2">
-                                                            <span class=" mb-0"><span
-                                                                    class="badge bg-soft-success text-success">En proceso</span></span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center col-1">
-                                                            <span class="fw-bold text-success" style="margin-left: -20px;">92%</span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center ms-1" style="visibility: hidden;">
-                                                            <i style="font-size: 22px;"></i>
-                                                        </div>
+                                                                    <!-- Percentage text -->
+                                                                    <text class="progress-text" x="35" y="39"
+                                                                        text-anchor="middle" font-size="13"
+                                                                        font-weight="bold">
+                                                                        80%
+                                                                    </text>
+                                                                </svg>
+    
+                                                            </div>
+                                                            <div class="flex-shrink-0 align-self-center ms-1">
+                                                                <i class="ri-arrow-right-s-fill ventana-toggle-icon"
+                                                                    style="margin-left: -25px !important;font-size: 22px; color: #878a99;"></i>
+                                                            </div>
+                                                        </div><!-- end card body -->
                                                     </div>
-                                                    <hr class="my-0"
-                                                        style="border-top: 2px dashed #adb5bd; margin: 0 3rem; cursor: default;">
-                                                    <div class="card-body d-flex align-items-center"
-                                                        style="cursor: default;">
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                OP</p>
-                                                            <span
-                                                                class=" mb-0"><span>600540100002</span></span>
+                                                    <div class="collapse" :id="'instalacion-dropdown-' + index">
+                                                        <div class="d-flex align-items-center justify-content-between px-4 py-2 border-top"
+                                                            style="background-color: #fff; cursor: default;" @click.stop>
+                                                            <span class="text-uppercase fw-semibold fs-12 text-muted">
+                                                                <i class="ri-list-check me-1"></i> Órdenes de producción
+                                                            </span>
+                                                            <div class="dropdown" @click.stop>
+                                                                <button class="btn btn-sm btn-soft-secondary d-flex align-items-center gap-1 dropdown-toggle"
+                                                                    style="font-size: 12px;"
+                                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                                    <i class="ri-settings-3-line" style="font-size: 14px;"></i> Acciones
+                                                                </button>
+                                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                                    <li>
+                                                                        <a class="dropdown-item" href="#"
+                                                                            data-bs-toggle="modal" data-bs-target="#myModal"
+                                                                            @click.prevent="listarRemisionesPorItemContrato(producto.id, producto.campo6)">
+                                                                            <i class="ri-file-list-3-line me-2"></i> Ver remisiones
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
                                                         </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Medidas</p>
-                                                            <span class=" mb-0"><span>H
-                                                                    10000 X L 2000</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2 text-center">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Sistema</p>
-                                                            <span
-                                                                class=" mb-0"><span>INOX</span></span>
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
-                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                                Cantidad</p>
-                                                            <span class=" mb-0"><span>x1</span></span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center col-2">
-                                                            <span class=" mb-0"><span
-                                                                    class="badge bg-soft-success text-success">Completado</span></span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center col-1">
-                                                            <span class="fw-bold text-success" style="margin-left: -20px;">100%</span>
-                                                        </div>
-                                                        <div class="flex-shrink-0 align-self-center ms-1" style="visibility: hidden;">
-                                                            <i style="font-size: 22px;"></i>
-                                                        </div>
+                                                        <template v-for="(orden, oIdx) in (ordenesPorProducto[producto.id] || [])" :key="oIdx">
+                                                            <div class="card-body d-flex align-items-center border-top"
+                                                                style="cursor: default;">
+                                                                <div class="flex-grow-1 ms-3 col-2">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">OP</p>
+                                                                    <span class="mb-0"><span>@{{ orden.op || 'Sin op' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3 col-2">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Medidas</p>
+                                                                    <span class="mb-0"><span>@{{ (orden.H != null && orden.L != null) ? 'H ' + formatearNumero(orden.H) + ' X L ' + formatearNumero(orden.L) : '-' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3 col-2 text-center">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Sistema</p>
+                                                                    <span class="mb-0"><span>@{{ orden.sistema || '-' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3 col-2">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Cantidad</p>
+                                                                    <span class="mb-0"><span>@{{ orden.cantidad != null ? 'x' + orden.cantidad : '-' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-shrink-0 align-self-center col-2">
+                                                                    <span class="mb-0"><span class="badge bg-soft-success text-success">En proceso</span></span>
+                                                                </div>
+                                                                <div class="flex-shrink-0 align-self-center col-1">
+                                                                    <span class="fw-bold text-success" style="margin-left: -20px;">90%</span>
+                                                                </div>
+                                                                <div class="flex-shrink-0 align-self-center ms-1" style="visibility: hidden;">
+                                                                    <i style="font-size: 22px;"></i>
+                                                                </div>
+                                                            </div>
+                                                        </template>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        @endforeach
+    
+                                        </div>
 
-                                    </div>
-                                    <div class="col-4">
-                                        @php
-                                            $totalArea = 0;
-                                            $totalInstalado = 0;
-                                            $totalPendiente = 0;
-
-                                            foreach ($ventanas as $ventana) {
-                                                $area =
-                                                    ($ventana['H'] * $ventana['L'] * $ventana['cantidad']) / 1000000;
-
-                                                $totalArea += $area;
-
-                                                $totalInstalado += $area * ($ventana['avance'] / 100);
-
-                                                $totalPendiente += $area * (1 - $ventana['avance'] / 100);
-                                            }
-
-                                            $porcentajeInstalado =
-                                                $totalArea > 0 ? ($totalInstalado / $totalArea) * 100 : 0;
-                                            $porcentajePendiente =
-                                                $totalArea > 0 ? ($totalPendiente / $totalArea) * 100 : 0;
-                                        @endphp
-                                        <div class="card">
+                                        </div>
+                                    <div class="col-4">                                        <div class="card">
                                             <div class="card-header">
                                                 <div class="d-flex align-items-center">
                                                     <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Totales</h5>
@@ -4956,10 +4862,10 @@
                                                         <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                             Total Instalado</p>
                                                         <h4 class="mb-0">
-                                                            {{ number_format($totalInstalado, 2, ',', '.') }} m2</h4>
+                                                            @{{ formatearNumero(totalInstalado) }} m2</h4>
                                                     </div>
                                                     <div class="flex-shrink-0 align-self-end mb-2"><span
-                                                            class="badge bg-soft-secondary text-secondary">{{ number_format($porcentajeInstalado, 2, ',', '.') }}%
+                                                            class="badge bg-soft-secondary text-secondary">@{{ formatearNumero(porcentajeInstalado) }}%
                                                         </span>
                                                     </div>
                                                 </div>
@@ -4972,10 +4878,10 @@
                                                         <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                             Total en Instalación</p>
                                                         <h4 class="mb-0">
-                                                            {{ number_format($totalPendiente / 2, 2, ',', '.') }} m2</h4>
+                                                            @{{ formatearNumero(totalEnInstalacion) }} m2</h4>
                                                     </div>
                                                     <div class="flex-shrink-0 align-self-end mb-2"><span
-                                                            class="badge bg-soft-secondary text-secondary">{{ number_format($porcentajePendiente / 2, 2, ',', '.') }}%
+                                                            class="badge bg-soft-secondary text-secondary">@{{ formatearNumero(porcentajeEnInstalacion) }}%
                                                         </span>
                                                     </div>
                                                 </div>
@@ -4988,11 +4894,10 @@
                                                         <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                             Total Sin Instalar</p>
                                                         <h4 class="mb-0">
-                                                            <span>{{ number_format($totalPendiente / 2, 2, ',', '.') }}
-                                                                m2</span></h4>
+                                                            <span>@{{ formatearNumero(totalSinInstalar) }} m2</span></h4>
                                                     </div>
                                                     <div class="flex-shrink-0 align-self-end mb-2"><span
-                                                            class="badge bg-soft-secondary text-secondary">{{ number_format($porcentajePendiente / 2, 2, ',', '.') }}%
+                                                            class="badge bg-soft-secondary text-secondary">@{{ formatearNumero(porcentajeSinInstalar) }}%
                                                         </span>
                                                     </div>
                                                 </div>
@@ -5011,8 +4916,7 @@
                             <div class="modal-dialog">
                                 <div class="modal-content">
                                     <div class="modal-header mt">
-                                        <h5 class="modal-title" id="myModalLabel">Remisión <span
-                                                id="modalReferencia"></span></h5>
+                                        <h5 class="modal-title" id="myModalLabel">Remisión @{{ referenciaRemisionActual }}</h5>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"
                                             aria-label="Close"> </button>
                                     </div>
@@ -5030,28 +4934,24 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody id="myModalBody">
-                                                        <tr>
+                                                        <tr v-for="(rem, rIdx) in remisionesPorProducto" :key="rIdx"
+                                                            style="cursor: pointer;"
+                                                            data-bs-toggle="modal" data-bs-target="#modalRemision"
+                                                            @click="ListarInformacionGeneralRemision(rem.id); listarDetalleArticulosRemision(rem.id)">
+                                                            <td>@{{ rem.codigo || '-' }}</td>
+                                                            <td>@{{ rem.cantidad != null ? rem.cantidad : '-' }}</td>
+                                                            <td>@{{ rem.fecha || '-' }}</td>
                                                             <td>
-                                                                12345
+                                                                <span :class="rem.estado === 'Completado'
+                                                                    ? 'badge bg-soft-success text-success'
+                                                                    : 'badge bg-soft-warning text-warning'">
+                                                                    @{{ rem.estado || '-' }}
+                                                                </span>
                                                             </td>
-                                                            <td>1</td>
-                                                            <td>16/06/2026</td>
-                                                            <td>
-                                                                <span
-                                                                    class="badge bg-soft-success text-success">Completado</span>
-                                                            </td>
-                                                        </tr><!-- end -->
-                                                        <tr>
-                                                            <td>
-                                                                12346
-                                                            </td>
-                                                            <td>2</td>
-                                                            <td>17/06/2026</td>
-                                                            <td>
-                                                                <span class="badge bg-soft-warning text-warning">En
-                                                                    progreso</span>
-                                                            </td>
-                                                        </tr><!-- end -->
+                                                        </tr>
+                                                        <tr v-if="!remisionesPorProducto.length" style="cursor: default; pointer-events: none;">
+                                                            <td colspan="4" class="text-center text-muted">Sin remisiones</td>
+                                                        </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -5070,7 +4970,7 @@
                             <div class="modal-dialog modal-xl">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <h5 class="modal-title" id="modalRemisionLabel">Remisión N°</h5>
+                                        <h5 class="modal-title" id="modalRemisionLabel">Remisión N° @{{ response_general_remision.codigo_remision || '' }}</h5>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"
                                             aria-label="Close"></button>
                                     </div>
@@ -5084,54 +4984,54 @@
                                                     <div class="row mb-2">
                                                         <div class="col-4">
                                                             <h6 class="mb-1 fw-semibold">Obra</h6>
-                                                            <p class="text-uppercase">CASA SANTA ANA</p> <!---->
+                                                            <p class="text-uppercase">@{{ response_general_remision.obra || '-' }}</p>
                                                         </div>
                                                         <div class="col-3">
                                                             <h6 class="mb-1 fw-semibold">Codigo Obra</h6>
-                                                            <p class="text-uppercase">1020111007</p>
+                                                            <p class="text-uppercase">@{{ response_general_remision.codigo_obra || '-' }}</p>
                                                         </div>
                                                         <div class="col-5">
                                                             <h6 class="mb-1 fw-semibold">Codigo Remisión</h6>
-                                                            <p class="text-uppercase">F-DES-003</p>
+                                                            <p class="text-uppercase">@{{ response_general_remision.codigo_remision || '-' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class="row mb-2">
                                                         <div class="col-md-4">
-                                                            <h6 class="mb-1 fw-semibold">Cidudad </h6>
-                                                            <p class="text-uppercase">BOGOTÁ, D.C. / BOGOTÁ, D.C.</p>
+                                                            <h6 class="mb-1 fw-semibold">Ciudad</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.ciudad || '-' }}</p>
                                                         </div>
                                                         <div class="col-md-3">
-                                                            <h6 class="mb-1 fw-semibold">Dirección </h6>
-                                                            <p class="text-uppercase">Carrera 3 # 108°-53</p>
+                                                            <h6 class="mb-1 fw-semibold">Dirección</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.direccion || '-' }}</p>
                                                         </div>
                                                         <div class="col-md-5">
-                                                            <h6 class="mb-1 fw-semibold">Fecha </h6> <!---->
-                                                            <p class="text-uppercase"> 13 FEB 2026
-                                                            </p>
+                                                            <h6 class="mb-1 fw-semibold">Fecha</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.fecha || '-' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class="row mb-2">
                                                         <div class="col-md-4">
-                                                            <h6 class="mb-1 fw-semibold">Transportadora </h6>
-                                                            <p class="text-uppercase">Ventanar</p>
+                                                            <h6 class="mb-1 fw-semibold">Transportadora</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.transportadora || '-' }}</p>
                                                         </div>
                                                         <div class="col-md-3">
-                                                            <h6 class="mb-1 fw-semibold">Conductor </h6>
-                                                            <p class="text-uppercase">Carlos Pacheco</p>
+                                                            <h6 class="mb-1 fw-semibold">Conductor</h6>
+                                                            <p class="text-uppercase">@{{ (response_general_remision.conductor_nombre || '') + ' ' + (response_general_remision.conductor_apellido || '') }}</p>
                                                         </div>
                                                         <div class="col-md-3">
-                                                            <h6 class="mb-1 fw-semibold">Placas vehiculo </h6> <!---->
-                                                            <p class="text-uppercase">TTS-983</p>
+                                                            <h6 class="mb-1 fw-semibold">Placas vehiculo</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.placa_vehiculo || '-' }}</p>
                                                         </div>
                                                         <div class="col-md-2">
-                                                            <h6 class="mb-1 fw-semibold">N° Sello Seguridad </h6>
-                                                            <p class="text-uppercase">09229 - 09230</p>
+                                                            <h6 class="mb-1 fw-semibold">N° Sello Seguridad</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.sello_seguridad || '-' }}</p>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="pt-3 border-top border-top-dashed" style="margin: 15px; margin-top: 0px;">
                                                 <h6 class="mb-3 fw-semibold text-uppercase">Observaciones</h6>
+                                                <p class="text-muted">@{{ response_general_remision.observaciones || '-' }}</p>
                                             </div>
                                             <div class="pt-3 border-top border-top-dashed mt-4" style="margin: 15px">
                                                 <h6 class="mb-3 fw-semibold text-uppercase">Adjuntos</h6>
@@ -5225,33 +5125,24 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
+                                                    <tr v-for="(detalle, dIdx) in response_detalle_articulos_remision" :key="dIdx">
+                                                        <td>@{{ detalle.op || '-' }}</td>
+                                                        <td>@{{ detalle.descripcion || '-' }}</td>
+                                                        <td class="text-center">@{{ detalle.cantidad_estructuras != null ? detalle.cantidad_estructuras : '-' }}</td>
+                                                        <td class="text-center">@{{ detalle.cantidad_articulos != null ? detalle.cantidad_articulos : '-' }}</td>
+                                                        <td>@{{ detalle.articulos || '-' }}</td>
+                                                        <td class="text-center">@{{ detalle.estado != null ? detalle.estado : '-' }}</td>
+                                                        <td class="text-center">@{{ detalle.cantidad_recibida != null ? detalle.cantidad_recibida : '-' }}</td>
                                                         <td>
-                                                            600540100002
-                                                        </td>
-                                                        <td>Fijo Milano</td>
-                                                        <td class="text-center">1</td>
-                                                        <td class="text-center">4</td>
-                                                        <td>1 hoja - 1 tubular - 1 angulo - 1 marco tubular</td>
-                                                        <td class="text-center">2</td>
-                                                        <td class="text-center">2</td>
-                                                        <td>
-                                                            <span class="badge bg-success">Completado</span>
+                                                            <span :class="detalle.cantidad_recibida >= detalle.cantidad_articulos
+                                                                ? 'badge bg-success'
+                                                                : 'badge bg-warning'">
+                                                                @{{ detalle.cantidad_recibida >= detalle.cantidad_articulos ? 'Completado' : 'En transito' }}
+                                                            </span>
                                                         </td>
                                                     </tr>
-                                                    <tr>
-                                                        <td>
-                                                            600540200009
-                                                        </td>
-                                                        <td>Fijo Milano</td>
-                                                        <td class="text-center">1</td>
-                                                        <td class="text-center">4</td>
-                                                        <td>1 hoja - 1 tubular - 1 angulo - 1 marco tubular</td>
-                                                        <td class="text-center">0</td>
-                                                        <td class="text-center">0</td>
-                                                        <td>
-                                                            <span class="badge bg-warning">En transito</span>
-                                                        </td>
+                                                    <tr v-if="!response_detalle_articulos_remision.length">
+                                                        <td colspan="8" class="text-center text-muted">Sin artículos</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
