@@ -74,6 +74,34 @@
                 </table>
             </div>
         </div>
+        <div class="card mt-3" v-if="response_detalle_orden_produccion.length">
+            <div class="card-body">
+                <div class="d-flex align-items-center" v-for="(item, index) in response_detalle_orden_produccion" :key="index">
+                    <div class="flex-grow-1 ms-3 col-2">
+                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">OP</p>
+                        <span class="fw-bold">@{{ item.op || 'Sin OP' }}</span>
+                    </div>
+                    <div class="flex-grow-1 ms-3 col-2">
+                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Medidas</p>
+                        <span>H @{{ item.H || '-' }} X L @{{ item.L || '-' }}</span>
+                    </div>
+                    <div class="flex-grow-1 ms-3 col-2 text-center">
+                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Sistema</p>
+                        <span>@{{ item.sistema || '-' }}</span>
+                    </div>
+                    <div class="flex-grow-1 ms-3 col-2">
+                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Cantidad</p>
+                        <span>x@{{ item.cantidad }}</span>
+                    </div>
+                    <div class="flex-shrink-0 align-self-center col-2">
+                        <span class="badge bg-soft-success text-success">Completado</span>
+                    </div>
+                    <div class="flex-shrink-0 align-self-center col-1">
+                        <span class="fw-bold text-success">@{{ item.porcentaje }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 @stop
 @section('css')

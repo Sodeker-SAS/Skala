@@ -6,6 +6,8 @@ var vm = new Vue({
         remisionId: 85,
         itemContratoId: 2765,
         response_remisiones_por_item_contrato: [],
+        response_detalle_orden_produccion: [],
+        idItemContrato: 60008,
     },
     methods: {
         listarRemisionesPorItemContrato(idContrato) {
@@ -45,16 +47,30 @@ var vm = new Vue({
                     this.response_detalle_articulos_remision = respuesta;
                 },
             ]);
+        },
+
+        listarOrdenesProduccionItemContrato(idItemContrato) {
+            
+            let registro = {
+                idContratosLine: idItemContrato,
+            };
+
+            vue_global.ajax_peticion("listarOrdenesProduccionItemContrato", registro, [
+                (respuesta) => {
+                    this.response_detalle_orden_produccion = respuesta;
+                },
+            ]);
         }
     },
     /**
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina
      */
     mounted() {
-         $("#layout-wrapper").css("display", "");
+        $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
         this.ListarInformacionGeneralRemision(85);
         this.listarDetalleArticulosRemision(85);
         this.listarRemisionesPorItemContrato(63857);
+        this.listarOrdenesProduccionItemContrato(7737);
     },
 });

@@ -18,10 +18,18 @@ class InstalacionController extends Controller
         $itemContratoId = $datos->itemContratoId;
 
          $resultado = DB::table('remisiones as rem')
-            ->select('rem.codigo', 'rem.fecha', 'rem.estado')
+            ->select(
+                'rem.id',
+                'rem.codigo',
+                'rem.fecha',
+                'rem.estado',
+                DB::raw('SUM(opr.cantidad_estructuras) as cantidad')
+            )
             ->join('radicaciones', 'rem.id_radicado', '=', 'radicaciones.id')
             ->join('radicaciones_items', 'radicaciones_items.idRadicacion', '=', 'radicaciones.id')
+            ->leftJoin('ordenes_produccion_radicados as opr', 'opr.id_item_radicado', '=', 'radicaciones_items.id')
             ->where('radicaciones_items.idItemContrato', $itemContratoId)
+            ->groupBy('rem.id', 'rem.codigo', 'rem.fecha', 'rem.estado')
             ->get();
 
         return response()->json($resultado);
@@ -60,16 +68,40 @@ class InstalacionController extends Controller
         return response()->json($resultado);
     }
 
+    public function listarOrdenesProduccionItemContrato()
+    {
+        $datos = json_decode($_POST['data']);
+        $idContratosLine = $datos->idContratosLine;
+
+        $resultado = DB::table('contratos_lines as cl')
+            ->select(
+                'opr.orden_produccion as op',
+                'opr.alto as H',
+                'opr.largo as L',
+                'ps.descripcion as sistema',
+                'opr.cantidad_estructuras as cantidad',
+                'opi.porcentage as porcentaje'
+            )
+            ->join('radicaciones_items as ri', 'ri.idItemContrato', '=', 'cl.id')
+            ->leftJoin('ordenes_produccion_radicados as opr', 'opr.id_item_radicado', '=', 'ri.id')
+            ->leftJoin('produccion_sistemas as ps', 'ps.id', '=', 'opr.id_sistema_produccion')
+            ->leftJoin('ordenes_produccion_instalacion as opi', 'opi.id_orden_produccion', '=', 'opr.id')
+            ->where('cl.id', $idContratosLine)
+            ->whereNotNull('opr.id')
+            ->get();
+
+        return response()->json($resultado);
+    }
+
     public function listarDetalleArticulosRemision()
     {
         $datos = json_decode($_POST['data']);
         $remisionId = $datos->remisionId;
 
-        $resultado = DB::table('remisiones_lines as rl')
+        $filas = DB::table('remisiones_lines as rl')
             ->select(
                 'rl.id as id_remision_line',
                 'rl.estado as estado',
-                'opd.id as id_orden_produccion_detalle',
                 'opd.cantidad as cantidad_por_tipo',
                 'te.descripcion as tipo_etiqueta',
                 'opr.id as id_orden_produccion',
@@ -85,6 +117,26 @@ class InstalacionController extends Controller
             ->leftJoin('remisiones_entregas_lines as rel', 'rel.id_remision_line', '=', 'rl.id')
             ->where('rl.id_remision', $remisionId)
             ->get();
+
+        $resultado = $filas->groupBy('id_orden_produccion')->map(function ($items) {
+            $primero = $items->first();
+
+            $articulos = $items->map(function ($item) {
+                return $item->cantidad_por_tipo . ' ' . strtolower($item->tipo_etiqueta);
+            })->join(' - ');
+
+            return [
+                'id_remision_line'    => $primero->id_remision_line,
+                'id_orden_produccion' => $primero->id_orden_produccion,
+                'op'                  => $primero->op,
+                'descripcion'         => $primero->descripcion,
+                'cantidad_estructuras' => $primero->cantidad_estructuras,
+                'cantidad_articulos'  => $primero->cantidad_articulos,
+                'articulos'           => $articulos,
+                'cantidad_recibida'   => $items->sum('cantidad_recibida'),
+                'estado'              => $primero->estado,
+            ];
+        })->values();
 
         return response()->json($resultado);
     }
