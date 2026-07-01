@@ -85,6 +85,7 @@
                                         <span class="badge badge-soft-info text-uppercase" v-if="registroSolicitud.estado_presupuesto == 2">Esperando Precio Proveedor</span>
                                         <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado_presupuesto == 3">Esperando Valoración Ingeniería</span>
                                         <span class="badge badge-soft-dark text-uppercase" v-if="registroSolicitud.estado_presupuesto == 4">Esperando Respuesta Asesor</span>
+                                        <span class="badge badge-soft-success text-uppercase" v-if="registroSolicitud.estado_presupuesto == 5">Finalizado</span>
                                     </p>
                                     <a href="javascript:void(0);" class="link-primary" @click="EditarEstado()" title="Editar Actividad">
                                         <i class="ri-pencil-line fs-16"></i>
@@ -237,10 +238,13 @@
                     <div class="d-flex align-items-center">
                         <h3 class="card-title mb-0 flex-grow-1">Solicitudes Cotizaciones</h3>
                         <div class="flex-shrink-0">
-                            <div class="d-flex gap-2 flex-wrap">
-                                {{-- <button class="btn btn-sm btn-success" @click="Nuevo()">
-                                    <i class="fas fa-plus"></i>&nbsp;Nuevo
-                                </button> --}}
+                            <div class="btn-group" role="group" aria-label="Formato de visualización">
+                                <button type="button" class="btn btn-sm" :class="vista == 'lista' ? 'btn-success' : 'btn-outline-success'" @click="CambiarVista('lista')">
+                                    <i class="ri-list-check me-1"></i> Lista
+                                </button>
+                                <button type="button" class="btn btn-sm" :class="vista == 'kanban' ? 'btn-success' : 'btn-outline-success'" @click="CambiarVista('kanban')">
+                                    <i class="ri-layout-grid-line me-1"></i> Kanban
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -342,7 +346,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="table-responsive" style="padding: 1%;">
+                    <div class="table-responsive" style="padding: 1%;" v-show="vista == 'lista'">
                         <table  class="table nowrap dataTable mb-0 table-hover table-striped" style="border-collapse: collapse; border-spacing: 0; width: 100%" id="tabla_solicitudes_cotizaciones">
                             <thead class="text-muted table-light">
                                 <tr>
@@ -380,6 +384,12 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="pt-3" v-show="vista == 'kanban'">
+                        <comp-kanban-solicitudes
+                            :solicitudes="solicitudes_cotizaciones"
+                            @ver="MostrarSolicitudModal($event, 'ver')">
+                        </comp-kanban-solicitudes>
+                    </div>
                 </div>
             </div>
         </div>
@@ -393,6 +403,28 @@
     .checkbox-lg {
         transform: scale(1.4);
         transform-origin: center;
+    }
+    /* ===== Kanban Solicitudes ===== */
+    .kanban-board {
+        overflow-x: auto;
+        min-height: 200px;
+    }
+    .kanban-col {
+        width: 300px;
+    }
+    .kanban-col-body {
+        min-height: 120px;
+        max-height: 65vh;
+        overflow-y: auto;
+        background-color: var(--vz-light, #f3f6f9);
+    }
+    .kanban-card {
+        cursor: pointer;
+        transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .kanban-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .3rem .6rem rgba(0,0,0,.12) !important;
     }
 </style>
 @stop
@@ -411,5 +443,6 @@
 
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/solicitudes_cotizaciones/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/solicitudes_cotizaciones/componentes/comp-kanban-solicitudes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/solicitudes_cotizaciones/solicitudes_cotizaciones.js?v={{ config('app.app_version') }}"></script>
 @stop
