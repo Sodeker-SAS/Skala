@@ -9,94 +9,158 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header pb-3 bg-light">
-                        <h5 class="modal-title" id="mySmallModalLabel">Solicitud Cotización <span class="text-uppercase" v-text="'#' + registroSolicitud.codigo"></span></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        </button>
+                        <div>
+                            <h5 class="modal-title mb-1" id="mySmallModalLabel">Solicitud de Cotización <span class="text-uppercase fw-semibold" v-text="'#' + registroSolicitud.codigo"></span></h5>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado == 0">Pendiente</span>
+                                <span class="badge badge-soft-secondary text-uppercase" v-if="registroSolicitud.estado == 1">En proceso</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label mb-0">Negocio</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.obra"></p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <label  class="form-label mb-0">Fecha</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.fecha_creacion"></p>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label class="form-label mb-0">Asesor</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.asesor"></p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <label  class="form-label mb-0">Cliente</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.tercero ? registroSolicitud.tercero : 'Sin Empresa Asignada'"></p>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label  class="form-label mb-0">Tipo cotización</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.tipo_cotizacion ? registroSolicitud.tipo_cotizacion : 'Sin definir'"></p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-3">
-                                <label class="form-label mb-0">Presupuestador</label>
-                                <p v-if="registroSolicitud.presupuestador" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador"></p>
-                                <div v-if="!registroSolicitud.presupuestador && (tipo_user == 'asistentecomercial' || tipo_user == 'admin')" class="mt-1 d-flex gap-2">
-                                    <select id="sel_presupuestador" class="form-control selectSolicitudesCotizaciones">
-                                        <option value="0">Seleccione...</option>
-                                        <option :value="presupuestador.id" class="text-uppercase" v-for="presupuestador in presupuestadores" v-text="presupuestador.name"></option>
-                                    </select>
-                                    <button type="button" class="btn btn-success btn" @click="AsignarPresupuestador()">
-                                        <i class="ri-save-line"></i>
-                                    </button>
+                        <!-- Información del negocio -->
+                        <div class="card border mb-3">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="avatar-xs flex-shrink-0 me-2">
+                                        <div class="avatar-title rounded bg-primary-subtle text-primary fs-16"><i class="ri-building-line"></i></div>
+                                    </div>
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <p class="text-muted mb-0 fs-11 text-uppercase">Negocio</p>
+                                        <h6 class="mb-0 text-uppercase text-truncate" :title="registroSolicitud.obra" v-text="registroSolicitud.obra"></h6>
+                                    </div>
                                 </div>
-                                <p v-if="!registroSolicitud.presupuestador && tipo_user != 'asistentecomercial' && tipo_user != 'admin'" class="text-uppercase text-muted mb-0">Sin Presupuestador Asignado</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-3">
-                                <label class="form-label mb-0">Código Cotización</label>
-                                <!-- <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.codigo_cotizacion ? registroSolicitud.codigo_cotizacion : 'Sin Códgo'"></p> -->
-                                <div v-if="tipo_user == 'presupuestos' || tipo_user == 'asistentecomercial' || tipo_user == 'admin'" class="mt-1 d-flex gap-2">
-                                    <input type="text" id="input_codigo_cotizacion" v-model="registroSolicitud.codigo_cotizacion" class=" form-control" placeholder="Ingrese Código Cotización"/>
-                                    <button type="button" class="btn btn-success btn" @click="GuardarCodigoCotizacion()">
-                                        <i class="ri-save-line"></i>
-                                    </button>
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <p class="text-muted mb-0 fs-11 text-uppercase"><i class="ri-user-3-line me-1"></i>Cliente</p>
+                                        <p class="mb-0 text-uppercase" v-text="registroSolicitud.tercero ? registroSolicitud.tercero : 'Sin empresa asignada'"></p>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <p class="text-muted mb-0 fs-11 text-uppercase"><i class="ri-user-star-line me-1"></i>Asesor</p>
+                                        <p class="mb-0 text-uppercase" v-text="registroSolicitud.asesor"></p>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <p class="text-muted mb-0 fs-11 text-uppercase"><i class="ri-calendar-line me-1"></i>Fecha</p>
+                                        <p class="mb-0 text-uppercase" v-text="registroSolicitud.fecha_creacion"></p>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <p class="text-muted mb-0 fs-11 text-uppercase"><i class="ri-price-tag-3-line me-1"></i>Tipo cotización</p>
+                                        <p class="mb-0 text-uppercase" v-text="registroSolicitud.tipo_cotizacion ? registroSolicitud.tipo_cotizacion : 'Sin definir'"></p>
+                                    </div>
                                 </div>
-                                <!-- <p v-if="!registroSolicitud.presupuestador && tipo_user != 'asistentecomercial' && tipo_user != 'admin'" class="text-uppercase text-muted mb-0">Sin Presupuestador Asignado</p> -->
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-6">
-                                <label class="form-label mb-0">Estado</label>
-                                <p>
-                                    <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado == 0">Pendiente</span>
-                                    <span class="badge badge-soft-secondary text-uppercase" v-if="registroSolicitud.estado == 1">En Proceso</span>
-                                </p>
+                        <!-- Gestión de la solicitud -->
+                        <div class="card border mb-3">
+                            <div class="card-header bg-light border-bottom">
+                                <h6 class="card-title mb-0"><i class="ri-flow-chart me-1 align-bottom"></i> Gestión de la solicitud</h6>
                             </div>
-                            <div class="col-6">
-                                <label class="form-label mb-0">Actividad</label>
-                                <div class="d-flex align-items-center gap-2">
-                                    <p class="mb-0">
+                            <div class="card-body">
+                                <!-- Paso 1: Asignar presupuestador -->
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="avatar-xs">
+                                            <div class="avatar-title rounded-circle" :class="registroSolicitud.presupuestador ? 'bg-success text-white' : 'bg-primary-subtle text-primary'">
+                                                <i v-if="registroSolicitud.presupuestador" class="ri-check-line fs-15"></i>
+                                                <span v-else>1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fs-14 mb-1">Asignar presupuestador</h6>
+                                        <p class="text-muted fs-12 mb-2">Lo realiza el encargado del proceso.</p>
+                                        <div v-if="registroSolicitud.presupuestador">
+                                            <span class="badge badge-soft-success fs-12"><i class="ri-user-follow-line me-1"></i><span class="text-uppercase" v-text="registroSolicitud.presupuestador"></span></span>
+                                        </div>
+                                        <div v-else-if="tipo_user == 'asistentecomercial' || tipo_user == 'admin'" class="d-flex gap-2">
+                                            <select id="sel_presupuestador" class="form-control selectSolicitudesCotizaciones">
+                                                <option value="0">Seleccione presupuestador...</option>
+                                                <option :value="presupuestador.id" class="text-uppercase" v-for="presupuestador in presupuestadores" v-text="presupuestador.name"></option>
+                                            </select>
+                                            <button type="button" class="btn btn-success text-nowrap" @click="AsignarPresupuestador()"><i class="ri-user-add-line me-1"></i>Asignar</button>
+                                        </div>
+                                        <p v-else class="text-danger fs-12 mb-0"><i class="ri-error-warning-line me-1"></i>Sin presupuestador asignado</p>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3">
+
+                                <!-- Paso 2: Crear cotización -->
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="avatar-xs">
+                                            <div class="avatar-title rounded-circle bg-primary-subtle text-primary">2</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fs-14 mb-1">Crear cotización</h6>
+                                        <p class="text-muted fs-12 mb-2">El presupuestador inicia la cotización a partir de esta solicitud. El código quedará relacionado automáticamente.</p>
+                                        <button type="button" class="btn btn-primary" :disabled="!registroSolicitud.presupuestador" title="Próximamente">
+                                            <i class="ri-add-line me-1"></i>Iniciar cotización
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3">
+
+                                <!-- Paso 3: Código de cotización -->
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0">
+                                        <div class="avatar-xs">
+                                            <div class="avatar-title rounded-circle" :class="registroSolicitud.codigo_cotizacion ? 'bg-success text-white' : 'bg-primary-subtle text-primary'">
+                                                <i v-if="registroSolicitud.codigo_cotizacion" class="ri-check-line fs-15"></i>
+                                                <span v-else>3</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fs-14 mb-1">Código de cotización</h6>
+                                        <p class="text-muted fs-12 mb-2">Se relaciona automáticamente al crear la cotización desde la solicitud. Puedes editarlo si lo necesitas.</p>
+                                        <div v-if="tipo_user == 'presupuestos' || tipo_user == 'asistentecomercial' || tipo_user == 'admin'" class="d-flex gap-2">
+                                            <input type="text" id="input_codigo_cotizacion" v-model="registroSolicitud.codigo_cotizacion" class="form-control" placeholder="Ingrese código de cotización"/>
+                                            <button type="button" class="btn btn-success text-nowrap" @click="GuardarCodigoCotizacion()"><i class="ri-save-line me-1"></i>Guardar</button>
+                                        </div>
+                                        <p v-else class="mb-0 text-uppercase" v-text="registroSolicitud.codigo_cotizacion ? registroSolicitud.codigo_cotizacion : 'Sin código'"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actividad (se puede actualizar en cualquier momento) -->
+                        <div class="card border mb-3">
+                            <div class="card-body d-flex align-items-center">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="avatar-xs"><div class="avatar-title rounded bg-info-subtle text-info fs-16"><i class="ri-loader-2-line"></i></div></div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="fs-14 mb-1">Actividad actual</h6>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="badge badge-soft-secondary text-uppercase" v-if="registroSolicitud.estado_presupuesto == 0">Sin actividad</span>
                                         <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado_presupuesto == 1">En presupuesto</span>
                                         <span class="badge badge-soft-info text-uppercase" v-if="registroSolicitud.estado_presupuesto == 2">Esperando Precio Proveedor</span>
                                         <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado_presupuesto == 3">Esperando Valoración Ingeniería</span>
                                         <span class="badge badge-soft-dark text-uppercase" v-if="registroSolicitud.estado_presupuesto == 4">Esperando Respuesta Asesor</span>
                                         <span class="badge badge-soft-success text-uppercase" v-if="registroSolicitud.estado_presupuesto == 5">Finalizado</span>
-                                    </p>
-                                    <a href="javascript:void(0);" class="link-primary" @click="EditarEstado()" title="Editar Actividad">
-                                        <i class="ri-pencil-line fs-16"></i>
-                                    </a>
+                                        <span class="text-muted fs-12">· Puedes actualizarla en cualquier momento</span>
+                                    </div>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" @click="EditarEstado()"><i class="ri-pencil-line me-1"></i>Cambiar</button>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Adjuntos -->
+                        <div class="card border mb-0">
+                            <div class="card-header bg-light border-bottom">
+                                <h6 class="card-title mb-0"><i class="ri-attachment-2 me-1 align-bottom"></i> Adjuntos</h6>
+                            </div>
+                            <div class="card-body">
                         <div class="row">
                             <div class="col-12 mb-3">
-                                <label class="form-label mb-0">Adjunto</label>
-                                <p class="text-muted text-uppercase mb-0" v-show="adjuntos_solicitudes.length == 0">Sin Adjuntos</p>
+                                <label class="form-label fs-13 fw-semibold mb-1">Documentos de la solicitud</label>
+                                <p class="text-muted text-uppercase fs-12 mb-0" v-show="adjuntos_solicitudes.length == 0">Sin adjuntos</p>
                                 <div class="vstack gap-2 mt-0">
                                     <div class="border rounded border-dashed p-2" v-for="adjunto in adjuntos_solicitudes">
                                         <div class="d-flex align-items-center">
@@ -156,8 +220,10 @@
                                 </div>
                             </div>
                         </div>
+                        <hr class="my-3">
                         <div class="row">
-                            <label class="form-label mb-1">Adjuntar Cotización</label>
+                            <label class="form-label fs-13 fw-semibold mb-1">Adjuntar cotización</label>
+                            <p class="text-muted fs-12 mb-2">Puedes adjuntar en cualquier momento.</p>
                             <div class="mt-1 d-flex gap-2">
                                 <input type="file" :id="'adjunto_cotizacion' + registroSolicitud.id" :name="'adjunto_cotizacion' + registroSolicitud.id" class="form-control" accept=".pdf, image/*, .doc, .docx, .xls, .xlsx, .dwg, .dxf " name="files[]" multiple/>
                                 <button type="button" class="btn btn-success btn" @click="SubirAdjuntoCotizacion()">
@@ -221,13 +287,11 @@
                                 </div>
                             </div>
                         </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                        <button v-show="tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion == 1" type="button" class="btn btn-sm btn-success" @click="AsignarPresupuestador()">Asignar Presupuestador</button>
-                        <button v-show="tipo_user == 'presupuestos'" type="button" class="btn btn-sm btn-primary" @click="AbrirCrearCotizacion()">
-                            <i class="ri-add-line align-bottom"></i> Crear Cotización
-                        </button>
                     </div>
                 </div>
             </div>
