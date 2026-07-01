@@ -22,8 +22,12 @@ var vue_solicitudes_cotizaciones = new Vue({
         presupuestadores: [],
         clasificaciones_cotizaciones: [],
         estado_solicitud_cotizacion: '',
+        vista: 'lista', // Formato de visualización: 'lista' | 'kanban'
         },
     methods: {
+        CambiarVista(vista) {
+            this.vista = vista;
+        },
         vaciarCampos() {
             this.registroSistemas.id = "";
             this.registroSistemas.descripcion = "";
@@ -335,7 +339,8 @@ var vue_solicitudes_cotizaciones = new Vue({
                 '1': 'En presupuesto',
                 '2': 'Esperando Precio Proveedor',
                 '3': 'Esperando Valoración Ingeniería',
-                '4': 'Esperando Respuesta Asesor'
+                '4': 'Esperando Respuesta Asesor',
+                '5': 'Finalizado'
             };
 
             // Crear opciones HTML
