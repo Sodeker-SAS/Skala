@@ -74,7 +74,7 @@ Vue.component("comp-kanban-solicitudes", {
     },
     template: `
         <div class="kanban-board d-flex gap-3 pb-2">
-            <div class="kanban-col flex-shrink-0" v-for="col in columnasConSolicitudes" :key="col.key">
+            <div class="kanban-col" v-for="col in columnasConSolicitudes" :key="col.key">
                 <div class="card mb-0 h-100">
                     <div class="card-header d-flex align-items-center py-2" :class="'border-top border-3 border-' + col.color">
                         <i :class="col.icono + ' me-2 fs-16 text-' + col.color"></i>

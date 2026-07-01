@@ -406,11 +406,12 @@
     }
     /* ===== Kanban Solicitudes ===== */
     .kanban-board {
-        overflow-x: auto;
+        width: 100%;
         min-height: 200px;
     }
     .kanban-col {
-        width: 300px;
+        flex: 1 1 0;
+        min-width: 0;
     }
     .kanban-col-body {
         min-height: 120px;
