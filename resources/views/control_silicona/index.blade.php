@@ -73,6 +73,16 @@
 													v-text="control_siliconaold.filter(item => item.estado == 4).length"></span>
 										</a>
 									</li>
+									<li role="presentation" class="nav-item">
+										<a id="novedades-pendientes" data-bs-toggle="tab" href="#homenovedades" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('novedades_pendientes')"
+											:class="{ 'active': estadoActivo == 'novedades_pendientes' }">
+											<i class="ri-chat-3-line me-1 align-bottom"></i>&nbsp;Novedades &nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="radicadosConNovedadesPendientes"></span>
+										</a>
+									</li>
 								</ul>
 							</div>
 						</div>
@@ -406,6 +416,11 @@
 												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'devolucion' }]">
 												Devolución
 												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 4).length"></span>
+											</button>
+											<button type="button" @click="CambiarNav('novedades_pendientes')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2 me-1', { activeBtnFinalizado: estadoActivo == 'novedades_pendientes' }]">
+												Novedades
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="radicadosConNovedadesPendientes"></span>
 											</button>
 											<!-- Botón de filtro con text-nowrap para que no se baje -->
 											<div class="ms-auto text-nowrap mb-2">

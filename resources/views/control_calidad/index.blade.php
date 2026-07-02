@@ -79,6 +79,17 @@
                                                     v-text="control_calidadold.filter(item => item.tiene_ordenes_devolucion == true).length"></span>
                                             </a>
                                         </li>
+                                        <li role="presentation" class="nav-item">
+                                            <a id="novedades-pendientes" data-bs-toggle="tab" href="#homenovedades" role="tab"
+                                                aria-selected="false" tabindex="-1" class="nav-link All py-3"
+                                                @click="CambiarNav('novedades_pendientes')"
+                                                :class="{ 'active': estadoActivo == 'novedades_pendientes' }">
+                                                <i class="ri-chat-3-line me-1 align-bottom"></i>&nbsp;Novedades &nbsp;
+                                                <span
+                                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                                    v-text="radicadosConNovedadesPendientes"></span>
+                                            </a>
+                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -711,6 +722,14 @@
                                                     <span class="badge bg-danger ms-1 rounded-pill my-1"
                                                         v-text="control_calidadold.filter((item) => item.tiene_ordenes_devolucion == true).length"></span>
                                                 </button>
+                                                <button type="button" @click="CambiarNav('novedades_pendientes')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'novedades_pendientes' }
+                                                    ]">
+                                                    Novedades
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="radicadosConNovedadesPendientes"></span>
+                                                </button>
                                                 <div class="ms-auto text-nowrap mb-2">
                                                     <button type="button"
                                                         class="btn btn-soft-info btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-info-subtle shadow-sm me-1"
@@ -1073,6 +1092,7 @@
                     v-if="mostrarComponenteNovedades"
                     :id-orden-produccion="novedadOrden.id"
                     :proceso="'5'"
+                    :tipo-user="tipoUser"
                     @actualizar-pendientes="ActualizarNovedadesPendientesCalidad"
                 ></comp-novedades-ordenes>
             </div>

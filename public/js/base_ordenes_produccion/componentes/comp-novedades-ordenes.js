@@ -35,9 +35,29 @@ Vue.component("comp-novedades-ordenes", {
             type: [Number, String],
             required: true,
         },
+        // Rol del usuario (opcional; si no llega, se consulta al montar)
+        tipoUser: {
+            type: String,
+            default: "",
+        },
+        // Id del usuario autenticado (opcional)
+        idUsuario: {
+            type: [Number, String],
+            default: null,
+        },
     },
     data() {
         return {
+            tipoUserLocal: "",
+            idUsuarioLocal: null,
+            rolesPuedenFinalizar: [
+                "asistenteproduccion",
+                "liderproduccion",
+                "admin",
+            ],
+            // Indica si ya se consultó el rol/id del usuario autenticado
+            datosUsuarioCargados: false,
+            procesosConRestriccionFinalizar: ["1", "2", "3", "4", "5", "6"],
             // Novedades cargadas desde el backend
             novedades: [],
             // Indicador de carga inicial del listado
@@ -68,12 +88,24 @@ Vue.component("comp-novedades-ordenes", {
         nombreProceso() {
             return this.procesos[this.proceso] || "Producción";
         },
-        /** Cantidad de novedades pendientes (estado == 1) */
+        /** Cantidad de novedades pendientes del proceso actual (estado == 1) */
         cantidadPendientes() {
-            return this.novedades.filter((n) => n.estado == 1).length;
+            const procesoActual = String(this.proceso);
+            return this.novedades.filter(
+                (n) => n.estado == 1 && String(n.proceso) === procesoActual
+            ).length;
         },
     },
     created() {
+        this.tipoUserLocal = this.tipoUser || "";
+        if (this.idUsuario != null && this.idUsuario !== "") {
+            this.idUsuarioLocal = this.idUsuario;
+        }
+        if (this.tipoUserLocal && this.idUsuarioLocal != null) {
+            this.datosUsuarioCargados = true;
+        } else {
+            this.ObtenerDatosUsuario();
+        }
         this.ListarNovedades();
     },
     mounted() {
@@ -107,6 +139,39 @@ Vue.component("comp-novedades-ordenes", {
         this.RestaurarScrollPagina();
     },
     methods: {
+        /** Restringe finalizar en corte, troquelado, ensamble y silicona */
+        AplicaRestriccionFinalizar(novedad) {
+            return this.procesosConRestriccionFinalizar.includes(
+                String(novedad.proceso)
+            );
+        },
+        /** Indica si el usuario actual puede finalizar la novedad */
+        PuedeFinalizarNovedad(novedad) {
+            if (!this.AplicaRestriccionFinalizar(novedad)) {
+                return true;
+            }
+            if (!this.datosUsuarioCargados || this.idUsuarioLocal == null) {
+                return false;
+            }
+            const esCreador =
+                String(novedad.id_usuario_crea) ===
+                String(this.idUsuarioLocal);
+            const rolAutorizado = this.rolesPuedenFinalizar.includes(
+                this.tipoUserLocal
+            );
+            return esCreador || rolAutorizado;
+        },
+        ObtenerDatosUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    if (respuesta.Tipo === "success") {
+                        this.tipoUserLocal = respuesta.tipoUser || "";
+                        this.idUsuarioLocal = respuesta.idUsuario;
+                    }
+                    this.datosUsuarioCargados = true;
+                },
+            ]);
+        },
         /** Bloquea el scroll de la página completa mientras el offcanvas está abierto */
         BloquearScrollPagina() {
             document.body.style.overflow = "hidden";
@@ -193,6 +258,9 @@ Vue.component("comp-novedades-ordenes", {
         },
         /** Abre el formulario en línea para finalizar una novedad */
         AbrirFinalizar(novedad) {
+            if (!this.PuedeFinalizarNovedad(novedad)) {
+                return;
+            }
             this.finalizandoId = novedad.id;
             this.observacionFinalizar = "";
         },
@@ -203,6 +271,16 @@ Vue.component("comp-novedades-ordenes", {
         },
         /** Finaliza la novedad enviando la observación de cierre al backend */
         ConfirmarFinalizar(novedad) {
+            if (!this.PuedeFinalizarNovedad(novedad)) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "No tiene permiso para finalizar esta novedad.",
+                    timer: 2500,
+                });
+                this.CancelarFinalizar();
+                return;
+            }
             const registro = {
                 id: novedad.id,
                 observacionCierre: (this.observacionFinalizar || "").trim(),
@@ -312,8 +390,8 @@ Vue.component("comp-novedades-ordenes", {
                                 <div class="accordion-body ms-2 ps-5 py-1 pe-1">
                                     <p class="text-muted mb-0" v-text="novedad.descripcion"></p>
 
-                                    <!-- Acción finalizar -->
-                                    <div class="my-3" v-if="novedad.estado == 1 && finalizandoId != novedad.id">
+                                    <!-- Acción finalizar (solo si tiene permiso) -->
+                                    <div class="my-3" v-if="novedad.estado == 1 && finalizandoId != novedad.id && PuedeFinalizarNovedad(novedad)">
                                         <button type="button" class="btn btn-sm btn-success shadow-sm"
                                             @click="AbrirFinalizar(novedad)">
                                             <i class="mdi mdi-check-all align-middle me-1"></i>Finalizar novedad
@@ -322,7 +400,7 @@ Vue.component("comp-novedades-ordenes", {
 
                                     <!-- Formulario en línea para finalizar -->
                                     <div class="border border-dashed rounded-3 p-3 mt-3 bg-white shadow-sm"
-                                        v-if="novedad.estado == 1 && finalizandoId == novedad.id">
+                                        v-if="novedad.estado == 1 && finalizandoId == novedad.id && PuedeFinalizarNovedad(novedad)">
                                         <div class="d-flex align-items-start mb-3 pb-2 border-bottom border-light">
                                             <div class="flex-shrink-0 avatar-xs me-2">
                                                 <span class="avatar-title bg-soft-success text-success rounded-circle fs-12">

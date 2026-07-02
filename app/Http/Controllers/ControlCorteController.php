@@ -585,6 +585,20 @@ class ControlCorteController extends Controller
                 $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
             }
 
+            // Paso 4: Novedades pendientes de corte (proceso = 1) por radicado
+            $novedadesPorRadicado = DB::table('ordenes_produccion_radicados_novedades as n')
+                ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                ->whereIn('op.id_radicado', $idsRadicados)
+                ->where('n.estado', '1')
+                ->where('n.proceso', '1')
+                ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                ->groupBy('op.id_radicado')
+                ->pluck('total', 'id_radicado');
+
+            foreach ($control_corte as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
+            }
+
 
             $operariosCorte = DB::table('users')
                 ->select('id', 'name')
@@ -675,6 +689,7 @@ class ControlCorteController extends Controller
                         $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
                             ->where('id_orden_produccion', $item->id)
                             ->where('estado', '1')
+                            ->where('proceso', '1')
                             ->count();
                         return $item;
                     });

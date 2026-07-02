@@ -221,12 +221,21 @@ let vue_control_ensamble = new Vue({
                 case "todos":
                     filtrado = this.control_ensambleold.slice(); // copiar todo
                     break;
+                case "novedades_pendientes":
+                    filtrado = this.control_ensambleold.filter(
+                        (item) => (item.novedades_pendientes || 0) > 0
+                    );
+                    break;
             }
 
-            // Ordenar por consecutivo numéricamente
-            filtrado.sort((a, b) => {
-                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
-            });
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.OrdenarPorNovedadesPendientes(filtrado);
+            } else {
+                // Ordenar por consecutivo numéricamente
+                filtrado.sort((a, b) => {
+                    return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+                });
+            }
 
             this.control_ensamble = filtrado;
         },
@@ -403,6 +412,13 @@ let vue_control_ensamble = new Vue({
                     this.ordenes_produccion_radicadosold = structuredClone(
                         respuesta.ordenes_produccion_radicados
                     );
+
+                    if (this.estadoActivo === "novedades_pendientes") {
+                        this.OrdenarOrdenesPorNovedadesPendientes(
+                            this.ordenes_produccion_radicados
+                        );
+                    }
+
                     if (tipo == "movil") {
                         $("#listado-control-ensamble-movil").css(
                             "display",
@@ -995,10 +1011,58 @@ let vue_control_ensamble = new Vue({
         CantidadNovedadesPendientesEnsamble(item) {
             return item.novedades_pendientes || 0;
         },
+        OrdenarPorNovedadesPendientes(items) {
+            return items.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendB !== pendA) {
+                    return pendB - pendA;
+                }
+                return parseInt(a.consecutivo || 0) - parseInt(b.consecutivo || 0);
+            });
+        },
+        OrdenarOrdenesPorNovedadesPendientes(ordenes) {
+            return ordenes.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendA > 0 && pendB === 0) return -1;
+                if (pendA === 0 && pendB > 0) return 1;
+                if (pendB !== pendA) return pendB - pendA;
+                return (a.orden_produccion || "").localeCompare(
+                    b.orden_produccion || ""
+                );
+            });
+        },
         ActualizarNovedadesPendientesEnsamble(cantidad) {
             // El componente genérico emite la cantidad de novedades pendientes
             // para mantener actualizado el badge de la orden en el listado.
             this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+
+            const ordenEnListado = this.ordenes_produccion_radicados.find(
+                (item) => item.id == this.novedadOrden.id
+            );
+            if (ordenEnListado && ordenEnListado !== this.novedadOrden) {
+                this.$set(ordenEnListado, "novedades_pendientes", cantidad);
+            }
+
+            const totalPendientes = this.ordenes_produccion_radicados.reduce(
+                (sum, orden) => sum + (orden.novedades_pendientes || 0),
+                0
+            );
+
+            const radicado = this.control_ensambleold.find(
+                (item) => item.id == this.registro.id
+            );
+            if (radicado) {
+                this.$set(radicado, "novedades_pendientes", totalPendientes);
+            }
+
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.CambiarNav("novedades_pendientes");
+                this.OrdenarOrdenesPorNovedadesPendientes(
+                    this.ordenes_produccion_radicados
+                );
+            }
         },
         AbrirOffcanvasNovedadesEnsamble(item) {
             // Abre el offcanvas de novedades. El componente genérico
@@ -3726,6 +3790,11 @@ let vue_control_ensamble = new Vue({
         );
     },
     computed: {
+        radicadosConNovedadesPendientes() {
+            return this.control_ensambleold.filter(
+                (item) => (item.novedades_pendientes || 0) > 0
+            ).length;
+        },
         totalMaterialSeleccionado() {
             return this.ordenes_produccion_radicadosold.reduce(
                 (total, orden) => {

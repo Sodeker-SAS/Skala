@@ -51,6 +51,7 @@ Listado Remisiones
 				v-if="mostrarComponenteNovedades"
 				:id-orden-produccion="novedadOrden.id"
 				:proceso="'6'"
+				:tipo-user="tipoUser"
 				@actualizar-pendientes="ActualizarNovedadesPendientesRemisiones"
 			></comp-novedades-ordenes>
 		</div>

@@ -68,6 +68,20 @@ class ControlEnsambleController extends Controller
                 $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
             }
 
+            // Paso 4: Novedades pendientes de ensamble (proceso = 3) por radicado
+            $novedadesPorRadicado = DB::table('ordenes_produccion_radicados_novedades as n')
+                ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                ->whereIn('op.id_radicado', $idsRadicados)
+                ->where('n.estado', '1')
+                ->where('n.proceso', '3')
+                ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                ->groupBy('op.id_radicado')
+                ->pluck('total', 'id_radicado');
+
+            foreach ($control_ensamble as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
+            }
+
 
             $operariosEnsamble = DB::table('users')
                 ->select('id', 'name')
@@ -169,6 +183,7 @@ class ControlEnsambleController extends Controller
                         $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
                             ->where('id_orden_produccion', $item->id)
                             ->where('estado', '1')
+                            ->where('proceso', '3')
                             ->count();
 
                         //buscar el ordenes_produccion_ensamble el ultimo registro y tomar el campo observaciones

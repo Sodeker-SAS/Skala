@@ -37,7 +37,7 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
                 "Respuesta" => "Novedades listadas correctamente",
                 "Tipo" => "success",
                 "novedades" => $novedades,
-                "pendientes" => $novedades->where('estado', '1')->count(),
+                "pendientes" => $this->ContarPendientesPorProceso($novedades, $proceso),
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -95,7 +95,7 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
                 "Respuesta" => "Novedad registrada correctamente",
                 "Tipo" => "success",
                 "novedades" => $novedades,
-                "pendientes" => $novedades->where('estado', '1')->count(),
+                "pendientes" => $this->ContarPendientesPorProceso($novedades, $proceso),
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -133,6 +133,14 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
                 ]);
             }
 
+            if (!$this->UsuarioPuedeFinalizarNovedad($novedad)) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "No tiene permiso para finalizar esta novedad.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
             $observacion = isset($datos->observacionCierre) ? trim($datos->observacionCierre) : '';
             // Proceso desde el que se finaliza la novedad (lo envía el módulo consumidor)
             $procesoCierre = isset($datos->procesoCierre) ? (string) $datos->procesoCierre : null;
@@ -146,13 +154,14 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
             $novedad->save();
 
             $novedades = $this->ObtenerNovedades($novedad->id_orden_produccion);
+            $proceso = $procesoCierre ?? (string) $novedad->proceso;
 
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Novedad finalizada correctamente",
                 "Tipo" => "success",
                 "novedades" => $novedades,
-                "pendientes" => $novedades->where('estado', '1')->count(),
+                "pendientes" => $this->ContarPendientesPorProceso($novedades, $proceso),
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -162,6 +171,58 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
             ];
         }
         return json_encode($mensaje);
+    }
+
+    /**
+     * Todos los procesos de producción: solo el creador o roles de producción/admin.
+     */
+    private function UsuarioPuedeFinalizarNovedad($novedad): bool
+    {
+        $procesosConRestriccion = [
+            ordenes_produccion_radicados_novedades::PROCESO_CORTE,
+            ordenes_produccion_radicados_novedades::PROCESO_TROQUELADO,
+            ordenes_produccion_radicados_novedades::PROCESO_ENSAMBLE,
+            ordenes_produccion_radicados_novedades::PROCESO_SILICONA,
+            ordenes_produccion_radicados_novedades::PROCESO_CALIDAD,
+            ordenes_produccion_radicados_novedades::PROCESO_REMISIONES,
+        ];
+
+        if (!in_array((string) $novedad->proceso, $procesosConRestriccion, true)) {
+            return true;
+        }
+
+        $usuario = Auth::user();
+        if (!$usuario) {
+            return false;
+        }
+
+        $tipoUser = $usuario->roles->first()->name ?? '';
+        $rolesAutorizados = ['asistenteproduccion', 'liderproduccion', 'admin'];
+
+        if (in_array($tipoUser, $rolesAutorizados, true)) {
+            return true;
+        }
+
+        return (int) $novedad->id_usuario_crea === (int) $usuario->id;
+    }
+
+    /**
+     * Cuenta novedades pendientes de una orden filtradas por el proceso del área.
+     */
+    private function ContarPendientesPorProceso($novedades, $proceso)
+    {
+        if ($proceso === null || $proceso === '') {
+            return $novedades->where('estado', '1')->count();
+        }
+
+        $proceso = (string) $proceso;
+
+        return $novedades
+            ->filter(function ($novedad) use ($proceso) {
+                return (string) $novedad->estado === '1'
+                    && (string) $novedad->proceso === $proceso;
+            })
+            ->count();
     }
 
     /**
@@ -177,6 +238,7 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
             ->leftJoin('users as um', 'n.id_usuario_modifica', '=', 'um.id')
             ->select(
                 'n.id',
+                'n.id_usuario_crea',
                 'n.fecha',
                 'n.proceso',
                 'n.descripcion',

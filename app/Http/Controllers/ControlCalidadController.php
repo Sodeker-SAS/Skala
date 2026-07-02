@@ -104,6 +104,22 @@ class ControlCalidadController extends Controller
                 $item->tiene_ordenes_devolucion = (bool) ($item->tiene_ordenes_devolucion ?? 0);
             }
 
+            // Paso 4: Novedades pendientes de calidad (proceso = 5) por radicado
+            $novedadesPorRadicado = $idsRadicados
+                ? DB::table('ordenes_produccion_radicados_novedades as n')
+                    ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                    ->whereIn('op.id_radicado', $idsRadicados)
+                    ->where('n.estado', '1')
+                    ->where('n.proceso', '5')
+                    ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                    ->groupBy('op.id_radicado')
+                    ->pluck('total', 'id_radicado')
+                : collect();
+
+            foreach ($control_calidad as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
+            }
+
             $operariosSupervisores = DB::table('users')
                 ->join('role_user', 'users.id', '=', 'role_user.user_id')
                 ->where('users.estado', 1)
@@ -326,6 +342,7 @@ class ControlCalidadController extends Controller
                 $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
                     ->where('id_orden_produccion', $item->id)
                     ->where('estado', '1')
+                    ->where('proceso', '5')
                     ->count();
 
                 if ($item->origen == 2) {
