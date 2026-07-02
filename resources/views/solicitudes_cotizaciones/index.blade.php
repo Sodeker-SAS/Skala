@@ -24,7 +24,7 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-center mb-3">
                                     <div class="avatar-xs flex-shrink-0 me-2">
-                                        <div class="avatar-title rounded bg-primary-subtle text-primary fs-16"><i class="ri-building-line"></i></div>
+                                        <div class="avatar-title rounded bg-soft-primary text-primary fs-16"><i class="ri-building-line"></i></div>
                                     </div>
                                     <div class="flex-grow-1 overflow-hidden">
                                         <p class="text-muted mb-0 fs-11 text-uppercase">Negocio</p>
@@ -61,7 +61,7 @@
                                 <div class="d-flex">
                                     <div class="flex-shrink-0">
                                         <div class="avatar-xs">
-                                            <div class="avatar-title rounded-circle" :class="registroSolicitud.presupuestador ? 'bg-success text-white' : 'bg-primary-subtle text-primary'">
+                                            <div class="avatar-title rounded-circle" :class="registroSolicitud.presupuestador ? 'bg-success text-white' : 'bg-soft-primary text-primary'">
                                                 <i v-if="registroSolicitud.presupuestador" class="ri-check-line fs-15"></i>
                                                 <span v-else>1</span>
                                             </div>
@@ -90,7 +90,7 @@
                                 <div class="d-flex">
                                     <div class="flex-shrink-0">
                                         <div class="avatar-xs">
-                                            <div class="avatar-title rounded-circle bg-primary-subtle text-primary">2</div>
+                                            <div class="avatar-title rounded-circle bg-soft-primary text-primary">2</div>
                                         </div>
                                     </div>
                                     <div class="flex-grow-1 ms-3">
@@ -108,7 +108,7 @@
                                 <div class="d-flex">
                                     <div class="flex-shrink-0">
                                         <div class="avatar-xs">
-                                            <div class="avatar-title rounded-circle" :class="registroSolicitud.codigo_cotizacion ? 'bg-success text-white' : 'bg-primary-subtle text-primary'">
+                                            <div class="avatar-title rounded-circle" :class="registroSolicitud.codigo_cotizacion ? 'bg-success text-white' : 'bg-soft-primary text-primary'">
                                                 <i v-if="registroSolicitud.codigo_cotizacion" class="ri-check-line fs-15"></i>
                                                 <span v-else>3</span>
                                             </div>
@@ -131,7 +131,7 @@
                         <div class="card border mb-3">
                             <div class="card-body d-flex align-items-center">
                                 <div class="flex-shrink-0 me-3">
-                                    <div class="avatar-xs"><div class="avatar-title rounded bg-info-subtle text-info fs-16"><i class="ri-loader-2-line"></i></div></div>
+                                    <div class="avatar-xs"><div class="avatar-title rounded bg-soft-info text-info fs-16"><i class="ri-loader-2-line"></i></div></div>
                                 </div>
                                 <div class="flex-grow-1">
                                     <h6 class="fs-14 mb-1">Actividad actual</h6>
