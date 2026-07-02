@@ -160,7 +160,7 @@ class SolicitudCotizacionController extends Controller
         return $ultimo_codigo;
     }
 
-    private function createObra(string $nombre, string $direccion, string $municipio, int $id_tercero)
+    private function createObra(string $nombre, ?string $direccion, ?string $municipio, int $id_tercero)
     {
         try {
             $id_municipio = $this->getMunicipioId($municipio);
@@ -185,12 +185,13 @@ class SolicitudCotizacionController extends Controller
         }
     }
 
-    private function getMunicipioId(string $municipio): ?int
+    private function getMunicipioId(?string $municipio): ?int
     {
+        if (empty($municipio)) return null;
         return optional(municipios::whereRaw('LOWER(municipio) = ?', [strtolower($municipio)])->first())->id_municipio;
     }
 
-    private function createTercero(string $nombre, string $telefono, ?string $correo): int
+    private function createTercero(string $nombre, ?string $telefono, ?string $correo): int
     {
         $tercero = terceros::where('telefono', $telefono)->first(); //Prospecto
 
