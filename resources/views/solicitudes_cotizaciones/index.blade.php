@@ -96,9 +96,13 @@
                                     <div class="flex-grow-1 ms-3">
                                         <h6 class="fs-14 mb-1">Crear cotización</h6>
                                         <p class="text-muted fs-12 mb-2">El presupuestador inicia la cotización a partir de esta solicitud. El código quedará relacionado automáticamente.</p>
-                                        <button type="button" class="btn btn-primary" :disabled="!registroSolicitud.presupuestador" title="Próximamente">
+                                        <button v-if="!registroSolicitud.cotizacion_asociada" type="button" class="btn btn-primary" :disabled="!registroSolicitud.presupuestador" @click="AbrirCrearCotizacion" title="Abrir el formulario de creación de cotización en una nueva pestaña">
                                             <i class="ri-add-line me-1"></i>Iniciar cotización
                                         </button>
+                                        <span v-else class="badge bg-soft-success text-success fs-12">
+                                            <i class="ri-check-line me-1"></i>Cotización iniciada
+                                            <template v-if="registroSolicitud.cotizacion_asociada.codigo">· #@{{ registroSolicitud.cotizacion_asociada.codigo }}</template>
+                                        </span>
                                     </div>
                                 </div>
 

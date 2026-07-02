@@ -711,6 +711,7 @@ Vue.component("comp-lista-cotizaciones", {
                     <thead class="text-muted table-light">
                         <tr>
                         <th>Código</th>
+                        <th>Solicitud</th>
                         <th>Creado</th>
                         <th v-show="registroFiltros.estado == '3'">Aprobado</th>
                         <th>Obra</th>
@@ -732,6 +733,10 @@ Vue.component("comp-lista-cotizaciones", {
                                     <span class="fs-12 text-muted">{{ item.version_actual ? 'V' + (item.version_actual.toString().padStart(3, '0')) : 'Sin versión' }}</span>
                                 </div>
                             </div>
+                        </td>
+                        <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                            <span class="badge bg-soft-primary text-primary fs-12" v-if="item.codigo_solicitud">#{{ item.codigo_solicitud }}</span>
+                            <span class="text-muted" v-else>—</span>
                         </td>
                         <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
                             <div>

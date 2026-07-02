@@ -67,6 +67,7 @@ var vue_solicitudes_cotizaciones = new Vue({
                 tercero: "",
                 estado: 0,
                 estado_presupuesto: 0,
+                cotizacion_asociada: null,
             };
             $('#adjunto_cotizacion' + id).val('');
             this.adjuntos = [];
@@ -144,6 +145,7 @@ var vue_solicitudes_cotizaciones = new Vue({
                     this.registroSolicitud.tipo_cotizacion = respuesta.solicitud.tipo_cotizacion;
                     this.registroSolicitud.estado = respuesta.solicitud.estado;
                     this.registroSolicitud.estado_presupuesto = respuesta.solicitud.estado_presupuesto;
+                    this.$set(this.registroSolicitud, 'cotizacion_asociada', respuesta.cotizacion_asociada || null);
                     for (const adjunto of this.adjuntos) {
                         if (adjunto.tipo == 1) {
                             this.adjuntos_solicitudes = [...this.adjuntos_solicitudes, adjunto];

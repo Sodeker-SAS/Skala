@@ -96,6 +96,7 @@ class CotizacionesController extends Controller {
                 ->join('users as u',                 'c.id_usuario_crea',   '=', 'u.id')
                 ->leftJoin('cotizaciones_totales as ct', 'c.id',             '=', 'ct.id_cotizacion')
                 ->leftJoin('cotizaciones_versiones as cv', 'c.id_version_actual', '=', 'cv.id')
+                ->leftJoin('solicitudes_cotizaciones as sc', 'c.id_solicitud_cotizacion', '=', 'sc.id')
                 ->where('ct.estado', 1)
                 ->select([
                     'c.id             AS id_cotizacion',
@@ -107,7 +108,8 @@ class CotizacionesController extends Controller {
                     'c.estado         AS estado',
                     'cv.version       AS version_actual',
                     'c.created_at      AS fecha_creacion',
-                    'cv.fecha_hora_accion AS fecha_aprobacion'
+                    'cv.fecha_hora_accion AS fecha_aprobacion',
+                    'sc.codigo        AS codigo_solicitud'
                 ]);
 
             $query
