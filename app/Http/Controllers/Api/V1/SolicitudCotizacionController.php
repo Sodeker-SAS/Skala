@@ -115,6 +115,7 @@ class SolicitudCotizacionController extends Controller
                         'url' => $url,
                         'extension' => $extension,
                         'tamanomb' => 20,
+                        'tipo' => 1, // 1 = documento de la solicitud (adjunto del negocio en Manager)
                         'id_usuario_crea' => 1,
                         'id_usuario_modifica' => 1,
                         'created_at' => date('Y-m-d H:i:s'),
