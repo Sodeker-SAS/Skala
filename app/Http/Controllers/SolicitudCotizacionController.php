@@ -34,7 +34,8 @@ class SolicitudCotizacionController extends Controller
                             'users.name as presupuestador',
                             'u.name as asesor',
                             'terceros.nombres as tercero',
-                        );
+                        )
+                        ->selectRaw('EXISTS(SELECT 1 FROM cotizaciones c WHERE c.id_solicitud_cotizacion = solicitudes_cotizaciones.id AND c.estado != 5) as tiene_cotizacion');
 
             $puedeVerTodo = Auth::user()->roles()->whereIn('roles.id', [1, 14])->exists();
             if (!$puedeVerTodo) {
@@ -77,6 +78,14 @@ class SolicitudCotizacionController extends Controller
                         ->where('solicitudes_cotizaciones_adjuntos.id_solicitud', '=', $solicitud->id)
                         ->get();
 
+            // Cotización ya asociada a esta solicitud (se excluyen las anuladas -> estado 5)
+            $cotizacion_asociada = DB::table('cotizaciones')
+                        ->where('id_solicitud_cotizacion', $solicitud->id)
+                        ->where('estado', '!=', 5)
+                        ->select('id', 'codigo')
+                        ->orderBy('id', 'desc')
+                        ->first();
+
             // Crear un array para los adjuntos con sus extensiones
             $adjuntos_resultado = [];
             foreach ($adjuntos as $adjunto) {
@@ -90,7 +99,7 @@ class SolicitudCotizacionController extends Controller
                 ];
             }
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "solicitud" => $solicitud, "adjuntos" => $adjuntos_resultado, "tipo_user" => $tipoUser
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "solicitud" => $solicitud, "adjuntos" => $adjuntos_resultado, "tipo_user" => $tipoUser, "cotizacion_asociada" => $cotizacion_asociada
             ];
         } catch (\Throwable $th) {
             dd($th);

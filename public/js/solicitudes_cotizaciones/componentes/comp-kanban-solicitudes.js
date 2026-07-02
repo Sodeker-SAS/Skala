@@ -3,8 +3,8 @@
  *
  * Columnas (macro-estado del flujo):
  *   Sin Asignar -> sin presupuestador asignado
- *   Asignado    -> tiene presupuestador (estado_presupuesto 0 o 1)
- *   En proceso  -> estado_presupuesto 2, 3 o 4
+ *   Asignado    -> tiene presupuestador (estado_presupuesto 0 o 1) y sin cotización asociada
+ *   En proceso  -> tiene cotización asociada, o estado_presupuesto 2, 3 o 4
  *   Finalizado  -> estado_presupuesto 5
  *
  * El estado interno de cada solicitud (En Presupuesto, Esperando Precio Proveedor,
@@ -55,6 +55,7 @@ Vue.component("comp-kanban-solicitudes", {
             const ep = Number(s.estado_presupuesto || 0);
             if (ep === 5) return "finalizado";
             if (!s.id_presupuestador || s.id_presupuestador == 0) return "sin_asignar";
+            if (s.tiene_cotizacion) return "en_proceso"; // ya se inició una cotización asociada
             if (ep >= 2 && ep <= 4) return "en_proceso";
             return "asignado"; // tiene presupuestador y estado_presupuesto 0 o 1
         },
