@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\contratos;
+use App\Models\remisiones_entregas;
+use App\Models\remisiones_entregas_lines;
 
 class ContratosController extends Controller
 {
@@ -266,6 +268,274 @@ class ContratosController extends Controller
             return response()->json($contratos);
         } catch (\Throwable $th) {
             dd($th);
+        }
+    }
+
+    public function CrearRemisionEntregas(Request $request){
+        try {
+            $validate = $request->validate([
+                'id_remision' => 'nullable|integer',
+                'fecha_entrega' => 'nullable|date',
+                'firma_planta' => 'nullable|string',
+                'firma_obra' => 'nullable|string',
+                'tipo' => 'nullable|string|max:1',
+                'estado' => 'nullable|string|max:1',
+                'created_at' => 'nullable|date',
+                'created_by' => 'nullable|integer',
+                'updated_at' => 'nullable|date',
+                'updated_by' => 'nullable|integer',
+            ]);
+
+            $remision = remisiones_entregas::create($validate);
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Remisión de entregas creada correctamente.',
+                'Tipo' => 'success',
+                'data' => $remision,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al crear la remisión de entregas.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function CrearRemisionEntregasLines(Request $request){
+        try {
+            $validate = $request->validate([
+                'id_remision_entrega' => 'nullable|integer',
+                'id_remision_line' => 'nullable|integer',
+                'cantidad' => 'nullable|integer',
+                'observaciones' => 'nullable|string',
+                'estado' => 'nullable|string|max:1',
+                'created_at' => 'nullable|date',
+                'created_by' => 'nullable|integer',
+                'updated_at' => 'nullable|date',
+                'updated_by' => 'nullable|integer',
+            ]);
+
+            $remisionLine = remisiones_entregas_lines::create($validate);
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Línea de remisión de entregas creada correctamente.',
+                'Tipo' => 'success',
+                'data' => $remisionLine,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al crear la línea de remisión de entregas.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function ListarContratosPorUsuario(Request $request) {
+        try {
+            $request->validate([
+                'identificacion' => 'required',
+            ]);
+
+            $contratos = DB::table('users AS U')
+                ->join('contratos_participantes AS CP', 'CP.idUsuario', '=', 'U.id')
+                ->join('contratos AS C', 'C.id', '=', 'CP.idContrato')
+                ->join('obras AS O', 'O.id', '=', 'C.idObra')
+                ->where('U.identificacion', '=', $request->input('identificacion'))
+                ->where('C.estado', '=', 'RADICADO')
+                ->select([
+                    'O.nombre',
+                    'O.direccion',
+                    'C.fechaInicio',
+                    'C.estado',
+                ])
+                ->get();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Contratos obtenidos correctamente.',
+                'Tipo' => 'success',
+                'data' => $contratos,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al obtener los contratos.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function ListarRemisionesContrato(Request $request) {
+        try {
+            $request->validate([
+                'consecutivo' => 'required',
+            ]);
+
+            $remisiones = DB::table('remisiones AS RE')
+                ->join('radicaciones AS RA', 'RA.id', '=', 'RE.id_radicado')
+                ->join('contratos AS C', 'C.id', '=', 'RA.idContrato')
+                ->where('C.consecutivo', '=', $request->input('consecutivo'))
+                ->select([
+                    'RE.codigo',
+                    'RE.fecha',
+                    DB::raw('
+                        CASE RE.estado
+                            WHEN 0 THEN "Borrador"
+                            WHEN 1 THEN "En proceso"
+                            WHEN 2 THEN "Despachado"
+                        END AS estado
+                    '),
+                    'RA.consecutivo',
+                ])
+                ->get();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Remisiones obtenidas correctamente.',
+                'Tipo' => 'success',
+                'data' => $remisiones,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al obtener las remisiones.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function ObtenerInformacionRemision(Request $request) {
+        try {
+            $request->validate([
+                'consecutivo_radicado' => 'required',
+                'codigo_remision' => 'required',
+            ]);
+
+            $remision = DB::table('remisiones as rem')
+                ->select(
+                'obras.nombre as obra',
+                'contratos.consecutivo as codigo_obra',
+                'rem.codigo as codigo_remision',
+                'municipios.municipio as ciudad',
+                'obras.direccion as direccion',
+                'rem.fecha as fecha',
+                'transportadoras.descripcion as transportadora',
+                'conductores.nombre as conductor_nombre',
+                'conductores.apellido as conductor_apellido',
+                'vehiculos.descripcion as placa_vehiculo',
+                'rem.sello_seguridad as sello_seguridad',
+                'rem.observaciones as observaciones',
+                'rem.valor as valor',
+                'remisiones_entregas.firma_planta as firma_planta',
+                'remisiones_entregas.firma_obra as firma_obra',
+                )
+                ->join('radicaciones', 'rem.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->join('municipios', 'contratos.idMunicipio', '=', 'municipios.id_municipio')
+                ->join('transportadoras', 'rem.id_transportadora', '=', 'transportadoras.id')
+                ->join('conductores', 'rem.id_conductor', '=', 'conductores.id')
+                ->join('vehiculos', 'rem.id_vehiculo', '=', 'vehiculos.id')
+                ->join('remisiones_entregas', 'rem.id', '=', 'remisiones_entregas.id_remision')
+                ->where('rem.codigo', $request->input('codigo_remision'))
+                ->where('radicaciones.consecutivo', $request->input('consecutivo_radicado'))
+                ->first();
+
+            if ($remision) {
+                return response()->json([
+                    'Titulo' => 'Éxito',
+                    'Respuesta' => 'Información de la remisión obtenida correctamente.',
+                    'Tipo' => 'success',
+                    'data' => $remision,
+                ]);
+            } else {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la remisión.',
+                    'Tipo' => 'error'
+                ]);
+            }
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al obtener la información de la remisión.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function ObtenerDetallesRemision(Request $request) {
+        try {
+            $request->validate([
+                'codigo_remision' => 'required',
+                'consecutivo_radicado' => 'required',
+            ]);
+
+            $filas = DB::table('remisiones_lines as rl')
+            ->select(
+                'rl.id as id_remision_line',
+                'rl.estado as estado',
+                'opd.cantidad as cantidad_por_tipo',
+                'te.descripcion as tipo_etiqueta',
+                'opr.id as id_orden_produccion',
+                'opr.orden_produccion as op',
+                'opr.descripcion as descripcion',
+                'opr.cantidad_estructuras as cantidad_estructuras',
+                'rel.cantidad as cantidad_recibida',
+                DB::raw('SUM(opd.cantidad) OVER (PARTITION BY opd.id_orden_produccion) as cantidad_articulos')
+            )
+            ->join('ordenes_produccion_detalles as opd', 'rl.id_orden_produccion_detalle', '=', 'opd.id')
+            ->join('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
+            ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+            ->leftJoin('remisiones_entregas_lines as rel', 'rel.id_remision_line', '=', 'rl.id')
+            ->join('remisiones as rem', 'rem.id', '=', 'rl.id_remision')
+            ->join('radicaciones as ra', 'ra.id', '=', 'rem.id_radicado')
+            ->where('rem.codigo', $request->input('codigo_remision'))
+            ->where('ra.consecutivo', $request->input('consecutivo_radicado'))
+            ->get();
+
+            $resultado = $filas->groupBy('id_orden_produccion')->map(function ($items) {
+                $primero = $items->first();
+
+                $articulos = $items->map(function ($item) {
+                    return $item->cantidad_por_tipo . ' ' . strtolower($item->tipo_etiqueta);
+                })->join(' - ');
+
+                return [
+                    'id_remision_line'    => $primero->id_remision_line,
+                    'id_orden_produccion' => $primero->id_orden_produccion,
+                    'op'                  => $primero->op,
+                    'descripcion'         => $primero->descripcion,
+                    'cantidad_estructuras' => $primero->cantidad_estructuras,
+                    'cantidad_articulos'  => $primero->cantidad_articulos,
+                    'articulos'           => $articulos,
+                    'cantidad_recibida'   => $items->sum('cantidad_recibida'),
+                    'estado'              => $primero->estado,
+                ];
+            })->values();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Detalles de la remisión obtenidos correctamente.',
+                'Tipo' => 'success',
+                'data' => $resultado,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al obtener los detalles de la remisión.',
+                'Tipo' => 'error'
+            ]);
         }
     }
 }
