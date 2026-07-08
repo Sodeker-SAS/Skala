@@ -38,11 +38,87 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
+        mostrarComponenteNovedades: false,
+        novedadOrden: {},
         piezasSeleccionadas: 0,
         todasSeleccionadas: false,
         filtroPiezasDevolver: "",
+        procesoDevolucionSeleccionado: "",
+        procesosDevolucion: [
+            { valor: "corte", nombre: "Corte", icono: "ri-scissors-cut-line" },
+            { valor: "troquelado", nombre: "Troquelado", icono: "ri-tools-fill" },
+            { valor: "ensamble", nombre: "Ensamble", icono: "ri-hammer-line" },
+            { valor: "silicona", nombre: "Silicona", icono: "ri-drop-line" },
+        ],
     },
     methods: {
+        CantidadNovedadesPendientesCalidad(item) {
+            return item.novedades_pendientes || 0;
+        },
+        OrdenarPorNovedadesPendientes(items) {
+            return items.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendB !== pendA) {
+                    return pendB - pendA;
+                }
+                return parseInt(a.consecutivo || 0) - parseInt(b.consecutivo || 0);
+            });
+        },
+        OrdenarOrdenesPorNovedadesPendientes(ordenes) {
+            return ordenes.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendA > 0 && pendB === 0) return -1;
+                if (pendA === 0 && pendB > 0) return 1;
+                if (pendB !== pendA) return pendB - pendA;
+                return (a.orden_produccion || "").localeCompare(
+                    b.orden_produccion || ""
+                );
+            });
+        },
+        ActualizarNovedadesPendientesCalidad(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+
+            const ordenEnListado = this.ordenes_produccion_radicados.find(
+                (item) => item.id == this.novedadOrden.id
+            );
+            if (ordenEnListado && ordenEnListado !== this.novedadOrden) {
+                this.$set(ordenEnListado, "novedades_pendientes", cantidad);
+            }
+
+            const totalPendientes = this.ordenes_produccion_radicados.reduce(
+                (sum, orden) => sum + (orden.novedades_pendientes || 0),
+                0
+            );
+
+            const radicado = this.control_calidadold.find(
+                (item) => item.id == this.registro.id
+            );
+            if (radicado) {
+                this.$set(radicado, "novedades_pendientes", totalPendientes);
+            }
+
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.CambiarNav("novedades_pendientes");
+                this.OrdenarOrdenesPorNovedadesPendientes(
+                    this.ordenes_produccion_radicados
+                );
+            }
+        },
+        AbrirOffcanvasNovedadesCalidad(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '5' (Calidad).
+            this.mostrarComponenteNovedades = false;
+            this.novedadOrden = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesCalidad").offcanvas("show");
+            });
+        },
         destruirSelect2Filtros() {
             $(".select2Filtro").each(function () {
                 const $select = $(this);
@@ -147,17 +223,17 @@ let vue_control_calidad = new Vue({
             switch (this.estadoActivo) {
                 case "en_proceso":
                     filtrado = this.control_calidadold.filter(
-                        (item) => item.estado == 2
+                        (item) => item.estado == 2 && !item.tiene_ordenes_devolucion
                     );
                     break;
                 case "creado":
                     filtrado = this.control_calidadold.filter(
-                        (item) => item.estado == 1
+                        (item) => item.estado == 1 && !item.tiene_ordenes_devolucion
                     );
                     break;
                 case "finalizado":
                     filtrado = this.control_calidadold.filter(
-                        (item) => item.estado == 3
+                        (item) => item.estado == 3 && !item.tiene_ordenes_devolucion
                     );
                     break;
                 case "todos":
@@ -168,44 +244,66 @@ let vue_control_calidad = new Vue({
                         (item) => item.tiene_ordenes_devolucion == true
                     );
                     break;
+                case "novedades_pendientes":
+                    filtrado = this.control_calidadold.filter(
+                        (item) => (item.novedades_pendientes || 0) > 0
+                    );
+                    break;
             }
 
-            // Ordenar por consecutivo numéricamente
-            filtrado.sort((a, b) => {
-                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
-            });
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.OrdenarPorNovedadesPendientes(filtrado);
+            } else {
+                // Ordenar por consecutivo numéricamente
+                filtrado.sort((a, b) => {
+                    return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+                });
+            }
 
             this.control_calidad = filtrado;
         },
         FiltrarOrdenesCalidad() {
-            let id_radicado = $("#sel_obra").val();
-            console.log(id_radicado);
+            let id_obra = $("#sel_obra").val();
 
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+
+            let consecutivo_calidad =
+                $("#txt_consecutivo_calidad").val()?.toString().toLowerCase() ||
+                "";
             this.estadoActivo = "todos";
 
             let resultado = [];
 
-            if (id_radicado != "todos" || consecutivo_radicado != "") {
+            if (
+                id_obra != "todos" ||
+                consecutivo_radicado != "" ||
+                consecutivo_calidad != ""
+            ) {
                 resultado = this.control_calidadold.filter((item) => {
-                    let cumpleIdRadicado =
-                        id_radicado != "todos"
-                            ? item.id_radicado == id_radicado
-                            : true;
+                    let cumpleObra =
+                        id_obra != "todos" ? item.id_obra == id_obra : true;
 
                     let cumpleConsecutivo =
                         consecutivo_radicado != ""
-                            ? item.consecutivo_radicado
+                            ? (item.consecutivo_radicado || "")
                                   .toLowerCase()
                                   .includes(consecutivo_radicado)
                             : true;
 
-                    return cumpleIdRadicado && cumpleConsecutivo;
+                    let cumpleConsecutivoCalidad =
+                        consecutivo_calidad != ""
+                            ? (item.consecutivo?.toString().toLowerCase() || "")
+                                  .includes(consecutivo_calidad)
+                            : true;
+
+                    return (
+                        cumpleObra &&
+                        cumpleConsecutivo &&
+                        cumpleConsecutivoCalidad
+                    );
                 });
             } else {
-                console.log("entro");
-
                 resultado = this.control_calidadold.slice(); // copia completa
             }
 
@@ -250,6 +348,13 @@ let vue_control_calidad = new Vue({
                     this.ordenes_produccion_radicadosold = JSON.parse(
                         JSON.stringify(respuesta.ordenes_produccion_radicados)
                     );
+
+                    if (this.estadoActivo === "novedades_pendientes") {
+                        this.OrdenarOrdenesPorNovedadesPendientes(
+                            this.ordenes_produccion_radicados
+                        );
+                    }
+
                     if (tipo == "movil") {
                         $("#listado-control-calidad-movil").css(
                             "display",
@@ -302,6 +407,7 @@ let vue_control_calidad = new Vue({
             this.registroOrden = {};
             this.tipo = tipo;
             this.filtroPiezasDevolver = "";
+            this.procesoDevolucionSeleccionado = "";
             $("#canvasControlCalidad").offcanvas("show");
             this.formulario_calidad_orden = [];
             if (orden.formulario_calidad == null) {
@@ -312,7 +418,7 @@ let vue_control_calidad = new Vue({
                         ...formulario,
                         si: 0,
                         no: 0,
-                        no_aplica: 0,
+                        no_aplica: 1,
                         novedades: "",
                     }));
             } else {
@@ -363,6 +469,11 @@ let vue_control_calidad = new Vue({
                     });
                 }
 
+                // Preseleccionar el proceso al que ya fue devuelta la orden.
+                // El proceso se identifica por su estado: el que tenga estado == 3 está en devolución.
+                this.procesoDevolucionSeleccionado =
+                    this.derivarProcesoDevolucion(this.registroOrden);
+
                 //verificar el contador de piezas seleccionadas
                 this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
                     (item) => item.seleccionado
@@ -375,6 +486,37 @@ let vue_control_calidad = new Vue({
                 
                 this.reinicializarTooltips();
             });
+        },
+        enDevolucion(item) {
+            // La orden está en devolución si alguno de los procesos tiene su estado en 3.
+            if (!item) {
+                return false;
+            }
+            return (
+                Number(item.estado_corte) === 3 ||
+                Number(item.estado_troquelado) === 3 ||
+                Number(item.estado_ensamble) === 3 ||
+                Number(item.estado_silicona) === 3
+            );
+        },
+        derivarProcesoDevolucion(orden) {
+            // Si un proceso tiene su estado en 3 (devolución), ese es el proceso al que se devolvió.
+            if (!orden) {
+                return "";
+            }
+            if (Number(orden.estado_corte) === 3) {
+                return "corte";
+            }
+            if (Number(orden.estado_troquelado) === 3) {
+                return "troquelado";
+            }
+            if (Number(orden.estado_ensamble) === 3) {
+                return "ensamble";
+            }
+            if (Number(orden.estado_silicona) === 3) {
+                return "silicona";
+            }
+            return "";
         },
         toggleSeleccion(pieza, desdeVModel = false){
             if (!desdeVModel) {
@@ -640,7 +782,16 @@ let vue_control_calidad = new Vue({
                 }
             }
             if (tieneNo) {
-                
+
+                if (!this.procesoDevolucionSeleccionado) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe seleccionar el proceso de producción al que desea devolver la orden.",
+                    });
+                    return false;
+                }
+
                 const cantidadPiezasSeleccionadas = (this.registroOrden.piezas || []).filter(
                     (pieza) => pieza.seleccionado
                 ).length;
@@ -695,6 +846,7 @@ let vue_control_calidad = new Vue({
                             observaciones: this.registroOrden.observaciones,
                             origen: this.registroOrden.origen,
                             modulo: "control-calidad",
+                            proceso_devolucion: this.procesoDevolucionSeleccionado || null,
                             piezas: (this.registroOrden.piezas || [])
                                 .filter((pieza) => pieza.seleccionado)
                                 .map((pieza) => pieza.consecutivo),
@@ -1130,7 +1282,21 @@ let vue_control_calidad = new Vue({
                 null,
                 [
                     (respuesta) => {
-                        this.obras = respuesta.obras;
+                        // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                        const obrasVistas = new Set();
+                        this.obras = (respuesta.obras || [])
+                            .filter((obra) => {
+                                if (obrasVistas.has(obra.id_obra)) {
+                                    return false;
+                                }
+                                obrasVistas.add(obra.id_obra);
+                                return true;
+                            })
+                            .sort((a, b) =>
+                                (a.nombre_obra || "").localeCompare(
+                                    b.nombre_obra || ""
+                                )
+                            );
                     },
                 ]
             );
@@ -2321,6 +2487,11 @@ let vue_control_calidad = new Vue({
         $("#cargando-skala").css("display", "none");
     },
     computed: {
+        radicadosConNovedadesPendientes() {
+            return this.control_calidadold.filter(
+                (item) => (item.novedades_pendientes || 0) > 0
+            ).length;
+        },
         hayOpcionesNoEnFormulario() {
             return (this.formulario_calidad_orden || []).some(
                 (item) => Number(item?.no) === 1

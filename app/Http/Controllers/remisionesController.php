@@ -30,6 +30,7 @@ class remisionesController extends Controller
                     ->where('remisiones.estado', '!=', 3)
                     ->select(
                         'remisiones.*',
+                        'obras.id as id_obra',
                         'obras.nombre as nombre_obra',
                         'radicaciones.consecutivo as consecutivo_radicado',
                         DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad")
@@ -62,6 +63,7 @@ class remisionesController extends Controller
                     DB::raw('MIN(control_despachos.id) as id'),
                     'control_despachos.id_radicado',
                     'control_despachos.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_despachos.fecha',
@@ -72,6 +74,7 @@ class remisionesController extends Controller
                 ->groupBy(
                     'control_despachos.id_radicado',
                     'control_despachos.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_despachos.fecha',
@@ -160,6 +163,13 @@ class remisionesController extends Controller
                     ->pluck('pieza');
                 // El total de piezas en estado 1 es la cantidad de diferentes piezas que tienen al menos una etiqueta en estado 1
                 $op->cantidad_piezas_pendientes = $piezasConEstado1->count();
+
+                // Novedades pendientes de remisiones (proceso = 6) para el badge
+                $op->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                    ->where('id_orden_produccion', $op->id)
+                    ->where('estado', '1')
+                    ->where('proceso', '6')
+                    ->count();
             }
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Ordenes de Producción de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados
@@ -238,10 +248,11 @@ class remisionesController extends Controller
                     ->select(
                         'radicaciones.id as id',
                         'radicaciones.id as id_radicado',
+                        'obras.id as id_obra',
                         'radicaciones.consecutivo as consecutivo',
                         'obras.nombre as nombre_obra'
                     )
-                    ->groupBy('radicaciones.id', 'radicaciones.consecutivo', 'obras.nombre')
+                    ->groupBy('radicaciones.id', 'radicaciones.consecutivo', 'obras.id', 'obras.nombre')
                     ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Radicados de manera correcta", "Tipo"=> "success", "obras" => $obras,
@@ -485,6 +496,7 @@ class remisionesController extends Controller
                         'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
                         'observaciones'       => $line->observaciones ?? '',
                         'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
+                        'novedades_pendientes' => $this->contarNovedadesPendientes($id_orden),
                         'piezas'              => []
                     ];
                 }
@@ -864,6 +876,10 @@ class remisionesController extends Controller
                 }else{
                     $pieza->id_remision_line = $remision_line->id;
                 }
+            }
+
+            if ($pieza) {
+                $pieza->novedades_pendientes = $this->contarNovedadesPendientes($pieza->id_orden_produccion);
             }
 
             $mensaje = [
@@ -1257,6 +1273,7 @@ class remisionesController extends Controller
                             'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
                             'observaciones'       => $line->observacion ?? '',
                             'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
+                            'novedades_pendientes' => $this->contarNovedadesPendientes($id_orden),
                             'piezas'              => []
                         ];
                     }
@@ -1329,5 +1346,14 @@ class remisionesController extends Controller
             ];
         }
         return json_encode($mensaje);
+    }
+
+    private function contarNovedadesPendientes($idOrdenProduccion)
+    {
+        return DB::table('ordenes_produccion_radicados_novedades')
+            ->where('id_orden_produccion', $idOrdenProduccion)
+            ->where('estado', '1')
+            ->where('proceso', '6')
+            ->count();
     }
 }

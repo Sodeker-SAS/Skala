@@ -34,6 +34,7 @@ let vue_control_corte = new Vue({
             finalizado: "bg-success text-light",
         },
         mostrarComponente: false,
+        mostrarComponenteNovedades: false,
         navDetallesOrden: "recepcion",
         btnMostrar: "",
         estadoActivo: "creado",
@@ -54,6 +55,8 @@ let vue_control_corte = new Vue({
                     this.operariosCorte = respuesta.operariosCorte;
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
                     });
                 },
             ]);
@@ -62,7 +65,7 @@ let vue_control_corte = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_corte != 2 && item.actividad != 0
+                        item.estado_corte != 2 && item.estado_corte != 3 && item.actividad != 0
                             ? this.todos_seleccionados
                             : false;
                 }
@@ -103,6 +106,13 @@ let vue_control_corte = new Vue({
                     this.btnMostrar = "Ver";
                     this.ordenes_produccion_radicados =
                         respuesta.ordenes_produccion_radicados;
+
+                    if (this.estadoActivo === "novedades_pendientes") {
+                        this.OrdenarOrdenesPorNovedadesPendientes(
+                            this.ordenes_produccion_radicados
+                        );
+                    }
+
                     //mostrar el div con el detalle
                     this.$nextTick(() => {
                         for (const orden of this.ordenes_produccion_radicados) {
@@ -141,6 +151,8 @@ let vue_control_corte = new Vue({
                                 ),
                             });
                         }
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
                     });
                 },
             ]);
@@ -148,9 +160,163 @@ let vue_control_corte = new Vue({
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
         },
+        parseMotivosDevolucion(formularioCalidad) {
+            let parsed = [];
+            try {
+                parsed =
+                    typeof formularioCalidad === "string"
+                        ? JSON.parse(formularioCalidad || "[]")
+                        : formularioCalidad || [];
+            } catch (error) {
+                parsed = [];
+            }
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed.filter((item) => item.no == 1);
+        },
+        AbrirOffCanvasControlCorte(orden, tipo) {
+            this.mostrarComponente = false;
+            let ordenCopia = { ...orden };
+
+            if (tipo == "devolucion") {
+                ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                    ordenCopia.formulario_calidad
+                );
+            }
+
+            this.registroDetalleLine = ordenCopia;
+            this.$nextTick(() => {
+                this.tipo = tipo;
+                this.mostrarComponente = true;
+                $("#canvasControlCorte").offcanvas("show");
+            });
+        },
+        ReenviarDevoluvionesCorte() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de gestionar la devolución de esta orden?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, gestionar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroDetalleLine.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevoluvionesCorte",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlCorte();
+
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroDetalleLine.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_corte = 2;
+                                        }
+                                        $("#canvasControlCorte").offcanvas(
+                                            "hide"
+                                        );
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        CantidadNovedadesPendientesCorte(item) {
+            return item.novedades_pendientes || 0;
+        },
+        OrdenarPorNovedadesPendientes(items) {
+            return items.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendB !== pendA) {
+                    return pendB - pendA;
+                }
+                return parseInt(a.consecutivo || 0) - parseInt(b.consecutivo || 0);
+            });
+        },
+        OrdenarOrdenesPorNovedadesPendientes(ordenes) {
+            return ordenes.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendA > 0 && pendB === 0) return -1;
+                if (pendA === 0 && pendB > 0) return 1;
+                if (pendB !== pendA) return pendB - pendA;
+                return (a.orden_produccion || "").localeCompare(
+                    b.orden_produccion || ""
+                );
+            });
+        },
+        ActualizarNovedadesPendientesCorte(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.registroDetalleLine, "novedades_pendientes", cantidad);
+
+            const totalPendientes = this.ordenes_produccion_radicados.reduce(
+                (sum, orden) => sum + (orden.novedades_pendientes || 0),
+                0
+            );
+
+            const radicado = this.control_corteold.find(
+                (item) => item.id == this.registro.id
+            );
+            if (radicado) {
+                this.$set(radicado, "novedades_pendientes", totalPendientes);
+            }
+
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.CambiarNav("novedades_pendientes");
+                this.OrdenarOrdenesPorNovedadesPendientes(
+                    this.ordenes_produccion_radicados
+                );
+            }
+        },
+        AbrirOffcanvasNovedadesCorte(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '1' (Corte).
+            this.mostrarComponenteNovedades = false;
+            this.registroDetalleLine = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesCorte").offcanvas("show");
+            });
+        },
         AbrirOffcanvasRecibirParcialesCorte(item, tipo) {
             this.mostrarComponente = false;
-            this.registroDetalleLine = item;
+            let ordenCopia = { ...item };
+            ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                ordenCopia.formulario_calidad
+            );
+
+            this.registroDetalleLine = ordenCopia;
             this.$nextTick(() => {
                 this.tipo = tipo;
                 this.mostrarComponente = true;
@@ -187,15 +353,29 @@ let vue_control_corte = new Vue({
                         (item) => item.estado == 3
                     );
                     break;
+                case "devolucion":
+                    this.control_corte = this.control_corteold.filter(
+                        (item) => item.estado == 4
+                    );
+                    break;
                 case "todos":
                     this.control_corte = this.control_corteold.slice();
                     break;
+                case "novedades_pendientes":
+                    this.control_corte = this.control_corteold.filter(
+                        (item) => (item.novedades_pendientes || 0) > 0
+                    );
+                    break;
             }
 
-            // Ordenar por consecutivo numérico
-            this.control_corte.sort((a, b) => {
-                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
-            });
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.OrdenarPorNovedadesPendientes(this.control_corte);
+            } else {
+                // Ordenar por consecutivo numérico
+                this.control_corte.sort((a, b) => {
+                    return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+                });
+            }
         },
 
         AbrirModalAsignarCortador() {
@@ -480,30 +660,43 @@ let vue_control_corte = new Vue({
             this.mostrarFiltros = !this.mostrarFiltros;
         },
         FiltrarOrdenesCorte() {
-            let id_radicado = $("#sel_obra").val();
+            let id_obra = $("#sel_obra").val();
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            let consecutivo_control =
+                $("#txt_consecutivo_filtro").val()?.toString().toLowerCase() ||
+                "";
             this.estadoActivo = "todos";
 
             let resultado = [];
 
             if (
-                (id_radicado && id_radicado != "todos") ||
-                consecutivo_radicado != ""
+                (id_obra && id_obra != "todos") ||
+                consecutivo_radicado != "" ||
+                consecutivo_control != ""
             ) {
                 resultado = this.control_corteold.filter((item) => {
-                    let cumpleIdRadicado =
-                        id_radicado && id_radicado != "todos"
-                            ? item.id_radicado == id_radicado
+                    let cumpleObra =
+                        id_obra && id_obra != "todos"
+                            ? item.id_obra == id_obra
                             : true;
                     let cumpleConsecutivo =
                         consecutivo_radicado != ""
-                            ? item.consecutivo_radicado
+                            ? (item.consecutivo_radicado || "")
                                   .toLowerCase()
                                   .includes(consecutivo_radicado)
                             : true;
+                    let cumpleConsecutivoControl =
+                        consecutivo_control != ""
+                            ? (item.consecutivo?.toString().toLowerCase() || "")
+                                  .includes(consecutivo_control)
+                            : true;
 
-                    return cumpleIdRadicado && cumpleConsecutivo;
+                    return (
+                        cumpleObra &&
+                        cumpleConsecutivo &&
+                        cumpleConsecutivoControl
+                    );
                 });
             } else {
                 resultado = this.control_corteold.slice(); // Copiar todos los registros
@@ -522,7 +715,21 @@ let vue_control_corte = new Vue({
                 null,
                 [
                     (respuesta) => {
-                        this.obras = respuesta.obras;
+                        // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                        const obrasVistas = new Set();
+                        this.obras = (respuesta.obras || [])
+                            .filter((obra) => {
+                                if (obrasVistas.has(obra.id_obra)) {
+                                    return false;
+                                }
+                                obrasVistas.add(obra.id_obra);
+                                return true;
+                            })
+                            .sort((a, b) =>
+                                (a.nombre_obra || "").localeCompare(
+                                    b.nombre_obra || ""
+                                )
+                            );
                     },
                 ]
             );
@@ -598,6 +805,11 @@ let vue_control_corte = new Vue({
         },
     },
     computed: {
+        radicadosConNovedadesPendientes() {
+            return this.control_corteold.filter(
+                (item) => (item.novedades_pendientes || 0) > 0
+            ).length;
+        },
         countSeleccionados() {
             return this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado

@@ -510,6 +510,45 @@ var vm = new Vue({
                 dropdownParent: $("#exampleModal"),
             });
         },
+        ReEnviarMailCreacion(id) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Reenviar credenciales?",
+                    text: "Se enviará un correo electrónico con las credenciales al usuario",
+                    icon: "question",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, reenviar",
+                    cancelButtonText: "Cancelar",
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion(
+                            "ReEnviarMailCreacion",
+                            { id: id },
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text:
+                                            respuesta.Tipo === "success"
+                                                ? "Las credenciales fueron enviadas correctamente al correo del usuario"
+                                                : respuesta.Respuesta,
+                                    });
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
         enviarMailCreacionUsuario(email, user, pass) {
             var esmail = this.ValidateEmail(email);
 

@@ -1495,12 +1495,12 @@
                                     <div class="col-2 align-items-center px-0 py-2">
                                         <div class="row">
                                             <div class="col-5 px-0 text-center">
-                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_corte ? 'pendiente' : orden.estado_corte == 1 ? 'en_proceso' : 'finalizado']" title="Corte">C</span>
-                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_troquelado ? 'pendiente' : orden.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']" title="Troquelado">T</span>
-                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_ensamble ? 'pendiente' : orden.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']" title="Ensamble">E</span>
-                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_calidad ? 'pendiente' : orden.estado_calidad == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">CA</span>
-                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_despacho ? 'pendiente' : orden.estado_despacho == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">D</span>
-                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_silicona ? 'pendiente' : orden.estado_silicona == 1 ? 'en_proceso' : 'finalizado']" title="Silicona">S</span>
+                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_corte ? 'pendiente' : orden.estado_corte == 1 ? 'en_proceso' : orden.estado_corte == 3 ? 'devolucion' : 'finalizado']" title="Corte">C</span>
+                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_troquelado ? 'pendiente' : orden.estado_troquelado == 1 ? 'en_proceso' : orden.estado_troquelado == 3 ? 'devolucion' : 'finalizado']" title="Troquelado">T</span>
+                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_ensamble ? 'pendiente' : orden.estado_ensamble == 1 ? 'en_proceso' : orden.estado_ensamble == 3 ? 'devolucion' : 'finalizado']" title="Ensamble">E</span>
+                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_calidad ? 'pendiente' : orden.estado_calidad == 1 ? 'en_proceso' : orden.estado_calidad == 3 ? 'devolucion' : 'finalizado']" title="Calidad">CA</span>
+                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_despacho ? 'pendiente' : orden.estado_despacho == 1 ? 'en_proceso' : orden.estado_despacho == 3 ? 'devolucion' : 'finalizado']" title="Calidad">D</span>
+                                                <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_silicona ? 'pendiente' : orden.estado_silicona == 1 ? 'en_proceso' : orden.estado_silicona == 3 ? 'devolucion' : 'finalizado']" title="Silicona">S</span>
                                             </div>
                                             <div class="col-4 px-0 text-center">
                                                 <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase" v-text="ObtenerActividadGeneral(orden.actividad)"></p>
@@ -1641,12 +1641,12 @@
                                         <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.orden_produccion"> -- nombre obra --</p>
                                     </div>
                                     <div class="col-5 align-items-center px-0 py-2" style="width: auto">
-                                        {{-- <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_pintura ? 'pendiente' : orden.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">P</span> --}}
-                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_corte ? 'pendiente' : orden.estado_corte == 1 ? 'en_proceso' : 'finalizado']" title="Corte">C</span>
-                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_troquelado ? 'pendiente' : orden.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']" title="Troquelado">T</span>
-                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_ensamble ? 'pendiente' : orden.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']" title="Ensamble">E</span>
-                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_calidad ? 'pendiente' : orden.estado_calidad == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">CA</span>
-                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_despacho ? 'pendiente' : orden.estado_despacho == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">D</span>
+                                        {{-- <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_pintura ? 'pendiente' : orden.estado_pintura == 1 ? 'en_proceso' : orden.estado_pintura == 3 ? 'devolucion' : 'finalizado']" title="Pintura">P</span> --}}
+                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_corte ? 'pendiente' : orden.estado_corte == 1 ? 'en_proceso' : orden.estado_corte == 3 ? 'devolucion' : 'finalizado']" title="Corte">C</span>
+                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_troquelado ? 'pendiente' : orden.estado_troquelado == 1 ? 'en_proceso' : orden.estado_troquelado == 3 ? 'devolucion' : 'finalizado']" title="Troquelado">T</span>
+                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_ensamble ? 'pendiente' : orden.estado_ensamble == 1 ? 'en_proceso' : orden.estado_ensamble == 3 ? 'devolucion' : 'finalizado']" title="Ensamble">E</span>
+                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_calidad ? 'pendiente' : orden.estado_calidad == 1 ? 'en_proceso' : orden.estado_calidad == 3 ? 'devolucion' : 'finalizado']" title="Calidad">CA</span>
+                                        <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_despacho ? 'pendiente' : orden.estado_despacho == 1 ? 'en_proceso' : orden.estado_despacho == 3 ? 'devolucion' : 'finalizado']" title="Calidad">D</span>
                                     </div>
                                 </div>
                             </div>
@@ -1982,6 +1982,7 @@
     <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-lista-ordenes-produccion.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-pintura.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-corte.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-troquelado.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>

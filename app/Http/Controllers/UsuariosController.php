@@ -397,6 +397,12 @@ class UsuariosController extends Controller
     }
 
 
+    public function ReEnviarMailCreacionPost(Request $request)
+    {
+        $datos = json_decode($_POST['data']);
+        return $this->ReEnviarMailCreacion($request, $datos->id);
+    }
+
     public function ReEnviarMailCreacion(Request $request,$idUsuario)
     {
         date_default_timezone_set('America/Bogota');  

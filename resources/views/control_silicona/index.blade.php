@@ -73,6 +73,16 @@
 													v-text="control_siliconaold.filter(item => item.estado == 4).length"></span>
 										</a>
 									</li>
+									<li role="presentation" class="nav-item">
+										<a id="novedades-pendientes" data-bs-toggle="tab" href="#homenovedades" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('novedades_pendientes')"
+											:class="{ 'active': estadoActivo == 'novedades_pendientes' }">
+											<i class="ri-chat-3-line me-1 align-bottom"></i>&nbsp;Novedades &nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="radicadosConNovedadesPendientes"></span>
+										</a>
+									</li>
 								</ul>
 							</div>
 						</div>
@@ -92,6 +102,10 @@
 				<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
 					<div class="row">
 						<div class="col">
+							<label class="label-control">Consecutivo</label>
+							<input type="number" id="txt_consecutivo_filtro" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarOrdenesSilicona()">
+						</div>
+						<div class="col">
 							<label class="label-control">Cod radicado</label>
 							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
 						</div>
@@ -100,7 +114,7 @@
 							<div class="d-flex">
 								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesSilicona()" >
 									<option  value="todos">Todos</option>
-									<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+									<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 								</select>
 								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesSilicona()">
 									<i class=" ri-search-line me-1 align-bottom"></i>
@@ -349,6 +363,10 @@
 									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
+									<button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesSilicona(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
+										<i class="ri-chat-3-line fs-15"></i>
+										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
+									</button>
 								</div>
 							</div>
 						</div>
@@ -399,6 +417,11 @@
 												Devolución
 												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 4).length"></span>
 											</button>
+											<button type="button" @click="CambiarNav('novedades_pendientes')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2 me-1', { activeBtnFinalizado: estadoActivo == 'novedades_pendientes' }]">
+												Novedades
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="radicadosConNovedadesPendientes"></span>
+											</button>
 											<!-- Botón de filtro con text-nowrap para que no se baje -->
 											<div class="ms-auto text-nowrap mb-2">
 												<button type="button"
@@ -421,6 +444,10 @@
 						<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
 							<div class="row">
 								<div class="col-12 col-md-6 mb-3">
+									<label class="label-control">Consecutivo</label>
+									<input type="number" id="txt_consecutivo_filtro" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarOrdenesSilicona()">
+								</div>
+								<div class="col-12 col-md-6 mb-3">
 									<label class="label-control">Cod radicado</label>
 									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesSilicona()">
 								</div>
@@ -430,7 +457,7 @@
 											<label class="label-control">Obra</label>
 											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesSilicona()" >
 												<option  value="todos">Todos</option>
-												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+												<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 											</select>
 										</div>
 										<div class="col-3 pe-0 mt-auto">
@@ -619,6 +646,12 @@
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
+												<div class="col-12 mt-1">
+													<button type="button" :class="['btn btn-sm mt-0 w-100', CantidadNovedadesPendientesSilicona(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesSilicona(item)">
+														<i class="ri-chat-3-line fs-18 me-1 align-middle"></i> Novedades
+														<span class="badge rounded-pill bg-danger ms-1" v-show="CantidadNovedadesPendientesSilicona(item) > 0" v-text="CantidadNovedadesPendientesSilicona(item)"></span>
+													</button>
+												</div>
 											</div>
 											<hr>
 										</div>
@@ -734,32 +767,8 @@
 				:tipo = "tipo"
 				>
 				</comp-control-silicona>
-				<div v-show="tipo == 'devolucion'" class="mt-4">
-					{{-- <h6 class="my-3 text-uppercase fw-semibold text-muted"></h6> --}}
-					{{-- <td class="row">
-						<div class="col-12 pb-2 border-bottom" v-for="item in registroOrden.formulario_calidad">
-							<h5 class="fs-13 my-1"><a class="text-reset" v-text="item.descripcion"></a></h5>
-							<span class="text-muted fs-13" v-text="item.observaciones"></span>
-						</div>
-					</td> --}}
-					<table class="table align-middle  table-centered  mb-0">
-						<thead class="text-muted table-light">
-							<tr>
-								<th scope="col">Motivo Devolución</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr v-for="item in registroOrden.formulario_calidad">
-								<td class="px-1">
-									<div>
-										<h5 class="fs-13 my-1"><a class="text-reset text-uppercase" v-text="item.descripcion"></a></h5>
-										<span class="text-muted fs-13" v-text="item.novedades"></span>
-									</div>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
+				<comp-motivos-devolucion v-show="tipo == 'devolucion'"
+					:motivos="registroOrden.formulario_calidad"></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top"  v-show="tipo == 'devolucion' && registroOrden.estado_silicona == 3">
 				<div class=" p-2">
@@ -767,6 +776,20 @@
 					<button class="btn btn-success w-100" @click="ReenviarDevoluviones()">Reenviar Devolución</button>
 				</div>
 			</div>
+		</div>
+		<div tabindex="-1" id="canvasNovedadesSilicona" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 align-items-center justify-content-start">
+					<h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + novedadOrden.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<comp-novedades-ordenes
+				v-if="mostrarComponenteNovedades"
+				:id-orden-produccion="novedadOrden.id"
+				:proceso="'4'"
+				@actualizar-pendientes="ActualizarNovedadesPendientesSilicona"
+			></comp-novedades-ordenes>
 		</div>
 	</div>
 </div>
@@ -834,11 +857,13 @@
 <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_silicona/componentes/comp-control-silicona.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_silicona/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_silicona/control_silicona.js?v={{ config('app.app_version') }}"></script>
 @stop
 

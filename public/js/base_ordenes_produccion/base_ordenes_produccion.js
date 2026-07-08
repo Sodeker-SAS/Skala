@@ -59,6 +59,7 @@ var vue_base_ordenes_produccion = new Vue({
             pendiente: "bg-light text-body",
             en_proceso: "bg-warning text-light",
             finalizado: "bg-success text-light",
+            devolucion: "bg-danger text-light",
         },
 
         estadosGeneralClass: {

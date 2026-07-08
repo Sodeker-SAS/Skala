@@ -40,6 +40,21 @@ Listado Remisiones
 				</div>
 			</div>
 		</div>
+		<div tabindex="-1" id="canvasNovedadesRemisiones" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 align-items-center justify-content-start">
+					<h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + novedadOrden.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<comp-novedades-ordenes
+				v-if="mostrarComponenteNovedades"
+				:id-orden-produccion="novedadOrden.id"
+				:proceso="'6'"
+				:tipo-user="tipoUser"
+				@actualizar-pendientes="ActualizarNovedadesPendientesRemisiones"
+			></comp-novedades-ordenes>
+		</div>
 		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog"
 			aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
 			<div class="modal-dialog modal-fullscreen" role="document">
@@ -184,6 +199,10 @@ Listado Remisiones
 				</div>
 				<div class="card mb-1 p-3" id="filtros-radicados" v-if="mostrarFiltrosRadicados && moduloActivo == 'radicados'">
 					<div class="row">
+						{{-- <div class="col">
+							<label class="label-control">Consecutivo</label>
+							<input type="number" id="txt_consecutivo_filtro_radicados" class="form-control" placeholder="Código consecutivo" @keyup.enter="FiltrarRadicados()">
+						</div> --}}
 						<div class="col">
 							<label class="label-control">Cod radicado</label>
 							<input type="number" id="txt_cod_rad_filtro_radicados" class="form-control "
@@ -195,8 +214,7 @@ Listado Remisiones
 								<select id="sel_obra_filtro_radicados" class="form-control select2FiltroRadicados"
 									@keyup.enter="FiltrarRadicados()">
 									<option value="todos">Todos</option>
-									<option :value="item.id" v-for="item in obras"
-										v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+									<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 								</select>
 								<button type="button" class="btn btn-primary mx-3"
 									@click="FiltrarRadicados()">
@@ -285,8 +303,7 @@ Listado Remisiones
 							    <select id="sel_obra_filtro_remisiones" class="form-control select2FiltroRemisiones"
 								@keyup.enter="FiltrarRemisiones()">
 								    <option value="todos">Todos</option>
-									<option :value="item.id" v-for="item in obras"
-										v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+									<option :value="item.id_obra" v-for="item in obras" v-text="item.nombre_obra"></option>
 								</select>
 								<button type="button" class="btn btn-primary mx-3"
 									@click="FiltrarRemisiones()">
@@ -552,12 +569,16 @@ Listado Remisiones
 											class="btn btn-sm btn-soft-danger"
 											data-bs-toggle="tooltip"
 											data-bs-placement="top"
-											data-bs-original-title="Anular Etiquetas"
+											title="Anular Etiquetas"
 											v-if="item.cantidad_piezas_pendientes > 0"
 											@click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
 										>
-											<!-- <i class="ri-close-circle-line"></i> -->
-											Anular Etiq.
+											<i class="ri-forbid-line"></i>
+											<!-- Anular Etiq. -->
+										</button>
+										<button type="button" :class="['btn btn-sm position-relative', CantidadNovedadesPendientesRemisiones(item) > 0 ? 'btn-info' : 'btn-soft-info']" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades" @click="AbrirOffcanvasNovedadesRemisiones(item)">
+											<i class="ri-chat-3-line align-middle"></i>
+											<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
 										</button>
 									</div>
 									<!-- <div class="col-1 text-end">
@@ -726,7 +747,7 @@ Listado Remisiones
 							<div id="accordionWithicon" class="accordion">
 								<div class="accordion-item" v-for="item in remisionesLines">
 									<h2 id="accordionWithicon" class="accordion-header">
-										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important; background-color: #3577f11c !important; color: #3577f1 !important;">
+										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" :style="EstiloEncabezadoOrdenProduccion(item)">
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
 												<div class="me-auto">
 													<h5 class="fs-12 text-truncate mb-0 text-center">
@@ -755,7 +776,24 @@ Listado Remisiones
 													<p class="text-muted mb-0 text-center">PIEZAS</p>
 												</div>
 												<div class="ms-2">
-													<span class="badge bg-danger-subtle text-danger" v-if="item.cantidad_piezas_por_orden > 0 && btnMostrarRemision != 'ver'" style="cursor: pointer; text-decoration: underline;" @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id_orden_produccion)">Anular Etiquetas<i class="ri-arrow-right-up-line align-bottom"></i></span>
+													<div class="btn-group">
+														<a class="btn btn-sm btn-primary dropdown-toggle position-relative" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+															Acciones
+															<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
+														</a>
+														<div class="dropdown-menu dropdown-menu-end">
+															<a class="dropdown-item d-flex align-items-center justify-content-between" href="javascript:void(0);" @click="AbrirOffcanvasNovedadesRemisiones(item)">
+																<span><i class="ri-chat-3-line align-bottom me-1"></i> Novedades</span>
+																<span class="badge bg-danger rounded-pill" v-show="CantidadNovedadesPendientesRemisiones(item) > 0" v-text="CantidadNovedadesPendientesRemisiones(item)"></span>
+															</a>
+															<template v-if="item.cantidad_piezas_por_orden > 0 && btnMostrarRemision != 'ver'">
+																<div class="dropdown-divider"></div>
+																<a class="dropdown-item text-danger" href="javascript:void(0);" @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id_orden_produccion)">
+																	<i class="ri-forbid-line align-bottom me-1"></i> Anular Etiquetas
+																</a>
+															</template>
+														</div>
+													</div>
 												</div>
 											</div>
 										</button>
@@ -1003,5 +1041,6 @@ Listado Remisiones
 <script src="/js/conductores/componentes/comp-modal-conductores.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/control_calidad/componentes/comp-vista-etiquetas.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/remisiones/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/remisiones/remisiones.js?v={{ config('app.app_version') }}"></script>
 @stop

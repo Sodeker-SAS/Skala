@@ -29,6 +29,7 @@ class ControlSiliconaController extends Controller
                     DB::raw('MIN(control_silicona.id) as id'),
                     'control_silicona.id_radicado',
                     'control_silicona.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_silicona.fecha',
@@ -37,6 +38,7 @@ class ControlSiliconaController extends Controller
                 ->groupBy(
                     'control_silicona.id_radicado',
                     'control_silicona.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_silicona.fecha',
@@ -56,6 +58,20 @@ class ControlSiliconaController extends Controller
             // Paso 3: Asociar los adjuntos a cada item
             foreach ($control_silicona as $item) {
                 $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+            }
+
+            // Paso 4: Novedades pendientes de silicona (proceso = 4) por radicado
+            $novedadesPorRadicado = DB::table('ordenes_produccion_radicados_novedades as n')
+                ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                ->whereIn('op.id_radicado', $idsRadicados)
+                ->where('n.estado', '1')
+                ->where('n.proceso', '4')
+                ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                ->groupBy('op.id_radicado')
+                ->pluck('total', 'id_radicado');
+
+            foreach ($control_silicona as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
             }
 
 
@@ -158,6 +174,13 @@ class ControlSiliconaController extends Controller
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id') // ordena del más reciente al más antiguo
                             ->value("descripcion");
+
+                        // Novedades pendientes de silicona (proceso = 4) para el badge
+                        $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                            ->where('id_orden_produccion', $item->id)
+                            ->where('estado', '1')
+                            ->where('proceso', '4')
+                            ->count();
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];

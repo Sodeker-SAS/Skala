@@ -75,8 +75,75 @@ var vue_remisiones = new Vue({
     buscarAdjuntos: false,
     todos_seleccionados_piezas: true,
     timeoutObservacionesPorOrden: {},
+    mostrarComponenteNovedades: false,
+    novedadOrden: {},
   },
   methods: {
+    CantidadNovedadesPendientesRemisiones(item) {
+      return item.novedades_pendientes || 0;
+    },
+    EstiloEncabezadoOrdenProduccion(item) {
+      if (this.CantidadNovedadesPendientesRemisiones(item) > 0) {
+        return {
+          paddingTop: ".6rem",
+          paddingBottom: ".6rem",
+          backgroundColor: "#f7b84b1c",
+          color: "#f7b84b",
+        };
+      }
+      return {
+        paddingTop: ".6rem",
+        paddingBottom: ".6rem",
+        backgroundColor: "#3577f11c",
+        color: "#3577f1",
+      };
+    },
+    ObtenerOrdenesConNovedadesPendientes() {
+      return (this.remisionesLines || []).filter(
+        (item) => this.CantidadNovedadesPendientesRemisiones(item) > 0
+      );
+    },
+    ValidarNovedadesPendientesRemision() {
+      const ordenesConNovedades = this.ObtenerOrdenesConNovedadesPendientes();
+      if (ordenesConNovedades.length === 0) {
+        return true;
+      }
+
+      const ordenesTexto = ordenesConNovedades
+        .map(
+          (item) =>
+            `${item.orden_produccion} (${this.CantidadNovedadesPendientesRemisiones(item)})`
+        )
+        .join(", ");
+
+      Swal.fire({
+        icon: "warning",
+        title: "Novedades pendientes",
+        html: `Finalice las novedades pendientes en: <strong>${ordenesTexto}</strong>`,
+      });
+      return false;
+    },
+    ActualizarNovedadesPendientesRemisiones(cantidad) {
+      this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+      const orden = this.remisionesLines.find(
+        (item) => item.id_orden_produccion == this.novedadOrden.id
+      );
+      if (orden) {
+        this.$set(orden, "novedades_pendientes", cantidad);
+      }
+    },
+    AbrirOffcanvasNovedadesRemisiones(item) {
+      this.mostrarComponenteNovedades = false;
+      this.novedadOrden = {
+        id: item.id_orden_produccion || item.id,
+        orden_produccion: item.orden_produccion,
+        novedades_pendientes: item.novedades_pendientes || 0,
+      };
+      this.$nextTick(() => {
+        this.mostrarComponenteNovedades = true;
+        $("#canvasNovedadesRemisiones").offcanvas("show");
+      });
+    },
     esDispositivoMovil() {
       let isMobile =
           /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -281,6 +348,13 @@ var vue_remisiones = new Vue({
           this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
           $('#listado-principal').css('display', 'none');
           $('#listado-ordenes-produccion-radicados').css('display', '');
+          this.$nextTick(() => {
+            const $tooltipElements = $('[data-bs-toggle="tooltip"]');
+            if ($tooltipElements.length > 0) {
+              $tooltipElements.tooltip("dispose");
+              $tooltipElements.tooltip();
+            }
+          });
         }
       ]);
     },
@@ -415,7 +489,19 @@ var vue_remisiones = new Vue({
           "ListarOrdenesProduccionRadicadosFiltro", null,
           [
               (respuesta) => {
-                  this.obras = respuesta.obras;
+                  // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                  const obrasVistas = new Set();
+                  this.obras = (respuesta.obras || [])
+                      .filter((obra) => {
+                          if (obrasVistas.has(obra.id_obra)) {
+                              return false;
+                          }
+                          obrasVistas.add(obra.id_obra);
+                          return true;
+                      })
+                      .sort((a, b) =>
+                          (a.nombre_obra || "").localeCompare(b.nombre_obra || "")
+                      );
               },
           ]
       );
@@ -423,37 +509,34 @@ var vue_remisiones = new Vue({
     FiltrarRadicados() {
       this.estadoActivo = 'todos';
       let consecutivo_radicado = $("#txt_cod_rad_filtro_radicados").val()?.toLowerCase() || "";
+      let consecutivo_control = $("#txt_consecutivo_filtro_radicados").val()?.toString().toLowerCase() || "";
       let id_obra = $("#sel_obra_filtro_radicados").val();
-      console.log('id_obra', id_obra);
-      console.log('consecutivo_radicado', consecutivo_radicado);
-      if ((id_obra && id_obra != "todos") || consecutivo_radicado != "") {
-        console.log('entro');
+      if ((id_obra && id_obra != "todos") || consecutivo_radicado != "" || consecutivo_control != "") {
         this.control_despachos = this.control_despachosold.filter((item) => {
           let cumpleIdObra = id_obra && id_obra != "todos"
-            ? item.id_radicado == id_obra
+            ? item.id_obra == id_obra
             : true;
           let cumpleConsecutivo = consecutivo_radicado != ""
             ? item.consecutivo_radicado?.toLowerCase().includes(consecutivo_radicado)
             : true;
-          return cumpleIdObra && cumpleConsecutivo;
+          let cumpleConsecutivoControl = consecutivo_control != ""
+            ? (item.consecutivo?.toString().toLowerCase() || "").includes(consecutivo_control)
+            : true;
+          return cumpleIdObra && cumpleConsecutivo && cumpleConsecutivoControl;
         });
       } else {
         this.control_despachos = structuredClone(this.control_despachosold);
       }
-    },  
+    },
     FiltrarRemisiones() {
       this.estadoActivoRemision = 'todos';
       let consecutivo_remision = $("#txt_cod_rem_filtro_remisiones").val()?.toLowerCase() || "";
       let codigo_radicado = $("#txt_rad_filtro_remisiones").val()?.toLowerCase() || "";
       let id_obra = $("#sel_obra_filtro_remisiones").val();
-      console.log('id_obra', id_obra);
-      console.log('consecutivo_remision', consecutivo_remision);
-      console.log('codigo_radicado', codigo_radicado);
       if ((id_obra && id_obra != "todos") || consecutivo_remision != "" || codigo_radicado != "") {
-        console.log('entro');
         this.remisiones = this.remisionesold.filter((item) => {
           let cumpleIdObra = id_obra && id_obra != "todos"
-            ? item.id_radicado == id_obra
+            ? item.id_obra == id_obra
             : true;
           let cumpleConsecutivo = consecutivo_remision != ""
             ? item.codigo?.toLowerCase().includes(consecutivo_remision)
@@ -948,11 +1031,13 @@ var vue_remisiones = new Vue({
                 descripcion: pieza.descripcion,
                 ubicacion: pieza.ubicacion,
                 cantidad_piezas_por_orden: pieza.cantidad_piezas_por_orden,
+                novedades_pendientes: pieza.novedades_pendientes || 0,
                 piezas: []
               };
               this.remisionesLines.push(encabezado);
             }else{
               encabezado.cantidad_piezas_por_orden = pieza.cantidad_piezas_por_orden;
+              encabezado.novedades_pendientes = pieza.novedades_pendientes || 0;
             }
 
             /* ======================================================
@@ -1370,6 +1455,9 @@ var vue_remisiones = new Vue({
       });
     },
     ConfirmarGuardadoRemision(){
+      if (!this.ValidarNovedadesPendientesRemision()) {
+        return false;
+      }
       //Verificar que este lleno los siguientes campos id_transportadora, id_conductor, id_vehiculo uno por uno
       if (this.registroFormulario.id_transportadora == 0) {
         Swal.fire({
@@ -1482,6 +1570,9 @@ var vue_remisiones = new Vue({
       });
     },
     FinalizarRemision(){
+      if (!this.ValidarNovedadesPendientesRemision()) {
+        return false;
+      }
       //mostrar alerta de confirmacion
       const swalWithBootstrapButtons = Swal.mixin({
         customClass: {

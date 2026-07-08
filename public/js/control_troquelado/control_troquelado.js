@@ -35,8 +35,69 @@ let vue_control_troquelado = new Vue({
         tipo: "",
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
+        mostrarComponenteNovedades: false,
     },
     methods: {
+        CantidadNovedadesPendientesTroquelado(item) {
+            return item.novedades_pendientes || 0;
+        },
+        OrdenarPorNovedadesPendientes(items) {
+            return items.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendB !== pendA) {
+                    return pendB - pendA;
+                }
+                return parseInt(a.consecutivo || 0) - parseInt(b.consecutivo || 0);
+            });
+        },
+        OrdenarOrdenesPorNovedadesPendientes(ordenes) {
+            return ordenes.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendA > 0 && pendB === 0) return -1;
+                if (pendA === 0 && pendB > 0) return 1;
+                if (pendB !== pendA) return pendB - pendA;
+                return (a.orden_produccion || "").localeCompare(
+                    b.orden_produccion || ""
+                );
+            });
+        },
+        ActualizarNovedadesPendientesTroquelado(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.registroDetalleLine, "novedades_pendientes", cantidad);
+
+            const totalPendientes = this.ordenes_produccion_radicados.reduce(
+                (sum, orden) => sum + (orden.novedades_pendientes || 0),
+                0
+            );
+
+            const radicado = this.control_troqueladoold.find(
+                (item) => item.id == this.registro.id
+            );
+            if (radicado) {
+                this.$set(radicado, "novedades_pendientes", totalPendientes);
+            }
+
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.CambiarNav("novedades_pendientes");
+                this.OrdenarOrdenesPorNovedadesPendientes(
+                    this.ordenes_produccion_radicados
+                );
+            }
+        },
+        AbrirOffcanvasNovedadesTroquelado(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '2' (Troquelado).
+            this.mostrarComponenteNovedades = false;
+            this.registroDetalleLine = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesTroquelado").offcanvas("show");
+            });
+        },
         esDispositivoMovil() {
             const isMobile =
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -102,16 +163,30 @@ let vue_control_troquelado = new Vue({
                         (item) => item.estado == 3
                     );
                     break;
+                case "devolucion":
+                    this.control_troquelado = this.control_troqueladoold.filter(
+                        (item) => item.estado == 4
+                    );
+                    break;
                 case "todos":
                     this.control_troquelado =
                         this.control_troqueladoold.slice();
                     break;
+                case "novedades_pendientes":
+                    this.control_troquelado = this.control_troqueladoold.filter(
+                        (item) => (item.novedades_pendientes || 0) > 0
+                    );
+                    break;
             }
 
-            // Ordenar por consecutivo numérico
-            this.control_troquelado.sort((a, b) => {
-                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
-            });
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.OrdenarPorNovedadesPendientes(this.control_troquelado);
+            } else {
+                // Ordenar por consecutivo numérico
+                this.control_troquelado.sort((a, b) => {
+                    return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+                });
+            }
         },
 
         Volver(tipo) {
@@ -131,28 +206,43 @@ let vue_control_troquelado = new Vue({
             this.mostrarFiltros = !this.mostrarFiltros;
         },
         FiltrarOrdenesTroquelado() {
-            let id_radicado = $("#sel_obra").val();
+            let id_obra = $("#sel_obra").val();
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            let consecutivo_control =
+                $("#txt_consecutivo_filtro").val()?.toString().toLowerCase() ||
+                "";
             this.estadoActivo = "todos";
             if (
-                (id_radicado && id_radicado != "todos") ||
-                consecutivo_radicado != ""
+                (id_obra && id_obra != "todos") ||
+                consecutivo_radicado != "" ||
+                consecutivo_control != ""
             ) {
                 this.control_troquelado = this.control_troqueladoold.filter(
                     (item) => {
-                        let cumpleIdRadicado =
-                            id_radicado && id_radicado != "todos"
-                                ? item.id_radicado == id_radicado
+                        let cumpleObra =
+                            id_obra && id_obra != "todos"
+                                ? item.id_obra == id_obra
                                 : true;
                         let cumpleConsecutivo =
                             consecutivo_radicado != ""
-                                ? item.consecutivo_radicado
+                                ? (item.consecutivo_radicado || "")
                                       .toLowerCase()
                                       .includes(consecutivo_radicado)
                                 : true;
+                        let cumpleConsecutivoControl =
+                            consecutivo_control != ""
+                                ? (
+                                      item.consecutivo?.toString().toLowerCase() ||
+                                      ""
+                                  ).includes(consecutivo_control)
+                                : true;
 
-                        return cumpleIdRadicado && cumpleConsecutivo;
+                        return (
+                            cumpleObra &&
+                            cumpleConsecutivo &&
+                            cumpleConsecutivoControl
+                        );
                     }
                 );
             } else {
@@ -198,7 +288,21 @@ let vue_control_troquelado = new Vue({
                 null,
                 [
                     (respuesta) => {
-                        this.obras = respuesta.obras;
+                        // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                        const obrasVistas = new Set();
+                        this.obras = (respuesta.obras || [])
+                            .filter((obra) => {
+                                if (obrasVistas.has(obra.id_obra)) {
+                                    return false;
+                                }
+                                obrasVistas.add(obra.id_obra);
+                                return true;
+                            })
+                            .sort((a, b) =>
+                                (a.nombre_obra || "").localeCompare(
+                                    b.nombre_obra || ""
+                                )
+                            );
                     },
                 ]
             );
@@ -218,6 +322,13 @@ let vue_control_troquelado = new Vue({
                     this.btnMostrar = "Ver";
                     this.ordenes_produccion_radicados =
                         respuesta.ordenes_produccion_radicados;
+
+                    if (this.estadoActivo === "novedades_pendientes") {
+                        this.OrdenarOrdenesPorNovedadesPendientes(
+                            this.ordenes_produccion_radicados
+                        );
+                    }
+
                     //mostrar el div con el detalle
                     this.$nextTick(() => {
                         for (const orden of this.ordenes_produccion_radicados) {
@@ -425,6 +536,93 @@ let vue_control_troquelado = new Vue({
                 $("#canvasControlTroquelado").offcanvas("show");
             });
         },
+        parseMotivosDevolucion(formularioCalidad) {
+            let parsed = [];
+            try {
+                parsed =
+                    typeof formularioCalidad === "string"
+                        ? JSON.parse(formularioCalidad || "[]")
+                        : formularioCalidad || [];
+            } catch (error) {
+                parsed = [];
+            }
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed.filter((item) => item.no == 1);
+        },
+        AbrirOffCanvasDevolucionTroquelado(orden) {
+            this.mostrarComponente = false;
+            let ordenCopia = { ...orden };
+            ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                ordenCopia.formulario_calidad
+            );
+
+            this.registroDetalleLine = ordenCopia;
+            this.accion = "";
+            this.$nextTick(() => {
+                this.tipo = "devolucion";
+                this.mostrarComponente = true;
+                $("#canvasControlTroquelado").offcanvas("show");
+            });
+        },
+        ReenviarDevolucionesTroquelado() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de gestionar la devolución de esta orden?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, gestionar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroDetalleLine.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevolucionesTroquelado",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlTroquelado();
+
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroDetalleLine.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_troquelado = 2;
+                                        }
+                                        $("#canvasControlTroquelado").offcanvas(
+                                            "hide"
+                                        );
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
         getClasRadicado() {
             //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
             //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
@@ -573,6 +771,11 @@ let vue_control_troquelado = new Vue({
         },
     },
     computed: {
+        radicadosConNovedadesPendientes() {
+            return this.control_troqueladoold.filter(
+                (item) => (item.novedades_pendientes || 0) > 0
+            ).length;
+        },
         countSeleccionados() {
             return this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado

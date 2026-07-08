@@ -37,6 +37,7 @@ class ControlEnsambleController extends Controller
                     DB::raw('MIN(control_ensamble.id) as id'),
                     'control_ensamble.id_radicado',
                     'control_ensamble.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_ensamble.fecha',
@@ -45,6 +46,7 @@ class ControlEnsambleController extends Controller
                 ->groupBy(
                     'control_ensamble.id_radicado',
                     'control_ensamble.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_ensamble.fecha',
@@ -64,6 +66,20 @@ class ControlEnsambleController extends Controller
             // Paso 3: Asociar los adjuntos a cada item
             foreach ($control_ensamble as $item) {
                 $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+            }
+
+            // Paso 4: Novedades pendientes de ensamble (proceso = 3) por radicado
+            $novedadesPorRadicado = DB::table('ordenes_produccion_radicados_novedades as n')
+                ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                ->whereIn('op.id_radicado', $idsRadicados)
+                ->where('n.estado', '1')
+                ->where('n.proceso', '3')
+                ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                ->groupBy('op.id_radicado')
+                ->pluck('total', 'id_radicado');
+
+            foreach ($control_ensamble as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
             }
 
 
@@ -162,6 +178,13 @@ class ControlEnsambleController extends Controller
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id') // ordena del más reciente al más antiguo
                             ->value("descripcion");
+
+                        // Novedades pendientes de ensamble (proceso = 3) para el badge
+                        $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                            ->where('id_orden_produccion', $item->id)
+                            ->where('estado', '1')
+                            ->where('proceso', '3')
+                            ->count();
 
                         //buscar el ordenes_produccion_ensamble el ultimo registro y tomar el campo observaciones
                         $ordenEnsamble = DB::table('ordenes_produccion_ensamble')

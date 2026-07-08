@@ -64,6 +64,8 @@ let vue_control_ensamble = new Vue({
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
         todas_ordenes_seleccionadas: false,
+        mostrarComponenteNovedades: false,
+        novedadOrden: {},
         mostrarFiltrosSolicitudesMaterial: false,
         guardandoSolicitud: false,
         /** Valor de #sel_obra antes de ir a solicitudes (el v-if destruye el DOM y Select2). */
@@ -219,12 +221,21 @@ let vue_control_ensamble = new Vue({
                 case "todos":
                     filtrado = this.control_ensambleold.slice(); // copiar todo
                     break;
+                case "novedades_pendientes":
+                    filtrado = this.control_ensambleold.filter(
+                        (item) => (item.novedades_pendientes || 0) > 0
+                    );
+                    break;
             }
 
-            // Ordenar por consecutivo numéricamente
-            filtrado.sort((a, b) => {
-                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
-            });
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.OrdenarPorNovedadesPendientes(filtrado);
+            } else {
+                // Ordenar por consecutivo numéricamente
+                filtrado.sort((a, b) => {
+                    return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+                });
+            }
 
             this.control_ensamble = filtrado;
         },
@@ -275,31 +286,45 @@ let vue_control_ensamble = new Vue({
             }
         },
         FiltrarOrdenesEnsamble() {
-            let id_radicado = $("#sel_obra").val();
+            let id_obra = $("#sel_obra").val();
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            let consecutivo_control =
+                $("#txt_consecutivo_filtro").val()?.toString().toLowerCase() ||
+                "";
             this.estadoActivo = "todos";
 
             let resultado = [];
 
             if (
-                (id_radicado && id_radicado != "todos") ||
-                consecutivo_radicado != ""
+                (id_obra && id_obra != "todos") ||
+                consecutivo_radicado != "" ||
+                consecutivo_control != ""
             ) {
                 resultado = this.control_ensambleold.filter((item) => {
-                    let cumpleIdRadicado =
-                        id_radicado && id_radicado != "todos"
-                            ? item.id_radicado == id_radicado
+                    let cumpleObra =
+                        id_obra && id_obra != "todos"
+                            ? item.id_obra == id_obra
                             : true;
 
                     let cumpleConsecutivo =
                         consecutivo_radicado != ""
-                            ? item.consecutivo_radicado
+                            ? (item.consecutivo_radicado || "")
                                   .toLowerCase()
                                   .includes(consecutivo_radicado)
                             : true;
 
-                    return cumpleIdRadicado && cumpleConsecutivo;
+                    let cumpleConsecutivoControl =
+                        consecutivo_control != ""
+                            ? (item.consecutivo?.toString().toLowerCase() || "")
+                                  .includes(consecutivo_control)
+                            : true;
+
+                    return (
+                        cumpleObra &&
+                        cumpleConsecutivo &&
+                        cumpleConsecutivoControl
+                    );
                 });
             } else {
                 resultado = this.control_ensambleold.slice(); // copia completa
@@ -334,7 +359,21 @@ let vue_control_ensamble = new Vue({
                 null,
                 [
                     (respuesta) => {
-                        this.obras = respuesta.obras;
+                        // Dejar solo obras únicas para el filtro (la consulta trae un registro por radicado)
+                        const obrasVistas = new Set();
+                        this.obras = (respuesta.obras || [])
+                            .filter((obra) => {
+                                if (obrasVistas.has(obra.id_obra)) {
+                                    return false;
+                                }
+                                obrasVistas.add(obra.id_obra);
+                                return true;
+                            })
+                            .sort((a, b) =>
+                                (a.nombre_obra || "").localeCompare(
+                                    b.nombre_obra || ""
+                                )
+                            );
                     },
                 ]
             );
@@ -373,6 +412,13 @@ let vue_control_ensamble = new Vue({
                     this.ordenes_produccion_radicadosold = structuredClone(
                         respuesta.ordenes_produccion_radicados
                     );
+
+                    if (this.estadoActivo === "novedades_pendientes") {
+                        this.OrdenarOrdenesPorNovedadesPendientes(
+                            this.ordenes_produccion_radicados
+                        );
+                    }
+
                     if (tipo == "movil") {
                         $("#listado-control-ensamble-movil").css(
                             "display",
@@ -961,6 +1007,73 @@ let vue_control_ensamble = new Vue({
         },
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
+        },
+        CantidadNovedadesPendientesEnsamble(item) {
+            return item.novedades_pendientes || 0;
+        },
+        OrdenarPorNovedadesPendientes(items) {
+            return items.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendB !== pendA) {
+                    return pendB - pendA;
+                }
+                return parseInt(a.consecutivo || 0) - parseInt(b.consecutivo || 0);
+            });
+        },
+        OrdenarOrdenesPorNovedadesPendientes(ordenes) {
+            return ordenes.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendA > 0 && pendB === 0) return -1;
+                if (pendA === 0 && pendB > 0) return 1;
+                if (pendB !== pendA) return pendB - pendA;
+                return (a.orden_produccion || "").localeCompare(
+                    b.orden_produccion || ""
+                );
+            });
+        },
+        ActualizarNovedadesPendientesEnsamble(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.novedadOrden, "novedades_pendientes", cantidad);
+
+            const ordenEnListado = this.ordenes_produccion_radicados.find(
+                (item) => item.id == this.novedadOrden.id
+            );
+            if (ordenEnListado && ordenEnListado !== this.novedadOrden) {
+                this.$set(ordenEnListado, "novedades_pendientes", cantidad);
+            }
+
+            const totalPendientes = this.ordenes_produccion_radicados.reduce(
+                (sum, orden) => sum + (orden.novedades_pendientes || 0),
+                0
+            );
+
+            const radicado = this.control_ensambleold.find(
+                (item) => item.id == this.registro.id
+            );
+            if (radicado) {
+                this.$set(radicado, "novedades_pendientes", totalPendientes);
+            }
+
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.CambiarNav("novedades_pendientes");
+                this.OrdenarOrdenesPorNovedadesPendientes(
+                    this.ordenes_produccion_radicados
+                );
+            }
+        },
+        AbrirOffcanvasNovedadesEnsamble(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '3' (Ensamble).
+            this.mostrarComponenteNovedades = false;
+            this.novedadOrden = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesEnsamble").offcanvas("show");
+            });
         },
         AbrirOffCanvasControlEnsamble(orden, tipo) {
             this.registroOrden = {};
@@ -3677,6 +3790,11 @@ let vue_control_ensamble = new Vue({
         );
     },
     computed: {
+        radicadosConNovedadesPendientes() {
+            return this.control_ensambleold.filter(
+                (item) => (item.novedades_pendientes || 0) > 0
+            ).length;
+        },
         totalMaterialSeleccionado() {
             return this.ordenes_produccion_radicadosold.reduce(
                 (total, orden) => {

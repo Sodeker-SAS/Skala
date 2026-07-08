@@ -42,7 +42,7 @@
                                                 <i class="ri-add-circle-line me-1 align-bottom"></i>&nbsp;Creado &nbsp;
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                                    v-text="control_calidadold.filter(item => item.estado == 1).length"></span>
+                                                    v-text="control_calidadold.filter(item => item.estado == 1 && !item.tiene_ordenes_devolucion).length"></span>
                                             </a>
                                         </li>
                                         <li role="presentation" class="nav-item">
@@ -53,7 +53,7 @@
                                                 <i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso &nbsp;
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                                    v-text="control_calidadold.filter(item => item.estado == 2).length"></span>
+                                                    v-text="control_calidadold.filter(item => item.estado == 2 && !item.tiene_ordenes_devolucion).length"></span>
                                             </a>
                                         </li>
                                         <li role="presentation" class="nav-item">
@@ -65,7 +65,7 @@
                                                 &nbsp;
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                                    v-text="control_calidadold.filter(item => item.estado == 3).length"></span>
+                                                    v-text="control_calidadold.filter(item => item.estado == 3 && !item.tiene_ordenes_devolucion).length"></span>
                                             </a>
                                         </li>
                                         <li role="presentation" class="nav-item">
@@ -77,6 +77,17 @@
                                                 <span
                                                     class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
                                                     v-text="control_calidadold.filter(item => item.tiene_ordenes_devolucion == true).length"></span>
+                                            </a>
+                                        </li>
+                                        <li role="presentation" class="nav-item">
+                                            <a id="novedades-pendientes" data-bs-toggle="tab" href="#homenovedades" role="tab"
+                                                aria-selected="false" tabindex="-1" class="nav-link All py-3"
+                                                @click="CambiarNav('novedades_pendientes')"
+                                                :class="{ 'active': estadoActivo == 'novedades_pendientes' }">
+                                                <i class="ri-chat-3-line me-1 align-bottom"></i>&nbsp;Novedades &nbsp;
+                                                <span
+                                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                                    v-text="radicadosConNovedadesPendientes"></span>
                                             </a>
                                         </li>
                                     </ul>
@@ -103,6 +114,11 @@
                     <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
                         <div class="row">
                             <div class="col">
+                                <label class="label-control">Consecutivo</label>
+                                <input type="number" id="txt_consecutivo_calidad" class="form-control"
+                                    placeholder="Código control calidad" @keyup.enter="FiltrarOrdenesCalidad()">
+                            </div>
+                            <div class="col">
                                 <label class="label-control">Cod radicado</label>
                                 <input type="number" id="txt_cod_rad_filtro" class="form-control"
                                     placeholder="Código radicado" @keyup.enter="FiltrarOrdenesCalidad()">
@@ -113,8 +129,8 @@
                                     <select id="sel_obra" class="form-control select2Filtro"
                                         @keyup.enter="FiltrarOrdenesCalidad()">
                                         <option value="todos">Todos</option>
-                                        <option :value="item.id_radicado" v-for="item in obras"
-                                            v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                                        <option :value="item.id_obra" v-for="item in obras"
+                                            v-text="item.nombre_obra"></option>
                                     </select>
                                     <button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesCalidad()">
                                         <i class=" ri-search-line me-1 align-bottom"></i>
@@ -204,13 +220,15 @@
                                     <div class="col-1 align-items-center py-2"
                                         @click="MostrarControlCalidad(item.id,'pc')">
                                         <span class="badge bg-soft-info my-2  text-info"
-                                            v-show="item.estado == 1 && estadoActivo != 'devolucion'">Creado</span>
-                                        <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 && estadoActivo != 'devolucion'">En
+                                            v-show="item.estado == 1 && !item.tiene_ordenes_devolucion">Creado</span>
+                                        <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 && !item.tiene_ordenes_devolucion">En
                                             Proceso</span>
                                         <span class="badge bg-soft-success my-2 text-success"
-                                            v-show="item.estado == 3 && estadoActivo != 'devolucion'">Finalizado</span>
+                                            v-show="item.estado == 3 && !item.tiene_ordenes_devolucion">Finalizado</span>
                                         <span class="badge bg-soft-dark my-2 text-dark"
-                                            v-show="item.estado == 4">Borrador</span>
+                                            v-show="item.estado == 4 && !item.tiene_ordenes_devolucion">Borrador</span>
+                                        <span class="badge bg-soft-danger my-2 text-danger"
+                                            v-show="item.tiene_ordenes_devolucion">Devolución</span>
                                     </div>
                                     <div class="col-1 py-2 text-center" style="vertical-align: middle;">
                                         <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
@@ -467,7 +485,7 @@
                                     </div>
                                     <div class="col-3 py-2">
                                         <div
-                                            v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                            v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && !enDevolucion(item)">
                                             <select class="form-control select2" :id="'sel_responsables_calidad' + item.id"
                                                 multiple="multiple">
                                                 <option :value="operario.id" v-for="operario in operariosSupervisores"
@@ -475,7 +493,7 @@
                                             </select>
                                         </div>
                                         <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center"
-                                            v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' &&  tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble'"
+                                            v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' &&  tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble' || enDevolucion(item)"
                                             v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'">
                                         </p>
                                     </div>
@@ -483,36 +501,36 @@
                                         <div class="row">
                                             <div class="col-5 d-flex align-items-center justify-content-center px-1">
                                                 <span class="badge bg-soft-warning text-warning"
-                                                    v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
+                                                    v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2) && !enDevolucion(item)">Pendiente</span>
                                                 <span class="badge bg-soft-success text-success"
                                                     v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3">Pendiente
+                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
                                                     Ensamble</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente
+                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
                                                     Silicona</span>
                                                 <span class="badge bg-soft-danger text-danger"
                                                     v-show="item.actividad == 0">Anulado</span>
                                                 <span class="badge bg-soft-danger text-danger"
-                                                    v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3) && item.estado_calidad != 2">Devolución</span>
+                                                    v-show="item.actividad != 0 && enDevolucion(item) && item.estado_calidad != 2">Devolución</span>
                                             </div>
                                             <div class="col-7 d-flex align-items-center justify-content-center px-1">
                                                 <button class="btn btn-soft-success btn-sm mt-0"
                                                     @click="AbrirOffCanvasControlCalidad(item,'finalizar')"
-                                                    v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)"
+                                                    v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2) && !enDevolucion(item)"
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
                                                     <i class="ri-check-fill fs-15"></i>
                                                 </button>
                                                 <button class="btn btn-soft-success btn-sm mt-0"
-                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0"
+                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"
                                                     @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip"
                                                     data-bs-placement="top" title="Asignar Responsable/s">
                                                     Asignar Responsable/s
                                                 </button>
                                                 <button class="btn btn-soft-dark btn-sm mt-0"
                                                     @click="AbrirOffCanvasControlCalidad(item,'ver')"
-                                                    v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3"
+                                                    v-show="(item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2) || enDevolucion(item)"
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
                                                     <i class="ri-eye-line fs-15"></i>
                                                 </button>
@@ -576,7 +594,7 @@
                                     </div>
                                     <div class="col-2 py-2">
                                         <div
-                                            v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                            v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && !enDevolucion(item)">
                                             <select class="form-control select2" :id="'sel_responsables_calidad' + item.id"
                                                 multiple="multiple">
                                                 <option :value="operario.id" v-for="operario in operariosSupervisores"
@@ -585,7 +603,7 @@
                                         </div>
                                         <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" data-bs-toggle="tooltip"
                                                     data-bs-placement="top" :title="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"
-                                            v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' &&  tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble'"
+                                            v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' &&  tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble' || enDevolucion(item)"
                                             v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'">
                                         </p>
                                     </div>
@@ -593,44 +611,48 @@
                                         <div class="row">
                                             <div class="col-5 d-flex align-items-center justify-content-center px-1">
                                                 <span class="badge bg-soft-warning text-warning"
-                                                    v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
+                                                    v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2) && !enDevolucion(item)">Pendiente</span>
                                                 <span class="badge bg-soft-success text-success"
                                                     v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3">Pendiente
+                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
                                                     Ensamble</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente
+                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
                                                     Silicona</span>
                                                 <span class="badge bg-soft-danger text-danger"
                                                     v-show="item.actividad == 0">Anulado</span>
                                                 <span class="badge bg-soft-danger text-danger"
-                                                    v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3) && item.estado_calidad != 2">Devolución</span>
+                                                    v-show="item.actividad != 0 && enDevolucion(item) && item.estado_calidad != 2">Devolución</span>
                                             </div>
                                             <div class="col-7 d-flex align-items-center justify-content-center px-1">
                                                 <button class="btn btn-soft-success btn-sm mt-0"
                                                     @click="AbrirOffCanvasControlCalidad(item,'finalizar')"
-                                                    v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)"
+                                                    v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2) && !enDevolucion(item)"
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
                                                     <i class="ri-check-fill fs-15"></i>
                                                 </button>
                                                 <button class="btn btn-soft-success btn-sm mt-0"
-                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0"
+                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"
                                                     @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip"
                                                     data-bs-placement="top" title="Asignar Responsable/s">
                                                     Asignar Responsable/s
                                                 </button>
                                                 <button class="btn btn-soft-dark btn-sm mt-0"
                                                     @click="AbrirOffCanvasControlCalidad(item,'ver')"
-                                                    v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3"
+                                                    v-show="(item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2) || enDevolucion(item)"
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
                                                     <i class="ri-eye-line fs-15"></i>
                                                 </button>
-                                                <button class="btn btn-soft-danger btn-sm ms-1" style="padding-top: .438rem !important; padding-bottom: .438rem !important;"
+                                                <button class="btn btn-soft-danger btn-sm ms-1 mt-0"
                                                     v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')"
                                                     @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Anular Etiquetas">
-                                                    Anular Etiq.
+                                                    <i class="ri-forbid-line fs-15"></i>
+                                                </button>
+                                                <button type="button" :class="['btn btn-sm ms-1 mt-0 position-relative', CantidadNovedadesPendientesCalidad(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
+                                                    <i class="ri-chat-3-line fs-15"></i>
+                                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
                                                 </button>
                                             </div>
                                         </div>
@@ -673,7 +695,7 @@
                                                     ]">
                                                     Creado
                                                     <span class="badge bg-danger ms-1 rounded-pill my-1"
-                                                        v-text="control_calidadold.filter((item) => item.estado == 1).length"></span>
+                                                        v-text="control_calidadold.filter((item) => item.estado == 1 && !item.tiene_ordenes_devolucion).length"></span>
                                                 </button>
 
                                                 <button type="button" @click="CambiarNav('en_proceso')"
@@ -682,7 +704,7 @@
                                                     ]">
                                                     En Proceso
                                                     <span class="badge bg-danger ms-1 rounded-pill my-1 "
-                                                        v-text="control_calidadold.filter((item) => item.estado == 2).length"></span>
+                                                        v-text="control_calidadold.filter((item) => item.estado == 2 && !item.tiene_ordenes_devolucion).length"></span>
                                                 </button>
 
                                                 <button type="button" @click="CambiarNav('finalizado')"
@@ -699,6 +721,14 @@
                                                     Devolución
                                                     <span class="badge bg-danger ms-1 rounded-pill my-1"
                                                         v-text="control_calidadold.filter((item) => item.tiene_ordenes_devolucion == true).length"></span>
+                                                </button>
+                                                <button type="button" @click="CambiarNav('novedades_pendientes')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'novedades_pendientes' }
+                                                    ]">
+                                                    Novedades
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="radicadosConNovedadesPendientes"></span>
                                                 </button>
                                                 <div class="ms-auto text-nowrap mb-2">
                                                     <button type="button"
@@ -726,19 +756,24 @@
                             <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
                                 <div class="row">
                                     <div class="col-12 col-md-6 mb-3">
+                                        <label class="label-control">Consecutivo</label>
+                                        <input type="number" id="txt_consecutivo_calidad" class="form-control"
+                                            placeholder="Código control calidad" @keyup.enter="FiltrarOrdenesCalidad()">
+                                    </div>
+                                    <div class="col-12 col-md-6 mb-3">
                                         <label class="label-control">Cod radicado</label>
                                         <input type="number" id="txt_cod_rad_filtro" class="form-control"
                                             placeholder="Código radicado" @keyup.enter="FiltrarOrdenesCalidad()">
                                     </div>
-                                    <div class="col-12 col-md-6">
+                                    <div class="col-12">
                                         <div class="row">
                                             <div class="col-9 pe-0">
                                                 <label class="label-control">Obra</label>
                                                 <select id="sel_obra" class="form-control select2Filtro"
                                                     @keyup.enter="FiltrarOrdenesCalidad()">
                                                     <option value="todos">Todos</option>
-                                                    <option :value="item.id" v-for="item in obras"
-                                                        v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                                                    <option :value="item.id_obra" v-for="item in obras"
+                                                        v-text="item.nombre_obra"></option>
                                                 </select>
                                             </div>
                                             <div class="col-3 pe-0 mt-auto">
@@ -806,13 +841,13 @@
                                                 <div class="col-3 align-items-center text-center py-2  px-0"
                                                     @click="MostrarControlCalidad(item.id,'movil')">
                                                     <span class="badge bg-soft-info my-2 text-info"
-                                                        v-show="item.estado == 1 && estadoActivo != 'devolucion'">Creado</span>
+                                                        v-show="item.estado == 1 && !item.tiene_ordenes_devolucion">Creado</span>
                                                     <span class="badge bg-soft-warning my-2 text-warning"
-                                                        v-show="item.estado == 2 && estadoActivo != 'devolucion'">En Proceso</span>
+                                                        v-show="item.estado == 2 && !item.tiene_ordenes_devolucion">En Proceso</span>
                                                     <span class="badge bg-soft-success my-2 text-success"
-                                                        v-show="item.estado == 3 && estadoActivo != 'devolucion'">Finalizado</span>
+                                                        v-show="item.estado == 3 && !item.tiene_ordenes_devolucion">Finalizado</span>
                                                     <span class="badge bg-soft-danger my-2 text-danger"
-                                                        v-show="item.tiene_ordenes_devolucion == true && estadoActivo == 'devolucion'">Devolución</span>
+                                                        v-show="item.tiene_ordenes_devolucion">Devolución</span>
                                                 </div>
                                                 <div class="col-2 align-items-center text-center py-2  px-0">
                                                     <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
@@ -960,7 +995,7 @@
                                                         <h6 class="text-muted">Responsable/s</h6>
                                                         <div class="mt-1 mb-2">
                                                             <div
-                                                                v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                                                v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && !enDevolucion(item)">
                                                                 <select class="form-control select2"
                                                                     :id="'sel_responsables_calidad' + item.id"
                                                                     multiple="multiple">
@@ -970,7 +1005,7 @@
                                                                 </select>
                                                             </div>
                                                             <h6
-                                                                v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' && tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble'">
+                                                                v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' && tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble' || enDevolucion(item)">
                                                                 <span
                                                                     class="text-dark text-truncate py-1 my-1 mb-0 text-uppercase px-0"
                                                                     v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"></span>
@@ -980,23 +1015,23 @@
                                                     <div class="d-flex align-items-center">
                                                         <h6 class="text-muted">Estado:</h6>
                                                         <span class="badge bg-soft-warning text-warning ms-2 mb-2"
-                                                            v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
+                                                            v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && !enDevolucion(item)">Pendiente</span>
                                                         <span class="badge bg-soft-success text-success ms-2 mb-2"
                                                             v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                         <span class="badge bg-soft-dark text-dark ms-2 mb-2"
-                                                            v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente
+                                                            v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && !enDevolucion(item)">Pendiente
                                                             Ensamble</span>
                                                         <span class="badge bg-soft-dark text-dark ms-2 mb-2"
-                                                            v-show="item.origen == 2 && item.estado_silicona != 2">Pendiente
+                                                            v-show="item.origen == 2 && item.estado_silicona != 2 && !enDevolucion(item)">Pendiente
                                                             Silicona</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-2"
                                                             v-show="item.actividad == 0">Anulado</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-2"
-                                                            v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3) && item.estado_calidad != 2">Devolución</span>
+                                                            v-show="item.actividad != 0 && enDevolucion(item) && item.estado_calidad != 2">Devolución</span>
                                                     </div>
                                                 </div>
                                                 <div class="row" style="margin-left: 0px;">
-                                                    <div class="col-12 px-1" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0"                                                        >
+                                                    <div class="col-12 px-1" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"                                                        >
                                                         <button class="btn btn-soft-success btn-sm mt-0 w-100 fs-15 py-2"
                                                             @click="AsignarResponsableCalidad(item)"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
@@ -1004,7 +1039,7 @@
                                                             Asignar Responsable/s
                                                         </button>
                                                     </div>
-                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable"                                                        >
+                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && !enDevolucion(item)"                                                        >
                                                         <button class="btn btn-soft-success btn-sm mt-0 w-100 py-2"
                                                             @click="AbrirOffCanvasControlCalidad(item,'finalizar')"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
@@ -1012,7 +1047,7 @@
                                                             <i class="ri-check-fill fs-17"></i>
                                                         </button>
                                                     </div>
-                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3"                                                        >
+                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="(item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2) || enDevolucion(item)"                                                        >
                                                         <button class="btn btn-soft-dark btn-sm mt-0 w-100 py-2"
                                                             @click="AbrirOffCanvasControlCalidad(item,'ver')"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
@@ -1020,13 +1055,18 @@
                                                             <i class="ri-eye-line fs-17"></i>
                                                         </button>
                                                     </div>
-                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')">
-                                                        <button class="btn btn-soft-danger btn-sm mt-0 w-100 py-2 fs-16"
-                                                            style="padding-top: .706rem !important; padding-bottom: .706rem !important;"
+                                                    <div :class="item.tiene_etiquetas_activas && (item.estado_calidad == 2 || item.estado_calidad == 1 && item.responsables.length > 0) ? 'col-6 px-1' : 'col-12 px-1'" v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')">
+                                                        <button class="btn btn-soft-danger btn-sm mt-0 w-100 py-2 "
                                                             @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Anular Etiquetas">
-                                                            Anular Etiq.
+                                                            <i class="ri-forbid-line fs-17 me-1 align-middle"></i> Anular Etiq.
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-12 px-1 mt-1">
+                                                        <button type="button" :class="['btn btn-sm mt-0 w-100 py-2', CantidadNovedadesPendientesCalidad(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesCalidad(item)">
+                                                            <i class="ri-chat-3-line fs-17 me-1 align-middle"></i> Novedades
+                                                            <span class="badge rounded-pill bg-danger ms-1" v-show="CantidadNovedadesPendientesCalidad(item) > 0" v-text="CantidadNovedadesPendientesCalidad(item)"></span>
                                                         </button>
                                                     </div>
                                                 </div>
@@ -1040,6 +1080,21 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            <div tabindex="-1" id="canvasNovedadesCalidad" aria-labelledby="offcanvasNovedadesLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="offcanvas-header bg-light">
+                    <div class="d-flex w-100 align-items-center justify-content-start">
+                        <h5 id="offcanvasNovedadesLabel" class="m-0" v-text="'Novedades - ' + novedadOrden.orden_produccion"></h5>
+                    </div>
+                    <button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+                </div>
+                <comp-novedades-ordenes
+                    v-if="mostrarComponenteNovedades"
+                    :id-orden-produccion="novedadOrden.id"
+                    :proceso="'5'"
+                    :tipo-user="tipoUser"
+                    @actualizar-pendientes="ActualizarNovedadesPendientesCalidad"
+                ></comp-novedades-ordenes>
             </div>
             <div tabindex="-1" id="canvasControlCalidad" aria-labelledby="offcanvasRightLabel"
                 class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog"
@@ -1099,6 +1154,26 @@
                                 <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0"
                                     v-text="convertirFechaMostrar(registroOrden.fecha_finalizacion_calidad)"></p>
                             </div>
+                            <div class="mb-3">
+                                <label class="form-label">Ubicación</label>
+                                <input class="form-control" type="text" placeholder="Ingrese Ubicación"
+                                    v-model="registroOrden.ubicacion" :disabled="tipo == 'ver'">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Marca Bodega</label>
+                                <div class="form-check form-switch form-switch-lg">
+                                    <input type="checkbox" class="form-check-input" v-model="registroOrden.marca_bodega"
+                                        :checked="registroOrden.marca_bodega == true" :disabled="tipo == 'ver'">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Observaciones</label>
+                                <textarea class="form-control" v-model="registroOrden.observaciones" placeholder="Ingrese Observaciones"
+                                    :disabled="tipo == 'ver'"></textarea>
+                            </div>
+                            <h6 v-if="hayOpcionesNoEnFormulario" class="py-3 text-uppercase fw-semibold d-flex align-items-center gap-2 border-top border-top-dashed border-bottom border-bottom-dashed"><i class="ri-arrow-go-back-line text-danger fs-16"></i>
+                                Devolución
+                            </h6>
                             <div class="mb-3 mt-2" v-if="hayOpcionesNoEnFormulario">
                                 <label class="form-label mb-1">Piezas a devolver</label>
                                 <p class="text-muted fs-12 mb-2">
@@ -1166,22 +1241,27 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Ubicación</label>
-                                <input class="form-control" type="text" placeholder="Ingrese Ubicación"
-                                    v-model="registroOrden.ubicacion" :disabled="tipo == 'ver'">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Marca Bodega</label>
-                                <div class="form-check form-switch form-switch-lg">
-                                    <input type="checkbox" class="form-check-input" v-model="registroOrden.marca_bodega"
-                                        :checked="registroOrden.marca_bodega == true" :disabled="tipo == 'ver'">
+                            <div class="mb-3 mt-2" v-if="hayOpcionesNoEnFormulario">
+                                <label class="form-label mb-1">Proceso a devolver</label>
+                                <p class="text-muted fs-12 mb-2">
+                                    Seleccione el proceso de producción al que se devolverá la orden. Solo puede elegir un proceso.
+                                </p>
+                                <div class="row g-2">
+                                    <div class="col-6" v-for="proceso in procesosDevolucion" :key="proceso.valor">
+                                        <div class="form-check card-radio card-radio-danger mb-0">
+                                            <input type="radio" class="form-check-input"
+                                                :name="'procesoDevolucion_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')"
+                                                :id="'procesoDevolucion_' + proceso.valor + '_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')"
+                                                :value="proceso.valor" v-model="procesoDevolucionSeleccionado"
+                                                :disabled="tipo == 'ver'">
+                                            <label class="form-check-label d-flex align-items-center py-2"
+                                                :for="'procesoDevolucion_' + proceso.valor + '_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')">
+                                                <i :class="proceso.icono" class="fs-20 me-2 text-danger"></i>
+                                                <span class="fs-13 fw-semibold">@{{ proceso.nombre }}</span>
+                                            </label>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div>
-                                <label class="form-label">Observaciones</label>
-                                <textarea class="form-control" v-model="registroOrden.observaciones" placeholder="Ingrese Observaciones"
-                                    :disabled="tipo == 'ver'"></textarea>
                             </div>
                         </li>
                     </ul>
@@ -1441,6 +1521,14 @@
             height: 20px;
         }
 
+        .card-radio-danger .form-check-input:checked + .form-check-label {
+            border-color: #f06548 !important;
+        }
+
+        .card-radio-danger .form-check-input:checked + .form-check-label:before {
+            color: #f06548;
+        }
+
         .custom-icon .accordion-icon::after {
             background-image: none !important;
             font-family: "Material Design Icons";
@@ -1546,5 +1634,6 @@
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
     <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/control_calidad/tools.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/control_calidad/control_calidad.js?v={{ config('app.app_version') }}"></script>
 @stop

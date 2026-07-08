@@ -46,7 +46,10 @@ class ControlCalidadController extends Controller
             $subqOrdenesDevolucion = DB::table('ordenes_produccion_radicados as opr')
                 ->whereNotNull('opr.orden_produccion')
                 ->where(function ($q) {
-                    $q->where('opr.estado_ensamble', 3)->orWhere('opr.estado_silicona', 3);
+                    $q->where('opr.estado_corte', 3)
+                        ->orWhere('opr.estado_troquelado', 3)
+                        ->orWhere('opr.estado_ensamble', 3)
+                        ->orWhere('opr.estado_silicona', 3);
                 })
                 ->where('opr.actividad', '!=', 0)
                 ->groupBy('opr.id_radicado')
@@ -64,6 +67,7 @@ class ControlCalidadController extends Controller
                     DB::raw('MIN(control_calidad.id) as id'),
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
+                    'obras.id as id_obra',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_calidad.fecha',
@@ -75,6 +79,7 @@ class ControlCalidadController extends Controller
                 ->groupBy(
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
+                    'obras.id',
                     'obras.nombre',
                     'radicaciones.consecutivo',
                     'control_calidad.fecha',
@@ -97,6 +102,22 @@ class ControlCalidadController extends Controller
             foreach ($control_calidad as $item) {
                 $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect();
                 $item->tiene_ordenes_devolucion = (bool) ($item->tiene_ordenes_devolucion ?? 0);
+            }
+
+            // Paso 4: Novedades pendientes de calidad (proceso = 5) por radicado
+            $novedadesPorRadicado = $idsRadicados
+                ? DB::table('ordenes_produccion_radicados_novedades as n')
+                    ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                    ->whereIn('op.id_radicado', $idsRadicados)
+                    ->where('n.estado', '1')
+                    ->where('n.proceso', '5')
+                    ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                    ->groupBy('op.id_radicado')
+                    ->pluck('total', 'id_radicado')
+                : collect();
+
+            foreach ($control_calidad as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
             }
 
             $operariosSupervisores = DB::table('users')
@@ -130,6 +151,8 @@ class ControlCalidadController extends Controller
                     'ordenes_produccion_radicados.orden_produccion',
                     'ordenes_produccion_radicados.cantidad_estructuras',
                     'ordenes_produccion_radicados.estado_calidad',
+                    'ordenes_produccion_radicados.estado_corte',
+                    'ordenes_produccion_radicados.estado_troquelado',
                     'ordenes_produccion_radicados.estado_ensamble',
                     'ordenes_produccion_radicados.actividad',
                     'ordenes_produccion_radicados.created_at',
@@ -149,6 +172,8 @@ class ControlCalidadController extends Controller
                     'ordenes_produccion_radicados.orden_produccion',
                     'ordenes_produccion_radicados.cantidad_estructuras',
                     'ordenes_produccion_radicados.estado_calidad',
+                    'ordenes_produccion_radicados.estado_corte',
+                    'ordenes_produccion_radicados.estado_troquelado',
                     'ordenes_produccion_radicados.estado_ensamble',
                     'ordenes_produccion_radicados.actividad',
                     'ordenes_produccion_radicados.created_at',
@@ -161,15 +186,23 @@ class ControlCalidadController extends Controller
                 ->orderByRaw("
                     CASE
                         WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
-                        WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 3)
-                            OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 3) THEN 1
+                        -- 1: En devolución en cualquier proceso (corte, troquelado, ensamble o silicona)
+                        WHEN ordenes_produccion_radicados.estado_corte = 3
+                            OR ordenes_produccion_radicados.estado_troquelado = 3
+                            OR ordenes_produccion_radicados.estado_ensamble = 3
+                            OR ordenes_produccion_radicados.estado_silicona = 3 THEN 1
+                        -- 2: En proceso en calidad (responsable asignado)
+                        WHEN ordenes_produccion_radicados.estado_calidad = 1 THEN 2
+                        -- 3: Lista para calidad pero sin responsable asignado
                         WHEN (ordenes_produccion_radicados.estado_calidad IS NULL OR ordenes_produccion_radicados.estado_calidad IN (0, ''))
                             AND ((ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 2)
-                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 2)) THEN 2
+                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 2)) THEN 3
+                        -- 4: Pendiente en otros procesos (ensamble o silicona segun el origen)
                         WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble != 2)
-                            OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona != 2) THEN 3
-                        WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 4
-                        ELSE 5
+                            OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona != 2) THEN 4
+                        -- 5: Finalizada en calidad
+                        WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 5
+                        ELSE 6
                     END
                 ")
                 ->get();
@@ -304,6 +337,13 @@ class ControlCalidadController extends Controller
                 $item->responsables = $ids_revisadores->values()->all();
                 $item->nuevoResponsable = false;
                 $item->codigos_supervisores = null;
+
+                // Novedades pendientes de calidad (proceso = 5) para el badge
+                $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                    ->where('id_orden_produccion', $item->id)
+                    ->where('estado', '1')
+                    ->where('proceso', '5')
+                    ->count();
 
                 if ($item->origen == 2) {
                     $item->fecha_finalizacion_ensamble = $fechasSilicona->get($item->id);
@@ -528,6 +568,26 @@ class ControlCalidadController extends Controller
             $descripcionJson = json_encode($descripcionArray, JSON_UNESCAPED_UNICODE);
             $piezasDevolucion = json_encode($datos->piezas ?? [], JSON_UNESCAPED_UNICODE);
 
+            // Procesos a los que se puede devolver una orden desde control de calidad.
+            // Cada proceso mapea a su tabla de control y a su columna de estado en ordenes_produccion_radicados.
+            $procesosDevolucion = [
+                'corte'      => ['tabla' => 'control_corte',      'campo_estado' => 'estado_corte'],
+                'troquelado' => ['tabla' => 'control_troquelado', 'campo_estado' => 'estado_troquelado'],
+                'ensamble'   => ['tabla' => 'control_ensamble',   'campo_estado' => 'estado_ensamble'],
+                'silicona'   => ['tabla' => 'control_silicona',   'campo_estado' => 'estado_silicona'],
+            ];
+            $procesoDevolucion = $datos->proceso_devolucion ?? null;
+
+            // Si hay algún "no", el proceso de devolución es obligatorio y debe ser válido.
+            if ($tieneNo && (!$procesoDevolucion || !isset($procesosDevolucion[$procesoDevolucion]))) {
+                DB::rollBack();
+                return json_encode([
+                    "Titulo" => "¡Alerta!",
+                    "Respuesta" => "Debe seleccionar un proceso de producción válido para devolver la orden.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
             // 2. Guardar el historial
             if ($registroFinal) {
                 DB::table('ordenes_produccion_calidad_historial')->insert([
@@ -607,26 +667,18 @@ class ControlCalidadController extends Controller
                 }
             }
 
-            if ($tieneNo && $datos->origen == 2) {
-                //buscar el radicado en control_ensamble y cambiarle el estado a 4
-                DB::table('control_silicona')
+            if ($tieneNo) {
+                $config = $procesosDevolucion[$procesoDevolucion];
+
+                //buscar el radicado en el control del proceso seleccionado y cambiarle el estado a 4
+                DB::table($config['tabla'])
                     ->where('id_radicado', $id_radicado)
                     ->update(['estado' => 4]);
 
-                //buscar la orden de produccion radicado y cambiarle el estado_ensamble a 3
+                //buscar la orden de produccion radicado y cambiarle el estado del proceso seleccionado a 3
                 ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->where('id', $id_orden)
-                    ->update(['estado_silicona' => 3]);
-            }else if ($tieneNo) {
-                //buscar el radicado en control_ensamble y cambiarle el estado a 4
-                DB::table('control_ensamble')
-                    ->where('id_radicado', $id_radicado)
-                    ->update(['estado' => 4]);
-
-                //buscar la orden de produccion radicado y cambiarle el estado_ensamble a 3
-                ordenes_produccion_radicados::where('id_radicado', $id_radicado)
-                    ->where('id', $id_orden)
-                    ->update(['estado_ensamble' => 3]);
+                    ->update([$config['campo_estado'] => 3]);
             }else{
                 if ($datos->origen == 1) {
                     ordenes_produccion_radicados::where('id_radicado', $id_radicado)

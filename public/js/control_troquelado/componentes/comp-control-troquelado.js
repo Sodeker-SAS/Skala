@@ -294,7 +294,7 @@ Vue.component("comp-control-troquelado", {
 							</div>
 						</div>
 					</div>
-					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.tipoAccion != 'ver'">
+					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2  && this.estado != 3 && this.tipoAccion != 'ver'">
                         <button class="btn btn-sm btn-info" v-show="accion == 'finalizar'" @click="FinalizarOrdenTroquelado()">Finalizar</button>
 						<button class="btn btn-sm btn-success"  @click="Nuevo()" >+ Nuevo</button>
 					</div>

@@ -60,6 +60,7 @@
                             <td>
                                 <a class="link-primary"  @click="Mostrar(user.id,'ver')" title="Editar" href="#!" style="margin-inline: 5px"><i class="ri-eye-line align-middle fs-16"  ></i>&nbsp;</a>
                                 <a class="link-primary"  @click="Mostrar(user.id,'editar')" title="Editar" href="#!" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"  ></i>&nbsp;</a>
+                                <a class="link-info" @click="ReEnviarMailCreacion(user.id)" title="Reenviar credenciales" href="#!" style="margin-inline: 5px"><i class="ri-mail-send-line align-middle fs-16"></i>&nbsp;</a>
                                 <a class="link-danger"  @click="Eliminar(user.id)" title="Eliminar" href="#!" style="margin-inline: 5px" v-if="tipoUser != 'gestion_humana'"><i class="ri-delete-bin-6-line align-middle fs-16"  ></i>&nbsp;</a>
                             </td>
                         </tr>
