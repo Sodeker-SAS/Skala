@@ -62,6 +62,12 @@ Route::get('/ListarContratosApiPrueba', [ContratosController::class, 'ListarCont
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/crear-solicitud-cotizacion', [SolicitudCotizacionController::class, 'store']);
     Route::post('/actualizar-etapa-solicitud', [SolicitudCotizacionController::class, 'updateEtapaSolicitudCotizacion']);
+    Route::post('/crear-remision-entregas', [ContratosController::class, 'CrearRemisionEntregas']);
+    route::post('/crear-remision-entregas-lines', [ContratosController::class, 'CrearRemisionEntregasLines']);
+    Route::post('/listar-contratos-por-usuario', [ContratosController::class, 'ListarContratosPorUsuario']);
+    Route::post('/listar-remisiones-contrato', [ContratosController::class, 'ListarRemisionesContrato']);
+    Route::post('/obtener-informacion-general-remision', [ContratosController::class, 'ObtenerInformacionRemision']);
+    Route::post('/obtener-detalles-remision', [ContratosController::class, 'ObtenerDetallesRemision']);
 });
 
 

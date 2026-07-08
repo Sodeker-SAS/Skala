@@ -13,7 +13,8 @@ class remisiones_entregas extends Model
     protected $fillable = [
         'id_remision',
         'fecha_entrega',
-        'firma',
+        'firma_planta',
+        'firma_obra',
         'tipo',
         'estado',
         'created_by',
