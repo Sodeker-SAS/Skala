@@ -188,6 +188,7 @@ var vue_radicacion = new Vue({
         },
         botonMostrar: "",
         cargandoLista: "",
+        cargandoRadicaciones: true,
         botonMostrarObra: "",
         //agregar items
         radicados_items_seleccionados: [],
@@ -222,6 +223,7 @@ var vue_radicacion = new Vue({
         mostrarComponenteSemanal: false,
         totalGeneral: 0,
         tabSolicitud: false,
+        pestanaActivaCompras: 0,
         estadoActivoMaterial: "todos",
         todas_solicitudes_seleccionadas: false,
         solicitantes: [],
@@ -451,23 +453,10 @@ var vue_radicacion = new Vue({
             return rangoFechas;
         },
         Listar() {
-            let idTipo = $("#sel_tipo_filtro").val();
-            let formato = $("#sel_formato_filtro").val();
-            let fechas = $("#txt_rango_fechas").val();
-            let estado_formato = $("#sel_estado_formato_filtro").val();
-            let rangoFechas = this.ConvertirRangoFechas(fechas);
-            if (!rangoFechas.fechaFin) {
-                rangoFechas.fechaFin = rangoFechas.fechaInicio;
-            }
             let registro = {
-                fechaInicio: rangoFechas.fechaInicio
-                    ? rangoFechas.fechaInicio
-                    : "",
-                fechaFin: rangoFechas.fechaFin ? rangoFechas.fechaFin : "",
-                idTipo: idTipo ? idTipo : "",
-                formato: formato ? formato : "",
-                estado_formato: estado_formato ? estado_formato : "",
+                gestionCompras: this.pestanaActivaCompras,
             };
+            this.cargandoRadicaciones = true;
             this.radicaciones = [];
             this.radicacionesold = [];
             //destruir la tabla
@@ -477,14 +466,12 @@ var vue_radicacion = new Vue({
             }
             vue_global.ajax_peticion("ListarRadicadosCompras", registro, [
                 (respuesta) => {
+                    this.cargandoRadicaciones = false;
                     if (respuesta.Tipo == "success") {
                         this.idUsuario = respuesta.idUsuario;
-                        this.radicaciones = respuesta.radicaciones;
                         this.radicacionesold = respuesta.radicaciones;
                         this.TipoUser = respuesta.TipoUser;
-                        vue_global.ajax_datatable_peticion(
-                            "table_radicaciones"
-                        );
+                        this.AplicarFiltrosInternos();
                         if (
                             this.radicaciones.length > 0 ||
                             this.radicaciones.length == 0
@@ -1128,11 +1115,6 @@ var vue_radicacion = new Vue({
         },
         FiltrarPorEstadoCompras(dato) {
             this.tabSolicitud = false;
-            if (dato == "todos") {
-                this.radicaciones = this.radicacionesold;
-                vue_global.ajax_datatable_peticion("table_radicaciones");
-                return false;
-            }
             if (dato == "solicitudes") {
                 this.tabSolicitud = true;
                 //incializar select 2 para el select de solicitantes por id y nombre del contenedor div
@@ -1142,11 +1124,105 @@ var vue_radicacion = new Vue({
                 vue_global.ajax_datatable_peticion("table_solicitudes");
                 return false;
             }
-            let arrayItems = this.radicacionesold;
-            const result = arrayItems.filter(
-                (word) => word.gestionCompras == dato
-            );
-            this.radicaciones = result;
+            this.pestanaActivaCompras = dato;
+            this.Listar();
+        },
+        AplicarFiltrosInternos() {
+            let items = this.radicacionesold.slice();
+
+            const fechas = $("#txt_rango_fechas").val();
+            if (fechas) {
+                const rangoFechas = this.ConvertirRangoFechas(fechas);
+                if (rangoFechas.fechaInicio) {
+                    if (!rangoFechas.fechaFin) {
+                        rangoFechas.fechaFin = rangoFechas.fechaInicio;
+                    }
+                    items = items.filter((item) => {
+                        if (!item.fechaCrea) {
+                            return false;
+                        }
+                        const fecha = item.fechaCrea.substring(0, 10);
+                        return (
+                            fecha >= rangoFechas.fechaInicio &&
+                            fecha <= rangoFechas.fechaFin
+                        );
+                    });
+                }
+            }
+
+            const idTipo = $("#sel_tipo_filtro").val();
+            if (idTipo && idTipo != "todos") {
+                items = items.filter((item) => item.idTipo == idTipo);
+            }
+
+            const formato = $("#sel_formato_filtro").val();
+            const estado_formato = $("#sel_estado_formato_filtro").val();
+            const columnasFormato = {
+                1: "existeAccesorios",
+                2: "existePerfiles",
+                3: "existeVidrios",
+                4: "existePaneles",
+            };
+            if (formato && formato != "todos") {
+                const columna = columnasFormato[parseInt(formato, 10)];
+                if (columna) {
+                    if (estado_formato != 1 && estado_formato != "1") {
+                        items = items.filter((item) => {
+                            const val = item[columna];
+                            return (
+                                val != null &&
+                                val != 0 &&
+                                [1, 2, 3, 4].includes(Number(val))
+                            );
+                        });
+                    }
+                    if (
+                        estado_formato &&
+                        estado_formato != "todos" &&
+                        estado_formato != ""
+                    ) {
+                        switch (parseInt(estado_formato, 10)) {
+                            case 1:
+                                items = items.filter((item) => {
+                                    const val = item[columna];
+                                    return val == null || val == 0;
+                                });
+                                break;
+                            case 2:
+                                items = items.filter((item) =>
+                                    [1, 2].includes(Number(item[columna]))
+                                );
+                                break;
+                            case 3:
+                                items = items.filter(
+                                    (item) => Number(item[columna]) === 3
+                                );
+                                break;
+                        }
+                    }
+                }
+            }
+
+            const dato = $("#txt_busqueda_datatable").val().toLowerCase();
+            if (dato) {
+                items = items.filter((persona) => {
+                    for (const propiedad in persona) {
+                        if (persona[propiedad] != null) {
+                            if (
+                                persona[propiedad]
+                                    .toString()
+                                    .toLowerCase()
+                                    .indexOf(dato) !== -1
+                            ) {
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                });
+            }
+
+            this.radicaciones = items;
             vue_global.ajax_datatable_peticion("table_radicaciones");
         },
         LimpiarFiltrosSolicitudes() {
@@ -1160,34 +1236,7 @@ var vue_radicacion = new Vue({
             });
         },
         busquedaTable() {
-            const dato = $("#txt_busqueda_datatable").val().toLowerCase();
-            if (dato == "") {
-                this.radicaciones = this.radicacionesold;
-                vue_global.ajax_datatable_peticion("table_radicaciones");
-                return false;
-            }
-            if (this.radicacionesold.length == 0) {
-                this.radicacionesold = this.radicaciones;
-            }
-            var personas = this.radicacionesold;
-            // console.log('Personas', personas);
-            var personasFiltradas = $.grep(personas, function (persona) {
-                for (var propiedad in persona) {
-                    if (persona[propiedad] != null) {
-                        if (
-                            persona[propiedad]
-                                .toString()
-                                .toLowerCase()
-                                .indexOf(dato) !== -1
-                        ) {
-                            return true;
-                        }
-                    }
-                }
-                return false;
-            });
-            this.radicaciones = personasFiltradas;
-            vue_global.ajax_datatable_peticion("table_radicaciones");
+            this.AplicarFiltrosInternos();
         },
         //fin filtros main
         Mostrar(id, accion, idSolicitud = null) {
@@ -3537,9 +3586,8 @@ var vue_radicacion = new Vue({
             $("#sel_estado_formato_filtro").val("todos").trigger("change");
             $("#txt_rango_fechas").val("");
             $("#txt_busqueda_datatable").val("");
-            this.Listar();
-            // this.radicaciones = this.radicacionesold;
-            // vue_global.ajax_datatable_peticion("table_radicaciones");
+            this.radicaciones = this.radicacionesold;
+            vue_global.ajax_datatable_peticion("table_radicaciones");
         },
 
         ListarSolicitudesMateriales() {

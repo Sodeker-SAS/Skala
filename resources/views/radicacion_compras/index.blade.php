@@ -1357,7 +1357,7 @@
                                 <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                                 <button class="btn btn-success w-100" data-toggle="tooltip" data-bs-toggle="tooltip"
                                     data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar"
-                                    @click="Listar()":disabled="tabSolicitud"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
+                                    @click="AplicarFiltrosInternos()":disabled="tabSolicitud"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
                             </div>
                             <div class="col-lg-1 col-md-2" style="text-align: right;">
                                 <label class="form-label" style="margin-bottom: 1.3rem;"></label>
@@ -1431,13 +1431,13 @@
                             <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
                                 {{-- FILTROS AREA COMPRAS --}}
                                 <li class="nav-item" role="presentation" @click="FiltrarPorEstadoCompras('todos')">
-                                    <a style="cursor:pointer;" class="nav-link py-3 Returns active" data-bs-toggle="tab" id="Returns"
+                                    <a style="cursor:pointer;" class="nav-link py-3 Returns" data-bs-toggle="tab" id="Returns"
                                         href="#returns" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-apps-2-line me-1 align-bottom"></i>Todos
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation" @click="FiltrarPorEstadoCompras(0)">
-                                    <a style="cursor:pointer;" class="nav-link py-3 Returns" data-bs-toggle="tab" id="Returns"
+                                    <a style="cursor:pointer;" class="nav-link py-3 Returns active" data-bs-toggle="tab" id="Returns"
                                         href="#returns" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-time-line me-1 align-bottom"></i>Pendiente
                                     </a>
@@ -1543,6 +1543,21 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                <tr v-if="cargandoRadicaciones">
+                                                    <td colspan="10" class="text-center py-5">
+                                                        <div class="d-flex flex-column justify-content-center align-items-center">
+                                                            <div class="spinner-border text-primary mb-3" role="status"
+                                                                style="width: 2.5rem; height: 2.5rem;">
+                                                                <span class="visually-hidden">Cargando...</span>
+                                                            </div>
+                                                            <h6 class="text-muted mb-1">Cargando información</h6>
+                                                            <p class="text-muted fs-12 mb-0">
+                                                                Estamos consultando los radicados, por favor espere un momento...
+                                                            </p>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <template v-else>
                                                 <tr v-for="item in radicaciones" style="cursor: pointer"
                                                     style="background-color: red">
                                                     <td v-text="item.id"></td>
@@ -1662,6 +1677,7 @@
                                                         </span>
                                                     </td>
                                                 </tr>
+                                                </template>
                                             </tbody>
                                         </table>
                                     </div>
