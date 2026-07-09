@@ -1587,7 +1587,9 @@ class CotizacionesController extends Controller {
         try {
             $id_cotizacion = $parametros['idCotizacion'];
             $id_cotizacion_item = $parametros['idItem'];
-    
+            // Regla Ventanar: cuando el total de la cotización supera el umbral, la M.O ensamble no se cobra.
+            $forzar_ensamble_cero = $parametros['forzarEnsambleCero'] ?? false;
+
             // Sumar los totales de las composiciones del item
             $total_m2_unit = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)
             ->sum('area_total');
@@ -1802,6 +1804,12 @@ class CotizacionesController extends Controller {
             }
     
             $vlr_unit_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble ?? 0.00;
+
+            // Regla Ventanar: cotizaciones por encima del umbral no cobran M.O ensamble.
+            if ($forzar_ensamble_cero) {
+                $vlr_unit_mano_obra_ensamble = 0.00;
+            }
+
             $vlr_total_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble * $cantidad;
             $vlr_unit_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion ?? 0.00;
             $vlr_total_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion * $cantidad; 
@@ -2437,7 +2445,34 @@ class CotizacionesController extends Controller {
             $totales->id_usuario_modifica = auth()->user()->id;
             $totales->updated_at = date('Y-m-d H:i:s');
             $totales->save();
-    
+
+            // Regla Ventanar: si el total de la cotización supera los 300 millones, la M.O ensamble
+            // no se cobra. Se ponen todos los ítems en ensamble = 0 y se recalcula la cascada.
+            $UMBRAL_ENSAMBLE_CERO = 300000000;
+            if ($total > $UMBRAL_ENSAMBLE_CERO) {
+                $hay_ensamble = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+                    ->where('estado', 1)
+                    ->where('vlr_total_mano_obra_ensamble', '>', 0)
+                    ->exists();
+
+                if ($hay_ensamble) {
+                    $items_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                        ->where('estado', 1)
+                        ->get();
+
+                    foreach ($items_cotizacion as $item_cotizacion) {
+                        $this->CalcularTotalesItemCotizacion([
+                            'idCotizacion'       => $id_cotizacion,
+                            'idItem'             => $item_cotizacion->id,
+                            'forzarEnsambleCero' => true,
+                        ]);
+                    }
+
+                    // Re-agregar con el ensamble ya en 0. No re-entra: ya no queda ensamble > 0.
+                    return $this->CalcularTotalesCotizacion($id_cotizacion);
+                }
+            }
+
             // Guardar id_totales en la version actual
             $id_version_cotizacion_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
     
