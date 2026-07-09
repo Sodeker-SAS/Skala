@@ -62,7 +62,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/listar-contratos-por-usuario', [ContratosController::class, 'ListarContratosPorUsuario']);
     Route::post('/listar-remisiones-contrato', [ContratosController::class, 'ListarRemisionesContrato']);
     Route::post('/obtener-informacion-general-remision', [ContratosController::class, 'ObtenerInformacionRemision']);
-    Route::post('/obtener-detalles-remision', [ContratosController::class, 'ObtenerDetallesRemision']);
+    Route::post('/obtener-idetalles-remision', [ContratosController::class, 'ObtenerDetallesRemision']);
+    Route::post('/listar-items-contrato', [ContratosController::class, 'ListarItemsContrato']);
 });
 
 

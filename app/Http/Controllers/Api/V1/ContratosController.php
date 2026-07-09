@@ -538,4 +538,52 @@ class ContratosController extends Controller
             ]);
         }
     }
+    
+    
+    public function ListarItemsContrato(Request $request) {
+        try {
+            $request->validate([
+                'consecutivo' => 'required',
+            ]);
+
+            $contrato = DB::table('contratos')
+                ->where('consecutivo', '=', $request->input('consecutivo'))
+                ->first();
+
+            if (!$contrato) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró el contrato.',
+                    'Tipo' => 'error'
+                ]);
+            }
+
+            $productos = DB::table('contratos_lines')
+                ->leftJoin('kardex_contratos', 'contratos_lines.id', '=', 'kardex_contratos.descripcion')
+                ->where('contratos_lines.idContrato', '=', $contrato->id)
+                ->whereNotNull('contratos_lines.campo14')
+                ->whereNotNull('contratos_lines.campo18')
+                ->orderByRaw('contratos_lines.estado = 0')
+                ->select(
+                    'contratos_lines.*',
+                    DB::raw('CASE WHEN kardex_contratos.tipo_movimiento = 4 THEN 1 ELSE 0 END as adicional')
+                )
+                ->get();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Se realizó la consulta correctamente.',
+                'Tipo' => 'success',
+                'data' => $productos,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Algo salió mal, contacte con el administrador del sistema.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
 }
