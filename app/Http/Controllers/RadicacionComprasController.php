@@ -97,12 +97,7 @@ class RadicacionComprasController extends Controller
     }
     public function Listar() {
         $datos = json_decode($_POST['data']);
-        // dd($datos);
-        $fechaInicio = $datos->fechaInicio ?? "";
-        $fechaFin = $datos->fechaFin ?? "";
-        $idTipo = $datos->idTipo ?? "";
-        $formato = $datos->formato ?? "";
-        $estado_formato = $datos->estado_formato ?? "";
+        $gestionCompras = $datos->gestionCompras ?? 'todos';
         $radicaciones="";
         try {
             $Tipouser = Auth::user()->roles->first()->name;
@@ -120,30 +115,9 @@ class RadicacionComprasController extends Controller
                 $Tipouser == 'supervisor_vidrio' ||
                 $Tipouser == 'almacenPaneles') {
 
-                if($Tipouser == 'almacen') {
-                    $almacenes = DB::table('responsables_almacenes')
-                                ->select([
-                                    DB::raw('
-                                        CASE WHEN id_user_accesorios = '.$idUsuario.' THEN 1 ELSE 0
-                                        END AS accesorios
-                                    '),
-                                    DB::raw('
-                                        CASE
-                                            WHEN id_user_perfiles = '.$idUsuario.' THEN 1 ELSE 0
-                                        END AS perfiles
-                                    '),
-                                    DB::raw('
-                                        CASE
-                                            WHEN id_user_vidrios = '.$idUsuario.' THEN 1 ELSE 0
-                                        END AS vidrios
-                                    '),
-                                    DB::raw('
-                                        CASE
-                                            WHEN id_user_paneles = '.$idUsuario.' THEN 1 ELSE 0
-                                        END AS paneles
-                                    '),
-                                ])
-                                ->get();
+                $responsableAlmacen = null;
+                if ($Tipouser == 'almacen') {
+                    $responsableAlmacen = DB::table('responsables_almacenes')->first();
                 }
 
                 $query = DB::table('radicaciones as R')
@@ -167,122 +141,53 @@ class RadicacionComprasController extends Controller
                         ->leftJoin('obras as O', 'O.id', '=', 'C.idObra')
                         ->leftJoin('users as A', 'A.id', '=', 'R.idAsesor')
                         ->leftJoin('users as M', 'M.id', '=', 'R.idMedido')
-                        ->where('R.idCliente', '<>', null)
+                        ->whereNotNull('R.idCliente')
                         ->whereIn('R.estado', [1, 2, 3, 4, 7, 8, 9, 10]);
 
-                if (!empty($fechaInicio) && !empty($fechaFin)) {
-                    $query->whereBetween('R.fechaCrea', [$fechaInicio, $fechaFin]);
+                if ($gestionCompras !== 'todos' && $gestionCompras !== '' && $gestionCompras !== null) {
+                    $query->where('R.gestion_compras', (int) $gestionCompras);
                 }
-                if (!empty($idTipo) && $idTipo != "todos") {
-                    $query->where('R.idTipo', $idTipo);
-                }
-                $columnasFormato = [
-                    1 => 'RC.has_accesorios',
-                    2 => 'RC.has_perfiles',
-                    3 => 'RC.has_vidrios',
-                    4 => 'RC.has_paneles',
-                ];
-                if (!empty($formato) && $formato != "todos") {
-                    $formato = (int) $formato;
-                    if (isset($columnasFormato[$formato])) {
-                        $columna = $columnasFormato[$formato];
-                        // Solo aplicar filtro general si el formato es diferente de 0
-                        if ($estado_formato!= 1 ) {
-                            $query->whereIn($columna, [1, 2, 3, 4]);
-                        }
-                        // Filtro por estado_formato si está definido y es válido
-                        if (
-                            isset($estado_formato) &&
-                            $estado_formato != 'todos' &&
-                            $estado_formato != ''
-                        ) {
-                            switch ((int) $estado_formato) {
-                                case 1:
-                                    $query->where(function ($q) use ($columna) {
-                                        $q->whereNull($columna)->orWhere($columna, 0);
-                                    });
-                                    break;
-                                case 2:
-                                    $query->whereIn($columna, [1, 2]);
-                                    break;
-                                case 3:
-                                    $query->where($columna, 3);
-                                    break;
-                                default:
-                                    // No aplica filtro
-                                    break;
+
+                if ($Tipouser == 'almacen' && $responsableAlmacen) {
+                    $esResponsableAlmacen =
+                        $responsableAlmacen->id_user_accesorios == $idUsuario ||
+                        $responsableAlmacen->id_user_perfiles == $idUsuario ||
+                        $responsableAlmacen->id_user_vidrios == $idUsuario ||
+                        $responsableAlmacen->id_user_paneles == $idUsuario;
+
+                    if ($esResponsableAlmacen) {
+                        $query->where(function ($q) use ($responsableAlmacen, $idUsuario) {
+                            if ($responsableAlmacen->id_user_accesorios == $idUsuario) {
+                                $q->orWhere('RC.has_accesorios', '>', 0);
                             }
-                        }
+                            if ($responsableAlmacen->id_user_perfiles == $idUsuario) {
+                                $q->orWhere('RC.has_perfiles', '>', 0);
+                            }
+                            if ($responsableAlmacen->id_user_vidrios == $idUsuario) {
+                                $q->orWhere('RC.has_vidrios', '>', 0);
+                            }
+                            if ($responsableAlmacen->id_user_paneles == $idUsuario) {
+                                $q->orWhere('RC.has_paneles', '>', 0);
+                            }
+                        });
                     }
                 }
-                if ($Tipouser == "almacen") {
-                    $i=0;
-                    if ($almacenes[0]->accesorios == '1') {
-                        if ($i == 0) {
-                            $i++;
-                            $query->where('RC.has_accesorios', '>', '0');
-                        } else {
-                            $query->orWhere('RC.has_accesorios', '>', '0');
-                        }
-                    }
-                    if ($almacenes[0]->perfiles == '1') {
-                        if ($i == 0) {
-                            $i++;
-                            $query->where('RC.has_perfiles', '>', '0');
-                        } else {
-                            $query->orWhere('RC.has_perfiles', '>', '0');
-                        }
-                    }
-                    if ($almacenes[0]->vidrios == '1') {
-                        if ($i == 0) {
-                            $i++;
-                            $query->where('RC.has_vidrios', '>', '0');
-                        } else {
-                            $query->orWhere('RC.has_vidrios', '>', '0');
-                        }
-                    }
-                    if ($almacenes[0]->paneles == '1') {
-                        if ($i == 0) {
-                            $i++;
-                            $query->where('RC.has_paneles', '>', '0');
-                        } else {
-                            $query->orWhere('RC.has_paneles', '>', '0');
-                        }
-                    }
-                } else {
-                    // $query->orWhere(function ($or) {
-                    //     $or->whereIn('R.estado', [4,9])
-                    //         ->where('R.enviado', 1);
-                    // });
-                }
-
-                // if ($Tipouser == 'comprasAccesoriosPerfiles') {
-                //     $query->where('RC.has_accesorios', '>', '0')
-                //             ->orWhere('RC.has_perfiles', '>', '0');
-                // }
-
-                // if ($Tipouser == 'comprasVidrioPaneles') {
-                //     $query->where('RC.has_vidrios', '>', '0')
-                //             ->orWhere('RC.has_paneles', '>', '0');
-                // }
-
 
                 if ($Tipouser == 'almacenAccesorios') {
-                    $query->where('RC.has_accesorios', '>', '0');
+                    $query->where('RC.has_accesorios', '>', 0);
                 }
 
                 if ($Tipouser == 'almacenPerfiles' || $Tipouser == 'almacen_aluminio') {
-                    $query->where('RC.has_perfiles', '>', '0');
+                    $query->where('RC.has_perfiles', '>', 0);
                 }
 
                 if ($Tipouser == 'almacenVidrios' || $Tipouser == 'supervisor_vidrio') {
-                    $query->where('RC.has_vidrios', '>', '0');
+                    $query->where('RC.has_vidrios', '>', 0);
                 }
 
                 if ($Tipouser == 'almacenPaneles') {
-                    $query->where('RC.has_paneles', '>', '0');
+                    $query->where('RC.has_paneles', '>', 0);
                 }
-
 
                 $radicaciones = $query->get();
             }
