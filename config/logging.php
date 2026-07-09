@@ -105,6 +105,16 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
         ],
 
+        // Canal dedicado para la instrumentación de SQL (ver config/sql_debug.php).
+        // Deliberadamente FUERA del canal 'stack' para no contaminar laravel.log.
+        'sql_debug' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/sql-debug.log'),
+            'level' => 'debug',
+            'days' => 3,
+            'permission' => 0664,
+        ],
+
         'null' => [
             'driver' => 'monolog',
             'handler' => NullHandler::class,
