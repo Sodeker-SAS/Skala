@@ -14,6 +14,8 @@ use Illuminate\Validation\Rule;
 use App\Models\contratos;
 use App\Models\remisiones_entregas;
 use App\Models\remisiones_entregas_lines;
+use App\Models\remisiones_lines;
+use App\Models\ordenes_produccion_detalles;
 
 class ContratosController extends Controller
 {
@@ -521,10 +523,8 @@ class ContratosController extends Controller
             $validate = $request->validate([
                 'id_remision' => 'nullable|integer',
                 'fecha_entrega' => 'nullable|date',
-                'firma_planta' => 'nullable|string',
-                'firma_obra' => 'nullable|string',
                 'tipo' => 'nullable|string|max:1',
-                'estado' => 'nullable|string|max:1',
+                'estado' => 'nullable|max:1',
                 'created_at' => 'nullable|date',
                 'created_by' => 'nullable|integer',
                 'updated_at' => 'nullable|date',
@@ -565,11 +565,14 @@ class ContratosController extends Controller
 
             $remisionLine = remisiones_entregas_lines::create($validate);
 
+            $alertas = $this->compararCantidadRemisionLine($validate['id_remision_line'] ?? null, $validate['cantidad'] ?? null);
+
             return response()->json([
                 'Titulo' => 'Éxito',
                 'Respuesta' => 'Línea de remisión de entregas creada correctamente.',
                 'Tipo' => 'success',
                 'data' => $remisionLine,
+                'alertas' => $alertas,
             ]);
         } catch (\Throwable $th) {
             dd($th);
@@ -579,6 +582,35 @@ class ContratosController extends Controller
                 'Tipo' => 'error'
             ]);
         }
+    }
+
+    // Compara la cantidad recibida contra la cantidad esperada de la orden de producción asociada a la línea de remisión.
+    private function compararCantidadRemisionLine($idRemisionLine, $cantidadRecibida) {
+        $alertas = [];
+
+        if (is_null($idRemisionLine) || is_null($cantidadRecibida)) {
+            return $alertas;
+        }
+
+        $remisionLine = remisiones_lines::find($idRemisionLine);
+        if (!$remisionLine) {
+            return $alertas;
+        }
+
+        $ordenProduccionDetalle = ordenes_produccion_detalles::find($remisionLine->id_orden_produccion_detalle);
+        if (!$ordenProduccionDetalle) {
+            return $alertas;
+        }
+
+        $diferencia = $cantidadRecibida - $ordenProduccionDetalle->cantidad;
+
+        if ($diferencia < 0) {
+            $alertas[] = 'Se recibieron ' . abs($diferencia) . ' menos de lo esperado';
+        } elseif ($diferencia > 0) {
+            $alertas[] = 'Se recibieron ' . $diferencia . ' más de lo esperado';
+        }
+
+        return $alertas;
     }
 
     public function ListarContratosPorUsuario(Request $request) {
@@ -826,6 +858,110 @@ class ContratosController extends Controller
             return response()->json([
                 'Titulo' => 'Error',
                 'Respuesta' => 'Algo salió mal, contacte con el administrador del sistema.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function subirFirmaPlanta(Request $request) {
+        try {
+            $validate = $request->validate([
+                'firma_planta' => 'required|string',
+                'consecutivo_radicado' => 'required|string',
+                'codigo_remision' => 'required|string',
+            ]);
+
+            $remision = DB::table('remisiones as rem')
+                ->join('radicaciones', 'rem.id_radicado', '=', 'radicaciones.id')
+                ->where('rem.codigo', $validate['codigo_remision'])
+                ->where('radicaciones.consecutivo', $validate['consecutivo_radicado'])
+                ->select('rem.id')
+                ->first();
+
+            if (!$remision) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la remisión.',
+                    'Tipo' => 'error'
+                ]);
+            }
+
+            $remisionEntrega = remisiones_entregas::where('id_remision', $remision->id)->first();
+
+            if (!$remisionEntrega) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la remisión de entregas.',
+                    'Tipo' => 'error'
+                ]);
+            }
+
+            $remisionEntrega->firma_planta = $validate['firma_planta'];
+            $remisionEntrega->save();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Firma de planta subida correctamente.',
+                'Tipo' => 'success',
+                'data' => $remisionEntrega,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al subir la firma de planta.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+
+    public function subirFirmaObra(Request $request) {
+        try {
+            $validate = $request->validate([
+                'firma_obra' => 'required|string',
+                'consecutivo_radicado' => 'required|string',
+                'codigo_remision' => 'required|string',
+            ]);
+
+            $remision = DB::table('remisiones as rem')
+                ->join('radicaciones', 'rem.id_radicado', '=', 'radicaciones.id')
+                ->where('rem.codigo', $validate['codigo_remision'])
+                ->where('radicaciones.consecutivo', $validate['consecutivo_radicado'])
+                ->select('rem.id')
+                ->first();
+
+            if (!$remision) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la remisión.',
+                    'Tipo' => 'error'
+                ]);
+            }
+
+            $remisionEntrega = remisiones_entregas::where('id_remision', $remision->id)->first();
+
+            if (!$remisionEntrega) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la remisión de entregas.',
+                    'Tipo' => 'error'
+                ]);
+            }
+
+            $remisionEntrega->firma_obra = $validate['firma_obra'];
+            $remisionEntrega->save();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Firma de obra subida correctamente.',
+                'Tipo' => 'success',
+                'data' => $remisionEntrega,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al subir la firma de obra.',
                 'Tipo' => 'error'
             ]);
         }
