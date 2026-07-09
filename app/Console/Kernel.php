@@ -28,6 +28,23 @@ class Kernel extends ConsoleKernel {
             ->dailyAt('23:59')
             ->timezone('America/Bogota');
 
+        // Reportes (tablas físicas que reemplazan las vistas vw_*):
+        // incremental cada 5 minutos (ventana de detección de 10 min con
+        // solapamiento de 5). withoutOverlapping + lock interno evitan
+        // ejecuciones simultáneas.
+        $schedule->command('reportes:sincronizar')
+            ->everyFiveMinutes()
+            ->withoutOverlapping(30)
+            ->timezone('America/Bogota');
+
+        // Full diario: refresca el campo dinámico `dias`, los cambios en
+        // tablas sin updated_at (obras, municipios, lineas, radicaciones_items)
+        // y purga registros de origenes eliminados físicamente.
+        $schedule->command('reportes:sincronizar --full')
+            ->dailyAt('01:15')
+            ->withoutOverlapping(180)
+            ->timezone('America/Bogota');
+
     }
 
     /**
