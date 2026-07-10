@@ -140,4 +140,25 @@ class InstalacionController extends Controller
 
         return response()->json($resultado);
     }
+
+    public function subirCantidadRecibida()
+    {
+        $datos = json_decode($_POST['data']);
+        $idRemisionLine = $datos->id_remision_line;
+        $ordenProduccion = $datos->orden_produccion;
+        $cantidadRecibida = $datos->cantidad_recibida;
+
+        $actualizado = DB::table('remisiones_entregas_lines as rel')
+            ->join('remisiones_lines as rl', 'rel.id_remision_line', '=', 'rl.id')
+            ->join('ordenes_produccion_detalles as opd', 'rl.id_orden_produccion_detalle', '=', 'opd.id')
+            ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+            ->where('rl.id', $idRemisionLine)
+            ->where('opr.orden_produccion', $ordenProduccion)
+            ->update([
+                'rel.cantidad' => $cantidadRecibida,
+                'rel.updated_at' => now(),
+            ]);
+
+        return response()->json(['actualizado' => (bool) $actualizado]);
+    }
 }

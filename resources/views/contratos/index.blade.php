@@ -5051,13 +5051,30 @@
                                                         <td class="text-center">@{{ detalle.cantidad_estructuras != null ? detalle.cantidad_estructuras : '-' }}</td>
                                                         <td class="text-center">@{{ detalle.cantidad_articulos != null ? detalle.cantidad_articulos : '-' }}</td>
                                                         <td>@{{ detalle.articulos || '-' }}</td>
-                                                        <td class="text-center">@{{ detalle.estado != null ? detalle.estado : '-' }}</td>
-                                                        <td class="text-center">@{{ detalle.cantidad_recibida != null ? detalle.cantidad_recibida : '-' }}</td>
+                                                        <td class="text-center">2</td>
+                                                        <td class="text-center">
+                                                            <div class="d-flex align-items-center justify-content-center gap-1" v-if="!detalle.editandoCantidadRecibida">
+                                                                <span>@{{ detalle.cantidad_recibida != null ? detalle.cantidad_recibida : '-' }}</span>
+                                                                <button type="button" class="btn btn-icon btn-sm text-muted" title="Editar cantidad recibida" v-if="PuedeEditarCantidadRecibida(detalle)" @click="EditarCantidadRecibida(detalle)">
+                                                                    <i class="ri-pencil-line"></i>
+                                                                </button>
+                                                            </div>
+                                                            <div class="d-flex align-items-center justify-content-center gap-1" v-else>
+                                                                <input type="number" class="form-control form-control-sm text-center" style="width: 70px;" v-model="detalle.cantidadRecibidaEditada">
+                                                                <button type="button" class="btn btn-icon btn-sm"
+                                                                    :class="EsCantidadRecibidaValida(detalle) ? 'text-success' : 'text-danger'"
+                                                                    :style="EsCantidadRecibidaValida(detalle) ? '' : 'cursor: not-allowed;'"
+                                                                    :title="EsCantidadRecibidaValida(detalle) ? 'Guardar cantidad recibida' : 'Cantidad inválida'"
+                                                                    @click="GuardarCantidadRecibida(detalle)">
+                                                                    <i :class="EsCantidadRecibidaValida(detalle) ? 'ri-check-line' : 'ri-forbid-line'"></i>
+                                                                </button>
+                                                            </div>
+                                                        </td>
                                                         <td>
-                                                            <span :class="detalle.cantidad_recibida >= detalle.cantidad_articulos
+                                                            <span :class="detalle.cantidad_recibida >= detalle.cantidad_estructuras
                                                                 ? 'badge bg-success'
                                                                 : 'badge bg-warning'">
-                                                                @{{ detalle.cantidad_recibida >= detalle.cantidad_articulos ? 'Completado' : 'En transito' }}
+                                                                @{{ detalle.cantidad_recibida >= detalle.cantidad_estructuras ? 'Completado' : 'En transito' }}
                                                             </span>
                                                         </td>
                                                     </tr>
