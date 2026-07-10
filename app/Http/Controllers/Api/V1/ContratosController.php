@@ -967,4 +967,47 @@ class ContratosController extends Controller
         }
     }
 
+    public function subirCantidadRecibida(Request $request) {
+        try {
+            $validate = $request->validate([
+                'cantidad_recibida' => 'required',
+                'orden_produccion' => 'required',
+                'id_remision_line' => 'required',
+            ]);
+
+            $actualizado = DB::table('remisiones_entregas_lines as rel')
+                ->join('remisiones_lines as rl', 'rel.id_remision_line', '=', 'rl.id')
+                ->join('ordenes_produccion_detalles as opd', 'rl.id_orden_produccion_detalle', '=', 'opd.id')
+                ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+                ->where('rl.id', $validate['id_remision_line'])
+                ->where('opr.orden_produccion', $validate['orden_produccion'])
+                ->update(['rel.cantidad' => $validate['cantidad_recibida']]);
+
+            if (!$actualizado) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontró la línea de remisión de entregas.',
+                    'Tipo' => 'error'
+                ]);
+            }
+
+            $remisionEntrega = remisiones_entregas_lines::where('id_remision_line', $validate['id_remision_line'])->first();
+
+            return response()->json([
+                'Titulo' => 'Éxito',
+                'Respuesta' => 'Cantidad recibida actualizada correctamente.',
+                'Tipo' => 'success',
+                'data' => $remisionEntrega,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'Titulo' => 'Error',
+                'Respuesta' => 'Error al actualizar la cantidad recibida.',
+                'Tipo' => 'error'
+            ]);
+        }
+    }
+    
+
 }

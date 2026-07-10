@@ -5564,7 +5564,60 @@ var vue_contratos = new Vue({
 
             vue_global.ajax_peticion("listarDetalleArticulosRemision", registro, [
                 (respuesta) => {
-                    this.response_detalle_articulos_remision = respuesta;
+                    this.response_detalle_articulos_remision = respuesta.map((detalle) => ({
+                        ...detalle,
+                        editandoCantidadRecibida: false,
+                        cantidadRecibidaEditada: detalle.cantidad_recibida,
+                    }));
+                },
+            ]);
+        },
+
+        PuedeEditarCantidadRecibida(detalle) {
+            if (detalle.cantidad_estructuras == null) {
+                return true;
+            }
+            return !(detalle.cantidad_recibida != null && detalle.cantidad_recibida >= detalle.cantidad_estructuras);
+        },
+
+        EsCantidadRecibidaValida(detalle) {
+            let valor = detalle.cantidadRecibidaEditada;
+            if (valor === "" || valor === null || valor === undefined) {
+                return false;
+            }
+            let numero = Number(valor);
+            if (isNaN(numero)) {
+                return false;
+            }
+            if (numero < 0) {
+                return false;
+            }
+            if (detalle.cantidad_estructuras != null && numero > detalle.cantidad_estructuras) {
+                return false;
+            }
+            return true;
+        },
+
+        EditarCantidadRecibida(detalle) {
+            detalle.cantidadRecibidaEditada = detalle.cantidad_recibida;
+            detalle.editandoCantidadRecibida = true;
+        },
+
+        GuardarCantidadRecibida(detalle) {
+            if (!this.EsCantidadRecibidaValida(detalle)) {
+                return;
+            }
+
+            let registro = {
+                id_remision_line: detalle.id_remision_line,
+                orden_produccion: detalle.op,
+                cantidad_recibida: detalle.cantidadRecibidaEditada,
+            };
+
+            vue_global.ajax_peticion("subirCantidadRecibida", registro, [
+                (respuesta) => {
+                    detalle.cantidad_recibida = detalle.cantidadRecibidaEditada;
+                    detalle.editandoCantidadRecibida = false;
                 },
             ]);
         },
