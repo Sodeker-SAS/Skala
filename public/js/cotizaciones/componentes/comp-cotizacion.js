@@ -37,8 +37,16 @@ Vue.component("comp-cotizacion", {
     },
 
     CalcularTotalesCotizacionPost() {
-      this.$refs.cotizacionTotales.Calcular();
-      this.$refs.cotizacionTotales.CalcularAdicionalesCotizacion();
+      // Coalesce: cuando esto se dispara una vez por ítem (bucle de N ítems en
+      // CalcularTotalesItems), colapsa la ráfaga en un único recálculo de
+      // totales al final. Antes generaba N recálculos completos de la cotización
+      // (cada uno O(N)), lo que producía miles de consultas por carga.
+      if (this._calcTotalesTimer) clearTimeout(this._calcTotalesTimer);
+      this._calcTotalesTimer = setTimeout(() => {
+        this._calcTotalesTimer = null;
+        this.$refs.cotizacionTotales.Calcular();
+        this.$refs.cotizacionTotales.CalcularAdicionalesCotizacion();
+      }, 500);
     },
 
     FinalizarCotizacion() {

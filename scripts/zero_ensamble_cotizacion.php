@@ -29,7 +29,7 @@ use App\Models\configuraciones_cotizaciones as ConfiguracionCotizacion;
 use App\Http\Controllers\CotizacionesController;
 
 /* ----------------------------- Parámetros ------------------------------ */
-$CODIGO  = 50465;                       // código de la cotización a corregir
+$CODIGO  = 50426;                       // código de la cotización a corregir
 $DRY_RUN = getenv('APLICAR') !== '1';   // por defecto NO aplica
 
 $fmt = fn($n) => number_format((float)$n, 2, '.', ',');
