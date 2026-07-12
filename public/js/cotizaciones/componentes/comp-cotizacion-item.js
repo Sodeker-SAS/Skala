@@ -83,26 +83,29 @@ Vue.component("comp-cotizacion-item", {
       ]);
     },
 
-    CalcularTotalesItem() {
+    // Devuelve una Promesa para que el contenedor pueda esperar a que TODOS los
+    // ítems terminen. Con recalcularTotales=false el contenedor recalcula los N
+    // ítems y luego dispara UN solo recálculo del total (evita N recálculos
+    // completos de la cotización, que era el origen de las miles de consultas).
+    CalcularTotalesItem(opciones = {}) {
+      const recalcularTotales = !(opciones && opciones.recalcularTotales === false);
       const registro = {
         idCotizacion: this.idCotizacion,
         idItem: this.item.id,
       };
 
-      vue_global.ajax_peticion(
-        "CalcularTotalesItemCotizacionPost",
-        registro,
-        [
-          (respuesta) => {
-            if (respuesta.status == "success") {
-              this.totales.totalM2 = respuesta.area_total;
+      return vue_global
+        .ajax_peticion_async("CalcularTotalesItemCotizacionPost", registro)
+        .then((respuesta) => {
+          if (respuesta.status == "success") {
+            this.totales.totalM2 = respuesta.area_total;
 
+            if (recalcularTotales) {
               this.CalcularTotalesCotizacionPost();
-              // this.ObtenerTotalesTodosItemsCotizacion();
             }
-          },
-        ]
-      );
+          }
+          return respuesta;
+        });
     },
 
     ObtenerTotalesTodosItemsCotizacion() {

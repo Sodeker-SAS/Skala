@@ -1,5 +1,6 @@
 Vue.component("comp-cotizacion-items", {
   name: "comp-cotizacion-items",
+  inject: ["CalcularTotalesCotizacionPost"],
   provide() {
     return {
       ActualizarSerieItem: this.ActualizarSerieItem,
@@ -372,10 +373,24 @@ Vue.component("comp-cotizacion-items", {
     },
 
     CalcularTotalesItems() {
-      (this.$refs.cotizacionItem || []).forEach((comp) => {
-        if (typeof comp.CalcularTotalesItem == "function") {
-          comp.CalcularTotalesItem();
-        }
+      const comps = (this.$refs.cotizacionItem || []).filter(
+        (comp) => typeof comp.CalcularTotalesItem === "function"
+      );
+
+      if (comps.length === 0) {
+        return;
+      }
+
+      // Recalcula cada ítem SIN que cada uno dispare el recálculo del total, y
+      // espera a que TODOS terminen para recalcular el total UNA sola vez.
+      // Antes cada ítem disparaba su propio recálculo completo => N peticiones
+      // CalcularTotalesCotizacionPost por carga (cada una O(N) => miles de queries).
+      const promesas = comps.map((comp) =>
+        comp.CalcularTotalesItem({ recalcularTotales: false })
+      );
+
+      Promise.allSettled(promesas).then(() => {
+        this.CalcularTotalesCotizacionPost();
       });
     },
 
