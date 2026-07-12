@@ -354,7 +354,13 @@ Vue.component("comp-cotizacion-item", {
   mounted() {
     if (this.tipoVista != 'ver') {
       this.initEditor();
-      this.ObtenerTotalesItemCotizacion();
+      // Los totales del ítem (valor_total/valor_unit) ya vienen en el listado
+      // (ListarItemsCotizacion trae cotizaciones_items.*), así que se leen del
+      // prop en vez de disparar una petición ObtenerTotalesItemCotizacion por
+      // ítem (que generaba N peticiones en la carga). Tras editar composiciones
+      // se refresca vía el evento @obtener-totales-item-cotizacion.
+      this.totales.valorTotal = Number(this.item.valor_total || 0).toFixed(2);
+      this.totales.valorUnitario = Number(this.item.valor_unit || 0).toFixed(2);
     }
   },
   template: /* vue-html */ `
