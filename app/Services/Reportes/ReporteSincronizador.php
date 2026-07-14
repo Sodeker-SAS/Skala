@@ -159,21 +159,26 @@ abstract class ReporteSincronizador
 
         $tabla        = $this->tabla();
         $datos        = array_diff(array_keys($filas[0]), $this->columnasClave());
+        // Se usa la función VALUES(`col`) en lugar del alias de fila
+        // (`... AS nuevo ... nuevo.`col``): esta última sintaxis solo existe en
+        // MySQL 8.0.19+, pero MariaDB (producción) no la soporta y lanza el
+        // error 1064 "near 'AS nuevo ...'". VALUES(`col`) es compatible con
+        // ambos motores.
         $condiciones  = array_map(
-            fn ($col) => "NOT (`{$tabla}`.`{$col}` <=> nuevo.`{$col}`)",
+            fn ($col) => "NOT (`{$tabla}`.`{$col}` <=> VALUES(`{$col}`))",
             $datos
         );
         $hayCambio = implode(' OR ', $condiciones) ?: 'FALSE';
 
         // updated_at debe asignarse PRIMERO: MySQL aplica las asignaciones en
         // orden y la condición debe evaluar los valores previos de la fila.
-        $asignaciones   = ["`updated_at` = IF({$hayCambio}, nuevo.`updated_at`, `{$tabla}`.`updated_at`)"];
+        $asignaciones   = ["`updated_at` = IF({$hayCambio}, VALUES(`updated_at`), `{$tabla}`.`updated_at`)"];
         foreach ($datos as $col) {
-            $asignaciones[] = "`{$col}` = nuevo.`{$col}`";
+            $asignaciones[] = "`{$col}` = VALUES(`{$col}`)";
         }
 
         $sql = sprintf(
-            'INSERT INTO `%s` (`%s`) VALUES %s AS nuevo ON DUPLICATE KEY UPDATE %s',
+            'INSERT INTO `%s` (`%s`) VALUES %s ON DUPLICATE KEY UPDATE %s',
             $tabla,
             implode('`,`', $columnas),
             implode(',', $tuplas),
