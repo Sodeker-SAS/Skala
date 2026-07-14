@@ -21,7 +21,7 @@ class ReporteOrdenesProduccionNovedades extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_ordenes_produccion_novedades';
+        return 'vw_ordenes_produccion_novedades';
     }
 
     public function columnaAlcance(): string
@@ -66,8 +66,6 @@ class ReporteOrdenesProduccionNovedades extends ReporteSincronizador
 
         return DB::select("
             SELECT
-                n.id AS id_novedad,
-                n.id_orden_produccion AS id_orden_produccion,
                 r.consecutivo AS consecutivo_radicado,
                 UCASE(o.nombre) AS nombre_obra,
                 UCASE(opr.numero_estructura) AS numero_estructura,
@@ -100,7 +98,9 @@ class ReporteOrdenesProduccionNovedades extends ReporteSincronizador
                     ELSE NULL
                 END AS proceso_finalizacion,
                 UCASE(n.observacion_cierre) AS observacion_finalizacion,
-                UCASE(um.name) AS finalizado_por
+                UCASE(um.name) AS finalizado_por,
+                n.id AS id_novedad,
+                n.id_orden_produccion AS id_orden_produccion
             FROM ordenes_produccion_radicados_novedades n
             INNER JOIN ordenes_produccion_radicados opr ON opr.id = n.id_orden_produccion
             INNER JOIN radicaciones r ON r.id = opr.id_radicado

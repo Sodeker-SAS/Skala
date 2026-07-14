@@ -18,7 +18,7 @@ class ReporteOrdenesProduccionTroquelado extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_ordenes_produccion_troquelado';
+        return 'vw_ordenes_produccion_troquelado';
     }
 
     public function columnaAlcance(): string
@@ -68,11 +68,9 @@ class ReporteOrdenesProduccionTroquelado extends ReporteSincronizador
 
         return DB::select("
             SELECT
-                r.id AS id_radicado,
-                opr.orden_produccion AS orden_produccion,
-                u.id AS id_usuario_troquelador,
                 r.consecutivo AS consecutivo_radicado,
                 o.nombre AS nombre_obra,
+                opr.orden_produccion AS orden_produccion,
                 u.name AS troquelador,
                 SUM(opr.cantidad_perfiles_total) AS cant_perfiles_alistados,
                 SUM(
@@ -93,7 +91,9 @@ class ReporteOrdenesProduccionTroquelado extends ReporteSincronizador
                     WHEN MAX(opr.estado_troquelado) = 3 THEN 'DEVOLUCIÓN'
                     WHEN MAX(opr.estado_troquelado) = 0 OR MAX(opr.estado_troquelado) IS NULL THEN NULL
                     ELSE 'SIN DEFINIR'
-                END AS estado_troquelado
+                END AS estado_troquelado,
+                r.id AS id_radicado,
+                u.id AS id_usuario_troquelador
             FROM ordenes_produccion_troquelado opt
             INNER JOIN users u ON FIND_IN_SET(u.id, opt.ids_troqueladores)
             INNER JOIN ordenes_produccion_radicados opr ON opt.id_orden_produccion = opr.id

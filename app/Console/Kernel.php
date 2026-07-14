@@ -33,16 +33,9 @@ class Kernel extends ConsoleKernel {
         // solapamiento de 5). withoutOverlapping + lock interno evitan
         // ejecuciones simultáneas.
         $schedule->command('reportes:sincronizar')
-            ->everyFiveMinutes()
+            ->everyTenMinutes()
+            ->between('6:00', '22:00')
             ->withoutOverlapping(30)
-            ->timezone('America/Bogota');
-
-        // Full diario: refresca el campo dinámico `dias`, los cambios en
-        // tablas sin updated_at (obras, municipios, lineas, radicaciones_items)
-        // y purga registros de origenes eliminados físicamente.
-        $schedule->command('reportes:sincronizar --full')
-            ->dailyAt('01:15')
-            ->withoutOverlapping(180)
             ->timezone('America/Bogota');
 
     }

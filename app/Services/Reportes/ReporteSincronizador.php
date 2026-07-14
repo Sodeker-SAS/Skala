@@ -27,7 +27,7 @@ abstract class ReporteSincronizador
     /** Identificador corto usado en --only, control y logs (ej. "corte"). */
     abstract public function clave(): string;
 
-    /** Tabla física destino (ej. "reporte_ordenes_produccion_corte"). */
+    /** Tabla física destino (ej. "vw_ordenes_produccion_corte"). */
     abstract public function tabla(): string;
 
     /** Columna de la tabla destino que delimita el alcance de recálculo. */

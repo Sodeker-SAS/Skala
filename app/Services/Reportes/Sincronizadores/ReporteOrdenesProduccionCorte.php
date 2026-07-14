@@ -25,7 +25,7 @@ class ReporteOrdenesProduccionCorte extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_ordenes_produccion_corte';
+        return 'vw_ordenes_produccion_corte';
     }
 
     public function columnaAlcance(): string
@@ -97,11 +97,9 @@ class ReporteOrdenesProduccionCorte extends ReporteSincronizador
                         - OCTET_LENGTH(REPLACE(opc.ids_cortadores, ',', '')) + 1
             )
             SELECT
-                r.id AS id_radicado,
-                opr.orden_produccion AS orden_produccion,
-                u.id AS id_usuario_cortador,
                 r.consecutivo AS consecutivo_radicado,
                 o.nombre AS nombre_obra,
+                opr.orden_produccion AS orden_produccion,
                 u.name AS cortador,
                 SUM(opr.cantidad_perfiles_total) AS cant_perfiles_alistados,
                 SUM(ce.total_cortes / ce.total_personal) AS cant_perfiles_cortados,
@@ -114,7 +112,9 @@ class ReporteOrdenesProduccionCorte extends ReporteSincronizador
                     WHEN MAX(opr.estado_corte) = 3 THEN 'DEVOLUCIÓN'
                     WHEN MAX(opr.estado_corte) = 0 OR MAX(opr.estado_corte) IS NULL THEN NULL
                     ELSE 'SIN DEFINIR'
-                END AS estado_corte
+                END AS estado_corte,
+                r.id AS id_radicado,
+                u.id AS id_usuario_cortador
             FROM cortadores_expandidos ce
             INNER JOIN users u ON ce.id_usuario = u.id
             INNER JOIN ordenes_produccion_radicados opr ON ce.id_orden_produccion = opr.id

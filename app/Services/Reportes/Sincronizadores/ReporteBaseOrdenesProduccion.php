@@ -22,7 +22,7 @@ class ReporteBaseOrdenesProduccion extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_base_ordenes_produccion';
+        return 'vw_base_ordenes_produccion';
     }
 
     public function columnaAlcance(): string
@@ -70,9 +70,6 @@ class ReporteBaseOrdenesProduccion extends ReporteSincronizador
 
         return DB::select("
             SELECT
-                opr.id AS id_orden_produccion,
-                opr.id_radicado AS id_radicado,
-                opr.id_contrato AS id_contrato,
                 r.consecutivo AS consecutivo_radicado,
                 o.nombre AS nombre_obra,
                 opr.numero_estructura AS numero_estructura,
@@ -171,7 +168,10 @@ class ReporteBaseOrdenesProduccion extends ReporteSincronizador
                     WHEN opr.estado_despacho = 3 THEN 'DEVOLUCIÓN'
                     WHEN opr.estado_despacho = 0 OR opr.estado_despacho IS NULL THEN NULL
                     ELSE 'SIN DEFINIR'
-                END AS estado_despacho
+                END AS estado_despacho,
+                opr.id AS id_orden_produccion,
+                opr.id_radicado AS id_radicado,
+                opr.id_contrato AS id_contrato
             FROM ordenes_produccion_radicados opr
             LEFT JOIN radicaciones_items ri ON opr.id_item_radicado = ri.id
             INNER JOIN radicaciones r ON opr.id_radicado = r.id

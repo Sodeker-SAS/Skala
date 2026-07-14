@@ -24,7 +24,7 @@ class ReporteM2PendientesProgramarIngenieria extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_m2_pendientes_programar_ingenieria';
+        return 'vw_m2_pendientes_programar_ingenieria';
     }
 
     public function columnaAlcance(): string

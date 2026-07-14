@@ -57,11 +57,13 @@ class SincronizadorReportes
     /**
      * Ejecuta la sincronización.
      *
-     * @param bool        $full   recalcular todo y purgar huérfanos
-     * @param string[]    $solo   claves de reportes a procesar (vacío = todos)
-     * @param string|null $since  fecha inicial forzada para el incremental
-     * @param bool        $dryRun calcular y reportar sin escribir
-     * @param callable|null $log  callback de salida (ej. consola)
+     * @param bool        $full     recalcular todo y purgar huérfanos
+     * @param string[]    $solo     claves de reportes a procesar (vacío = todos)
+     * @param string|null $since    fecha inicial forzada para el incremental
+     * @param bool        $dryRun   calcular y reportar sin escribir
+     * @param callable|null $log     callback de salida (ej. consola)
+     * @param callable|null $progreso callback de ciclo de vida por reporte:
+     *                                fn(string $clave, 'inicio'|'fin')
      *
      * @return array{bloqueado?:bool, resultados?:array, fallidos?:int}
      */
@@ -70,9 +72,11 @@ class SincronizadorReportes
         array $solo = [],
         ?string $since = null,
         bool $dryRun = false,
-        ?callable $log = null
+        ?callable $log = null,
+        ?callable $progreso = null
     ): array {
-        $log ??= fn () => null;
+        $log      ??= fn () => null;
+        $progreso ??= fn () => null;
 
         $lock = Cache::lock(self::LOCK, self::LOCK_TTL_SEGUNDOS);
         if (!$lock->get()) {
@@ -90,11 +94,13 @@ class SincronizadorReportes
                 if (!empty($solo) && !in_array($reporte->clave(), $solo, true)) {
                     continue;
                 }
+                $progreso($reporte->clave(), 'inicio');
                 $resultado = $this->ejecutarReporte($reporte, $full, $since, $dryRun, $log);
                 $resultados[$reporte->clave()] = $resultado;
                 if ($resultado['estado'] === 'fallido') {
                     $fallidos++;
                 }
+                $progreso($reporte->clave(), 'fin');
             }
 
             return ['resultados' => $resultados, 'fallidos' => $fallidos];
@@ -161,16 +167,9 @@ class SincronizadorReportes
 
             Log::info("reportes:sincronizar [{$reporte->clave()}] exitoso", $metricas);
             $log(sprintf(
-                '✅ %-38s %-11s alcance: %-6d creados: %-5d actualizados: %-5d sin cambios: %-5d eliminados: %-5d (%d ms)%s',
+                '  <info>✓</info> %s%s',
                 $reporte->clave(),
-                $modo,
-                $metricas['alcances_detectados'],
-                $metricas['creados'],
-                $metricas['actualizados'],
-                $metricas['sin_cambios'],
-                $metricas['eliminados'],
-                $metricas['duracion_ms'],
-                $dryRun ? ' [dry-run]' : ''
+                $dryRun ? ' <comment>(dry-run)</comment>' : ''
             ));
 
             return array_merge($metricas, ['estado' => 'exitoso']);
@@ -194,7 +193,7 @@ class SincronizadorReportes
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
-            $log("❌ {$reporte->clave()}: {$e->getMessage()}");
+            $log("  <error>✗</error> {$reporte->clave()}: {$e->getMessage()}");
 
             return ['estado' => 'fallido', 'modo' => $modo, 'error' => $e->getMessage()];
         }

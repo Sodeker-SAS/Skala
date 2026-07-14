@@ -21,7 +21,7 @@ class ReporteOrdenesProduccionPintura extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_ordenes_produccion_pintura';
+        return 'vw_ordenes_produccion_pintura';
     }
 
     public function columnaAlcance(): string
@@ -67,11 +67,10 @@ class ReporteOrdenesProduccionPintura extends ReporteSincronizador
 
         return DB::select("
             SELECT
-                r.id AS id_radicado,
-                COALESCE(cpl.acabado_requerido, '') AS acabado,
                 r.consecutivo AS consecutivo_radicado,
                 o.nombre AS nombre_obra,
                 GROUP_CONCAT(DISTINCT cp.consecutivo SEPARATOR ', ') AS orden_pintura,
+                COALESCE(cpl.acabado_requerido, '') AS acabado,
                 SUM(cpl.cantidad_alistada) AS cantidad,
                 SUM(cpl.m2_total) AS m2_total,
                 CAST(MIN(cpl.created_at) AS DATE) AS fecha_inicio,
@@ -85,7 +84,8 @@ class ReporteOrdenesProduccionPintura extends ReporteSincronizador
                     END
                     FROM ordenes_produccion_radicados opr
                     WHERE opr.id_radicado = r.id
-                ) AS estado_pintura
+                ) AS estado_pintura,
+                r.id AS id_radicado
             FROM control_pintura_lines cpl
             INNER JOIN control_pintura cp ON cpl.id_control_pintura = cp.id
             INNER JOIN radicaciones r ON cpl.id_radicado = r.id

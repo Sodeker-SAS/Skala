@@ -25,7 +25,7 @@ class ReporteOrdenesProduccionEnsamble extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_ordenes_produccion_ensamble';
+        return 'vw_ordenes_produccion_ensamble';
     }
 
     public function columnaAlcance(): string
@@ -77,11 +77,9 @@ class ReporteOrdenesProduccionEnsamble extends ReporteSincronizador
 
         return DB::select("
             SELECT
-                r.id AS id_radicado,
-                opr.orden_produccion AS orden_produccion,
-                u.id AS id_usuario_ensamblador,
                 r.consecutivo AS consecutivo_radicado,
                 o.nombre AS nombre_obra,
+                opr.orden_produccion AS orden_produccion,
                 u.name AS ensamblador,
                 SUM(
                     opr.cantidad_estructuras * opr.area /
@@ -96,7 +94,9 @@ class ReporteOrdenesProduccionEnsamble extends ReporteSincronizador
                     WHEN MAX(opr.estado_ensamble) = 3 THEN 'DEVOLUCIÓN'
                     WHEN MAX(opr.estado_ensamble) = 0 OR MAX(opr.estado_ensamble) IS NULL THEN NULL
                     ELSE 'SIN DEFINIR'
-                END AS estado_ensamble
+                END AS estado_ensamble,
+                r.id AS id_radicado,
+                u.id AS id_usuario_ensamblador
             FROM ordenes_produccion_ensamble ope
             INNER JOIN users u ON FIND_IN_SET(u.id, ope.ids_ensambladores)
             INNER JOIN ordenes_produccion_radicados opr ON ope.id_orden_produccion = opr.id

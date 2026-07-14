@@ -22,7 +22,7 @@ class ReporteContratos extends ReporteSincronizador
 
     public function tabla(): string
     {
-        return 'reporte_contratos';
+        return 'vw_contratos';
     }
 
     public function columnaAlcance(): string
@@ -64,7 +64,6 @@ class ReporteContratos extends ReporteSincronizador
 
         return DB::select("
             SELECT
-                c.id AS id_contrato,
                 COALESCE(c.consecutivo, 'SIN CODIGO') AS codigo_contrato,
                 DATE_FORMAT(c.fechaCrea, '%Y-%m-%d') AS fecha_creacion,
                 c.fechaInicio AS fechaInicio,
@@ -85,7 +84,8 @@ class ReporteContratos extends ReporteSincronizador
                 CASE WHEN c.postVenta = 1 THEN 'SI' ELSE 'NO' END AS is_post_venta,
                 c.estado AS estado_contrato,
                 COALESCE(cl_agg.cantidad_items, 0) AS cantidad_items,
-                COALESCE(r_agg.total_radicado, 0) AS total_radicado
+                COALESCE(r_agg.total_radicado, 0) AS total_radicado,
+                c.id AS id_contrato
             FROM contratos c
             LEFT JOIN obras o ON o.id = c.idObra
             LEFT JOIN municipios m ON m.id_municipio = c.idMunicipio
