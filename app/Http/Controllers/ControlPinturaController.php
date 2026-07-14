@@ -171,35 +171,41 @@ class ControlPinturaController extends Controller
             $control_pintura->updated_at = date('Y-m-d H:i:s');
             $control_pintura->save();
 
+            $now = date('Y-m-d H:i:s');
+            $userId = auth()->user()->id;
+            $lineasBatch = [];
             foreach ($datos->control_pintura_lines as $lines) {
-                $control_pintura_line = new control_pintura_lines();
-                $control_pintura_line->id_control_pintura =  $control_pintura->id;
-                $control_pintura_line->id_radicado = $lines->id_radicado;
-                $control_pintura_line->codigo_orden = $lines->codigo_orden;
-                $control_pintura_line->id_requerimiento_aluminio_perfil= $lines->id_requerimiento_aluminio_perfil;
-                $control_pintura_line->id_requerimiento_aluminio= $lines->id_requerimiento_aluminio;
-                $control_pintura_line->acabado_requerido = $lines->acabado_requerido;
-                $control_pintura_line->id_acabado_inicial = $lines->id_acabado_inicial;
-                $control_pintura_line->medida = $lines->medida;
-                $control_pintura_line->cantidad_alistada = $lines->cantidad_alistada;
-                $control_pintura_line->metros_lineales = $lines->metros_lineales;
-                $control_pintura_line->m2_total = $lines->m2_total;
-                $control_pintura_line->kg_total = $lines->kg_total;
-                $control_pintura_line->observaciones = $lines->observaciones;
-                $control_pintura_line->codigo_sap = $lines->codigo_sap;
-                $control_pintura_line->kg = $lines->kg;
-                $control_pintura_line->perimetro = $lines->perimetro;
-                $control_pintura_line->longitud = $lines->longitud;
-                $control_pintura_line->alias_sap = $lines->alias_sap;
-                $control_pintura_line->codigo_acabado = $lines->codigo_acabado;
-                $control_pintura_line->estado_recibe_pintura = $lines->estado_recibe_pintura;
-                $control_pintura_line->estado_pintura = $lines->estado_pintura;
-                $control_pintura_line->estado_almacen = $lines->estado_almacen;
-                $control_pintura_line->id_usuario_crea = auth()->user()->id;
-                $control_pintura_line->id_usuario_modifica = auth()->user()->id;
-                $control_pintura_line->created_at = date('Y-m-d H:i:s');
-                $control_pintura_line->updated_at = date('Y-m-d H:i:s');
-                $control_pintura_line->save();
+                $lineasBatch[] = [
+                    'id_control_pintura' => $control_pintura->id,
+                    'id_radicado' => $lines->id_radicado,
+                    'codigo_orden' => $lines->codigo_orden,
+                    'id_requerimiento_aluminio_perfil' => $lines->id_requerimiento_aluminio_perfil,
+                    'id_requerimiento_aluminio' => $lines->id_requerimiento_aluminio,
+                    'acabado_requerido' => $lines->acabado_requerido,
+                    'id_acabado_inicial' => $lines->id_acabado_inicial,
+                    'medida' => $lines->medida,
+                    'cantidad_alistada' => $lines->cantidad_alistada,
+                    'metros_lineales' => $lines->metros_lineales,
+                    'm2_total' => $lines->m2_total,
+                    'kg_total' => $lines->kg_total,
+                    'observaciones' => $lines->observaciones,
+                    'codigo_sap' => $lines->codigo_sap,
+                    'kg' => $lines->kg,
+                    'perimetro' => $lines->perimetro,
+                    'longitud' => $lines->longitud,
+                    'alias_sap' => $lines->alias_sap,
+                    'codigo_acabado' => $lines->codigo_acabado,
+                    'estado_recibe_pintura' => $lines->estado_recibe_pintura,
+                    'estado_pintura' => $lines->estado_pintura,
+                    'estado_almacen' => $lines->estado_almacen,
+                    'id_usuario_crea' => $userId,
+                    'id_usuario_modifica' => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            foreach (array_chunk($lineasBatch, 500) as $chunk) {
+                control_pintura_lines::insert($chunk);
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el control de pintura de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
@@ -236,35 +242,41 @@ class ControlPinturaController extends Controller
             }
             //eliminar el registro anteriores
             control_pintura_lines::where('id_control_pintura', $datos->id_control_pintura)->delete();
+            $now = date('Y-m-d H:i:s');
+            $userId = auth()->user()->id;
+            $lineasBatch = [];
             foreach ($datos->control_pintura_lines as $lines) {
-                $control_pintura_line = new control_pintura_lines();
-                $control_pintura_line->id_control_pintura = $datos->id_control_pintura;
-                $control_pintura_line->id_radicado = $lines->id_radicado;
-                $control_pintura_line->codigo_orden = $lines->codigo_orden;
-                $control_pintura_line->id_requerimiento_aluminio_perfil= $lines->id_requerimiento_aluminio_perfil;
-                $control_pintura_line->id_requerimiento_aluminio= $lines->id_requerimiento_aluminio;
-                $control_pintura_line->acabado_requerido = $lines->acabado_requerido;
-                $control_pintura_line->id_acabado_inicial = $lines->id_acabado_inicial;
-                $control_pintura_line->medida = $lines->medida;
-                $control_pintura_line->cantidad_alistada = $lines->cantidad_alistada;
-                $control_pintura_line->metros_lineales = $lines->metros_lineales;
-                $control_pintura_line->m2_total = $lines->m2_total;
-                $control_pintura_line->kg_total = $lines->kg_total;
-                $control_pintura_line->observaciones = $lines->observaciones;
-                $control_pintura_line->codigo_sap = $lines->codigo_sap;
-                $control_pintura_line->kg = $lines->kg;
-                $control_pintura_line->perimetro = $lines->perimetro;
-                $control_pintura_line->longitud = $lines->longitud;
-                $control_pintura_line->alias_sap = $lines->alias_sap;
-                $control_pintura_line->codigo_acabado = $lines->codigo_acabado;
-                $control_pintura_line->estado_recibe_pintura = $lines->estado_recibe_pintura;
-                $control_pintura_line->estado_pintura = $lines->estado_pintura;
-                $control_pintura_line->estado_almacen = $lines->estado_almacen;
-                $control_pintura_line->id_usuario_crea = auth()->user()->id;
-                $control_pintura_line->id_usuario_modifica = auth()->user()->id;
-                $control_pintura_line->created_at = date('Y-m-d H:i:s');
-                $control_pintura_line->updated_at = date('Y-m-d H:i:s');
-                $control_pintura_line->save();
+                $lineasBatch[] = [
+                    'id_control_pintura' => $datos->id_control_pintura,
+                    'id_radicado' => $lines->id_radicado,
+                    'codigo_orden' => $lines->codigo_orden,
+                    'id_requerimiento_aluminio_perfil' => $lines->id_requerimiento_aluminio_perfil,
+                    'id_requerimiento_aluminio' => $lines->id_requerimiento_aluminio,
+                    'acabado_requerido' => $lines->acabado_requerido,
+                    'id_acabado_inicial' => $lines->id_acabado_inicial,
+                    'medida' => $lines->medida,
+                    'cantidad_alistada' => $lines->cantidad_alistada,
+                    'metros_lineales' => $lines->metros_lineales,
+                    'm2_total' => $lines->m2_total,
+                    'kg_total' => $lines->kg_total,
+                    'observaciones' => $lines->observaciones,
+                    'codigo_sap' => $lines->codigo_sap,
+                    'kg' => $lines->kg,
+                    'perimetro' => $lines->perimetro,
+                    'longitud' => $lines->longitud,
+                    'alias_sap' => $lines->alias_sap,
+                    'codigo_acabado' => $lines->codigo_acabado,
+                    'estado_recibe_pintura' => $lines->estado_recibe_pintura,
+                    'estado_pintura' => $lines->estado_pintura,
+                    'estado_almacen' => $lines->estado_almacen,
+                    'id_usuario_crea' => $userId,
+                    'id_usuario_modifica' => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            foreach (array_chunk($lineasBatch, 500) as $chunk) {
+                control_pintura_lines::insert($chunk);
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el control de pintura de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
@@ -300,55 +312,58 @@ class ControlPinturaController extends Controller
                 })
                 ->distinct()
                 ->orderBy('control_pintura.consecutivo', 'desc')
+                ->get();
+
+            // Precálculo de orden de corte por control de pintura (elimina el N+1).
+            // Se cuenta, por cada control, el total de radicados distintos y cuántos
+            // de ellos tienen al menos una orden de corte, en una sola consulta.
+            $ordenCortePorControl = DB::table('control_pintura_lines')
+                ->leftJoin('control_corte', 'control_corte.id_radicado', '=', 'control_pintura_lines.id_radicado')
+                ->whereNotNull('control_pintura_lines.id_radicado')
+                ->groupBy('control_pintura_lines.id_control_pintura')
+                ->select(
+                    'control_pintura_lines.id_control_pintura',
+                    DB::raw('COUNT(DISTINCT control_pintura_lines.id_radicado) as total_radicados'),
+                    DB::raw('COUNT(DISTINCT control_corte.id_radicado) as radicados_con_corte')
+                )
                 ->get()
-                ->map(function ($item) use ($tipoUser) {
-                    $item->check = false; // Agrega el campo check con valor false
+                ->keyBy('id_control_pintura');
 
-                    // Traer todos los id_radicado relacionados a este control de pintura
-                    $radicados = DB::table('control_pintura_lines')
-                        ->where('id_control_pintura', $item->id)
-                        ->whereNotNull('id_radicado')
-                        ->pluck('id_radicado')
-                        ->unique()
-                        ->values();
+            // Precálculo del estado "todos en estado_pintura = 2" solo para roles no admin.
+            $pendientesPorControl = collect();
+            if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
+                $pendientesPorControl = DB::table('control_pintura_lines')
+                    ->groupBy('id_control_pintura')
+                    ->select(
+                        'id_control_pintura',
+                        DB::raw('SUM(CASE WHEN estado_pintura != 2 OR estado_pintura IS NULL THEN 1 ELSE 0 END) as pendientes')
+                    )
+                    ->get()
+                    ->keyBy('id_control_pintura');
+            }
 
-                    if ($radicados->isEmpty()) {
-                        $item->orden_corte = null;
-                    } else {
-                        $totalRadicados = $radicados->count();
+            $control_pintura_agrupado = $control_pintura_agrupado->map(function ($item) use ($tipoUser, $ordenCortePorControl, $pendientesPorControl) {
+                $item->check = false; // Agrega el campo check con valor false
 
-                        // Contar cuántos de esos radicados tienen orden de corte
-                        $radicadosConOrdenCorte = DB::table('control_corte')
-                            ->whereIn('id_radicado', $radicados)
-                            // ->where('id_control_pintura', $item->id)
-                            ->select('id_radicado')
-                            ->distinct()
-                            ->pluck('id_radicado')
-                            ->unique()
-                            ->count();
-                        if ($radicadosConOrdenCorte == 0) {
-                            $item->orden_corte = null;
-                        } elseif ($radicadosConOrdenCorte < $totalRadicados) {
-                            $item->orden_corte = 1;
-                        } else {
-                            $item->orden_corte = 2;
-                        }
+                $corte = $ordenCortePorControl->get($item->id);
+                if (!$corte || $corte->total_radicados == 0 || $corte->radicados_con_corte == 0) {
+                    $item->orden_corte = null;
+                } elseif ($corte->radicados_con_corte < $corte->total_radicados) {
+                    $item->orden_corte = 1;
+                } else {
+                    $item->orden_corte = 2;
+                }
+
+                // Lógica adicional de estado para usuarios no admin
+                if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
+                    $pendientes = $pendientesPorControl->get($item->id);
+                    $todosSonEstado2 = $pendientes && $pendientes->pendientes == 0;
+                    if ($todosSonEstado2) {
+                        $item->estado = 3;
                     }
-                    // Lógica adicional de estado para usuarios no admin
-                    if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
-                        $todosSonEstado2 = !DB::table('control_pintura_lines')
-                            ->where('id_control_pintura', $item->id)
-                            ->where(function ($query) {
-                                $query->where('estado_pintura', '!=', 2)
-                                    ->orWhereNull('estado_pintura');
-                            })
-                            ->exists();
-                        if ($todosSonEstado2) {
-                            $item->estado = 3;
-                        }
-                    }
-                    return $item;
-                });
+                }
+                return $item;
+            });
 
             // //Busque en control_corte los radicados que id_control_pintura sea null
             // $radicados_en_corte_sin_pintura = DB::table('control_corte')
@@ -373,6 +388,17 @@ class ControlPinturaController extends Controller
     }
     public function ListarControlPinturaDetallado(){
         try {
+            // Subquery agregada una sola vez: reemplaza las 3 subconsultas correlacionadas
+            // que se ejecutaban fila por fila sobre control_pinturas_lines_firmas.
+            $firmasSub = DB::table('control_pinturas_lines_firmas')
+                ->select(
+                    'id_control_pintura_line',
+                    DB::raw('SUM(CASE WHEN id_proceso = 1 THEN cantidad_recibida ELSE 0 END) as total_recibe_pintura'),
+                    DB::raw('SUM(CASE WHEN id_proceso = 2 THEN cantidad_recibida ELSE 0 END) as total_entregado_pintura'),
+                    DB::raw('SUM(CASE WHEN id_proceso = 3 THEN cantidad_recibida ELSE 0 END) as total_entregado_alamacen')
+                )
+                ->groupBy('id_control_pintura_line');
+
             $control_pintura_detallado = DB::table('control_pintura_lines')
                 ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
                 ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
@@ -380,6 +406,7 @@ class ControlPinturaController extends Controller
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
                 ->leftJoin('acabados','control_pintura_lines.id_acabado_inicial','=','acabados.id')
+                ->leftJoinSub($firmasSub, 'firmas', 'firmas.id_control_pintura_line', '=', 'control_pintura_lines.id')
                 ->whereIn('control_pintura.estado',[1,2])
                 ->select(
                     'control_pintura_lines.id',
@@ -407,30 +434,27 @@ class ControlPinturaController extends Controller
                     'control_pintura_lines.estado_recibe_pintura',
                     'control_pintura_lines.estado_pintura',
                     'control_pintura_lines.estado_almacen',
-                    DB::raw('(SELECT SUM(cantidad_recibida)
-                            FROM control_pinturas_lines_firmas
-                            WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-                                AND control_pinturas_lines_firmas.id_proceso = 1) as total_recibe_pintura'),
-                    DB::raw('(SELECT SUM(cantidad_recibida)
-                            FROM control_pinturas_lines_firmas
-                            WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-                                AND control_pinturas_lines_firmas.id_proceso = 2) as total_entregado_pintura'),
-                    DB::raw('(SELECT SUM(cantidad_recibida)
-                            FROM control_pinturas_lines_firmas
-                            WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-                                AND control_pinturas_lines_firmas.id_proceso = 3) as total_entregado_alamacen')
+                    'firmas.total_recibe_pintura',
+                    'firmas.total_entregado_pintura',
+                    'firmas.total_entregado_alamacen'
                 )
                 ->where('control_pintura.estado','!=',0)
-                ->get()
-                ->map(function ($item) {
-                    $existeOrdenCorte = DB::table('control_corte')
-                        ->where('id_radicado', $item->id_radicado)
-                        ->exists();
+                ->get();
 
-                    $item->orden_corte = $existeOrdenCorte ? 2 : null;
-                    $item->seleccionado = false; // Agrega el campo seleccionado con valor false
-                    return $item;
-                });
+            // Elimina el N+1: en lugar de un exists() por fila contra control_corte,
+            // se consultan una sola vez los radicados que tienen orden de corte.
+            $radicadosDetalle = $control_pintura_detallado->pluck('id_radicado')->unique()->filter();
+            $radicadosConCorte = DB::table('control_corte')
+                ->whereIn('id_radicado', $radicadosDetalle)
+                ->distinct()
+                ->pluck('id_radicado')
+                ->flip();
+
+            $control_pintura_detallado->transform(function ($item) use ($radicadosConCorte) {
+                $item->orden_corte = $radicadosConCorte->has($item->id_radicado) ? 2 : null;
+                $item->seleccionado = false; // Agrega el campo seleccionado con valor false
+                return $item;
+            });
 
 
 
@@ -513,6 +537,16 @@ class ControlPinturaController extends Controller
         $datos = json_decode($_POST['data']);
         $control_pintura_lines = [];
         try {
+            // Subquery agregada una sola vez: reemplaza las 3 subconsultas correlacionadas.
+            $firmasSub = DB::table('control_pinturas_lines_firmas')
+                ->select(
+                    'id_control_pintura_line',
+                    DB::raw('SUM(CASE WHEN id_proceso = 1 THEN cantidad_recibida ELSE 0 END) as total_recibe_pintura'),
+                    DB::raw('SUM(CASE WHEN id_proceso = 2 THEN cantidad_recibida ELSE 0 END) as total_entregado_pintura'),
+                    DB::raw('SUM(CASE WHEN id_proceso = 3 THEN cantidad_recibida ELSE 0 END) as total_entregado_almacen')
+                )
+                ->groupBy('id_control_pintura_line');
+
             $control_pintura_lines = DB::table('control_pintura_lines')
                 ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
                 ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
@@ -520,6 +554,7 @@ class ControlPinturaController extends Controller
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
                 ->leftJoin('acabados', 'control_pintura_lines.id_acabado_inicial', '=', 'acabados.id')
+                ->leftJoinSub($firmasSub, 'firmas', 'firmas.id_control_pintura_line', '=', 'control_pintura_lines.id')
                 ->select(
                     'control_pintura_lines.*',
                     'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
@@ -528,18 +563,9 @@ class ControlPinturaController extends Controller
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'radicaciones.id as id_radicado',
                     'acabados.tratamiento_fppro as acabado_inicial',
-                    DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-                            FROM control_pinturas_lines_firmas
-                            WHERE id_control_pintura_line = control_pintura_lines.id
-                            AND id_proceso = 1) as total_recibe_pintura'),
-                    DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-                            FROM control_pinturas_lines_firmas
-                            WHERE id_control_pintura_line = control_pintura_lines.id
-                            AND id_proceso = 2) as total_entregado_pintura'),
-                    DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-                            FROM control_pinturas_lines_firmas
-                            WHERE id_control_pintura_line = control_pintura_lines.id
-                            AND id_proceso = 3) as total_entregado_almacen')
+                    DB::raw('COALESCE(firmas.total_recibe_pintura, 0) as total_recibe_pintura'),
+                    DB::raw('COALESCE(firmas.total_entregado_pintura, 0) as total_entregado_pintura'),
+                    DB::raw('COALESCE(firmas.total_entregado_almacen, 0) as total_entregado_almacen')
                 )
                 ->where('control_pintura_lines.id_control_pintura', $datos->id_control_pintura)
                 ->groupBy('control_pintura_lines.id')
@@ -636,20 +662,32 @@ class ControlPinturaController extends Controller
             $filas = $datos[0];
             array_shift($filas); // quitar encabezado
 
+            // Precargar radicaciones una sola vez (evita el full table scan con LIKE '%...'
+            // que antes se ejecutaba fila por fila). El match por sufijo se resuelve en memoria.
+            $radicaciones = DB::table('radicaciones')->select('id', 'consecutivo')->get();
+            $pedidoCache = [];
+            $resolverRadicado = function ($pedido) use ($radicaciones, &$pedidoCache) {
+                if ($pedido === null || $pedido === '') {
+                    return null;
+                }
+                if (array_key_exists($pedido, $pedidoCache)) {
+                    return $pedidoCache[$pedido];
+                }
+                $match = $radicaciones->first(function ($r) use ($pedido) {
+                    return str_ends_with((string) $r->consecutivo, (string) $pedido);
+                });
+                return $pedidoCache[$pedido] = ($match->id ?? null);
+            };
+
             // Detectar todos los radicados del archivo
             $radicadoIds = [];
             foreach ($filas as $fila) {
                 $pedidoCompleto = $fila[5] ?? null;
                 $pedido = explode(' - ', $pedidoCompleto, 2)[0] ?? null;
 
-                if ($pedido) {
-                    $radicado = DB::table('radicaciones')
-                        ->select('id')
-                        ->where('consecutivo', 'LIKE', "%$pedido")
-                        ->first();
-                    if ($radicado && !in_array($radicado->id, $radicadoIds)) {
-                        $radicadoIds[] = $radicado->id;
-                    }
+                $idRadicado = $resolverRadicado($pedido);
+                if ($idRadicado && !in_array($idRadicado, $radicadoIds)) {
+                    $radicadoIds[] = $idRadicado;
                 }
             }
 
@@ -685,7 +723,13 @@ class ControlPinturaController extends Controller
                 ->where('id', $id_actualizacion)
                 ->update(['url' => $urlArchivo]);
 
+            // Precargar perfiles existentes una sola vez (evita 1 query por fila).
+            $perfilesMap = DB::table('requerimiento_aluminio_perfiles')->get()->keyBy('codigo');
+
             // Insertar requerimientos
+            $now = now();
+            $userId = auth()->user()->id;
+            $insertBatch = [];
             foreach ($filas as $fila) {
                 $codigo = $fila[0];
                 $descripcion = $fila[1];
@@ -701,46 +745,41 @@ class ControlPinturaController extends Controller
                 $pedido = explode(' - ', $pedidoCompleto, 2)[0] ?? null;
                 if (!$pedido || !$codigo) continue;
 
-                $radicado = DB::table('radicaciones')
-                    ->select('id')
-                    ->where('consecutivo', 'LIKE', "%$pedido")
-                    ->first();
-                $id_radicado = $radicado->id ?? null;
+                $id_radicado = $resolverRadicado($pedido);
                 if (!$id_radicado) continue;
 
-                $perfil = DB::table('requerimiento_aluminio_perfiles')
-                    ->where('codigo', $codigo)
-                    ->first();
-
+                $perfil = $perfilesMap->get($codigo);
                 if (!$perfil) {
-                    DB::table('requerimiento_aluminio_perfiles')->insert([
+                    $perfilId = DB::table('requerimiento_aluminio_perfiles')->insertGetId([
                         'codigo' => $codigo,
                         'descripcion' => $descripcion,
                         'alias' => $alias,
                         'serie' => $serie,
-                        'created_at' => now(),
-                        'updated_at' => now(),
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ]);
-                    $perfil = DB::table('requerimiento_aluminio_perfiles')
-                        ->where('codigo', $codigo)
-                        ->first();
+                    $perfil = (object) ['id' => $perfilId, 'codigo' => $codigo];
+                    $perfilesMap->put($codigo, $perfil); // disponible para las filas siguientes
                 }
 
-                if ($perfil) {
-                    DB::table('requerimiento_aluminio')->insert([
-                        'id_radicado' => $id_radicado,
-                        'id_requerimiento_aluminio_perfil' => $perfil->id,
-                        'acabado' => $acabado,
-                        'cantidad' => $cantidad,
-                        'cantidad_almacen' => $cantidad_almacen,
-                        'cantidad_restante' => $cantidad_restante,
-                        'longitud' => $longitud,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                        'id_usuario_crea' => auth()->user()->id,
-                        'origen' => 1,
-                    ]);
-                }
+                $insertBatch[] = [
+                    'id_radicado' => $id_radicado,
+                    'id_requerimiento_aluminio_perfil' => $perfil->id,
+                    'acabado' => $acabado,
+                    'cantidad' => $cantidad,
+                    'cantidad_almacen' => $cantidad_almacen,
+                    'cantidad_restante' => $cantidad_restante,
+                    'longitud' => $longitud,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                    'id_usuario_crea' => $userId,
+                    'origen' => 1,
+                ];
+            }
+
+            // Inserción por lotes (en chunks para no exceder el límite de placeholders)
+            foreach (array_chunk($insertBatch, 500) as $chunk) {
+                DB::table('requerimiento_aluminio')->insert($chunk);
             }
 
             DB::commit();

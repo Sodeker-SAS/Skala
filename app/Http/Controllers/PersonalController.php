@@ -201,17 +201,21 @@ class PersonalController extends Controller
                     DB::raw('cargos.descripcion as nombre_cargo'),
                     DB::raw("CONCAT_WS(' - ', municipios.municipio, departamentos.departamento) as ciudad_departamento"),
                     DB::raw('empresas.descripcion as nombre_empresa'),
-                    DB::raw('(SELECT COUNT(1) FROM asistencia_obras WHERE asistencia_obras.id_personal = personales.id) as tiene_asistencia_obra')
+                    DB::raw('EXISTS(SELECT 1 FROM asistencia_obras WHERE asistencia_obras.id_personal = personales.id) as tiene_asistencia_obra')
                 );
 
             if ($filtroIngresoObra) {
+                // Comparaciones de rango en lugar de whereDate(): no se aplica DATE() sobre
+                // la columna, de modo que el motor puede usar el indice de fecha_inicio/fecha_fin.
+                // fecha_inicio <= ref  ==  fecha_inicio < (ref + 1 dia), equivalente para DATE y DATETIME.
+                $fechaReferenciaSiguiente = Carbon::parse($fechaReferencia)->addDay()->toDateString();
                 $query->where('personales.estado', 1)
-                    ->whereNotExists(function ($sub) use ($fechaReferencia) {
+                    ->whereNotExists(function ($sub) use ($fechaReferencia, $fechaReferenciaSiguiente) {
                         $sub->select(DB::raw(1))
                             ->from('personales_novedades')
                             ->whereColumn('personales_novedades.id_personal', 'personales.id')
-                            ->whereDate('personales_novedades.fecha_inicio', '<=', $fechaReferencia)
-                            ->whereDate('personales_novedades.fecha_fin', '>=', $fechaReferencia);
+                            ->where('personales_novedades.fecha_inicio', '<', $fechaReferenciaSiguiente)
+                            ->where('personales_novedades.fecha_fin', '>=', $fechaReferencia);
                     });
             }
 
