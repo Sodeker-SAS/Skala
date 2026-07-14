@@ -28,6 +28,16 @@ class Kernel extends ConsoleKernel {
             ->dailyAt('23:59')
             ->timezone('America/Bogota');
 
+        // Reportes (tablas físicas que reemplazan las vistas vw_*):
+        // incremental cada 5 minutos (ventana de detección de 10 min con
+        // solapamiento de 5). withoutOverlapping + lock interno evitan
+        // ejecuciones simultáneas.
+        $schedule->command('reportes:sincronizar')
+            ->everyTenMinutes()
+            ->between('6:00', '22:00')
+            ->withoutOverlapping(30)
+            ->timezone('America/Bogota');
+
     }
 
     /**

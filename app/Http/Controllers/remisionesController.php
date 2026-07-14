@@ -342,7 +342,11 @@ class remisionesController extends Controller
                             // buscar el id_orden_produccion en ordenes_produccion_radicados y actualizar el estado_despacho a 1
                             DB::table('ordenes_produccion_radicados')
                                 ->where('id', $detalle->id_orden_produccion)
-                                ->update(['estado_despacho' => 1]);
+                                ->update([
+                                    'estado_despacho'     => 1,
+                                    'id_usuario_modifica' => $userId,
+                                    'updated_at'          => date('Y-m-d H:i:s'),
+                                ]);
 
                             $existeOrdenProduccionDespacho = DB::table('ordenes_produccion_despachos')
                                 ->where('id_orden_produccion', $detalle->id_orden_produccion)

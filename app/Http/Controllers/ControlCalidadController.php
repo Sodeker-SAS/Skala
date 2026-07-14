@@ -678,12 +678,20 @@ class ControlCalidadController extends Controller
                 //buscar la orden de produccion radicado y cambiarle el estado del proceso seleccionado a 3
                 ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->where('id', $id_orden)
-                    ->update([$config['campo_estado'] => 3]);
+                    ->update([
+                        $config['campo_estado'] => 3,
+                        'id_usuario_modifica'   => $id_usuario,
+                        'updated_at'            => $date,
+                    ]);
             }else{
                 if ($datos->origen == 1) {
                     ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->where('id', $id_orden)
-                    ->update(['estado_ensamble' => 2]);
+                    ->update([
+                        'estado_ensamble'     => 2,
+                        'id_usuario_modifica' => $id_usuario,
+                        'updated_at'          => $date,
+                    ]);
                     $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
@@ -722,7 +730,11 @@ class ControlCalidadController extends Controller
                 }else{
                     ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                         ->where('id', $id_orden)
-                        ->update(['estado_silicona' => 2]);
+                        ->update([
+                            'estado_silicona'     => 2,
+                            'id_usuario_modifica' => $id_usuario,
+                            'updated_at'          => $date,
+                        ]);
 
                     $estadosSilicona = DB::table('ordenes_produccion_radicados')
                         ->where('id_radicado', $id_radicado)
