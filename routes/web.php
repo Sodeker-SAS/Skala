@@ -1096,6 +1096,7 @@ Route::get('control-silicona', [ControlSiliconaController::class, 'index'])->mid
 Route::post('ListarControlSilicona', [ControlSiliconaController::class, 'ListarControlSilicona'])->middleware('auth');
 Route::post('MostrarControlSilicona', [ControlSiliconaController::class, 'MostrarControlSilicona'])->middleware('auth');
 Route::post('AsignarResponsableSilicona', [ControlSiliconaController::class, 'AsignarResponsableSilicona'])->middleware('auth');
+Route::post('AsignarResponsableDevolucionSilicona', [ControlSiliconaController::class, 'AsignarResponsableDevolucionSilicona'])->middleware('auth');
 Route::post('AsignarResponsableMultipleSilicona', [ControlSiliconaController::class, 'AsignarResponsableMultipleSilicona'])->middleware('auth');
 Route::post('GuardarDetalleControlSilicona', [ControlSiliconaController::class, 'GuardarDetalleControlSilicona'])->middleware('auth');
 Route::post('ReenviarDevoluvionesSilicona', [ControlSiliconaController::class, 'ReenviarDevoluvionesSilicona'])->middleware('auth');

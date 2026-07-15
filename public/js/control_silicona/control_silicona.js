@@ -582,6 +582,26 @@ let vue_control_silicona = new Vue({
                 });
             });
         },
+        mostrarSelectResponsableSilicona(item) {
+            const sinResponsable =
+                !item.responsables || item.responsables.length == 0;
+            // Caso normal: la orden está pendiente de silicona y aún no finaliza.
+            const casoNormal =
+                item.estado_silicona != 2 &&
+                item.estado_ensamble == 2 &&
+                item.origen == 2 &&
+                item.estado_silicona != 3;
+            // Caso devolución pendiente de asignar: la orden se devolvió a silicona sin
+            // haber pasado por el proceso; hay que asignar responsable antes de gestionar.
+            // Se mantiene el select mientras no haya responsable guardado o mientras haya
+            // una selección sin confirmar (nuevoResponsable), porque elegir en el select
+            // llena item.responsables aunque todavía no se haya dado "Asignar".
+            const casoDevolucionSinResponsable =
+                Number(item.estado_silicona) === 3 &&
+                item.origen == 2 &&
+                (sinResponsable || item.nuevoResponsable);
+            return casoNormal || casoDevolucionSinResponsable;
+        },
         AsignarResponsableSilicona(orden) {
             let ids_responsable = orden.responsables || [];
             if (!ids_responsable || ids_responsable.length == 0) {
@@ -612,43 +632,53 @@ let vue_control_silicona = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        // Si la orden está en devolución (estado_silicona == 3) se debe
+                        // asignar el responsable SIN sacarla de la devolución, para poder
+                        // reenviarla luego. En el flujo normal pasa a estado 1 (asignado).
+                        const esDevolucion = Number(orden.estado_silicona) === 3;
+                        const endpoint = esDevolucion
+                            ? "AsignarResponsableDevolucionSilicona"
+                            : "AsignarResponsableSilicona";
                         let registro = {
                             id_orden: orden.id,
                             ids_responsables: ids_responsable,
                         };
-                        vue_global.ajax_peticion(
-                            "AsignarResponsableSilicona",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        orden.estado_silicona = 1; // Asignado
-                                        orden.nuevoResponsable = false;
-                                        // Actualizar el old también
-                                        let ordenOld =
-                                            this.ordenes_produccion_radicadosold.find(
-                                                (o) => o.id == orden.id
-                                            );
-                                        if (ordenOld) {
-                                            ordenOld.estado_silicona = 1; // Asignado
-                                            ordenOld.nuevoResponsable = false;
-                                            ordenOld.responsables =
-                                                ids_responsable;
-                                        }
-                                        $("#canvasControlCalidad").offcanvas(
-                                            "hide"
-                                        );
-                                        this.ListarControlSilicona();
+                        vue_global.ajax_peticion(endpoint, registro, [
+                            (respuesta) => {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500,
+                                });
+                                if (respuesta.Tipo == "success") {
+                                    // En devolución se conserva estado_silicona = 3.
+                                    const nuevoEstado = esDevolucion ? 3 : 1;
+                                    orden.estado_silicona = nuevoEstado;
+                                    orden.nuevoResponsable = false;
+                                    orden.responsables =
+                                        respuesta.responsables || ids_responsable;
+                                    if (respuesta.nombres_responsables) {
+                                        orden.nombres_responsables =
+                                            respuesta.nombres_responsables;
                                     }
-                                },
-                            ]
-                        );
+                                    // Actualizar el old también
+                                    let ordenOld =
+                                        this.ordenes_produccion_radicadosold.find(
+                                            (o) => o.id == orden.id
+                                        );
+                                    if (ordenOld) {
+                                        ordenOld.estado_silicona = nuevoEstado;
+                                        ordenOld.nuevoResponsable = false;
+                                        ordenOld.responsables =
+                                            orden.responsables;
+                                        ordenOld.nombres_responsables =
+                                            orden.nombres_responsables;
+                                    }
+                                    this.ListarControlSilicona();
+                                }
+                            },
+                        ]);
                     }
                 });
         },
@@ -825,6 +855,18 @@ let vue_control_silicona = new Vue({
             }
         },
         ReenviarDevoluviones() {
+            // Solo se permite reenviar la devolución si la orden ya tiene responsable.
+            if (
+                !this.registroOrden.responsables ||
+                this.registroOrden.responsables.length == 0
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe asignar un responsable antes de reenviar la devolución.",
+                });
+                return false;
+            }
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",

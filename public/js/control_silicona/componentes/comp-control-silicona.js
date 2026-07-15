@@ -13,6 +13,7 @@ Vue.component("comp-control-silicona", {
             estadosActividadClass: {
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
+                devolucion: "alert-danger alert-border-left",
             },
             estado: null,
             accion: "nuevo",
@@ -29,6 +30,16 @@ Vue.component("comp-control-silicona", {
             vue_global.ajax_peticion("ListarDetallesSilicona", registro, [
                 (respuesta) => {
                     this.ordenes_produccion_silicona = respuesta.listaRegistros;
+                    // No se permite crear un nuevo registro cuando la orden ya está
+                    // finalizada (estado_silicona == 2) ni en devolución (== 3): solo se
+                    // visualiza (y en devolución se gestiona/reenvía).
+                    if (
+                        Number(this.orden.estado_silicona) === 2 ||
+                        Number(this.orden.estado_silicona) === 3
+                    ) {
+                        this.mostrarFormulario = false;
+                        return;
+                    }
                     // Condición inicial
                     if (respuesta.listaRegistros.length == 0) {
                         this.mostrarFormulario = true;
@@ -264,6 +275,10 @@ Vue.component("comp-control-silicona", {
     },
     computed: {
         estadoComp() {
+            // estado_silicona == 3 significa que la orden está en devolución.
+            if (Number(this.estado) === 3) {
+                return this.estadosActividadClass["devolucion"];
+            }
             return this.estadosActividadClass[
                 !this.estado || this.estado == 1 ? "en_proceso" : "finalizado"
             ];

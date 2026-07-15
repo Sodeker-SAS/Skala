@@ -710,6 +710,18 @@ class ControlCorteController extends Controller
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
+            // Marcar la devolución pendiente como gestionada (soporte informativo).
+            DB::table('ordenes_produccion_devoluciones')
+                ->where('id_orden_produccion', $ordenProduccion->id)
+                ->where('proceso', 'corte')
+                ->where('estado', 1)
+                ->update([
+                    'estado'              => 2,
+                    'id_usuario_gestiona' => Auth::user()->id,
+                    'fecha_gestiona'      => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+
             $id_radicado = $ordenProduccion->id_radicado;
 
             $estadosCorte = DB::table('ordenes_produccion_radicados')

@@ -256,6 +256,27 @@ class ControlCalidadController extends Controller
                 ->distinct()
                 ->pluck('id_orden_produccion');
 
+            // Última devolución registrada por orden (soporte informativo): permite saber
+            // a qué proceso se devolvió y quién la hizo/gestionó, aun después de gestionada.
+            $devolucionesPorOrden = DB::table('ordenes_produccion_devoluciones as d')
+                ->leftJoin('users as ud', 'ud.id', '=', 'd.id_usuario_devuelve')
+                ->leftJoin('users as ug', 'ug.id', '=', 'd.id_usuario_gestiona')
+                ->whereIn('d.id_orden_produccion', $ordenIds)
+                ->select(
+                    'd.id_orden_produccion',
+                    'd.proceso',
+                    'd.piezas_devolucion',
+                    'd.estado',
+                    'd.fecha_devuelve',
+                    'd.fecha_gestiona',
+                    'ud.name as usuario_devuelve',
+                    'ug.name as usuario_gestiona'
+                )
+                ->orderByDesc('d.id')
+                ->get()
+                ->unique('id_orden_produccion')
+                ->keyBy('id_orden_produccion');
+
             // Recolectar IDs de usuarios (cortadores y revisadores)
             $idsUsuarios = collect();
             foreach ($ordenes_produccion_radicados as $item) {
@@ -285,9 +306,20 @@ class ControlCalidadController extends Controller
                 $fechasEnsamble,
                 $ordenesConEtiquetasActivas,
                 $nombresUsuarios,
+                $devolucionesPorOrden,
                 $fechaActual
             ) {
                 $item->tiene_etiquetas_activas = $ordenesConEtiquetasActivas->contains($item->id);
+
+                $devolucion = $devolucionesPorOrden->get($item->id);
+                $item->ultima_devolucion = $devolucion ? [
+                    'proceso'          => $devolucion->proceso,
+                    'estado'           => (int) $devolucion->estado,
+                    'usuario_devuelve' => $devolucion->usuario_devuelve,
+                    'fecha_devuelve'   => $devolucion->fecha_devuelve,
+                    'usuario_gestiona' => $devolucion->usuario_gestiona,
+                    'fecha_gestiona'   => $devolucion->fecha_gestiona,
+                ] : null;
                 $registrosCalidad = $calidadPorOrden->get($item->id, collect());
                 $ids_revisadores = $registrosCalidad
                     ->pluck('ids_revisadores')
@@ -569,12 +601,14 @@ class ControlCalidadController extends Controller
             $piezasDevolucion = json_encode($datos->piezas ?? [], JSON_UNESCAPED_UNICODE);
 
             // Procesos a los que se puede devolver una orden desde control de calidad.
-            // Cada proceso mapea a su tabla de control y a su columna de estado en ordenes_produccion_radicados.
+            // Cada proceso mapea a su tabla de control, a su columna de estado en
+            // ordenes_produccion_radicados y al enlace con el control del proceso
+            // anterior (fk/tabla_previa), usado al crear el registro si no existe.
             $procesosDevolucion = [
-                'corte'      => ['tabla' => 'control_corte',      'campo_estado' => 'estado_corte'],
-                'troquelado' => ['tabla' => 'control_troquelado', 'campo_estado' => 'estado_troquelado'],
-                'ensamble'   => ['tabla' => 'control_ensamble',   'campo_estado' => 'estado_ensamble'],
-                'silicona'   => ['tabla' => 'control_silicona',   'campo_estado' => 'estado_silicona'],
+                'corte'      => ['tabla' => 'control_corte',      'campo_estado' => 'estado_corte',      'fk' => null,                    'tabla_previa' => null],
+                'troquelado' => ['tabla' => 'control_troquelado', 'campo_estado' => 'estado_troquelado', 'fk' => 'id_control_corte',      'tabla_previa' => 'control_corte'],
+                'ensamble'   => ['tabla' => 'control_ensamble',   'campo_estado' => 'estado_ensamble',   'fk' => 'id_control_troquelado', 'tabla_previa' => 'control_troquelado'],
+                'silicona'   => ['tabla' => 'control_silicona',   'campo_estado' => 'estado_silicona',   'fk' => 'id_control_ensamble',   'tabla_previa' => 'control_ensamble'],
             ];
             $procesoDevolucion = $datos->proceso_devolucion ?? null;
 
@@ -589,8 +623,9 @@ class ControlCalidadController extends Controller
             }
 
             // 2. Guardar el historial
+            $idHistorialCalidad = null;
             if ($registroFinal) {
-                DB::table('ordenes_produccion_calidad_historial')->insert([
+                $idHistorialCalidad = DB::table('ordenes_produccion_calidad_historial')->insertGetId([
                     'id_orden_calidad' => $registroFinal->id,
                     'id_orden_produccion' => $id_orden,
                     'descripcion' => $descripcionJson,
@@ -670,19 +705,86 @@ class ControlCalidadController extends Controller
             if ($tieneNo) {
                 $config = $procesosDevolucion[$procesoDevolucion];
 
-                //buscar el radicado en el control del proceso seleccionado y cambiarle el estado a 4
-                DB::table($config['tabla'])
+                // El radicado puede no existir en el control del proceso destino
+                // (p. ej. una orden que no pasó por silicona). Si existe, se marca en
+                // devolución (estado 4); si no, se crea el registro de control en ese
+                // estado para que el proceso pueda gestionarlo.
+                $existeControl = DB::table($config['tabla'])
                     ->where('id_radicado', $id_radicado)
-                    ->update(['estado' => 4]);
+                    ->exists();
+
+                if ($existeControl) {
+                    DB::table($config['tabla'])
+                        ->where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado'              => 4,
+                            'id_usuario_modifica' => $id_usuario,
+                            'updated_at'          => $date,
+                        ]);
+                } else {
+                    // Consecutivo global del proceso (mismo patrón que los demás controles).
+                    $ultimoConsecutivo = DB::table($config['tabla'])
+                        ->orderByDesc('id')
+                        ->value('consecutivo');
+                    $consecutivoControl = str_pad(((int) $ultimoConsecutivo) + 1, 3, '0', STR_PAD_LEFT);
+
+                    // Enlace opcional al control del proceso anterior del mismo radicado.
+                    $idControlPrevio = null;
+                    if (!empty($config['tabla_previa']) && !empty($config['fk'])) {
+                        $idControlPrevio = DB::table($config['tabla_previa'])
+                            ->where('id_radicado', $id_radicado)
+                            ->orderByDesc('id')
+                            ->value('id');
+                    }
+
+                    $nuevoControl = [
+                        'consecutivo'         => $consecutivoControl,
+                        'fecha'               => date('Y-m-d'),
+                        'id_radicado'         => $id_radicado,
+                        'estado'              => 4,
+                        'id_usuario_crea'     => $id_usuario,
+                        'id_usuario_modifica' => $id_usuario,
+                        'created_at'          => date('Y-m-d H:i:s'),
+                        'updated_at'          => date('Y-m-d H:i:s'),
+                    ];
+                    if (!empty($config['fk'])) {
+                        $nuevoControl[$config['fk']] = $idControlPrevio;
+                    }
+
+                    DB::table($config['tabla'])->insert($nuevoControl);
+                }
 
                 //buscar la orden de produccion radicado y cambiarle el estado del proceso seleccionado a 3
+                $actualizacionOrden = [
+                    $config['campo_estado'] => 3,
+                    'id_usuario_modifica'   => $id_usuario,
+                    'updated_at'            => $date,
+                ];
+                // Al devolver a silicona, la orden debe quedar con origen 2 para que el
+                // módulo de silicona la liste (allí se filtran las órdenes con origen = 2),
+                // aun cuando la orden nunca haya pasado por silicona.
+                if ($procesoDevolucion === 'silicona') {
+                    $actualizacionOrden['origen'] = 2;
+                }
                 ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->where('id', $id_orden)
-                    ->update([
-                        $config['campo_estado'] => 3,
-                        'id_usuario_modifica'   => $id_usuario,
-                        'updated_at'            => $date,
-                    ]);
+                    ->update($actualizacionOrden);
+
+                // Registrar la devolución en el historial de devoluciones (soporte informativo).
+                // Conserva a qué proceso se devolvió y quién lo hizo, aunque el proceso
+                // luego resetee estado_{proceso} a 2 al gestionarla.
+                DB::table('ordenes_produccion_devoluciones')->insert([
+                    'id_orden_produccion'        => $id_orden,
+                    'id_radicado'                => $id_radicado,
+                    'proceso'                    => $procesoDevolucion,
+                    'piezas_devolucion'          => $piezasDevolucion,
+                    'id_orden_calidad_historial' => $idHistorialCalidad,
+                    'estado'                     => 1,
+                    'id_usuario_devuelve'        => $id_usuario,
+                    'fecha_devuelve'             => $date,
+                    'created_at'                 => $date,
+                    'updated_at'                 => $date,
+                ]);
             }else{
                 if ($datos->origen == 1) {
                     ordenes_produccion_radicados::where('id_radicado', $id_radicado)

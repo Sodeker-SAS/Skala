@@ -249,6 +249,65 @@ class ControlSiliconaController extends Controller
         }
         return json_encode($mensaje);
     }
+    /**
+     * Asigna responsable(s) a una orden que está en DEVOLUCIÓN en silicona,
+     * manteniendo estado_silicona = 3. Se usa cuando una orden se devolvió a
+     * silicona sin haber pasado antes por el proceso (por lo tanto sin
+     * responsable): primero se debe asignar el responsable y solo después se
+     * permite reenviar la devolución.
+     */
+    public function AsignarResponsableDevolucionSilicona(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $ids_responsables = implode(',', $datos->ids_responsables);
+            $id_orden = $datos->id_orden;
+            $id_usuario = auth()->user()->id;
+            $date = date('y-m-d H:i:s');
+
+            $ordenSilicona = DB::table('ordenes_produccion_silicona')
+                ->where('id_orden_produccion', $id_orden)
+                ->orderByDesc('id')
+                ->first();
+
+            if ($ordenSilicona) {
+                DB::table('ordenes_produccion_silicona')
+                    ->where('id', $ordenSilicona->id)
+                    ->update([
+                        'ids_responsables'    => $ids_responsables,
+                        'id_usuario_modifica' => $id_usuario,
+                        'updated_at'          => $date,
+                    ]);
+            } else {
+                DB::table('ordenes_produccion_silicona')->insert([
+                    'id_orden_produccion' => $id_orden,
+                    'fecha_inicio'        => date('y-m-d'),
+                    'ids_responsables'    => $ids_responsables,
+                    'estado'              => 1,
+                    'id_usuario_crea'     => $id_usuario,
+                    'id_usuario_modifica' => $id_usuario,
+                    'created_at'          => $date,
+                    'updated_at'          => $date,
+                ]);
+            }
+
+            // No se altera estado_silicona (permanece 3 = devolución) ni el
+            // estado de control_silicona (permanece 4 = devolución).
+
+            $responsables = array_values(array_filter(array_map('intval', $datos->ids_responsables)));
+            $nombres = DB::table('users')->whereIn('id', $responsables)->pluck('name')->implode(' - ');
+
+            $mensaje = [
+                "Titulo"    => "Éxito",
+                "Respuesta" => "Se asignó el responsable de la devolución de manera correcta",
+                "Tipo"      => "success",
+                "responsables"        => $responsables,
+                "nombres_responsables" => $nombres,
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
     public function AsignarResponsableMultipleSilicona(){
         $datos = json_decode($_POST['data']);
         try {
@@ -458,6 +517,18 @@ class ControlSiliconaController extends Controller
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
+
+            // Marcar la devolución pendiente como gestionada (soporte informativo).
+            DB::table('ordenes_produccion_devoluciones')
+                ->where('id_orden_produccion', $ordenProduccion->id)
+                ->where('proceso', 'silicona')
+                ->where('estado', 1)
+                ->update([
+                    'estado'              => 2,
+                    'id_usuario_gestiona' => Auth::user()->id,
+                    'fecha_gestiona'      => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
 
             $id_radicado = $ordenProduccion->id_radicado;
 
