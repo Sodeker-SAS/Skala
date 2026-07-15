@@ -265,9 +265,25 @@ let vue_control_silicona = new Vue({
                         this.CambiarNav(this.estadoActivo);
                         $('[data-bs-toggle="tooltip"]').tooltip("dispose");
                         $('[data-bs-toggle="tooltip"]').tooltip();
+                        this.AbrirDetalleDesdeNotificacion();
                     });
                 },
             ]);
+        },
+        AbrirDetalleDesdeNotificacion() {
+            // Si se llegó desde una notificación, abre el detalle del radicado.
+            const idCompartido = window.localStorage.getItem("idCompartido");
+            if (idCompartido === null) {
+                return;
+            }
+            window.localStorage.removeItem("idCompartido");
+            this.CambiarNav("todos");
+            this.$nextTick(() => {
+                this.MostrarControlSilicona(
+                    idCompartido,
+                    this.isMobile ? "movil" : "pc"
+                );
+            });
         },
         AbrirOffCanvasAdjuntos(radicado, tipo) {
             this.buscarAdjuntos = tipo;

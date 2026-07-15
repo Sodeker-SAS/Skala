@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\control_corte;
 use App\Models\ordenes_produccion_corte;
 use App\Models\ordenes_produccion_radicados;
+use App\Services\NotificacionDevolucionService;
 use App\Models\control_troquelado;
 use App\Models\control_vidrio;
 
@@ -723,6 +724,13 @@ class ControlCorteController extends Controller
                 ]);
 
             $id_radicado = $ordenProduccion->id_radicado;
+
+            // Notificar a control de calidad que la devolución ya fue gestionada.
+            NotificacionDevolucionService::devolucionGestionada(
+                (int) $id_radicado,
+                $ordenProduccion->orden_produccion ?? null,
+                'corte'
+            );
 
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)

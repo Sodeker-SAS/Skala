@@ -200,9 +200,26 @@ let vue_control_calidad = new Vue({
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
                         this.reinicializarTooltips();
+                        this.AbrirDetalleDesdeNotificacion();
                     });
                 },
             ]);
+        },
+        AbrirDetalleDesdeNotificacion() {
+            // Si se llegó desde una notificación, abre el detalle del radicado.
+            const idCompartido = window.localStorage.getItem("idCompartido");
+            if (idCompartido === null) {
+                return;
+            }
+            window.localStorage.removeItem("idCompartido");
+            // Se usa la pestaña "todos" para asegurar que la tarjeta esté en la lista.
+            this.CambiarNav("todos");
+            this.$nextTick(() => {
+                this.MostrarControlCalidad(
+                    idCompartido,
+                    this.isMobile ? "movil" : "pc"
+                );
+            });
         },
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);

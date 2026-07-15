@@ -12,6 +12,7 @@ use App\Models\control_ensamble;
 use App\Models\control_silicona;
 use App\Models\control_despachos;
 use App\Models\User;
+use App\Services\NotificacionDevolucionService;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -785,6 +786,13 @@ class ControlCalidadController extends Controller
                     'created_at'                 => $date,
                     'updated_at'                 => $date,
                 ]);
+
+                // Notificar al proceso destino (supervisores + administradores).
+                NotificacionDevolucionService::devolucionGenerada(
+                    $procesoDevolucion,
+                    (int) $id_radicado,
+                    $ordenProduccion->orden_produccion ?? null
+                );
             }else{
                 if ($datos->origen == 1) {
                     ordenes_produccion_radicados::where('id_radicado', $id_radicado)

@@ -10,6 +10,7 @@ use App\Models\control_corte;
 use App\Models\control_ensamble;
 use App\Models\User;
 use App\Models\ordenes_produccion_radicados;
+use App\Services\NotificacionDevolucionService;
 use App\Models\ordenes_produccion_troquelado;
 date_default_timezone_set('America/Bogota');
 
@@ -202,6 +203,13 @@ class ControlTroqueladoController extends Controller
                 ]);
 
             $id_radicado = $ordenProduccion->id_radicado;
+
+            // Notificar a control de calidad que la devolución ya fue gestionada.
+            NotificacionDevolucionService::devolucionGestionada(
+                (int) $id_radicado,
+                $ordenProduccion->orden_produccion ?? null,
+                'troquelado'
+            );
 
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)

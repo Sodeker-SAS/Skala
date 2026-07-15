@@ -130,9 +130,25 @@ let vue_control_troquelado = new Vue({
                     this.operariosTroquelado = respuesta.operariosTroquelado;
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
+                        this.AbrirDetalleDesdeNotificacion();
                     });
                 },
             ]);
+        },
+        AbrirDetalleDesdeNotificacion() {
+            // Si se llegó desde una notificación, abre el detalle del radicado.
+            const idCompartido = window.localStorage.getItem("idCompartido");
+            if (idCompartido === null) {
+                return;
+            }
+            window.localStorage.removeItem("idCompartido");
+            this.CambiarNav("todos");
+            this.$nextTick(() => {
+                this.MostrarControlTroquelado(
+                    idCompartido,
+                    this.isMobile ? "movil" : "pc"
+                );
+            });
         },
         CambiarNav(nav) {
             this.estadoActivo = nav;

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\control_ensamble;
 use App\Models\ordenes_produccion_radicados;
+use App\Services\NotificacionDevolucionService;
 use App\Models\ordenes_produccion_ensamble;
 use App\Models\control_troquelado;
 use App\Models\ordenes_produccion_ensamble_responsables;
@@ -782,6 +783,13 @@ class ControlEnsambleController extends Controller
                 ]);
 
             $id_radicado = $ordenProduccion->id_radicado;
+
+            // Notificar a control de calidad que la devolución ya fue gestionada.
+            NotificacionDevolucionService::devolucionGestionada(
+                (int) $id_radicado,
+                $ordenProduccion->orden_produccion ?? null,
+                'ensamble'
+            );
 
             $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)

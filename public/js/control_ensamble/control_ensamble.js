@@ -180,9 +180,25 @@ let vue_control_ensamble = new Vue({
                         this.CambiarNav(this.estadoActivo);
                         $('[data-bs-toggle="tooltip"]').tooltip("dispose");
                         $('[data-bs-toggle="tooltip"]').tooltip();
+                        this.AbrirDetalleDesdeNotificacion();
                     });
                 },
             ]);
+        },
+        AbrirDetalleDesdeNotificacion() {
+            // Si se llegó desde una notificación, abre el detalle del radicado.
+            const idCompartido = window.localStorage.getItem("idCompartido");
+            if (idCompartido === null) {
+                return;
+            }
+            window.localStorage.removeItem("idCompartido");
+            this.CambiarNav("todos");
+            this.$nextTick(() => {
+                this.MostrarControlEnsamble(
+                    idCompartido,
+                    this.isMobile ? "movil" : "pc"
+                );
+            });
         },
         CambiarNav(nav) {
             this.estadoActivo = nav;
