@@ -52,6 +52,132 @@ class ContratosController extends Controller
     {
         return view('contratos.index');
     }
+    /**
+     * Consulta la lista de contratos segun el rol del usuario.
+     * Extraido para reutilizarlo tanto en Listar() (carga completa) como en
+     * ListarContratosLista() (refresco ligero al volver del detalle).
+     */
+    private function consultarContratos($Tipouser, $idActual) {
+        if ($Tipouser == 'admin' ||
+            $Tipouser == 'contratacion' ||
+            $Tipouser == 'juridica' ||
+            $Tipouser == 'presupuestos' ||
+            $Tipouser == 'asistentecomercial' ||
+            $Tipouser == 'compras' ||
+            $Tipouser == 'contabilidad' ||
+            $Tipouser == 'direccionCalidad' ||
+            $Tipouser == 'comprasVidrioPaneles' ||
+            $Tipouser == 'comprasAccesoriosPerfiles' ||
+            $Tipouser == 'api' ||
+            $Tipouser == 'auditoria' ||
+            $Tipouser == 'asistenteproduccion'
+        ) {
+            $query = DB::table('contratos')
+                ->select(
+                    'contratos.id',
+                    'contratos.radicado',
+                    'contratos.estado',
+                    'contratos.consecutivo',
+                    DB::raw('DATE_FORMAT(contratos.fechaCrea, "%b %d, %Y") as fecha'),
+                    DB::raw('DATE_FORMAT(contratos.fechaInicio, "%b %d, %Y") as fechaInicio'),
+                    DB::raw('DATE_FORMAT(contratos.fechaFin, "%b %d, %Y") as fechaFin'),
+                    DB::raw('DATE(contratos.fechaCrea) as fechaCreaSinFormato'),
+                    'terceros.estado as estadoTercero',
+                    'terceros.nombres',
+                    'terceros.apellidos',
+                    'terceros.identificacion',
+                    'terceros.razon_social',
+                    'terceros.nombre_contacto',
+                    'terceros.tipoIdentificacion',
+                    'terceros.telefono',
+                    'obras.nombre as nombre_obra',
+                    'contratos.ok_contratacion',
+                    'contratos.ok_juridica',
+                    'terceros.id as idTer',
+                    'lineas.descripcion as descLinea',
+                    'contratos_totales.subTotal as valorContrato',
+                    'users.name as nombreAsesor'
+                )
+                ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
+                ->leftJoin('users', 'users.id', '=', 'contratos.idUsuarioCrea')
+                ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+                ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
+                ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
+                ->whereNotNull('contratos.idCliente');
+            if ($idActual != 2) {
+                $query->where('contratos.idCliente', '!=', '241');
+            }
+            $query->groupBy('contratos.id')
+                ->orderBy('contratos.fechaCrea', 'desc');
+            return $query->get();
+        }
+        return DB::table('contratos')
+                ->select([
+                    'contratos.id',
+                    'contratos.radicado',
+                    'contratos.estado',
+                    DB::raw('DATE_FORMAT(contratos.fechaCrea, "%b %d, %Y") as fecha'),
+                    DB::raw('DATE_FORMAT(contratos.fechaInicio, "%b %d, %Y") as fechaInicio'),
+                    DB::raw('DATE_FORMAT(contratos.fechaFin, "%b %d, %Y") as fechaFin'),
+                    'terceros.estado as estadoTercero',
+                    'terceros.nombres',
+                    'terceros.apellidos',
+                    'terceros.identificacion',
+                    'terceros.razon_social',
+                    'terceros.nombre_contacto',
+                    'terceros.telefono',
+                    'obras.nombre as nombre_obra',
+                    'terceros.tipoIdentificacion',
+                    'contratos.ok_contratacion',
+                    'contratos.ok_juridica',
+                    'lineas.descripcion as descLinea',
+                    'contratos_totales.subTotal as valorContrato'
+                ])
+                ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
+                ->leftJoin('contratos_participantes', 'contratos_participantes.idContrato', '=', 'contratos.id')
+                ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+                ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
+                ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
+                ->whereNotNull('contratos.idCliente')
+                ->where(function ($query) use ($idActual) {
+                    $query->where('contratos.idUsuarioCrea', $idActual)
+                        ->orWhere('contratos.idCliente', $idActual)
+                        ->orWhere('contratos_participantes.idUsuario', $idActual)
+                        ->where('contratos_participantes.estado', 1);
+                })
+                ->groupBy('contratos.id')
+                ->orderBy('contratos.fechaCrea', 'desc')
+                ->get();
+    }
+
+    /**
+     * Refresco ligero de la lista de contratos (usado al volver del detalle).
+     * Solo ejecuta la consulta de contratos, sin las tareas de mantenimiento
+     * ni la recarga de catalogos que hace Listar().
+     */
+    public function ListarContratosLista() {
+        $contratos = "";
+        try {
+            $Tipouser = Auth::user()->roles->first()->name;
+            $idActual = Auth::user()->id;
+            $contratos = $this->consultarContratos($Tipouser, $idActual);
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "la informaci&oacuten satisfatoria",
+                "Tipo" => "success",
+                "contratos" => $contratos,
+            ];
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salio mal contacte con al administrador del sistema.",
+                "Tipo" => "error",
+                "contratos" => $contratos,
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
     public function Listar() {
         $contratos="";
         $terceros=""; 
@@ -81,100 +207,7 @@ class ContratosController extends Controller
             // Filtrar y eliminar los registros anteriores a la fecha actual
             contratos::whereDate('fechaCrea', '<', $fechaActual)->where('idCliente','=',null)->delete();
             // $contratos =  contratos::get();
-            if ($Tipouser == 'admin' ||
-                $Tipouser == 'contratacion' ||
-                $Tipouser == 'juridica' ||
-                $Tipouser == 'presupuestos' ||
-                $Tipouser == 'asistentecomercial' ||
-                $Tipouser == 'compras' ||
-                $Tipouser == 'contabilidad' ||
-                $Tipouser == 'direccionCalidad' || 
-                $Tipouser == 'comprasVidrioPaneles' ||
-                $Tipouser == 'comprasAccesoriosPerfiles' ||
-                $Tipouser == 'api' ||
-                $Tipouser == 'auditoria' ||
-                $Tipouser == 'asistenteproduccion'
-            ) {
-                $query = DB::table('contratos')
-                    ->select(
-                        'contratos.id',
-                        'contratos.radicado',
-                        'contratos.estado',
-                        'contratos.consecutivo',
-                        DB::raw('DATE_FORMAT(contratos.fechaCrea, "%b %d, %Y") as fecha'),
-                        DB::raw('DATE_FORMAT(contratos.fechaInicio, "%b %d, %Y") as fechaInicio'),
-                        DB::raw('DATE_FORMAT(contratos.fechaFin, "%b %d, %Y") as fechaFin'),
-                        DB::raw('DATE(contratos.fechaCrea) as fechaCreaSinFormato'),
-                        'terceros.estado as estadoTercero',
-                        'terceros.nombres',
-                        'terceros.apellidos',
-                        'terceros.identificacion',
-                        'terceros.razon_social',
-                        'terceros.nombre_contacto',
-                        'terceros.tipoIdentificacion',
-                        'terceros.telefono',
-                        'obras.nombre as nombre_obra',
-                        'contratos.ok_contratacion',
-                        'contratos.ok_juridica',
-                        'terceros.id as idTer',
-                        'lineas.descripcion as descLinea',
-                        'contratos_totales.subTotal as valorContrato',
-                        'users.name as nombreAsesor'
-                    )
-                    ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
-                    ->leftJoin('users', 'users.id', '=', 'contratos.idUsuarioCrea')
-                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                    ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
-                    ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
-                    ->whereNotNull('contratos.idCliente');
-                if ($idActual != 2) {
-                    $query->where('contratos.idCliente', '!=', '241');
-                }
-                // if ($Tipouser == 'compras') {
-                //     $query->where('contratos.estado', '=', 'RADICADO');
-                // }
-                $query->groupBy('contratos.id')
-                    ->orderBy('contratos.fechaCrea', 'desc');
-                $contratos = $query->get();
-            } else {
-                $contratos = DB::table('contratos')
-                        ->select([
-                            'contratos.id',
-                            'contratos.radicado',
-                            'contratos.estado',
-                            DB::raw('DATE_FORMAT(contratos.fechaCrea, "%b %d, %Y") as fecha'),
-                            DB::raw('DATE_FORMAT(contratos.fechaInicio, "%b %d, %Y") as fechaInicio'),
-                            DB::raw('DATE_FORMAT(contratos.fechaFin, "%b %d, %Y") as fechaFin'),
-                            'terceros.estado as estadoTercero',
-                            'terceros.nombres',
-                            'terceros.apellidos',
-                            'terceros.identificacion',
-                            'terceros.razon_social',
-                            'terceros.nombre_contacto',
-                            'terceros.telefono',
-                            'obras.nombre as nombre_obra',
-                            'terceros.tipoIdentificacion',
-                            'contratos.ok_contratacion',
-                            'contratos.ok_juridica',
-                            'lineas.descripcion as descLinea',
-                            'contratos_totales.subTotal as valorContrato'
-                        ])
-                        ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
-                        ->leftJoin('contratos_participantes', 'contratos_participantes.idContrato', '=', 'contratos.id')
-                        ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                        ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
-                        ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
-                        ->whereNotNull('contratos.idCliente')
-                        ->where(function ($query) use ($idActual) {
-                            $query->where('contratos.idUsuarioCrea', $idActual)
-                                ->orWhere('contratos.idCliente', $idActual)
-                                ->orWhere('contratos_participantes.idUsuario', $idActual)
-                                ->where('contratos_participantes.estado', 1);
-                        })
-                        ->groupBy('contratos.id')
-                        ->orderBy('contratos.fechaCrea', 'desc')
-                        ->get();
-            }
+            $contratos = $this->consultarContratos($Tipouser, $idActual);
             $terceros =  DB::table('terceros')
                         ->selectRaw('id,identificacion,nombres,apellidos,estado, razon_social,nombre_contacto')
                         ->where('nombres','<>',null)

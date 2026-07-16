@@ -1638,8 +1638,7 @@
                                                                     <h4 class="fw-bold" style="cursor: pointer"
                                                                         @click="volverMain()"> <i
                                                                             class="bx bx-left-arrow-alt"
-                                                                            style="font-size: 20px;"
-                                                                            @click="volverMain()"></i>&nbsp;CONTRATO -
+                                                                            style="font-size: 20px;"></i>&nbsp;CONTRATO -
                                                                         OBRA <span v-show="registro.radicado"
                                                                             v-text="registro.radicado"></span><span
                                                                             v-show="!registro.radicado"

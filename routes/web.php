@@ -186,6 +186,7 @@ Route::post('GuardarProspecto', [TercerosController::class,'GuardarProspecto'])-
 // Rutas contratos
 Route::get('contratos',[ContratosController::class,'index'])->middleware('auth');
 Route::post('ListarContratos', [ContratosController::class,'Listar'])->middleware('auth');
+Route::post('ListarContratosLista', [ContratosController::class,'ListarContratosLista'])->middleware('auth');
 Route::post('EliminarContrato', [ContratosController::class,'Eliminar'])->middleware('auth');
 Route::post('CrearContrato', [ContratosController::class,'Crear'])->middleware('auth');
 Route::post('MostrarContrato', [ContratosController::class,'Mostrar'])->middleware('auth');

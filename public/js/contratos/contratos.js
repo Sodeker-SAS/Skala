@@ -397,7 +397,7 @@ var vue_contratos = new Vue({
                 $("#div_main").css("display", "");
                 $("#div_nuevo").css("display", "none");
                 $("#div_nuevo").css("visibility", "hidden");
-                this.Listar();
+                this.ListarSolo();
                 this.botonMostrar = "";
             } else {
                 $("#div_main").css("display", "none");
@@ -922,6 +922,52 @@ var vue_contratos = new Vue({
                     //         $("#cargando-skala").css("display", "none");
                     //     }, 1000);
                     // }
+                },
+            ]);
+        },
+        ListarSolo() {
+            // Refresco ligero al volver del detalle: solo recarga la lista de
+            // contratos, sin recargar catalogos (terceros, obras, etc.) ni
+            // ejecutar el mantenimiento que hace Listar().
+            $("#lista_vacia").css("visibility", "hidden");
+            $("#lista_llena").css("visibility", "hidden");
+            $("#lista_vacia").css("display", "none");
+            $("#lista_llena").css("display", "none");
+            this.cargandoLista = 0;
+            vue_global.ajax_peticion("ListarContratosLista", null, [
+                (respuesta) => {
+                    this.contratos = respuesta.contratos;
+                    this.contratosold = respuesta.contratos;
+                    this.contratosCreados = this.contratosold.filter(
+                        (objeto) =>
+                            objeto.estado == "CREADO" &&
+                            objeto.ok_contratacion != 1 &&
+                            objeto.ok_juridica != 1
+                    ).length;
+                    this.contratosPendiente = this.contratosold.filter(
+                        (objeto) =>
+                            objeto.estado == "CREADO" &&
+                            objeto.ok_contratacion == 1 &&
+                            objeto.ok_juridica != 1
+                    ).length;
+                    this.contratosVerificados = this.contratosold.filter(
+                        (objeto) =>
+                            objeto.estado == "CREADO" &&
+                            objeto.ok_contratacion == 1 &&
+                            objeto.ok_juridica == 1
+                    ).length;
+                    if (this.contratos.length == 0) {
+                        this.cargandoLista = 1;
+                    } else {
+                        this.cargandoLista = 2;
+                    }
+                    this.$nextTick(() => {
+                        vue_global.ajax_datatable_peticion("table_contratos");
+                        $("#lista_vacia").css("visibility", "visible");
+                        $("#lista_llena").css("visibility", "visible");
+                        $("#lista_vacia").css("display", "");
+                        $("#lista_llena").css("display", "");
+                    });
                 },
             ]);
         },
