@@ -164,12 +164,9 @@ class remisionesController extends Controller
                 // El total de piezas en estado 1 es la cantidad de diferentes piezas que tienen al menos una etiqueta en estado 1
                 $op->cantidad_piezas_pendientes = $piezasConEstado1->count();
 
-                // Novedades pendientes de remisiones (proceso = 6) para el badge
-                $op->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
-                    ->where('id_orden_produccion', $op->id)
-                    ->where('estado', '1')
-                    ->where('proceso', '6')
-                    ->count();
+                // Novedades pendientes de la orden (cualquier proceso) para el badge.
+                // Remisiones despacha, por lo que debe ver novedades de todas las áreas.
+                $op->novedades_pendientes = $this->contarNovedadesPendientes($op->id);
             }
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Ordenes de Producción de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados
@@ -884,11 +881,20 @@ class remisionesController extends Controller
 
             if ($pieza) {
                 $pieza->novedades_pendientes = $this->contarNovedadesPendientes($pieza->id_orden_produccion);
+                // La pieza se carga igual; solo se advierte si tiene novedades sin finalizar.
+                $pieza->novedad_pendiente_pieza = $this->piezaTieneNovedadPendiente(
+                    $pieza->id_orden_produccion,
+                    $pieza->pieza
+                );
             }
 
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se encontró la pieza de manera correcta", "Tipo"=> "success", "pieza" => $pieza
             ];
+
+            if ($pieza && $pieza->novedad_pendiente_pieza) {
+                $mensaje["alertaNovedad"] = "La pieza {$pieza->pieza} tiene novedades pendientes.";
+            }
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = [
@@ -1354,10 +1360,40 @@ class remisionesController extends Controller
 
     private function contarNovedadesPendientes($idOrdenProduccion)
     {
+        // Remisiones despacha la orden, por lo que debe ver TODAS las novedades
+        // pendientes de la orden sin importar el proceso/área que las registró.
         return DB::table('ordenes_produccion_radicados_novedades')
             ->where('id_orden_produccion', $idOrdenProduccion)
             ->where('estado', '1')
-            ->where('proceso', '6')
             ->count();
+    }
+
+    /**
+     * Indica si una pieza (consecutivo) tiene alguna novedad sin finalizar
+     * (estado pendiente) registrada desde cualquier proceso. Una novedad sin
+     * piezas específicas se interpreta como novedad de toda la orden y por tanto
+     * también aplica a la pieza escaneada.
+     */
+    private function piezaTieneNovedadPendiente($idOrdenProduccion, $consecutivoPieza): bool
+    {
+        $consecutivoPieza = (int) $consecutivoPieza;
+
+        $novedades = DB::table('ordenes_produccion_radicados_novedades')
+            ->where('id_orden_produccion', $idOrdenProduccion)
+            ->where('estado', '1')
+            ->pluck('piezas');
+
+        foreach ($novedades as $piezasJson) {
+            $piezas = $piezasJson ? json_decode($piezasJson, true) : [];
+            if (!is_array($piezas) || count($piezas) === 0) {
+                // Novedad general: aplica a toda la orden.
+                return true;
+            }
+            if (in_array($consecutivoPieza, array_map('intval', $piezas), true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

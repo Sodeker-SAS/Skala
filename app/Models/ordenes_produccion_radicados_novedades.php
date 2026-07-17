@@ -13,6 +13,7 @@ class ordenes_produccion_radicados_novedades extends Model
         'id_orden_produccion',
         'proceso',
         'descripcion',
+        'piezas',
         'estado',
         'fecha_cierre',
         'proceso_cierre',

@@ -52,6 +52,7 @@ Listado Remisiones
 				:id-orden-produccion="novedadOrden.id"
 				:proceso="'6'"
 				:tipo-user="tipoUser"
+				:contar-todos-los-procesos="true"
 				@actualizar-pendientes="ActualizarNovedadesPendientesRemisiones"
 			></comp-novedades-ordenes>
 		</div>

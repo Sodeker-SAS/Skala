@@ -47,6 +47,7 @@ return new class extends Migration
 
     public function up(): void
     {
+        /* Migración desactivada: no se ejecuta.
         foreach ($this->indices as [$tabla, $indice, $columnas]) {
             if (!Schema::hasTable($tabla) || !Schema::hasColumns($tabla, $columnas)) {
                 continue;
@@ -57,15 +58,18 @@ return new class extends Migration
             $cols = implode('`,`', $columnas);
             DB::statement("ALTER TABLE `{$tabla}` ADD INDEX `{$indice}` (`{$cols}`)");
         }
+        */
     }
 
     public function down(): void
     {
+        /* Migración desactivada: no se ejecuta.
         foreach ($this->indices as [$tabla, $indice]) {
             if (Schema::hasTable($tabla) && $this->indiceExiste($tabla, $indice)) {
                 DB::statement("ALTER TABLE `{$tabla}` DROP INDEX `{$indice}`");
             }
         }
+        */
     }
 
     private function indiceExiste(string $tabla, string $indice): bool

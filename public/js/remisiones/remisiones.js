@@ -1100,6 +1100,17 @@ var vue_remisiones = new Vue({
               observaciones: pieza.observaciones,
             });
 
+            /* ======================================================
+              5️⃣ ADVERTIR NOVEDADES PENDIENTES (no bloquea la carga)
+            ====================================================== */
+            if (respuesta.alertaNovedad) {
+              Swal.fire({
+                icon: "warning",
+                title: "Novedades pendientes",
+                html: respuesta.alertaNovedad,
+              });
+            }
+
           }else{
             Swal.fire({
               icon: respuesta.Tipo,

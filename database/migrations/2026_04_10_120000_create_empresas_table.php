@@ -8,18 +8,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('empresas', function (Blueprint $table) {
-            $table->id();
-            $table->string('descripcion');
-            $table->unsignedTinyInteger('estado')->default(1);
-            $table->unsignedBigInteger('id_usuario_crea')->nullable();
-            $table->unsignedBigInteger('id_usuario_modifica')->nullable();
-            $table->timestamps();
-        });
+        // Migración desactivada: no se ejecuta.
+        // Schema::create('empresas', function (Blueprint $table) {
+        //     $table->id();
+        //     $table->string('descripcion');
+        //     $table->unsignedTinyInteger('estado')->default(1);
+        //     $table->unsignedBigInteger('id_usuario_crea')->nullable();
+        //     $table->unsignedBigInteger('id_usuario_modifica')->nullable();
+        //     $table->timestamps();
+        // });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('empresas');
+        // Migración desactivada: no se ejecuta.
+        // Schema::dropIfExists('empresas');
     }
 };
