@@ -115,6 +115,15 @@ Vue.component("comp-notifications", {
                             url = "/radicacion";
                         } else if (modulo == "ingenieria") {
                             url = "/ingenierias";
+                        } else if (
+                            modulo == "control-corte" ||
+                            modulo == "control-troquelado" ||
+                            modulo == "control-ensamble" ||
+                            modulo == "control-silicona" ||
+                            modulo == "control-calidad"
+                        ) {
+                            // Los módulos de control usan como ruta su mismo nombre.
+                            url = "/" + modulo;
                         }
 
                         // Llamar a tu función AJAX con el ID

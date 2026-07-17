@@ -29,6 +29,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        /* Migración desactivada: no se ejecuta.
         // Control de sincronizaciones: una fila por reporte con su cursor
         // (ultima_sincronizacion) y el resultado de la última ejecución.
         Schema::create('reporte_sincronizaciones', function (Blueprint $table) {
@@ -237,10 +238,12 @@ return new class extends Migration
 
             $table->unique(['id_radicado', 'orden_produccion', 'id_usuario_troquelador'], 'uq_reporte_troquelado');
         });
+        */
     }
 
     public function down(): void
     {
+        /* Migración desactivada: no se ejecuta.
         Schema::dropIfExists('vw_ordenes_produccion_troquelado');
         Schema::dropIfExists('vw_ordenes_produccion_pintura');
         Schema::dropIfExists('vw_ordenes_produccion_novedades');
@@ -250,5 +253,6 @@ return new class extends Migration
         Schema::dropIfExists('vw_contratos');
         Schema::dropIfExists('vw_base_ordenes_produccion');
         Schema::dropIfExists('reporte_sincronizaciones');
+        */
     }
 };

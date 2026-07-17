@@ -21,6 +21,14 @@
                         </div>
                         <div class="row">
                             <div class="col-12 mb-3">
+                                <label class="form-label">Sistema</label>
+                                <select id="sel_sistemas" class="form-control" multiple="multiple" :disabled="btnMostrar == 'Ver'">
+                                    <option :value="sistema.id" v-for="sistema in sistemas" v-text="sistema.descripcion"></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
                                 <label class="form-label">Estado</label>
                                 <select class="form-control" id="sel_estado" :disabled="btnMostrar == 'Ver'">
 									<option value="1">Activo</option>
@@ -42,7 +50,28 @@
                 <div class="d-flex align-items-center">
                     <h3 class="card-title mb-0 flex-grow-1">Formulario Calidad</h3>
                     <div class="flex-shrink-0">
-                        <div class="d-flex gap-2 flex-wrap">
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <div class="dropdown card-header-dropdown d-flex align-items-center flex-shrink-0">
+                                <a class="text-reset dropdown-btn d-flex align-items-center p-0 text-nowrap"
+                                    href="#"
+                                    data-bs-toggle="dropdown"
+                                    aria-haspopup="true"
+                                    aria-expanded="false">
+                                    <span class="fw-semibold text-uppercase fs-12 me-1 d-none d-sm-inline">Filtrar por sistema:</span>
+                                    <span class="text-muted text-uppercase text-nowrap">
+                                        @{{ filtroSistemaLabel }} <i class="ri-arrow-down-s-line ms-1"></i>
+                                    </span>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end" style="max-height: 280px; overflow-y: auto;">
+                                    <a class="dropdown-item text-uppercase" href="#" @click.prevent="setFiltroSistema('todos', 'Todos')">Todos</a>
+                                    <a class="dropdown-item text-uppercase" href="#" @click.prevent="setFiltroSistema('sin_definir', 'Sin definir')">Sin definir</a>
+                                    <a class="dropdown-item text-uppercase" href="#"
+                                        v-for="sistema in sistemas"
+                                        :key="sistema.id"
+                                        @click.prevent="setFiltroSistema(String(sistema.id), sistema.descripcion)"
+                                        v-text="sistema.descripcion"></a>
+                                </div>
+                            </div>
                             <button class="btn btn-success btn-sm" @click="Nuevo()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                         </div>
                     </div>
@@ -65,6 +94,7 @@
                             <tr>
                                 <th scope="col">Código</th>
                                 <th scope="col">Descripción</th>
+                                <th scope="col">Sistema</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col">Acciones</th>
                             </tr>
@@ -73,6 +103,7 @@
                             <tr v-for="item in formulario_calidad">
                                 <td class="text-uppercase" v-text="item.id" ></td>
                                 <td class="text-uppercase" v-text="item.descripcion" ></td>
+                                <td class="text-uppercase" v-text="nombresSistemas(item)"></td>
                                 <td class="text-uppercase">
 									<span v-if="item.estado == 1" class="badge badge-soft-success">Activo</span>
 									<span v-if="item.estado == 0" class="badge badge-soft-danger">Inactivo</span>

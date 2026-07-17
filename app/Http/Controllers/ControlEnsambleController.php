@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\control_ensamble;
 use App\Models\ordenes_produccion_radicados;
+use App\Services\NotificacionDevolucionService;
 use App\Models\ordenes_produccion_ensamble;
 use App\Models\control_troquelado;
 use App\Models\ordenes_produccion_ensamble_responsables;
@@ -174,10 +175,13 @@ class ControlEnsambleController extends Controller
                             ->pluck('nombre_responsable') // solo los nombres
                             ->implode(' - ');             // concatenar con guiones
 
-                        $item->formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                        $historialCalidad = DB::table('ordenes_produccion_calidad_historial')
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id') // ordena del más reciente al más antiguo
-                            ->value("descripcion");
+                            ->first(['descripcion', 'piezas_devolucion']);
+                        $item->formulario_calidad = $historialCalidad->descripcion ?? null;
+                        // Piezas (consecutivos) que se devolvieron desde calidad.
+                        $item->piezas_devolucion = $historialCalidad->piezas_devolucion ?? null;
 
                         // Novedades pendientes de ensamble (proceso = 3) para el badge
                         $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
@@ -769,7 +773,26 @@ class ControlEnsambleController extends Controller
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
+            // Marcar la devolución pendiente como gestionada (soporte informativo).
+            DB::table('ordenes_produccion_devoluciones')
+                ->where('id_orden_produccion', $ordenProduccion->id)
+                ->where('proceso', 'ensamble')
+                ->where('estado', 1)
+                ->update([
+                    'estado'              => 2,
+                    'id_usuario_gestiona' => Auth::user()->id,
+                    'fecha_gestiona'      => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+
             $id_radicado = $ordenProduccion->id_radicado;
+
+            // Notificar a control de calidad que la devolución ya fue gestionada.
+            NotificacionDevolucionService::devolucionGestionada(
+                (int) $id_radicado,
+                $ordenProduccion->orden_produccion ?? null,
+                'ensamble'
+            );
 
             $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)

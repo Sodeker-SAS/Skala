@@ -112,7 +112,8 @@ var vue_global = new Vue({
             url,
             Myselector = null,
             registro = {},
-            callback = []
+            callback = [],
+            errorCallback = null
         ) {
             this.mensaje_carga = "Cargando resultados por favor espere...";
             this.ajax_estado = 1;
@@ -134,6 +135,16 @@ var vue_global = new Vue({
                                 element(respuesta.data);
                             }
                         });
+                    }
+                })
+                .catch((error) => {
+                    // La peticion fallo (ej. HTTP 500): limpiar estado de carga
+                    // para que el usuario no quede esperando indefinidamente.
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+                    console.error("Error en ajax_archivo_peticion:", error);
+                    if (typeof errorCallback === "function") {
+                        errorCallback(error);
                     }
                 });
         },

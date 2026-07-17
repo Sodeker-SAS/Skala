@@ -705,7 +705,7 @@
 					:accion="accion"
 					:tipo-accion="tipo"
 				></comp-control-troquelado>
-				<comp-motivos-devolucion v-show="tipo == 'devolucion'" :motivos="registroDetalleLine.formulario_calidad"></comp-motivos-devolucion>
+				<comp-motivos-devolucion v-show="tipo == 'devolucion'" :motivos="registroDetalleLine.formulario_calidad" :piezas="registroDetalleLine.piezas_devolucion"></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top">
 				<div class=" p-2">

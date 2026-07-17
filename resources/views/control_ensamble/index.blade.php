@@ -1777,7 +1777,8 @@
                             </div>
 
                             <comp-motivos-devolucion v-show="tipo == 'devolucion'"
-                                :motivos="registroOrden.formulario_calidad"></comp-motivos-devolucion>
+                                :motivos="registroOrden.formulario_calidad"
+                                :piezas="registroOrden.piezas_devolucion"></comp-motivos-devolucion>
                         </div>
                     </div>
                 </div>

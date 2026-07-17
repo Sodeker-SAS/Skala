@@ -45,6 +45,13 @@ Vue.component("comp-novedades-ordenes", {
             type: [Number, String],
             default: null,
         },
+        // Cuando es true, el conteo de pendientes considera TODOS los procesos
+        // de la orden (no solo el del área actual). Lo usa Remisiones, que debe
+        // ver cualquier novedad pendiente antes de despachar.
+        contarTodosLosProcesos: {
+            type: Boolean,
+            default: false,
+        },
     },
     data() {
         return {
@@ -64,6 +71,14 @@ Vue.component("comp-novedades-ordenes", {
             cargando: false,
             // Texto del textarea para crear una nueva novedad
             nuevaNovedad: "",
+            // Cantidad de estructuras (piezas) de la orden. Llega del backend.
+            cantidadEstructuras: 0,
+            // Piezas seleccionables al crear una novedad ({ consecutivo, seleccionado })
+            piezasNovedad: [],
+            // Filtro de búsqueda dentro del listado de piezas
+            filtroPiezas: "",
+            // Estado del checkbox "seleccionar todas"
+            todasSeleccionadas: false,
             // Indica si se está enviando una creación (evita doble envío)
             guardando: false,
             // Id de la novedad que se está finalizando (form en línea)
@@ -88,12 +103,38 @@ Vue.component("comp-novedades-ordenes", {
         nombreProceso() {
             return this.procesos[this.proceso] || "Producción";
         },
-        /** Cantidad de novedades pendientes del proceso actual (estado == 1) */
+        /**
+         * Cantidad de novedades pendientes (estado == 1). Por defecto filtra por
+         * el proceso del área actual; si contarTodosLosProcesos es true (Remisiones)
+         * cuenta las pendientes de la orden sin importar el proceso.
+         */
         cantidadPendientes() {
+            if (this.contarTodosLosProcesos) {
+                return this.novedades.filter((n) => n.estado == 1).length;
+            }
             const procesoActual = String(this.proceso);
             return this.novedades.filter(
                 (n) => n.estado == 1 && String(n.proceso) === procesoActual
             ).length;
+        },
+        /** La orden tiene más de una pieza: se debe elegir a cuáles aplica */
+        ordenTieneVariasPiezas() {
+            return Number(this.cantidadEstructuras) > 1;
+        },
+        /** Cantidad de piezas marcadas para la nueva novedad */
+        piezasSeleccionadasCount() {
+            return this.piezasNovedad.filter((p) => p.seleccionado).length;
+        },
+        /** Piezas visibles según el filtro de búsqueda */
+        piezasFiltradas() {
+            const filtro = (this.filtroPiezas || "").toString().trim().toLowerCase();
+            if (!filtro) {
+                return this.piezasNovedad;
+            }
+            return this.piezasNovedad.filter((pieza) =>
+                `pieza ${pieza.consecutivo}`.includes(filtro) ||
+                `${pieza.consecutivo}` === filtro
+            );
         },
     },
     created() {
@@ -191,10 +232,71 @@ Vue.component("comp-novedades-ordenes", {
                 (respuesta) => {
                     this.cargando = false;
                     if (respuesta.Tipo == "success") {
+                        this.ConstruirPiezas(respuesta.cantidadEstructuras);
                         this.AplicarNovedades(respuesta.novedades || []);
                     }
                 },
             ]);
+        },
+        /**
+         * Construye la lista de piezas seleccionables (1..cantidadEstructuras)
+         * a partir del dato que envía el backend. Preserva las piezas ya marcadas
+         * si la cantidad no cambió (para no perder la selección al refrescar).
+         */
+        ConstruirPiezas(cantidad) {
+            const total = Number(cantidad) || 0;
+            this.cantidadEstructuras = total;
+            const seleccionadasPrevias = new Set(
+                this.piezasNovedad
+                    .filter((p) => p.seleccionado)
+                    .map((p) => p.consecutivo)
+            );
+            const piezas = [];
+            for (let i = 1; i <= total; i++) {
+                piezas.push({
+                    consecutivo: i,
+                    seleccionado: seleccionadasPrevias.has(i),
+                });
+            }
+            this.piezasNovedad = piezas;
+            this.SincronizarTodasSeleccionadas();
+        },
+        /** Limpia la selección de piezas de la nueva novedad */
+        ReiniciarSeleccionPiezas() {
+            this.piezasNovedad.forEach((p) => {
+                p.seleccionado = false;
+            });
+            this.filtroPiezas = "";
+            this.SincronizarTodasSeleccionadas();
+        },
+        /** Marca/desmarca una pieza y sincroniza el "seleccionar todas" */
+        toggleSeleccionPieza(pieza, desdeVModel = false) {
+            if (!desdeVModel) {
+                pieza.seleccionado = !pieza.seleccionado;
+            }
+            this.SincronizarTodasSeleccionadas();
+        },
+        /** Marca o desmarca todas las piezas a la vez */
+        toggleSeleccionarTodasPiezas() {
+            this.$nextTick(() => {
+                const seleccionar = this.todasSeleccionadas;
+                this.piezasNovedad.forEach((p) => {
+                    p.seleccionado = seleccionar;
+                });
+            });
+        },
+        SincronizarTodasSeleccionadas() {
+            this.todasSeleccionadas =
+                this.piezasNovedad.length > 0 &&
+                this.piezasSeleccionadasCount === this.piezasNovedad.length;
+        },
+        /** Texto resumido de las piezas afectadas por una novedad */
+        textoPiezasNovedad(novedad) {
+            const piezas = Array.isArray(novedad.piezas) ? novedad.piezas : [];
+            if (piezas.length === 0) {
+                return "Toda la orden";
+            }
+            return "Piezas: " + piezas.join(", ");
         },
         /**
          * Asigna el listado y normaliza el estado expandido/colapsado.
@@ -225,20 +327,38 @@ Vue.component("comp-novedades-ordenes", {
                 });
                 return false;
             }
+            // Si la orden tiene más de una pieza es obligatorio indicar a cuáles
+            // aplica la novedad. Con una sola pieza el backend la asigna solo.
+            if (this.ordenTieneVariasPiezas && this.piezasSeleccionadasCount === 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Seleccione al menos una pieza para la novedad",
+                    timer: 2000,
+                });
+                return false;
+            }
             if (this.guardando) return false;
             this.guardando = true;
+
+            const piezas = this.piezasNovedad
+                .filter((p) => p.seleccionado)
+                .map((p) => p.consecutivo);
 
             const registro = {
                 idOrdenProduccion: this.idOrdenProduccion,
                 proceso: String(this.proceso),
                 descripcion: descripcion,
+                piezas: piezas,
             };
             vue_global.ajax_peticion("CrearNovedadOrden", registro, [
                 (respuesta) => {
                     this.guardando = false;
                     if (respuesta.Tipo == "success") {
+                        this.ConstruirPiezas(respuesta.cantidadEstructuras);
                         this.AplicarNovedades(respuesta.novedades || []);
                         this.nuevaNovedad = "";
+                        this.ReiniciarSeleccionPiezas();
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
@@ -390,6 +510,11 @@ Vue.component("comp-novedades-ordenes", {
                                 <div class="accordion-body ms-2 ps-5 py-1 pe-1">
                                     <p class="text-muted mb-0" v-text="novedad.descripcion"></p>
 
+                                    <!-- Piezas afectadas por la novedad -->
+                                    <p class="mb-0 mt-1 fs-12 fw-semibold text-primary">
+                                        <i class="ri-stack-line me-1 align-middle"></i>{{ textoPiezasNovedad(novedad) }}
+                                    </p>
+
                                     <!-- Acción finalizar (solo si tiene permiso) -->
                                     <div class="my-3" v-if="novedad.estado == 1 && finalizandoId != novedad.id && PuedeFinalizarNovedad(novedad)">
                                         <button type="button" class="btn btn-sm btn-success shadow-sm"
@@ -488,6 +613,66 @@ Vue.component("comp-novedades-ordenes", {
                         <textarea v-model="nuevaNovedad" rows="3"
                             class="form-control border-light bg-light fs-12"
                             placeholder="Escriba la descripción de la novedad..."></textarea>
+
+                        <!-- Selección de piezas afectadas por la novedad -->
+                        <div class="mt-3" v-if="cantidadEstructuras === 1">
+                            <label class="form-label mb-1 fs-12">Piezas afectadas</label>
+                            <p class="text-muted fs-12 mb-0">
+                                <i class="ri-information-line me-1 align-middle"></i>
+                                La orden tiene una sola pieza; se asignará automáticamente.
+                            </p>
+                        </div>
+
+                        <div class="mt-3" v-if="cantidadEstructuras > 1">
+                            <label class="form-label mb-1 fs-12">Piezas afectadas</label>
+                            <p class="text-muted fs-12 mb-2">Marque las piezas a las que aplica la novedad.</p>
+
+                            <div class="dropdown">
+                                <button type="button"
+                                    class="btn btn-outline-primary dropdown-toggle w-100 d-flex justify-content-between align-items-center"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    <span class="fw-semibold fs-12">Ver listado de piezas</span>
+                                    <span class="badge bg-primary">{{ piezasSeleccionadasCount }}/{{ cantidadEstructuras }}</span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end w-100 p-0" style="min-width: 280px;">
+                                    <div class="px-2 py-2 border-bottom bg-white">
+                                        <input type="text" class="form-control form-control-sm"
+                                            v-model="filtroPiezas" placeholder="Buscar por número de pieza">
+                                    </div>
+                                    <div class="px-2 py-2 bg-light border-bottom">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox"
+                                                v-model="todasSeleccionadas"
+                                                @change="toggleSeleccionarTodasPiezas()">
+                                            <label class="form-check-label fw-bold">
+                                                {{ todasSeleccionadas ? 'Deseleccionar todas' : 'Seleccionar todas' }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div style="max-height: 260px; overflow-y: auto;">
+                                        <div class="px-2 py-2" v-if="piezasFiltradas.length === 0">
+                                            <span class="dropdown-item-text text-muted">No hay resultados</span>
+                                        </div>
+                                        <div v-for="pieza in piezasFiltradas" :key="pieza.consecutivo" class="px-2">
+                                            <a class="dropdown-item d-flex justify-content-between align-items-center px-0"
+                                                @click.stop.prevent="toggleSeleccionPieza(pieza)">
+                                                <div class="form-check mb-0" @click.stop>
+                                                    <input class="form-check-input" type="checkbox"
+                                                        v-model="pieza.seleccionado"
+                                                        @change="toggleSeleccionPieza(pieza, true)">
+                                                    <label class="form-check-label">Pieza {{ pieza.consecutivo }}</label>
+                                                </div>
+                                                <span class="badge" :class="pieza.seleccionado ? 'bg-primary' : 'bg-warning'">
+                                                    <i class="ri-check-line text-white" v-if="pieza.seleccionado"></i>
+                                                    <i class="ri-subtract-line text-white" v-else></i>
+                                                </span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="d-flex justify-content-end align-items-center gap-2 mt-3">
                             <button type="button" class="btn btn-sm btn-light"
                                 v-show="nuevaNovedad.trim()"
@@ -495,7 +680,7 @@ Vue.component("comp-novedades-ordenes", {
                                 Limpiar
                             </button>
                             <button type="submit" class="btn btn-sm btn-success"
-                                :disabled="!nuevaNovedad.trim() || guardando">
+                                :disabled="!nuevaNovedad.trim() || guardando || (ordenTieneVariasPiezas && piezasSeleccionadasCount === 0)">
                                 <i class="ri-add-line align-middle me-1"></i>Crear Novedad
                             </button>
                         </div>

@@ -1174,7 +1174,17 @@
                             <h6 v-if="hayOpcionesNoEnFormulario" class="py-3 text-uppercase fw-semibold d-flex align-items-center gap-2 border-top border-top-dashed border-bottom border-bottom-dashed"><i class="ri-arrow-go-back-line text-danger fs-16"></i>
                                 Devolución
                             </h6>
-                            <div class="mb-3 mt-2" v-if="hayOpcionesNoEnFormulario">
+                            <div class="mb-3 mt-2"
+                                v-if="hayOpcionesNoEnFormulario && registroOrden.cantidad_estructuras == 1">
+                                <label class="form-label mb-1">Piezas a devolver</label>
+                                <p class="text-muted fs-12 mb-0">
+                                    <i class="ri-information-line me-1 align-middle"></i>
+                                    La orden tiene una sola pieza; se devolverá automáticamente.
+                                </p>
+                            </div>
+
+                            <div class="mb-3 mt-2"
+                                v-if="hayOpcionesNoEnFormulario && registroOrden.cantidad_estructuras > 1">
                                 <label class="form-label mb-1">Piezas a devolver</label>
                                 <p class="text-muted fs-12 mb-2">
                                     Marque solo las piezas que va a devolver.
@@ -1202,7 +1212,8 @@
                                                     <input class="form-check-input" type="checkbox"
                                                         :id="'checkSeleccionarTodasPiezas_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')"
                                                         v-model="todasSeleccionadas"
-                                                        @change="toggleSeleccionarTodos()">
+                                                        @change="toggleSeleccionarTodos()"
+                                                        :disabled="tipo == 'ver'">
                                                     <label class="form-check-label fw-bold"
                                                         :for="'checkSeleccionarTodasPiezas_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')">
                                                         @{{ todasSeleccionadas ? 'Deseleccionar todas' : 'Seleccionar todas' }}
@@ -1221,11 +1232,13 @@
                                             </div>
                                             <div v-for="(pieza, idx) in piezasFiltradasDevolver" :key="idx" class="px-2">
                                                 <a class="dropdown-item d-flex justify-content-between align-items-center px-0"
-                                                    @click.stop.prevent="toggleSeleccion(pieza)">
+                                                    :class="{ 'disabled': tipo == 'ver' }"
+                                                    @click.stop.prevent="tipo != 'ver' && toggleSeleccion(pieza)">
                                                     <div class="form-check mb-0" @click.stop>
                                                         <input class="form-check-input" type="checkbox"
                                                             :id="'checkPiezaDevolver_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp') + '_' + idx"
-                                                            v-model="pieza.seleccionado" @change="toggleSeleccion(pieza, true)">
+                                                            v-model="pieza.seleccionado" @change="toggleSeleccion(pieza, true)"
+                                                            :disabled="tipo == 'ver'">
                                                         <label class="form-check-label"
                                                             :for="'checkPiezaDevolver_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp') + '_' + idx">
                                                             @{{ registroOrden.orden_produccion + ' - ' + pieza.consecutivo }}
@@ -1261,6 +1274,27 @@
                                             </label>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+
+                            <div v-if="infoDevolucion" class="alert alert-border-left mt-3"
+                                :class="infoDevolucion.gestionada ? 'alert-success' : 'alert-danger'" role="alert">
+                                <div>
+                                    <i class="ri-information-line me-1 align-middle"></i>
+                                    <span>Devuelta a <strong>@{{ infoDevolucion.procesoNombre }}</strong><template
+                                            v-if="infoDevolucion.usuarioDevuelve"> por <strong>@{{ infoDevolucion.usuarioDevuelve }}</strong></template><template
+                                            v-if="infoDevolucion.fechaDevuelve"> el @{{ infoDevolucion.fechaDevuelve }}</template>.</span>
+                                </div>
+                                <div class="mt-1 fs-12">
+                                    <template v-if="infoDevolucion.gestionada">
+                                        <i class="ri-check-double-line me-1 align-middle"></i>
+                                        Gestionada<template v-if="infoDevolucion.usuarioGestiona"> por <strong>@{{ infoDevolucion.usuarioGestiona }}</strong></template><template
+                                            v-if="infoDevolucion.fechaGestiona"> el @{{ infoDevolucion.fechaGestiona }}</template>.
+                                    </template>
+                                    <template v-else>
+                                        <i class="ri-time-line me-1 align-middle"></i>
+                                        Pendiente de gestión en el proceso.
+                                    </template>
                                 </div>
                             </div>
                         </li>

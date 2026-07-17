@@ -657,6 +657,7 @@
 				<comp-motivos-devolucion
 					v-show="tipo == 'devolucion' || (registroDetalleLine.formulario_calidad && registroDetalleLine.formulario_calidad.length > 0)"
 					:motivos="registroDetalleLine.formulario_calidad"
+					:piezas="registroDetalleLine.piezas_devolucion"
 				></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top">

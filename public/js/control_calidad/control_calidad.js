@@ -200,9 +200,26 @@ let vue_control_calidad = new Vue({
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
                         this.reinicializarTooltips();
+                        this.AbrirDetalleDesdeNotificacion();
                     });
                 },
             ]);
+        },
+        AbrirDetalleDesdeNotificacion() {
+            // Si se llegó desde una notificación, abre el detalle del radicado.
+            const idCompartido = window.localStorage.getItem("idCompartido");
+            if (idCompartido === null) {
+                return;
+            }
+            window.localStorage.removeItem("idCompartido");
+            // Se usa la pestaña "todos" para asegurar que la tarjeta esté en la lista.
+            this.CambiarNav("todos");
+            this.$nextTick(() => {
+                this.MostrarControlCalidad(
+                    idCompartido,
+                    this.isMobile ? "movil" : "pc"
+                );
+            });
         },
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
@@ -459,19 +476,26 @@ let vue_control_calidad = new Vue({
                         .filter((pieza) => !Number.isNaN(pieza))
                 );
                 const cantidad_estructuras = Number(this.registroOrden.cantidad_estructuras) || 0;
+                // Si la orden tiene una sola pieza, no hay nada que elegir: se
+                // devuelve esa pieza, así que se marca seleccionada por defecto.
+                const piezaUnica = cantidad_estructuras === 1;
                 this.registroOrden.piezas = [];
                 for (let i = 1; i <= cantidad_estructuras; i++) {
                     this.registroOrden.piezas.push({
                         id: i,
-                        seleccionado: piezasDevolucionSet.has(i),
+                        seleccionado: piezaUnica || piezasDevolucionSet.has(i),
                         consecutivo: i,
                         orden_produccion: this.registroOrden.orden_produccion,
                     });
                 }
 
                 // Preseleccionar el proceso al que ya fue devuelta la orden.
-                // El proceso se identifica por su estado: el que tenga estado == 3 está en devolución.
+                // Se prioriza el historial de devoluciones (ultima_devolucion), que
+                // conserva el proceso aun después de gestionada; si no existe, se cae
+                // al estado transitorio (estado_{proceso} == 3).
                 this.procesoDevolucionSeleccionado =
+                    (this.registroOrden.ultima_devolucion &&
+                        this.registroOrden.ultima_devolucion.proceso) ||
                     this.derivarProcesoDevolucion(this.registroOrden);
 
                 //verificar el contador de piezas seleccionadas
@@ -486,6 +510,12 @@ let vue_control_calidad = new Vue({
                 
                 this.reinicializarTooltips();
             });
+        },
+        nombreProcesoDevolucion(valor) {
+            const proceso = (this.procesosDevolucion || []).find(
+                (p) => p.valor === valor
+            );
+            return proceso ? proceso.nombre : valor;
         },
         enDevolucion(item) {
             // La orden está en devolución si alguno de los procesos tiene su estado en 3.
@@ -518,7 +548,57 @@ let vue_control_calidad = new Vue({
             }
             return "";
         },
+        aplicarDevolucionEnOrden(orden, proceso, piezas) {
+            // Marca una orden (en memoria) como devuelta al proceso seleccionado.
+            // Se usa tras guardar para que el "ver" inmediato muestre el proceso
+            // y las piezas correctas sin recargar el detalle completo.
+            if (!orden) {
+                return;
+            }
+            const camposEstado = {
+                corte: "estado_corte",
+                troquelado: "estado_troquelado",
+                ensamble: "estado_ensamble",
+                silicona: "estado_silicona",
+            };
+            // Solo un proceso puede estar en devolución a la vez: limpiar
+            // cualquier marca previa antes de fijar el proceso seleccionado.
+            Object.values(camposEstado).forEach((campo) => {
+                if (Number(orden[campo]) === 3) {
+                    orden[campo] = 2;
+                }
+            });
+            const campoSeleccionado = camposEstado[proceso];
+            if (campoSeleccionado) {
+                orden[campoSeleccionado] = 3;
+            }
+            // Al devolver a silicona la orden pasa a origen 2 para que el módulo
+            // de silicona la liste (allí se filtran las órdenes con origen = 2).
+            if (proceso === "silicona") {
+                orden.origen = 2;
+            }
+            const piezasDevolucion = Array.isArray(piezas) ? piezas : [];
+            orden.piezasDevolucion = piezasDevolucion;
+            orden.piezas = piezasDevolucion;
+            // Reflejar la devolución recién creada (pendiente de gestión) para que
+            // el "ver" inmediato muestre el proceso y el panel informativo.
+            orden.ultima_devolucion = {
+                proceso: proceso || null,
+                estado: 1,
+                usuario_devuelve: null,
+                fecha_devuelve: null,
+                usuario_gestiona: null,
+                fecha_gestiona: null,
+            };
+        },
         toggleSeleccion(pieza, desdeVModel = false){
+            // En modo visualizar no se permite modificar las piezas a devolver.
+            if (this.tipo == "ver") {
+                if (desdeVModel) {
+                    pieza.seleccionado = !pieza.seleccionado;
+                }
+                return;
+            }
             if (!desdeVModel) {
                 pieza.seleccionado = !pieza.seleccionado;
             }
@@ -530,6 +610,15 @@ let vue_control_calidad = new Vue({
                 this.piezasSeleccionadas === (this.registroOrden.piezas || []).length;
         },
         toggleSeleccionarTodos(){
+            // En modo visualizar no se permite modificar las piezas a devolver.
+            if (this.tipo == "ver") {
+                this.$nextTick(() => {
+                    this.todasSeleccionadas =
+                        this.piezasSeleccionadas ===
+                        (this.registroOrden.piezas || []).length;
+                });
+                return;
+            }
             this.$nextTick(() => {
                 const seleccionarTodas = this.todasSeleccionadas;
                 console.log(seleccionarTodas);
@@ -882,17 +971,24 @@ let vue_control_calidad = new Vue({
                                                 respuesta.estadoActual;
                                             orden.formulario_calidad =
                                                 respuesta.descripcionJson;
-                                            orden.piezas = orden.piezasDevolucion || [];
                                             orden.ubicacion =
                                                 this.registroOrden.ubicacion;
                                             orden.marca_bodega =
                                                 this.registroOrden.marca_bodega;
                                             orden.observaciones =
                                                 this.registroOrden.observaciones;
-                                            if (tieneNo && orden.origen == 2) {
-                                                orden.estado_silicona = 3;
-                                            } else if (tieneNo) {
-                                                orden.estado_ensamble = 3;
+                                            if (tieneNo) {
+                                                // Reflejar la devolución recién guardada (proceso y piezas)
+                                                // para que al visualizarla de inmediato se muestre correcta,
+                                                // sin depender de recargar el detalle.
+                                                this.aplicarDevolucionEnOrden(
+                                                    orden,
+                                                    this.procesoDevolucionSeleccionado,
+                                                    registro.piezas
+                                                );
+                                            } else {
+                                                orden.piezas =
+                                                    orden.piezasDevolucion || [];
                                             }
                                         }
 
@@ -907,13 +1003,12 @@ let vue_control_calidad = new Vue({
                                                 this.registroOrden.marca_bodega;
                                             ordenOld.observaciones =
                                                 this.registroOrden.observaciones;
-                                            if (
-                                                tieneNo &&
-                                                ordenOld.origen == 2
-                                            ) {
-                                                ordenOld.estado_silicona = 3;
-                                            } else if (tieneNo) {
-                                                ordenOld.estado_ensamble = 3;
+                                            if (tieneNo) {
+                                                this.aplicarDevolucionEnOrden(
+                                                    ordenOld,
+                                                    this.procesoDevolucionSeleccionado,
+                                                    registro.piezas
+                                                );
                                             }
                                         }
 
@@ -2496,6 +2591,26 @@ let vue_control_calidad = new Vue({
             return (this.formulario_calidad_orden || []).some(
                 (item) => Number(item?.no) === 1
             );
+        },
+        infoDevolucion() {
+            // Datos informativos de la última devolución de la orden en revisión.
+            const info = this.registroOrden?.ultima_devolucion;
+            if (!info || !info.proceso) {
+                return null;
+            }
+            return {
+                proceso: info.proceso,
+                procesoNombre: this.nombreProcesoDevolucion(info.proceso),
+                gestionada: Number(info.estado) === 2,
+                usuarioDevuelve: info.usuario_devuelve,
+                fechaDevuelve: info.fecha_devuelve
+                    ? vue_global.formatoFechaTimestamp(info.fecha_devuelve, true)
+                    : null,
+                usuarioGestiona: info.usuario_gestiona,
+                fechaGestiona: info.fecha_gestiona
+                    ? vue_global.formatoFechaTimestamp(info.fecha_gestiona, true)
+                    : null,
+            };
         },
         piezasFiltradasDevolver() {
             const piezas = this.registroOrden?.piezas || [];

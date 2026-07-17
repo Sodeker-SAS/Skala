@@ -11,6 +11,7 @@ Vue.component("comp-parciales-corte", {
             estadosActividadClass: {
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
+                devolucion: "alert-danger alert-border-left",
             },
             estado: null,
             tipo: "nuevo",
@@ -284,9 +285,16 @@ Vue.component("comp-parciales-corte", {
     },
     computed: {
         estadoComp() {
+            // estado_corte == 3 significa que la orden está en devolución.
+            if (Number(this.estado) === 3) {
+                return this.estadosActividadClass["devolucion"];
+            }
             return this.estadosActividadClass[
                 this.estado != 2 ? "en_proceso" : "finalizado"
             ];
+        },
+        enDevolucion() {
+            return Number(this.estado) === 3;
         },
     },
     props: ["orden", "fecha", "tipoAccion"], //Todo lo que se envia desde el index
@@ -402,7 +410,7 @@ Vue.component("comp-parciales-corte", {
 							</div>
 						</div>
 					</div>
-					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && tipoAccion != 'ver'">
+					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && tipoAccion != 'ver' && !enDevolucion">
 						<button class="btn btn-sm btn-success"  @click="Nuevo()">+ Nuevo</button>
 					</div>
 				</div>

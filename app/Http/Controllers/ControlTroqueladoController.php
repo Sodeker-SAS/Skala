@@ -10,6 +10,7 @@ use App\Models\control_corte;
 use App\Models\control_ensamble;
 use App\Models\User;
 use App\Models\ordenes_produccion_radicados;
+use App\Services\NotificacionDevolucionService;
 use App\Models\ordenes_produccion_troquelado;
 date_default_timezone_set('America/Bogota');
 
@@ -152,10 +153,13 @@ class ControlTroqueladoController extends Controller
                         $item->nombre_troquelador = implode(' - ', $nombres);
 
                         // Motivo de la devolución (formulario de calidad más reciente de la orden)
-                        $item->formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                        $historialCalidad = DB::table('ordenes_produccion_calidad_historial')
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id')
-                            ->value("descripcion");
+                            ->first(['descripcion', 'piezas_devolucion']);
+                        $item->formulario_calidad = $historialCalidad->descripcion ?? null;
+                        // Piezas (consecutivos) que se devolvieron desde calidad.
+                        $item->piezas_devolucion = $historialCalidad->piezas_devolucion ?? null;
 
                         // Novedades pendientes de troquelado (proceso = 2) para el badge
                         $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
@@ -189,7 +193,26 @@ class ControlTroqueladoController extends Controller
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
+            // Marcar la devolución pendiente como gestionada (soporte informativo).
+            DB::table('ordenes_produccion_devoluciones')
+                ->where('id_orden_produccion', $ordenProduccion->id)
+                ->where('proceso', 'troquelado')
+                ->where('estado', 1)
+                ->update([
+                    'estado'              => 2,
+                    'id_usuario_gestiona' => Auth::user()->id,
+                    'fecha_gestiona'      => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+
             $id_radicado = $ordenProduccion->id_radicado;
+
+            // Notificar a control de calidad que la devolución ya fue gestionada.
+            NotificacionDevolucionService::devolucionGestionada(
+                (int) $id_radicado,
+                $ordenProduccion->orden_produccion ?? null,
+                'troquelado'
+            );
 
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)

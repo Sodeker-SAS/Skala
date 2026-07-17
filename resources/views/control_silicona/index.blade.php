@@ -332,12 +332,12 @@
 									</div>
 								</div>
 								<div class="col-4 py-2">
-									<div v-if="item.estado_silicona != 2 && item.estado_ensamble == 2 && item.origen == 2 && item.estado_silicona != 3">
+									<div v-if="mostrarSelectResponsableSilicona(item)">
 										<select class="form-control select2"  :id="'sel_responsables_silicona'+item.id" multiple="multiple">
 											<option :value="operario.id" v-for="operario in operariosSilicona" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="item.estado_silicona == 2 || item.estado_ensamble != 2 || item.origen != 2 || item.estado_silicona == 3" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="!mostrarSelectResponsableSilicona(item)" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
 								</div>
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && item.origen == 2">Pendiente</span>
@@ -348,7 +348,7 @@
 									<span class="badge bg-soft-danger text-danger" v-show="item.estado_silicona == 3">Devolución</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'devolucion')" v-show="item.estado_silicona == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
+									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'devolucion')" v-show="item.estado_silicona == 3 && item.responsables && item.responsables.length > 0 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-danger btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'parcial')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
@@ -603,12 +603,12 @@
 													</div>
 													<h6 class="text-muted">Responsable/s:</h6>
 													<div class="mt-1 mb-2">
-														<div v-if="item.estado_silicona != 2 && item.estado_ensamble == 2 && item.origen == 2 && item.estado_silicona != 3">
+														<div v-if="mostrarSelectResponsableSilicona(item)">
 															<select class="form-control select2"  :id="'sel_responsables_silicona'+item.id" multiple="multiple">
 																<option :value="operario.id" v-for="operario in operariosSilicona" v-text="operario.name"></option>
 															</select>
 														</div>
-														<h6 class="text-muted" v-if="item.estado_silicona == 2 || item.estado_ensamble != 2 || item.origen != 2 || item.estado_silicona == 3" ><span class="text-dark" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"></span></h6>
+														<h6 class="text-muted" v-if="!mostrarSelectResponsableSilicona(item)" ><span class="text-dark" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"></span></h6>
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
@@ -621,7 +621,7 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div class="col-12" v-show="item.estado_silicona == 3">
+												<div class="col-12" v-show="item.estado_silicona == 3 && item.responsables && item.responsables.length > 0 && !item.nuevoResponsable">
 													<button class="btn btn-soft-secondary btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'devolucion')" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
@@ -768,12 +768,19 @@
 				>
 				</comp-control-silicona>
 				<comp-motivos-devolucion v-show="tipo == 'devolucion'"
-					:motivos="registroOrden.formulario_calidad"></comp-motivos-devolucion>
+					:motivos="registroOrden.formulario_calidad"
+					:piezas="registroOrden.piezas_devolucion"></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top"  v-show="tipo == 'devolucion' && registroOrden.estado_silicona == 3">
 				<div class=" p-2">
-					{{-- <button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close" >Cerrar</button> --}}
-					<button class="btn btn-success w-100" @click="ReenviarDevoluviones()">Reenviar Devolución</button>
+					{{-- El responsable se asigna desde el listado (select existente) antes de
+						 poder reenviar. Aquí solo se reenvía cuando ya hay responsable. --}}
+					<p class="text-muted fs-12 mb-2" v-if="!(registroOrden.responsables && registroOrden.responsables.length > 0)">
+						<i class="ri-information-line me-1 align-middle"></i>
+						Debe asignar un responsable en el listado antes de reenviar la devolución.
+					</p>
+					<button class="btn btn-success w-100" @click="ReenviarDevoluviones()"
+						:disabled="!(registroOrden.responsables && registroOrden.responsables.length > 0)">Reenviar Devolución</button>
 				</div>
 			</div>
 		</div>
