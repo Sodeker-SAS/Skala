@@ -4705,8 +4705,8 @@ class BaseOrdenesProduccionController extends Controller {
                 $key->nombre_sistema = null;
                 $key->consecutivo_radicado = null;
                 $key->area = null;
-                $key->alto = $key->{'ALTO (mm)'} ?? null;
-                $key->largo = $key->{'ANCHO (mm)'} ?? null;
+                $key->alto = $this->aNumero($key->{'ALTO (mm)'} ?? null);
+                $key->largo = $this->aNumero($key->{'ANCHO (mm)'} ?? null);
                 $key->cantidad_perfiles = $key->{'PERFILES'} ?? null;
                 $key->cantidad_estructuras = $key->{'CANTIDAD TOTAL OP DE RADICADO'} ?? null;
                 $key->ubicacion = $key->{'UBICACIÓN'} ?? null;
@@ -4908,6 +4908,35 @@ class BaseOrdenesProduccionController extends Controller {
     public function generarId(){
         $id = rand(10000,99999);
         return $id;
+    }
+
+    /**
+     * Convierte un valor de celda de Excel a número de forma segura.
+     * Evita el error "Unsupported operand types: string * string" cuando la
+     * celda trae texto, separadores de miles/decimales o valores como "N/A".
+     */
+    private function aNumero($valor){
+        if ($valor === null || is_bool($valor)) {
+            return 0.0;
+        }
+        if (is_int($valor) || is_float($valor)) {
+            return (float) $valor;
+        }
+        $valor = trim((string) $valor);
+        if ($valor === '' || !preg_match('/\d/', $valor)) {
+            return 0.0;
+        }
+        // Dejar solo dígitos, separadores y signo
+        $limpio = preg_replace('/[^0-9,.\-]/', '', $valor);
+        // Formato colombiano: "1.234,56" -> "1234.56"
+        if (strpos($limpio, ',') !== false && strpos($limpio, '.') !== false) {
+            $limpio = str_replace('.', '', $limpio);
+            $limpio = str_replace(',', '.', $limpio);
+        } elseif (strpos($limpio, ',') !== false) {
+            // Solo coma: se asume separador decimal
+            $limpio = str_replace(',', '.', $limpio);
+        }
+        return is_numeric($limpio) ? (float) $limpio : 0.0;
     }
     // public function GuardarDatosImportados(Request $request){
     //     try {

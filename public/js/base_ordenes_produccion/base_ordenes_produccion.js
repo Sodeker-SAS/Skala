@@ -3318,7 +3318,17 @@ var vue_base_ordenes_produccion = new Vue({
                             });
                         }
                     },
-                ]
+                ],
+                (error) => {
+                    // La peticion fallo: cerrar el "Importando" y avisar al usuario.
+                    this.hideLoading();
+                    this.datos_importados = [];
+                    Swal.fire({
+                        icon: "error",
+                        title: "Algo salió mal",
+                        text: "Algo salió mal, contáctese con el administrador del sistema.",
+                    });
+                }
             );
         },
         recalcularOrdenesDuplicadasExcel() {
