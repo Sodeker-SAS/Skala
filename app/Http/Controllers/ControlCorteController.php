@@ -681,10 +681,13 @@ class ControlCorteController extends Controller
                         $item->nombre_cortador = implode(' - ', $nombres);
 
                         // Motivo de la devolución (formulario de calidad más reciente de la orden)
-                        $item->formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                        $historialCalidad = DB::table('ordenes_produccion_calidad_historial')
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id')
-                            ->value("descripcion");
+                            ->first(['descripcion', 'piezas_devolucion']);
+                        $item->formulario_calidad = $historialCalidad->descripcion ?? null;
+                        // Piezas (consecutivos) que se devolvieron desde calidad.
+                        $item->piezas_devolucion = $historialCalidad->piezas_devolucion ?? null;
 
                         // Novedades pendientes de corte (proceso = 1) para el badge
                         $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')

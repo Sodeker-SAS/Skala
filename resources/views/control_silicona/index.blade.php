@@ -768,7 +768,8 @@
 				>
 				</comp-control-silicona>
 				<comp-motivos-devolucion v-show="tipo == 'devolucion'"
-					:motivos="registroOrden.formulario_calidad"></comp-motivos-devolucion>
+					:motivos="registroOrden.formulario_calidad"
+					:piezas="registroOrden.piezas_devolucion"></comp-motivos-devolucion>
 			</div>
 			<div class="offcanvas-footer border-top"  v-show="tipo == 'devolucion' && registroOrden.estado_silicona == 3">
 				<div class=" p-2">
