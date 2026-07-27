@@ -64,7 +64,7 @@ Vue.component("comp-novedades-ordenes", {
             ],
             // Indica si ya se consultó el rol/id del usuario autenticado
             datosUsuarioCargados: false,
-            procesosConRestriccionFinalizar: ["1", "2", "3", "4", "5", "6"],
+            procesosConRestriccionFinalizar: ["1", "2", "3", "4", "5", "6", "7"],
             // Novedades cargadas desde el backend
             novedades: [],
             // Indicador de carga inicial del listado
@@ -95,6 +95,7 @@ Vue.component("comp-novedades-ordenes", {
                 4: "Silicona",
                 5: "Calidad",
                 6: "Remisiones",
+                7: "Vidrio",
             },
         };
     },

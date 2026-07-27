@@ -35,4 +35,5 @@ class ordenes_produccion_radicados_novedades extends Model
     const PROCESO_SILICONA = '4';
     const PROCESO_CALIDAD = '5';
     const PROCESO_REMISIONES = '6';
+    const PROCESO_VIDRIO = '7';
 }

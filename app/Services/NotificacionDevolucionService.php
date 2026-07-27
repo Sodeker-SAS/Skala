@@ -28,6 +28,7 @@ class NotificacionDevolucionService
         'troquelado' => ['troquelador'],
         'ensamble'   => ['supervisor_ensamble'],
         'silicona'   => ['supervisor_silicona', 'supervisor_ensamble', 'silicona'],
+        'vidrio'     => ['supervisor_vidrio'],
     ];
 
     /** Roles de control de calidad (reciben el aviso de devolución gestionada). */
@@ -39,6 +40,7 @@ class NotificacionDevolucionService
         'troquelado' => 'control-troquelado',
         'ensamble'   => 'control-ensamble',
         'silicona'   => 'control-silicona',
+        'vidrio'     => 'control-vidrio',
     ];
 
     /** Tabla de control por proceso, para resolver el id del registro destino. */
@@ -47,6 +49,7 @@ class NotificacionDevolucionService
         'troquelado' => 'control_troquelado',
         'ensamble'   => 'control_ensamble',
         'silicona'   => 'control_silicona',
+        'vidrio'     => 'control_vidrio',
     ];
 
     /**

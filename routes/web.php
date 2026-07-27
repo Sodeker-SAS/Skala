@@ -967,6 +967,7 @@ Route::get('control-vidrio', [ControlVidrioController::class, 'index'])->middlew
 Route::post('ListarControlVidrio', [ControlVidrioController::class, 'ListarControlVidrio'])->middleware('auth');
 Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarControlVidrio'])->middleware('auth');
 Route::post('GuardarDetalleControlVidrio', [ControlVidrioController::class, 'GuardarDetalleControlVidrio'])->middleware('auth');
+Route::post('ReenviarDevolucionesVidrio', [ControlVidrioController::class, 'ReenviarDevolucionesVidrio'])->middleware('auth');
 Route::post('ListarDetallesVidrio', [ControlVidrioController::class, 'ListarDetallesVidrio'])->middleware('auth');
 Route::post('MostrarDetalleVidrio', [ControlVidrioController::class, 'MostrarDetalleVidrio'])->middleware('auth');
 Route::post('FinalizarVidrioMultiple', [ControlVidrioController::class, 'FinalizarVidrioMultiple'])->middleware('auth');

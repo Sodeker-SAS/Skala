@@ -56,6 +56,9 @@ let vue_control_vidrio = new Vue({
         },
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
+        // Orden usada por los offcanvas de devolución y novedades
+        registroDetalleLine: {},
+        mostrarComponenteNovedades: false,
     },
     methods: {
         Volver(tipo) {
@@ -98,17 +101,161 @@ let vue_control_vidrio = new Vue({
                         (item) => item.estado == 3
                     );
                     break;
+                case "devolucion":
+                    filtrado = this.control_vidrioold.filter(
+                        (item) => item.estado == 4
+                    );
+                    break;
+                case "novedades_pendientes":
+                    filtrado = this.control_vidrioold.filter(
+                        (item) => (item.novedades_pendientes || 0) > 0
+                    );
+                    break;
                 case "todos":
                     filtrado = this.control_vidrioold.slice(); // copiar todo
                     break;
             }
 
-            // Ordenar por consecutivo numéricamente
-            filtrado.sort((a, b) => {
-                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
-            });
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.OrdenarPorNovedadesPendientes(filtrado);
+            } else {
+                // Ordenar por consecutivo numéricamente
+                filtrado.sort((a, b) => {
+                    return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+                });
+            }
 
             this.control_vidrio = filtrado;
+        },
+        parseMotivosDevolucion(formularioCalidad) {
+            let parsed = [];
+            try {
+                parsed =
+                    typeof formularioCalidad === "string"
+                        ? JSON.parse(formularioCalidad || "[]")
+                        : formularioCalidad || [];
+            } catch (error) {
+                parsed = [];
+            }
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed.filter((item) => item.no == 1);
+        },
+        AbrirOffCanvasDevolucionVidrio(orden) {
+            // El offcanvas de devolución solo muestra los motivos y piezas
+            // devueltas desde calidad (sin más información de la orden).
+            let ordenCopia = { ...orden };
+            ordenCopia.formulario_calidad = this.parseMotivosDevolucion(
+                ordenCopia.formulario_calidad
+            );
+            this.registroDetalleLine = ordenCopia;
+            this.$nextTick(() => {
+                $("#canvasDevolucionVidrio").offcanvas("show");
+            });
+        },
+        ReenviarDevolucionesVidrio() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de gestionar la devolución de esta orden?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, gestionar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroDetalleLine.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevolucionesVidrio",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ActualizarEstadoOrden(
+                                            this.registroDetalleLine.id,
+                                            2
+                                        );
+                                        $("#canvasDevolucionVidrio").offcanvas(
+                                            "hide"
+                                        );
+                                        this.ListarControlVidrio();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        CantidadNovedadesPendientesVidrio(item) {
+            return item.novedades_pendientes || 0;
+        },
+        OrdenarPorNovedadesPendientes(items) {
+            return items.sort((a, b) => {
+                const pendA = a.novedades_pendientes || 0;
+                const pendB = b.novedades_pendientes || 0;
+                if (pendB !== pendA) {
+                    return pendB - pendA;
+                }
+                return parseInt(a.consecutivo || 0) - parseInt(b.consecutivo || 0);
+            });
+        },
+        ActualizarNovedadesPendientesVidrio(cantidad) {
+            // El componente genérico emite la cantidad de novedades pendientes
+            // para mantener actualizado el badge de la orden en el listado.
+            this.$set(this.registroDetalleLine, "novedades_pendientes", cantidad);
+
+            const ordenEnListado = this.ordenes_produccion_radicados.find(
+                (item) => item.id == this.registroDetalleLine.id
+            );
+            if (ordenEnListado && ordenEnListado !== this.registroDetalleLine) {
+                this.$set(ordenEnListado, "novedades_pendientes", cantidad);
+            }
+
+            const totalPendientes = this.ordenes_produccion_radicados.reduce(
+                (sum, orden) => sum + (orden.novedades_pendientes || 0),
+                0
+            );
+
+            const radicado = this.control_vidrioold.find(
+                (item) => item.id == this.registro.id
+            );
+            if (radicado) {
+                this.$set(radicado, "novedades_pendientes", totalPendientes);
+            }
+
+            if (this.estadoActivo === "novedades_pendientes") {
+                this.CambiarNav("novedades_pendientes");
+            }
+        },
+        AbrirOffcanvasNovedadesVidrio(item) {
+            // Abre el offcanvas de novedades. El componente genérico
+            // comp-novedades-ordenes carga las novedades de la orden desde el
+            // backend usando el proceso = '7' (Vidrio).
+            this.mostrarComponenteNovedades = false;
+            this.registroDetalleLine = item;
+            this.$nextTick(() => {
+                this.mostrarComponenteNovedades = true;
+                $("#canvasNovedadesVidrio").offcanvas("show");
+            });
         },
 
         MostrarFiltros() {
@@ -500,6 +647,9 @@ let vue_control_vidrio = new Vue({
                     break;
                 case 2:
                     return "alert-success";
+                    break;
+                case 3:
+                    return "alert-danger";
                     break;
                 default:
                     return "alert-light"; // O simplemente una cadena vacía ""
@@ -2121,6 +2271,11 @@ let vue_control_vidrio = new Vue({
         $("#cargando-skala").css("display", "none");
     },
     computed: {
+        radicadosConNovedadesPendientes() {
+            return this.control_vidrioold.filter(
+                (item) => (item.novedades_pendientes || 0) > 0
+            ).length;
+        },
         countSeleccionados() {
             //necesito qeu verique cuantos registros de consolidado_vidrio hay seleccionados
             let count = 0;

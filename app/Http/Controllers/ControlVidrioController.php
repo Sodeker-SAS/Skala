@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\control_vidrio;
 use App\Models\ordenes_produccion_vidrio;
+use App\Services\NotificacionDevolucionService;
 use ZipArchive;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
@@ -142,6 +143,21 @@ class ControlVidrioController extends Controller
             foreach ($control_vidrio as $item) {
                 $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
             }
+
+            // Paso 4: Novedades pendientes de vidrio (proceso = 7) por radicado
+            $novedadesPorRadicado = DB::table('ordenes_produccion_radicados_novedades as n')
+                ->join('ordenes_produccion_radicados as op', 'n.id_orden_produccion', '=', 'op.id')
+                ->whereIn('op.id_radicado', $idsRadicados)
+                ->where('n.estado', '1')
+                ->where('n.proceso', '7')
+                ->select('op.id_radicado', DB::raw('COUNT(n.id) as total'))
+                ->groupBy('op.id_radicado')
+                ->pluck('total', 'id_radicado');
+
+            foreach ($control_vidrio as $item) {
+                $item->novedades_pendientes = (int) ($novedadesPorRadicado[$item->id_radicado] ?? 0);
+            }
+
             $operariosVidrio = DB::table('users')
                 ->select('id', 'name')
                 ->where('estado', 1)
@@ -180,6 +196,22 @@ class ControlVidrioController extends Controller
                 ->map(function ($item) {
                     $item->todos_seleccionados  = false;
                     $item->consolidado_vidrios  = collect(); // colección vacía
+
+                    // Motivo de la devolución (formulario de calidad más reciente de la orden)
+                    $historialCalidad = DB::table('ordenes_produccion_calidad_historial')
+                        ->where('id_orden_produccion', $item->id)
+                        ->orderByDesc('id')
+                        ->first(['descripcion', 'piezas_devolucion']);
+                    $item->formulario_calidad = $historialCalidad->descripcion ?? null;
+                    // Piezas (consecutivos) que se devolvieron desde calidad.
+                    $item->piezas_devolucion = $historialCalidad->piezas_devolucion ?? null;
+
+                    // Novedades pendientes de vidrio (proceso = 7) para el badge
+                    $item->novedades_pendientes = DB::table('ordenes_produccion_radicados_novedades')
+                        ->where('id_orden_produccion', $item->id)
+                        ->where('estado', '1')
+                        ->where('proceso', '7')
+                        ->count();
                     return $item;
                 });
 
@@ -245,7 +277,9 @@ class ControlVidrioController extends Controller
                             $opr->consolidado_vidrios = $consolidadosPorOpr->get($opr->id, collect())->values();
                             return $opr;
                         })
-                        ->filter(fn ($opr) => $opr->consolidado_vidrios->count() > 0)
+                        // Las órdenes devueltas desde calidad (estado_vidrio = 3) se muestran
+                        // aunque no tengan consolidados propios, para poder gestionarlas.
+                        ->filter(fn ($opr) => $opr->consolidado_vidrios->count() > 0 || (int) $opr->estado_vidrio === 3)
                         ->values();
 
                 } else {
@@ -278,6 +312,9 @@ class ControlVidrioController extends Controller
                                 'estado_vidrio'       => $estadoFalso,
                                 'actividad'           => null,
                                 'todos_seleccionados' => false,
+                                'formulario_calidad'  => null,
+                                'piezas_devolucion'   => null,
+                                'novedades_pendientes'=> 0,
                                 'consolidado_vidrios' => $consolidadosRaw->values(),
                             ],
                         ]);
@@ -425,6 +462,90 @@ class ControlVidrioController extends Controller
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
         }
         return response()->json($mensaje);
+    }
+
+    public function ReenviarDevolucionesVidrio(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $ordenProduccion = DB::table('ordenes_produccion_radicados')
+                ->where('id', $datos->id_orden)
+                ->first();
+
+            // Confirmar la devolución: la orden vuelve a quedar finalizada en vidrio
+            DB::table('ordenes_produccion_radicados')
+                ->where('id', $datos->id_orden)
+                ->update([
+                    'estado_vidrio'       => 2,
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+
+            // Marcar la devolución pendiente como gestionada (soporte informativo).
+            DB::table('ordenes_produccion_devoluciones')
+                ->where('id_orden_produccion', $datos->id_orden)
+                ->where('proceso', 'vidrio')
+                ->where('estado', 1)
+                ->update([
+                    'estado'              => 2,
+                    'id_usuario_gestiona' => Auth::user()->id,
+                    'fecha_gestiona'      => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            // Notificar a control de calidad que la devolución ya fue gestionada.
+            NotificacionDevolucionService::devolucionGestionada(
+                (int) $id_radicado,
+                $ordenProduccion->orden_produccion ?? null,
+                'vidrio'
+            );
+
+            $estadosVidrio = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                ->pluck('estado_vidrio')
+                ->map(fn($estado) => (int) $estado);
+
+            // 👉 Si alguno sigue con estado_vidrio = 3 → la devolución sigue pendiente → estado 4
+            if ($estadosVidrio->contains(3)) {
+                $nuevoEstadoControl = 4;
+            }
+            // ✅ Todos son 2 → finalizado → estado 3
+            elseif ($estadosVidrio->isNotEmpty() && $estadosVidrio->every(fn($estado) => $estado === 2)) {
+                $nuevoEstadoControl = 3;
+            }
+            // 🔁 Hay mezcla de 1 y 2 → en proceso → estado 2
+            elseif ($estadosVidrio->contains(1) || $estadosVidrio->contains(2)) {
+                $nuevoEstadoControl = 2;
+            }
+            // Sin órdenes iniciadas en vidrio → vuelve a creado
+            else {
+                $nuevoEstadoControl = 1;
+            }
+
+            DB::table('control_vidrio')
+                ->where('id_radicado', $id_radicado)
+                ->update([
+                    'estado'              => $nuevoEstadoControl,
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se gestionó la devolución de manera correcta.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
     }
 
     public function ListarDetallesVidrio(){
