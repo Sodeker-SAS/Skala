@@ -183,7 +183,19 @@ var vue_terceros = new Vue({
             this.obras.length = 0;
             this.adjuntosTerceros.length = 0;
         },
+        // Lee el tercero del enlace directo (/terceros?cliente=123). Se mantiene el
+        // parámetro viejo por los correos que ya se enviaron con ?idTercero=123.
+        obtenerTerceroDeLaUrl() {
+            var parametros = new URLSearchParams(window.location.search);
+            return (
+                parametros.get("cliente") || parametros.get("idTercero") || null
+            );
+        },
         volverMain() {
+            // Se limpia la url para que al refrescar no vuelva a abrir el tercero.
+            if (window.history && this.obtenerTerceroDeLaUrl() != null) {
+                window.history.replaceState({}, "", "/terceros");
+            }
             $("#div_main").css("display", "block");
             $("#div_detalle").css("visibility", "hidden");
             $("#div_detalle").css("display", "none");
@@ -1717,6 +1729,13 @@ var vue_terceros = new Vue({
         this.Listar();
 
         this.$nextTick(() => {
+            // Enlace directo al tercero, se usa en los correos de notificación:
+            // /terceros/123 abre el detalle del cliente apenas carga.
+            var idTerceroUrl = this.obtenerTerceroDeLaUrl();
+            if (idTerceroUrl != null && idTerceroUrl != "") {
+                this.Mostrar(idTerceroUrl, "ver");
+                return;
+            }
             if (
                 window.localStorage.getItem("idClienteCompartido") !== null &&
                 window.localStorage.getItem("idClienteCompartido") != ""

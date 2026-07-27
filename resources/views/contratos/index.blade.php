@@ -1228,15 +1228,17 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card" v-show="registro.idTercero!=''">
-                        <div class="card-header" v-show="registro.idTercero!=''">
+                    <div class="card" v-show="registro.idCliente!='' && registro.idCliente!=null">
+                        <div class="card-header" v-show="registro.idCliente!='' && registro.idCliente!=null">
                             <div class="d-flex align-items-center">
                                 <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Adjuntos Cliente</h5>
                             </div>
                         </div>
-                        <div class="card-body" v-show="registro.idTercero!=''">
+                        <div class="card-body" v-show="registro.idCliente!='' && registro.idCliente!=null">
                             <div class="mb-2">
                                 <span class="text-muted">Agregar adjuntos del Cliente</span>
+                                <small class="text-muted d-block">Los archivos se guardarán cuando presione
+                                    @{{ botonMostrar=='Nuevo' ? 'Guardar' : 'Actualizar' }}.</small>
                             </div>
                             <div class="dropzoneAdjuntoCliente border-dashed"
                                 style="border-color:rgb(236, 236, 236) !important;text-align: center;">
@@ -1255,6 +1257,61 @@
                         </div>
                         <div class="card-body">
                             <div class="vstack gap-2  mt-3">
+                                <div class="border rounded border-dashed p-2 bg-warning-subtle"
+                                    v-for="item in adjuntosClientePendientes">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-sm">
+                                                <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                    <i class="ri-file-pdf-fill" v-if="item.extension === 'pdf'"
+                                                        style="color: red;"></i>
+                                                    <i class="ri-video-line" v-else-if="item.extension === 'mp4'"
+                                                        style="color: yellow;"></i>
+                                                    <i class="ri-file-excel-fill"
+                                                        v-else-if="item.extension === 'xlxs' || item.extension === 'xls' || item.extension === 'xlsm' "
+                                                        style="color: green;"></i>
+                                                    <i class="ri-folder-fill" v-else-if="item.extension === 'docx'"
+                                                        style="color: blue;"></i>
+                                                    <i class="ri-image-2-fill"
+                                                        v-else-if="item.extension === 'png' || item.extension === 'jpg'"
+                                                        style="color: blue;"></i>
+                                                    <i class="ri-folder-zip-line" v-else-if="item.extension === 'zip'"
+                                                        style="color: blue;"></i>
+                                                    <i class="ri-file-ppt-fill"
+                                                        v-else-if="item.extension === 'ppt' || item.extension === 'pptx'"
+                                                        style="color: orange;"></i>
+                                                    <i class="ri-file-word-fill" v-else-if="item.extension === 'doc'"
+                                                        style="color: blue;"></i>
+                                                    <i class="ri-file-excel-fill" v-else-if="item.extension === 'xlsx'"
+                                                        style="color: green;"></i>
+                                                    <i class="ri-file-text-fill" v-else-if="item.extension === 'txt'"></i>
+                                                    <i class="ri-file-download-line"
+                                                        v-else-if="item.extension === 'dwg'"></i>
+                                                    <i class="ri-mail-send-line" v-else-if="item.extension === 'msg'"></i>
+                                                    <i class="ri-file-unknown-fill" v-else></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <h5 class="fs-13 mb-1"><a href="javascript:void(0)"
+                                                    class="text-body text-truncate d-block"
+                                                    :title="item.nombre">@{{ item.nombre }}</a></h5>
+                                            <div>
+                                                <span>@{{ item.tamanomb }}MB</span>
+                                                <span class="badge bg-warning-subtle text-warning ms-1">Sin
+                                                    guardar</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex-shrink-0 ms-2">
+                                            <div class="d-flex gap-1">
+                                                <button class="btn btn-sm btn-icon text-danger fs-18" type="button"
+                                                    title="Quitar" @click="QuitarAdjuntoClientePendiente(item)">
+                                                    <i class="ri-close-circle-line"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="border rounded border-dashed p-2" v-for="role in adjuntosClientesContrato">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-shrink-0 me-3">
@@ -1318,7 +1375,7 @@
                                                                     class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
                                                         </li>
                                                         <li>
-                                                            <a style="cursor: pointer" v-show="role.temporal==0"
+                                                            <a style="cursor: pointer" v-show="Tipouser=='admin'"
                                                                 class="dropdown-item"
                                                                 @click="EliminarAdjuntoCliente(role.id)"><i
                                                                     class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar</a>

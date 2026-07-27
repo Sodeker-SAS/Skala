@@ -163,6 +163,9 @@ Route::get('vidrios-paneles/import-json', [VidriosPanelesController::class,'Data
 Route::post('ListarVidriosPaneles', [VidriosPanelesController::class,'Listar'])->middleware('auth');
 
 // Rutas terceros
+// El enlace directo a un tercero va como /terceros?cliente=241 y no dentro del path,
+// porque las peticiones ajax del módulo son relativas y se romperían con un segmento
+// extra en la url.
 Route::get('terceros', [TercerosController::class,'index'])->middleware('auth');
 Route::post('ListarTerceros', [TercerosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarTercero', [TercerosController::class,'Eliminar'])->middleware('auth');

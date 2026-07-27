@@ -254,33 +254,33 @@ $(document).ready(function () {
         },
     });
 
-    var dropzone = new Dropzone(".dropzoneAdjuntoCliente", {
-        url: "guardarArchivoTercero",
+    // Este dropzone no sube nada por su cuenta, solo mantiene los archivos en cola.
+    // Se envían junto con el contrato en CrearContrato / ActualizarContrato para que
+    // el backend los guarde dentro de la misma transacción. La lista se pinta con
+    // vue_contratos.adjuntosClientePendientes, por eso se desactiva la previsualización.
+    window.dropzoneAdjuntoCliente = new Dropzone(".dropzoneAdjuntoCliente", {
+        url: "#",
         method: "post",
-        // previewTemplate: previewTemplate,
-        // previewsContainer: "#dropzone-preview",
+        autoProcessQueue: false,
+        previewsContainer: false,
         // acceptedFiles: ".xls,.xlsx",
         init: function () {
-            var csrfToken = document
-                .querySelector('meta[name="csrf-token"]')
-                .getAttribute("content");
-            this.on("sending", function (file, xhr, formData) {
-                // Agregar parámetros adicionales al objeto formData
-                // formData.append("param1", "valor1");
-                // formData.append("param2", "valor2");
-                formData.append("_token", csrfToken);
-                formData.append("data", JSON.stringify(vue_contratos.registro));
+            this.on("addedfile", function (file) {
+                vue_contratos.agregarAdjuntoClientePendiente(file);
             });
-            this.on("complete", function (fileDato) {
-                // Lógica después de que se complete la carga del archivo
-                console.log("Archivo cargado:", fileDato.name);
-                // Aquí puedes realizar cualquier otra acción que necesites después de que se complete la carga del archivo
-                // ListarArchivosContrato();
-                vue_contratos.ListarAdjuntosTerceros(
-                    vue_contratos.registro.idTercero
-                );
-                // Por ejemplo, si deseas eliminar el archivo de la lista de archivos cargados y realizar una acción adicional:
-                this.removeFile(fileDato);
+            this.on("removedfile", function (file) {
+                vue_contratos.removerAdjuntoClientePendiente(file);
+            });
+            this.on("error", function (file, mensaje) {
+                this.removeFile(file);
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text:
+                        typeof mensaje == "string"
+                            ? mensaje
+                            : "No se pudo agregar el archivo",
+                });
             });
         },
     });
