@@ -205,6 +205,7 @@ class OrdenesProduccionRadicadosNovedadesController extends Controller
             ordenes_produccion_radicados_novedades::PROCESO_SILICONA,
             ordenes_produccion_radicados_novedades::PROCESO_CALIDAD,
             ordenes_produccion_radicados_novedades::PROCESO_REMISIONES,
+            ordenes_produccion_radicados_novedades::PROCESO_VIDRIO,
         ];
 
         if (!in_array((string) $novedad->proceso, $procesosConRestriccion, true)) {

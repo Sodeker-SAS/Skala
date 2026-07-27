@@ -21,6 +21,8 @@ var vue_contratos = new Vue({
         radicados: [],
         resumenes: [],
         adjuntosClientesContrato: [],
+        // Adjuntos del cliente que el usuario agregó pero que todavía no se guardan.
+        adjuntosClientePendientes: [],
         miembros: [],
         adjuntosTerceros: [],
         tiposIdentificacion: [],
@@ -52,7 +54,6 @@ var vue_contratos = new Vue({
             ok_contratacion: "",
             ok_juridica: "",
             idAsesor: "",
-            idTercero: "",
             temporal: "0",
             postVenta: "",
             beneficios_tributarios: false,
@@ -220,7 +221,6 @@ var vue_contratos = new Vue({
         mostrarDV: false,
         mostrarLugarExterior: false,
         seleccionFormatoCotizacion: 0,
-        selMultipleArchivos: false,
         mostrarPreliquidacion: false, // Bandera para ocultar la prelidicacion del contrato
         fechas: "",
         rangoFechas: "",
@@ -368,6 +368,9 @@ var vue_contratos = new Vue({
             if (idTercero !== 0) {
                 // Realiza las acciones necesarias aquí
                 $("#sel_tercero").val(idTercero);
+                // Si cambia el cliente los adjuntos en cola eran para el anterior.
+                this.limpiarAdjuntosClientePendientes();
+                this.registro.idCliente = idTercero;
                 this.obtenerObrasTerceroContratos(idTercero, "");
                 this.ListarAdjuntosTerceros(idTercero);
             }
@@ -416,6 +419,7 @@ var vue_contratos = new Vue({
             this.adjuntosAlistamiento = [];
             this.adjuntosClientesContrato = [];
             this.adjuntosContrato = [];
+            this.limpiarAdjuntosClientePendientes();
             this.VolverCarpetasAdjuntos();
         },
         volverDetalles() {
@@ -427,6 +431,7 @@ var vue_contratos = new Vue({
             // this.adjuntosContrato = [];
         },
         vaciarCampos() {
+            this.limpiarAdjuntosClientePendientes();
             this.registro.idCliente = "";
             this.registro.idObra = "";
             this.registro.idMunicipio = "";
@@ -812,15 +817,16 @@ var vue_contratos = new Vue({
                         this.registro.idLinea = idLinea;
                         this.registro.nombreCliente = nombreCliente;
                         this.registro.idAsesor = asesor;
-                        vue_global.ajax_peticion("CrearContrato", this.registro,
+                        this.mostrarAlertaGuardando("Guardando contrato");
+                        vue_global.ajax_peticion_con_archivos(
+                            "CrearContrato",
+                            this.registro,
+                            this.obtenerAdjuntosClientePendientes(),
+                            "adjuntosCliente",
                             [
                                 (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
+                                    this.cerrarAlertaGuardando();
+                                    this.mostrarResultadoGuardado(respuesta);
                                     if (respuesta.Tipo == "success") {
                                         var destinatariosArray =
                                             respuesta.arrayCorreosContratos;
@@ -832,6 +838,9 @@ var vue_contratos = new Vue({
                                         //     "heynerlbr@gmail.com",
                                         //     "derinjos2436@hotmail.com",
                                         // ];
+                                        this.EnvioCorreoAdjuntosCliente(
+                                            respuesta
+                                        );
                                         this.vaciarCampos();
                                         this.volver = "lista";
                                         this.volverMain();
@@ -844,7 +853,16 @@ var vue_contratos = new Vue({
                                         );
                                     }
                                 },
-                            ]
+                            ],
+                            {
+                                progreso: (porcentaje) =>
+                                    this.actualizarProgresoGuardado(porcentaje),
+                                error: (error) =>
+                                    this.errorGuardado(
+                                        error,
+                                        "No se pudo guardar el contrato, intente nuevamente."
+                                    ),
+                            }
                         );
                     }
                 });
@@ -1362,19 +1380,21 @@ var vue_contratos = new Vue({
                         this.registro.idPais = idPais;
                         this.registro.idLinea = idLinea;
                         this.registro.nombreCliente = nombreCliente;
-                        vue_global.ajax_peticion(
+                        this.mostrarAlertaGuardando("Actualizando contrato");
+                        vue_global.ajax_peticion_con_archivos(
                             "ActualizarContrato",
                             this.registro,
+                            this.obtenerAdjuntosClientePendientes(),
+                            "adjuntosCliente",
                             [
                                 (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
+                                    this.cerrarAlertaGuardando();
+                                    this.mostrarResultadoGuardado(respuesta);
                                     if (respuesta.Tipo == "success") {
                                         // this.Listar();
+                                        this.EnvioCorreoAdjuntosCliente(
+                                            respuesta
+                                        );
                                         this.volverMain();
                                         this.Mostrar(
                                             this.registro.id,
@@ -1384,7 +1404,16 @@ var vue_contratos = new Vue({
                                         // this.CerrarModal();
                                     }
                                 },
-                            ]
+                            ],
+                            {
+                                progreso: (porcentaje) =>
+                                    this.actualizarProgresoGuardado(porcentaje),
+                                error: (error) =>
+                                    this.errorGuardado(
+                                        error,
+                                        "No se pudo actualizar el contrato, intente nuevamente."
+                                    ),
+                            }
                         );
                     }
                 });
@@ -1505,7 +1534,7 @@ var vue_contratos = new Vue({
                         this.$nextTick(() => {
                             if (respuesta.idCreacion.id != "") {
                                 // alert('RESPUESTA SUCCESS')
-                                this.registro.idTercero =
+                                this.registro.idCliente =
                                     respuesta.idCreacion.id;
                                 $("#sel_tercero")
                                     .val(respuesta.idCreacion.id)
@@ -1776,7 +1805,7 @@ var vue_contratos = new Vue({
         },
         listarAdjuntosCliente() {
             this.adjuntosClientesContrato = [];
-            var idCliente = this.registro.idTercero;
+            var idCliente = this.registro.idCliente;
             var registro = {
                 idCliente: idCliente,
             };
@@ -1870,11 +1899,8 @@ var vue_contratos = new Vue({
                 });
         },
         EliminarAdjuntoCliente(id) {
-            if (
-                this.Tipouser != "admin" &&
-                this.Tipouser != "contratacion" &&
-                this.registro.estado != ""
-            ) {
+            // Los adjuntos ya cargados del cliente solo los puede eliminar un admin.
+            if (this.Tipouser != "admin") {
                 this.NoAccion("permiso");
                 return false;
             }
@@ -2889,7 +2915,6 @@ var vue_contratos = new Vue({
             var registro = {
                 idTercero: idTercero,
             };
-            vue_contratos.registro.idTercero = idTercero;
             // if ($.fn.dataTable.isDataTable("#table_obras")) {
             //     var table = $("#table_obras").DataTable();
             //     table.destroy();
@@ -2900,6 +2925,109 @@ var vue_contratos = new Vue({
                         respuesta.listarAdjuntosCliente;
                 },
             ]);
+        },
+        // Archivos que el usuario agregó al dropzone del cliente y que todavía no se
+        // guardan. Se envían junto con el contrato para que el backend los guarde en
+        // la misma transacción.
+        agregarAdjuntoClientePendiente(file) {
+            var nombre = file.name;
+            var partes = nombre.split(".");
+            var extension = partes.length > 1 ? partes.pop().toLowerCase() : "";
+            this.adjuntosClientePendientes.push({
+                nombre: partes.join("."),
+                extension: extension,
+                tamanomb: (file.size / 1048576).toFixed(2),
+                file: file,
+            });
+        },
+        removerAdjuntoClientePendiente(file) {
+            var indice = this.adjuntosClientePendientes.findIndex(
+                (item) => item.file === file
+            );
+            if (indice != -1) {
+                this.adjuntosClientePendientes.splice(indice, 1);
+            }
+        },
+        QuitarAdjuntoClientePendiente(item) {
+            if (window.dropzoneAdjuntoCliente) {
+                // El evento removedfile lo saca de adjuntosClientePendientes.
+                window.dropzoneAdjuntoCliente.removeFile(item.file);
+                return false;
+            }
+            this.removerAdjuntoClientePendiente(item.file);
+        },
+        obtenerAdjuntosClientePendientes() {
+            return this.adjuntosClientePendientes.map((item) => item.file);
+        },
+        // Alerta de espera mientras se guarda el contrato. Se cierra sola cuando se
+        // muestra el mensaje del resultado, tanto si sale bien como si sale mal.
+        mostrarAlertaGuardando(titulo) {
+            Swal.fire({
+                title: titulo,
+                text: "Por favor espere...",
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                },
+            });
+        },
+        actualizarProgresoGuardado(porcentaje) {
+            if (!Swal.isVisible()) {
+                return false;
+            }
+            var contenedor = Swal.getHtmlContainer();
+            if (!contenedor) {
+                return false;
+            }
+            contenedor.textContent =
+                porcentaje < 100
+                    ? "Subiendo adjuntos " + porcentaje + "%"
+                    : "Guardando la información, por favor espere...";
+        },
+        cerrarAlertaGuardando() {
+            try {
+                if (Swal.isVisible()) {
+                    Swal.close();
+                }
+            } catch (e) {
+                console.error("No se pudo cerrar la alerta de espera:", e);
+            }
+        },
+        // El mensaje del resultado se muestra en un tick aparte para que el cierre de
+        // la alerta de espera no interfiera y para que ningún problema de la alerta
+        // interrumpa lo que falta hacer después de guardar.
+        mostrarResultadoGuardado(respuesta) {
+            setTimeout(() => {
+                Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                });
+            }, 0);
+        },
+        errorGuardado(error, mensaje) {
+            // Cuando no hay respuesta del servidor manejar_error_ajax ya avisó, si no
+            // hay que cerrar la alerta de espera con el mensaje del error.
+            if (error && error.response) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: mensaje,
+                });
+                return false;
+            }
+            if (Swal.isVisible() && Swal.isLoading()) {
+                Swal.close();
+            }
+        },
+        limpiarAdjuntosClientePendientes() {
+            if (window.dropzoneAdjuntoCliente) {
+                window.dropzoneAdjuntoCliente.removeAllFiles(true);
+            }
+            this.adjuntosClientePendientes = [];
         },
         convertirFecha(fecha) {
             // Verifica si fecha es null o undefined
@@ -3528,7 +3656,6 @@ var vue_contratos = new Vue({
             $(".folder").removeClass("active");
             $(`#folder-id-${idCodigo}`).addClass("active");
             this.ArchivosSeleccionados = [];
-            this.selMultipleArchivos = false;
             if (idCodigo == 2) {
                 var idTercero = this.registro.idCliente;
                 var registro = {
@@ -3751,6 +3878,62 @@ var vue_contratos = new Vue({
             );
             var descripcion=`Se creó un comentario en el cliente : ${nombreCliente}, obra : ${nombreObra}.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+        },
+        // Notifica a contratación y contabilidad los adjuntos nuevos que se cargaron
+        // para el cliente. Solo se envía si realmente se guardaron adjuntos.
+        EnvioCorreoAdjuntosCliente(respuesta) {
+            var informacion = respuesta.correoAdjuntosCliente;
+            if (!informacion || !informacion.cliente) {
+                return false;
+            }
+            var destinatariosArray = informacion.correos;
+            if (!destinatariosArray || destinatariosArray.length == 0) {
+                return false;
+            }
+            var cliente = informacion.cliente;
+            // La cantidad se toma de lo que confirmó el backend, así el correo queda
+            // bien aunque no venga el detalle de los nombres de los archivos.
+            var archivos = informacion.archivos || [];
+            var cantidad = respuesta.adjuntosGuardados || archivos.length;
+            if (cantidad == 0) {
+                return false;
+            }
+            var nombreCliente = (cliente.nombre || "").trim();
+            // El asunto también se usa como título dentro del correo, por eso lleva
+            // el cliente y la cantidad sin quedar demasiado largo.
+            var asunto =
+                cantidad == 1
+                    ? "Nuevo documento para el cliente " + nombreCliente
+                    : cantidad +
+                      " nuevos documentos para el cliente " +
+                      nombreCliente;
+            var cantidadTexto =
+                cantidad == 1
+                    ? "<strong>1 documento nuevo</strong>"
+                    : "<strong>" + cantidad + " documentos nuevos</strong>";
+            var urlTercero =
+                window.location.origin + "/terceros?cliente=" + cliente.id;
+            var CuerpoMensaje = `
+                <span style="display:block;margin-bottom:18px;">Se ${
+                    cantidad == 1 ? "cargó" : "cargaron"
+                } ${cantidadTexto} en los adjuntos del cliente <strong>${nombreCliente}</strong>. Puede consultarlos en el módulo de Clientes.</span>
+                <span style="display:block;border:1px solid #e9ebec;border-radius:6px;padding:16px;margin-bottom:18px;background-color:#f8f9fa;">
+                    <span style="display:block;margin-bottom:6px;"><span style="color:#878a99;">Cliente:</span> <strong>${nombreCliente}</strong></span>
+                    <span style="display:block;margin-bottom:6px;"><span style="color:#878a99;">Identificación:</span> <strong>${
+                        cliente.identificacion
+                    }</strong></span>
+                    <span style="display:block;"><span style="color:#878a99;">Cargado por:</span> ${
+                        informacion.usuario
+                    }</span>
+                </span>
+                <span style="display:block;text-align:center;">
+                    <a href="${urlTercero}" style="background-color:#405189;color:#ffffff;text-decoration:none;padding:12px 30px;border-radius:6px;font-weight:500;display:inline-block;">Ver cliente en Skala</a>
+                </span>`;
+            vue_global.enviar_correo_estandar(
+                destinatariosArray,
+                asunto,
+                CuerpoMensaje
+            );
         },
         EnvioCorreoCreacionContrato(
             destinatariosArray,
@@ -4892,25 +5075,32 @@ var vue_contratos = new Vue({
         AbrirModalParticipantes(){
             $("#ModalParticipantes").modal("show");
         },
-        SeleccionarMultiplesArchivos(){
-            if (this.selMultipleArchivos) {
-                this.selMultipleArchivos = false
-            }else{
-                this.selMultipleArchivos = true
-            }
+        limpiarSeleccionArchivos() {
             this.ArchivosSeleccionados = [];
         },
+        alternarSeleccionTodosLosArchivos() {
+            if (this.todosLosArchivosSeleccionados) {
+                this.ArchivosSeleccionados = [];
+                return false;
+            }
+            this.ArchivosSeleccionados = this.archivosVisibles.slice();
+        },
         DescargarSeleccionados() {
-            this.ArchivosSeleccionados.forEach((item) => {
-                // Crea un elemento <a> temporalmente
-                const a = document.createElement("a");
-                a.href = item.url; // La URL del archivo a descargar
-                a.download = item.nombre || "archivo"; // El nombre deseado para el archivo descargado
-                document.body.appendChild(a); // Agrega el <a> al documento
-                a.click(); // Simula un clic para descargar
-                document.body.removeChild(a); // Elimina el <a> del documento
+            var archivos = this.ArchivosSeleccionados.slice();
+            archivos.forEach((item, indice) => {
+                // Se separan las descargas porque el navegador ignora varias
+                // seguidas cuando se disparan en el mismo instante.
+                setTimeout(() => {
+                    // Crea un elemento <a> temporalmente
+                    const a = document.createElement("a");
+                    a.href = item.url; // La URL del archivo a descargar
+                    a.download = item.nombre || "archivo"; // El nombre deseado para el archivo descargado
+                    document.body.appendChild(a); // Agrega el <a> al documento
+                    a.click(); // Simula un clic para descargar
+                    document.body.removeChild(a); // Elimina el <a> del documento
+                }, indice * 400);
             });
-            this.SeleccionarMultiplesArchivos();
+            this.limpiarSeleccionArchivos();
         },
         AbrirModalCambioColor(){
             $("#ModalCambioColor").modal("show");
@@ -5274,6 +5464,30 @@ var vue_contratos = new Vue({
                         ])
                     }
                 });
+        },
+    },
+    computed: {
+        // Archivos de la carpeta que se está viendo en la sección de adjuntos. Las
+        // listas llegan vacías como "" desde el backend, por eso se validan.
+        archivosVisibles() {
+            var visibles = [];
+            [
+                this.adjuntosClientesContrato,
+                this.adjuntosContrato,
+                this.adjuntosAlistamiento,
+            ].forEach((lista) => {
+                if (Array.isArray(lista)) {
+                    visibles = visibles.concat(lista);
+                }
+            });
+            return visibles;
+        },
+        todosLosArchivosSeleccionados() {
+            return (
+                this.archivosVisibles.length > 0 &&
+                this.ArchivosSeleccionados.length ==
+                    this.archivosVisibles.length
+            );
         },
     },
     created() {

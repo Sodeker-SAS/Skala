@@ -155,6 +155,7 @@ class ControlCalidadController extends Controller
                     'ordenes_produccion_radicados.estado_corte',
                     'ordenes_produccion_radicados.estado_troquelado',
                     'ordenes_produccion_radicados.estado_ensamble',
+                    'ordenes_produccion_radicados.estado_vidrio',
                     'ordenes_produccion_radicados.actividad',
                     'ordenes_produccion_radicados.created_at',
                     DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
@@ -176,6 +177,7 @@ class ControlCalidadController extends Controller
                     'ordenes_produccion_radicados.estado_corte',
                     'ordenes_produccion_radicados.estado_troquelado',
                     'ordenes_produccion_radicados.estado_ensamble',
+                    'ordenes_produccion_radicados.estado_vidrio',
                     'ordenes_produccion_radicados.actividad',
                     'ordenes_produccion_radicados.created_at',
                     'produccion_sistemas.descripcion',
@@ -187,11 +189,12 @@ class ControlCalidadController extends Controller
                 ->orderByRaw("
                     CASE
                         WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
-                        -- 1: En devolución en cualquier proceso (corte, troquelado, ensamble o silicona)
+                        -- 1: En devolución en cualquier proceso (corte, troquelado, ensamble, silicona o vidrio)
                         WHEN ordenes_produccion_radicados.estado_corte = 3
                             OR ordenes_produccion_radicados.estado_troquelado = 3
                             OR ordenes_produccion_radicados.estado_ensamble = 3
-                            OR ordenes_produccion_radicados.estado_silicona = 3 THEN 1
+                            OR ordenes_produccion_radicados.estado_silicona = 3
+                            OR ordenes_produccion_radicados.estado_vidrio = 3 THEN 1
                         -- 2: En proceso en calidad (responsable asignado)
                         WHEN ordenes_produccion_radicados.estado_calidad = 1 THEN 2
                         -- 3: Lista para calidad pero sin responsable asignado
@@ -209,6 +212,19 @@ class ControlCalidadController extends Controller
                 ->get();
 
             $ordenIds = $ordenes_produccion_radicados->pluck('id')->unique()->values();
+
+            // Habilita la devolución al área de vidrio solo si el radicado está en
+            // control_vidrio y tiene consolidados de vidrio (tipo_orden = 1) ligados
+            // por id_orden_produccion a sus órdenes de producción (mismo filtro del
+            // listado de control vidrio).
+            $permiteDevolucionVidrio = DB::table('control_vidrio')
+                    ->where('id_radicado', $id_radicado)
+                    ->exists()
+                && DB::table('consolidado_vidrios as cv')
+                    ->join('ordenes_produccion_radicados as opr', 'cv.id_orden_produccion', '=', 'opr.id')
+                    ->where('opr.id_radicado', $id_radicado)
+                    ->where('cv.tipo_orden', 1)
+                    ->exists();
 
             // Carga en batch para evitar N+1
             $calidadPorOrden = DB::table('ordenes_produccion_calidad')
@@ -308,9 +324,11 @@ class ControlCalidadController extends Controller
                 $ordenesConEtiquetasActivas,
                 $nombresUsuarios,
                 $devolucionesPorOrden,
-                $fechaActual
+                $fechaActual,
+                $permiteDevolucionVidrio
             ) {
                 $item->tiene_etiquetas_activas = $ordenesConEtiquetasActivas->contains($item->id);
+                $item->permite_devolucion_vidrio = $permiteDevolucionVidrio;
 
                 $devolucion = $devolucionesPorOrden->get($item->id);
                 $item->ultima_devolucion = $devolucion ? [
@@ -610,6 +628,7 @@ class ControlCalidadController extends Controller
                 'troquelado' => ['tabla' => 'control_troquelado', 'campo_estado' => 'estado_troquelado', 'fk' => 'id_control_corte',      'tabla_previa' => 'control_corte'],
                 'ensamble'   => ['tabla' => 'control_ensamble',   'campo_estado' => 'estado_ensamble',   'fk' => 'id_control_troquelado', 'tabla_previa' => 'control_troquelado'],
                 'silicona'   => ['tabla' => 'control_silicona',   'campo_estado' => 'estado_silicona',   'fk' => 'id_control_ensamble',   'tabla_previa' => 'control_ensamble'],
+                'vidrio'     => ['tabla' => 'control_vidrio',     'campo_estado' => 'estado_vidrio',     'fk' => null,                    'tabla_previa' => null],
             ];
             $procesoDevolucion = $datos->proceso_devolucion ?? null;
 
@@ -704,6 +723,31 @@ class ControlCalidadController extends Controller
             }
 
             if ($tieneNo) {
+                // La devolución al área de vidrio solo aplica si el radicado está en
+                // control_vidrio y tiene consolidados de vidrio (tipo_orden = 1)
+                // relacionados por id_orden_produccion con las órdenes del radicado
+                // (mismo filtro del listado de control vidrio).
+                if ($procesoDevolucion === 'vidrio') {
+                    $radicadoEnControlVidrio = DB::table('control_vidrio')
+                        ->where('id_radicado', $id_radicado)
+                        ->exists();
+
+                    $tieneConsolidadosVidrio = DB::table('consolidado_vidrios as cv')
+                        ->join('ordenes_produccion_radicados as opr', 'cv.id_orden_produccion', '=', 'opr.id')
+                        ->where('opr.id_radicado', $id_radicado)
+                        ->where('cv.tipo_orden', 1)
+                        ->exists();
+
+                    if (!$radicadoEnControlVidrio || !$tieneConsolidadosVidrio) {
+                        DB::rollBack();
+                        return json_encode([
+                            "Titulo" => "¡Alerta!",
+                            "Respuesta" => "No es posible devolver a Vidrio: el radicado no está en control vidrio o no tiene consolidados de vidrio relacionados.",
+                            "Tipo" => "warning",
+                        ]);
+                    }
+                }
+
                 $config = $procesosDevolucion[$procesoDevolucion];
 
                 // El radicado puede no existir en el control del proceso destino

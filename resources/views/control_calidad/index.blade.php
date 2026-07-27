@@ -1260,7 +1260,7 @@
                                     Seleccione el proceso de producción al que se devolverá la orden. Solo puede elegir un proceso.
                                 </p>
                                 <div class="row g-2">
-                                    <div class="col-6" v-for="proceso in procesosDevolucion" :key="proceso.valor">
+                                    <div class="col-6" v-for="proceso in procesosDevolucionDisponibles" :key="proceso.valor">
                                         <div class="form-check card-radio card-radio-danger mb-0">
                                             <input type="radio" class="form-check-input"
                                                 :name="'procesoDevolucion_' + (registroOrden.id || registroOrden.orden_produccion || 'tmp')"

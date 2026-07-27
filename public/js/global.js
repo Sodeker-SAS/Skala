@@ -624,6 +624,82 @@ var vue_global = new Vue({
                     });
             });
         },
+        /**
+         * Igual que ajax_peticion pero enviando ademas archivos que ya se tienen en
+         * memoria (por ejemplo los que estan en cola en un dropzone), para que el
+         * backend guarde todo en una sola peticion y dentro de una transaccion.
+         * @param {*} url ##Ruta o nombre de la ruta en el web.php
+         * @param {*} datos ##Informacion que se envia en el campo data
+         * @param {*} archivos ##Array de objetos File
+         * @param {*} campo ##Nombre del campo con el que llegan los archivos al backend
+         * @param {*} callback ##Lo que se ejecuta con el resultado de la peticion
+         * @param {*} opciones ##{progreso: fn(porcentaje), error: fn(error)}
+         */
+        ajax_peticion_con_archivos(
+            url,
+            datos = null,
+            archivos = [],
+            campo = "archivos",
+            callback = [],
+            opciones = {}
+        ) {
+            this.mensaje_carga = "Cargando resultados por favor espere...";
+            this.ajax_estado = 1;
+            var formData = new FormData();
+            if (datos != null) {
+                formData.append("data", JSON.stringify(datos));
+            }
+            for (var i = 0; i < archivos.length; i++) {
+                formData.append(campo + "[]", archivos[i]);
+            }
+            axios
+                .post(url, formData, {
+                    headers: { "Content-type": "multipart/form-data" },
+                    onUploadProgress: (evento) => {
+                        if (
+                            typeof opciones.progreso == "function" &&
+                            evento.total
+                        ) {
+                            opciones.progreso(
+                                Math.round((evento.loaded * 100) / evento.total)
+                            );
+                        }
+                    },
+                })
+                .then((respuesta) => {
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+                    if (callback.length > 0) {
+                        callback.forEach((element) => {
+                            if (element == null) {
+                                return;
+                            }
+                            // Cada callback va aislado: la petición ya funcionó, así
+                            // que un error de la vista no se puede reportar como si
+                            // fuera un fallo de conexión.
+                            try {
+                                element(respuesta.data);
+                            } catch (e) {
+                                console.error(
+                                    "Error procesando la respuesta de " +
+                                        url +
+                                        ":",
+                                    e
+                                );
+                            }
+                        });
+                    }
+                })
+                .catch((error) => {
+                    console.error("Falló la petición " + url + ":", error);
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+                    this.manejar_error_ajax(error);
+                    if (typeof opciones.error == "function") {
+                        opciones.error(error);
+                    }
+                });
+        },
         ajax_archivos_multiples_peticion(
             url,
             Myselector = null,

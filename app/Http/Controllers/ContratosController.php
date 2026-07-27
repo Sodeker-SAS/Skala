@@ -249,12 +249,158 @@ class ContratosController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function Crear() {
-        $datos=json_decode($_POST['data']);
+    /**
+     * Guarda en terceros_adjuntos los archivos del cliente que llegan junto con el
+     * contrato. Se llama dentro de la transacción de Crear/Actualizar para que los
+     * adjuntos y el contrato queden guardados de una sola vez o ninguno.
+     * Retorna las rutas de los archivos para transferirlos a Synology o borrarlos.
+     */
+    private function guardarAdjuntosClienteContrato(Request $request, $idCliente)
+    {
+        $archivosGuardados=[];
+        if ($idCliente == null || $idCliente == "" || !$request->hasFile('adjuntosCliente')) {
+            return $archivosGuardados;
+        }
+        $hostWithProtocol = $request->getSchemeAndHttpHost();
+        try {
+            foreach ($request->file('adjuntosCliente') as $file) {
+                $nombreCompletoArchvio = $file->getClientOriginalName();
+                $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
+                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $extension = $file->getClientOriginalExtension();
+                $tamañoEnMegas = $file->getSize() / 1048576;
+                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                $path = $file->storeAs('documentos', $compPic1);
+                $parteUrl = $hostWithProtocol.'/storage/documentos/';
+                terceros_adjuntos::create([
+                    'nombre'=>$nombreDelArchivo,
+                    'url'=> $parteUrl.$compPic1,
+                    'extension'=>$extension,
+                    'idTercero'=>$idCliente,
+                    'tamanomb'=>round($tamañoEnMegas, 2),
+                    'temporal'=>1,
+                ]);
+                array_push($archivosGuardados,[
+                    'path'=>$path,
+                    'rutaLocal'=>Storage::path($path),
+                    'rutaRemota'=>'/Skala/'.$compPic1,
+                    'nombre'=>$nombreDelArchivo.'.'.$extension,
+                ]);
+            }
+        } catch (\Throwable $th) {
+            // Si falla a mitad de la carga se borran los que alcanzaron a subirse y
+            // se propaga el error para que Crear/Actualizar reviertan la transacción.
+            $this->eliminarAdjuntosClienteContrato($archivosGuardados);
+            throw $th;
+        }
+        return $archivosGuardados;
+    }
+    /**
+     * Programa el envío de los adjuntos a Synology para después de responderle al
+     * usuario. Es una operación externa, lenta y que no hace parte de la transacción,
+     * así que no tiene por qué demorar el guardado del contrato.
+     */
+    private function transferirAdjuntosClienteSynology(array $archivosGuardados)
+    {
+        if (count($archivosGuardados) == 0 || !config('services.synology.enabled')) {
+            return false;
+        }
+        app()->terminating(function () use ($archivosGuardados) {
+            try {
+                $fileController = new FileTransferController();
+                $fallidos = $fileController->transferMultipleToSynology($archivosGuardados);
+                foreach ($fallidos as $archivo) {
+                    Log::error('No se pudo transferir a Synology el adjunto: '.$archivo['rutaLocal']);
+                }
+            } catch (\Throwable $th) {
+                // Nada de lo que pase aquí puede escaparse: ya se le respondió al
+                // usuario y una excepción en este punto corrompe la respuesta.
+                Log::error('Error transfiriendo adjuntos a Synology: '.$th->getMessage());
+            }
+        });
+    }
+    /**
+     * Información para notificar por correo los adjuntos nuevos del cliente:
+     * los correos de contratación y contabilidad, los datos del cliente, los nombres
+     * de los archivos y quién los cargó. Va vacía si no se guardó ningún adjunto.
+     */
+    private function informacionCorreoAdjuntosCliente(int $idCliente, array $archivosGuardados)
+    {
+        $informacion=[
+            "correos"=>[],
+            "cliente"=>null,
+            "archivos"=>[],
+            "usuario"=>""
+        ];
+        if (count($archivosGuardados) == 0) {
+            return $informacion;
+        }
+        try {
+            $correos=DB::table('users')
+                    ->join('role_user', 'role_user.user_id', '=', 'users.id')
+                    ->join('roles', 'role_user.role_id', '=', 'roles.id')
+                    ->whereIn('roles.name',['contratacion','contabilidad', 'direccionCalidad'])
+                    ->whereNotNull('users.email')
+                    ->where('users.email','!=','')
+                    ->distinct()
+                    ->pluck('users.email')
+                    ->toArray();
+            $cliente=terceros::find($idCliente);
+            $nombreCliente="";
+            $identificacion="";
+            if ($cliente) {
+                // Se arma con los campos del tercero y no con nombreCompletoBusqueda
+                // porque ese trae la identificación pegada al nombre.
+                $nombreCliente=trim($cliente->razon_social.' '.$cliente->nombres.' '.$cliente->apellidos);
+                if ($nombreCliente == "") {
+                    $nombreCliente=trim($cliente->nombreCompletoBusqueda);
+                }
+                $identificacion=$cliente->identificacion;
+                if ($cliente->dv != null && $cliente->dv != "") {
+                    $identificacion=$identificacion.'-'.$cliente->dv;
+                }
+            }
+            $informacion["correos"]=$correos;
+            $informacion["cliente"]=[
+                "id"=>$idCliente,
+                "nombre"=>$nombreCliente,
+                "identificacion"=>$identificacion
+            ];
+            // $informacion["archivos"]=array_column($archivosGuardados,'nombre');
+            $informacion["usuario"]=Auth::user()->name;
+        } catch (\Throwable $th) {
+            Log::error('No se pudo armar la información del correo de adjuntos: '.$th->getMessage());
+        }
+        return $informacion;
+    }
+    /**
+     * Borra los archivos que alcanzaron a subirse cuando la transacción se revierte,
+     * para no dejar archivos sin registro en la base de datos.
+     */
+    private function eliminarAdjuntosClienteContrato(array $archivosGuardados)
+    {
+        foreach ($archivosGuardados as $archivo) {
+            try {
+                Storage::delete($archivo['path']);
+            } catch (\Throwable $th) {
+                Log::error('No se pudo eliminar el adjunto temporal: '.$archivo['path']);
+            }
+        }
+    }
+    public function Crear(Request $request) {
+        $datos=json_decode($request->input('data'));
+        if ($datos == null) {
+            // Si los adjuntos superan post_max_size PHP descarta todo el POST.
+            return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No se recibió la información del contrato, revise que los adjuntos no superen el tamaño permitido por el servidor.","Tipo"=>"warning"]);
+        }
         $arrayCorreosContratos="";
+        $adjuntosCliente=[];
+        $nombreTercero="";
+        $nombreObra="";
         $timezone='America/Bogota';
         date_default_timezone_set($timezone);
         $fechaTime = date("Y-m-d H:i:s");
+        DB::beginTransaction();
         try{
             if ($datos->radicado=="") {
                 $datos->radicado=null;
@@ -348,21 +494,28 @@ class ContratosController extends Controller
                 }
                 //aqui tenermina el codigo tributario
             }
-            terceros_adjuntos::where('idTercero',$datos->idCliente)->update(['temporal' => 1]);
+            $adjuntosCliente=$this->guardarAdjuntosClienteContrato($request,$datos->idCliente);
+            DB::commit();
+            $this->transferirAdjuntosClienteSynology($adjuntosCliente);
             $mensaje = [
                 "Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success",
                 "arrayCorreosContratos"=>$arrayCorreosContratos,
                 "nombreTercero"=>$nombreTercero,
-                "nombreObra"=>$nombreObra
+                "nombreObra"=>$nombreObra,
+                "adjuntosGuardados"=>count($adjuntosCliente),
+                "correoAdjuntosCliente"=>$this->informacionCorreoAdjuntosCliente($datos->idCliente,$adjuntosCliente)
             ];
-        } catch(\Exception $e) {
+        } catch(\Throwable $e) {
+            DB::rollBack();
+            $this->eliminarAdjuntosClienteContrato($adjuntosCliente);
+            Log::error('Error al crear el contrato: '.$e->getMessage());
             $mensaje = [
                 "Titulo"=>"Error","Respuesta"=>"No se creó el registro de manera correcta","Tipo"=>"error",
                 "arrayCorreosContratos"=>$arrayCorreosContratos,
                 "nombreTercero"=>$nombreTercero,
-                "nombreObra"=>$nombreObra
+                "nombreObra"=>$nombreObra,
+                "adjuntosGuardados"=>0
             ];
-            dd($e);
         }
         return json_encode($mensaje);
     }
@@ -397,11 +550,17 @@ class ContratosController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function Actualizar() {
-        $datos=json_decode($_POST['data']);
+    public function Actualizar(Request $request) {
+        $datos=json_decode($request->input('data'));
+        if ($datos == null) {
+            // Si los adjuntos superan post_max_size PHP descarta todo el POST.
+            return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No se recibió la información del contrato, revise que los adjuntos no superen el tamaño permitido por el servidor.","Tipo"=>"warning"]);
+        }
+        $adjuntosCliente=[];
         $timezone='America/Bogota';
         date_default_timezone_set($timezone);
         $fechaTime = date("Y-m-d H:i:s");
+        DB::beginTransaction();
         try{
             if ($datos->radicado=="") {
                 $datos->radicado=null;
@@ -496,9 +655,22 @@ class ContratosController extends Controller
             //     }
             //     //aqui tenermina el codigo tributario
             // }
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se actualizó el registro de manera correcta","Tipo"=>"success"];
-        } catch(\Exception $e) {
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se actualizó el registro de manera correcta","Tipo"=>"error"];
+            $adjuntosCliente=$this->guardarAdjuntosClienteContrato($request,$datos->idCliente);
+            DB::commit();
+            $this->transferirAdjuntosClienteSynology($adjuntosCliente);
+            $mensaje = [
+                "Titulo"=>"Éxito","Respuesta"=>"Se actualizó el registro de manera correcta","Tipo"=>"success",
+                "adjuntosGuardados"=>count($adjuntosCliente),
+                "correoAdjuntosCliente"=>$this->informacionCorreoAdjuntosCliente($datos->idCliente,$adjuntosCliente)
+            ];
+        } catch(\Throwable $e) {
+            DB::rollBack();
+            $this->eliminarAdjuntosClienteContrato($adjuntosCliente);
+            Log::error('Error al actualizar el contrato: '.$e->getMessage());
+            $mensaje = [
+                "Titulo"=>"Error","Respuesta"=>"No se actualizó el registro de manera correcta","Tipo"=>"error",
+                "adjuntosGuardados"=>0
+            ];
         }
         return json_encode($mensaje);
         //para imprimir de en la consola en network

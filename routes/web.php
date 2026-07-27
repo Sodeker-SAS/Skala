@@ -163,6 +163,9 @@ Route::get('vidrios-paneles/import-json', [VidriosPanelesController::class,'Data
 Route::post('ListarVidriosPaneles', [VidriosPanelesController::class,'Listar'])->middleware('auth');
 
 // Rutas terceros
+// El enlace directo a un tercero va como /terceros?cliente=241 y no dentro del path,
+// porque las peticiones ajax del módulo son relativas y se romperían con un segmento
+// extra en la url.
 Route::get('terceros', [TercerosController::class,'index'])->middleware('auth');
 Route::post('ListarTerceros', [TercerosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarTercero', [TercerosController::class,'Eliminar'])->middleware('auth');
@@ -967,6 +970,7 @@ Route::get('control-vidrio', [ControlVidrioController::class, 'index'])->middlew
 Route::post('ListarControlVidrio', [ControlVidrioController::class, 'ListarControlVidrio'])->middleware('auth');
 Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarControlVidrio'])->middleware('auth');
 Route::post('GuardarDetalleControlVidrio', [ControlVidrioController::class, 'GuardarDetalleControlVidrio'])->middleware('auth');
+Route::post('ReenviarDevolucionesVidrio', [ControlVidrioController::class, 'ReenviarDevolucionesVidrio'])->middleware('auth');
 Route::post('ListarDetallesVidrio', [ControlVidrioController::class, 'ListarDetallesVidrio'])->middleware('auth');
 Route::post('MostrarDetalleVidrio', [ControlVidrioController::class, 'MostrarDetalleVidrio'])->middleware('auth');
 Route::post('FinalizarVidrioMultiple', [ControlVidrioController::class, 'FinalizarVidrioMultiple'])->middleware('auth');

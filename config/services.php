@@ -36,4 +36,14 @@ return [
         'from_name' => env('BREVO_FROM_NAME'),
     ],
 
+    /*
+     * Copia de los archivos al NAS Synology. Se puede apagar en los entornos que no
+     * tienen acceso al NAS (por ejemplo local), donde cada intento de conexión se
+     * queda esperando varios segundos sin lograr autenticar.
+     */
+    'synology' => [
+        'enabled' => env('SYNOLOGY_ENABLED', true),
+        'timeout' => env('SYNOLOGY_TIMEOUT', 10),
+    ],
+
 ];

@@ -49,6 +49,7 @@ let vue_control_calidad = new Vue({
             { valor: "troquelado", nombre: "Troquelado", icono: "ri-tools-fill" },
             { valor: "ensamble", nombre: "Ensamble", icono: "ri-hammer-line" },
             { valor: "silicona", nombre: "Silicona", icono: "ri-drop-line" },
+            { valor: "vidrio", nombre: "Vidrio", icono: "ri-window-line" },
         ],
     },
     methods: {
@@ -526,7 +527,8 @@ let vue_control_calidad = new Vue({
                 Number(item.estado_corte) === 3 ||
                 Number(item.estado_troquelado) === 3 ||
                 Number(item.estado_ensamble) === 3 ||
-                Number(item.estado_silicona) === 3
+                Number(item.estado_silicona) === 3 ||
+                Number(item.estado_vidrio) === 3
             );
         },
         derivarProcesoDevolucion(orden) {
@@ -546,6 +548,9 @@ let vue_control_calidad = new Vue({
             if (Number(orden.estado_silicona) === 3) {
                 return "silicona";
             }
+            if (Number(orden.estado_vidrio) === 3) {
+                return "vidrio";
+            }
             return "";
         },
         aplicarDevolucionEnOrden(orden, proceso, piezas) {
@@ -560,6 +565,7 @@ let vue_control_calidad = new Vue({
                 troquelado: "estado_troquelado",
                 ensamble: "estado_ensamble",
                 silicona: "estado_silicona",
+                vidrio: "estado_vidrio",
             };
             // Solo un proceso puede estar en devolución a la vez: limpiar
             // cualquier marca previa antes de fijar el proceso seleccionado.
@@ -2590,6 +2596,17 @@ let vue_control_calidad = new Vue({
         hayOpcionesNoEnFormulario() {
             return (this.formulario_calidad_orden || []).some(
                 (item) => Number(item?.no) === 1
+            );
+        },
+        procesosDevolucionDisponibles() {
+            // La opción "Vidrio" solo se muestra si el radicado está en control
+            // vidrio y tiene consolidados de vidrio relacionados con sus órdenes
+            // (flag calculado en el backend con el mismo filtro del listado de
+            // control vidrio).
+            return (this.procesosDevolucion || []).filter(
+                (proceso) =>
+                    proceso.valor !== "vidrio" ||
+                    this.registroOrden?.permite_devolucion_vidrio
             );
         },
         infoDevolucion() {

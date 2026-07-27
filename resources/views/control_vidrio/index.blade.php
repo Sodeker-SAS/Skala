@@ -68,6 +68,28 @@
                                                     v-text="control_vidrioold.filter(item => item.estado == 3).length"></span>
                                             </a>
                                         </li>
+                                        <li role="presentation" class="nav-item">
+                                            <a id="devolucion" data-bs-toggle="tab" href="#home4devolucion" role="tab"
+                                                aria-selected="false" tabindex="-1" class="nav-link All py-3"
+                                                @click="CambiarNav('devolucion')"
+                                                :class="{ 'active': estadoActivo == 'devolucion' }">
+                                                <i class="ri-repeat-fill me-1 align-bottom"></i>&nbsp;Devolución &nbsp;
+                                                <span
+                                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                                    v-text="control_vidrioold.filter(item => item.estado == 4).length"></span>
+                                            </a>
+                                        </li>
+                                        <li role="presentation" class="nav-item">
+                                            <a id="novedades-pendientes" data-bs-toggle="tab" href="#homenovedades" role="tab"
+                                                aria-selected="false" tabindex="-1" class="nav-link All py-3"
+                                                @click="CambiarNav('novedades_pendientes')"
+                                                :class="{ 'active': estadoActivo == 'novedades_pendientes' }">
+                                                <i class="ri-chat-3-line me-1 align-bottom"></i>&nbsp;Novedades &nbsp;
+                                                <span
+                                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                                    v-text="radicadosConNovedadesPendientes"></span>
+                                            </a>
+                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -203,8 +225,8 @@
                                             Proceso</span>
                                         <span class="badge bg-soft-success text-success"
                                             v-show="item.estado == 3">Finalizado</span>
-                                        <span class="badge bg-soft-dark text-dark"
-                                            v-show="item.estado == 4">Borrador</span>
+                                        <span class="badge bg-soft-danger text-danger"
+                                            v-show="item.estado == 4">Devolución</span>
                                     </div>
                                     <div class="col-1 d-flex align-items-center py-2"
                                         @click="MostrarControlVidrio(item.id,'pc')">
@@ -351,7 +373,9 @@
                                 <div class="accordion" id="accordionWithicon">
                                     <div class="accordion-item shadow alert-border-left" :class="getClassOrden(orden)"
                                         v-for="orden in ordenes_produccion_radicados">
-                                        <h2 class="accordion-header " id="accordionWithicon">
+                                        <h2 class="accordion-header "
+                                            :class="{ 'bg-soft-danger': orden.estado_vidrio == 3 && orden.actividad != 0 }"
+                                            id="accordionWithicon">
                                             <button class="accordion-button py-2" type="button"
                                                 data-bs-toggle="collapse" data-bs-target="#collapse"
                                                 aria-expanded="false" aria-controls="collapse">
@@ -383,6 +407,29 @@
                                                             v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))">
                                                         </h5>
                                                         <p class="text-muted mb-0 text-center">Total Mts²</p>
+                                                    </div>
+                                                    <div class="mx-auto d-flex align-items-center gap-1">
+                                                        <span class="badge bg-soft-danger text-danger"
+                                                            v-show="orden.estado_vidrio == 3 && orden.actividad != 0">Devolución</span>
+                                                        <span
+                                                            :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesVidrio(orden) > 0 ? 'btn-info' : 'btn-soft-info']"
+                                                            v-show="orden.id"
+                                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                                            title="Novedades"
+                                                            @click.stop.prevent="AbrirOffcanvasNovedadesVidrio(orden)">
+                                                            <i class="ri-chat-3-line fs-15"></i>
+                                                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                                                v-show="CantidadNovedadesPendientesVidrio(orden) > 0"
+                                                                v-text="CantidadNovedadesPendientesVidrio(orden)">
+                                                            </span>
+                                                        </span>
+                                                        <span class="btn btn-soft-secondary btn-sm mt-0"
+                                                            v-show="orden.estado_vidrio == 3 && orden.actividad != 0"
+                                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                                            title="Gestionar Devolución"
+                                                            @click.stop.prevent="AbrirOffCanvasDevolucionVidrio(orden)">
+                                                            <i class="ri-repeat-fill fs-15"></i>
+                                                        </span>
                                                     </div>
 
                                                 </div>
@@ -647,6 +694,24 @@
                                                 Finalizado
                                             </button>
 
+                                            <button type="button" @click="CambiarNav('devolucion')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect',
+                                                    { activeBtnFinalizado: estadoActivo == 'devolucion' }
+                                                ]">
+                                                Devolución
+                                                <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                    v-text="control_vidrioold.filter((item) => item.estado == 4).length"></span>
+                                            </button>
+
+                                            <button type="button" @click="CambiarNav('novedades_pendientes')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect',
+                                                    { activeBtnFinalizado: estadoActivo == 'novedades_pendientes' }
+                                                ]">
+                                                Novedades
+                                                <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                    v-text="radicadosConNovedadesPendientes"></span>
+                                            </button>
+
                                         </div>
                                         <div class="col-12 col-md-2 d-flex justify-content-end align-items-center gap-1">
                                             <div class="btn-group">
@@ -765,6 +830,8 @@
                                                         v-show="item.estado == 2">En Proceso</span>
                                                     <span class="badge bg-soft-success my-2 text-success"
                                                         v-show="item.estado == 3">Finalizado</span>
+                                                    <span class="badge bg-soft-danger my-2 text-danger"
+                                                        v-show="item.estado == 4">Devolución</span>
                                                 </div>
                                                 <div class="col-2 align-items-center text-center py-2  px-0">
                                                     <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
@@ -866,7 +933,8 @@
                                             <div class="accordion-item shadow alert-border-left"
                                                 :class="getClassOrden(orden)"
                                                 v-for="orden in ordenes_produccion_radicados">
-                                                <h2 class="accordion-header alert-light alert-border-left">
+                                                <h2 class="accordion-header alert-light alert-border-left"
+                                                    :class="{ 'bg-soft-danger': orden.estado_vidrio == 3 && orden.actividad != 0 }">
                                                     <button class="accordion-button py-2" type="button"
                                                         data-bs-toggle="collapse" data-bs-target="#collapse"
                                                         aria-expanded="false" aria-controls="collapse">
@@ -881,6 +949,23 @@
                                                                     v-text="completarConCeros(orden.numero_estructura)">
                                                                 </h5>
                                                                 <p class="text-muted mb-0 text-center">Estructura</p>
+                                                            </div>
+                                                            <div class="mx-auto d-flex align-items-center gap-1">
+                                                                <span
+                                                                    :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesVidrio(orden) > 0 ? 'btn-info' : 'btn-soft-info']"
+                                                                    v-show="orden.id"
+                                                                    @click.stop.prevent="AbrirOffcanvasNovedadesVidrio(orden)">
+                                                                    <i class="ri-chat-3-line fs-15"></i>
+                                                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                                                        v-show="CantidadNovedadesPendientesVidrio(orden) > 0"
+                                                                        v-text="CantidadNovedadesPendientesVidrio(orden)">
+                                                                    </span>
+                                                                </span>
+                                                                <span class="btn btn-soft-secondary btn-sm mt-0"
+                                                                    v-show="orden.estado_vidrio == 3 && orden.actividad != 0"
+                                                                    @click.stop.prevent="AbrirOffCanvasDevolucionVidrio(orden)">
+                                                                    <i class="ri-repeat-fill fs-15"></i>
+                                                                </span>
                                                             </div>
                                                             <div class="ms-auto">
                                                                 <div class="form-check mt-0 ">
@@ -1192,6 +1277,50 @@
                     </div>
                 </div>
             </div>
+            <div tabindex="-1" id="canvasDevolucionVidrio" aria-labelledby="offcanvasDevolucionLabel"
+                class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog"
+                data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="offcanvas-header bg-light">
+                    <div class="d-flex w-100 d-flex align-items-center justify-content-start">
+                        <h5 id="offcanvasDevolucionLabel" class="m-0"
+                            v-text="'Código Orden - ' + registroDetalleLine.orden_produccion"></h5>
+                    </div>
+                    <button type="button" data-bs-dismiss="offcanvas" aria-label="Close"
+                        class="btn-close text-reset"></button>
+                </div>
+                <div class="offcanvas-body px-3 pt-0">
+                    <comp-motivos-devolucion
+                        :motivos="registroDetalleLine.formulario_calidad"
+                        :piezas="registroDetalleLine.piezas_devolucion"
+                    ></comp-motivos-devolucion>
+                </div>
+                <div class="offcanvas-footer border-top">
+                    <div class="p-2">
+                        <button class="btn btn-success w-100 mb-2" @click="ReenviarDevolucionesVidrio()"
+                            v-show="registroDetalleLine.estado_vidrio == 3">Reenviar Devolución</button>
+                        <button class="btn btn-light w-100" data-bs-dismiss="offcanvas"
+                            aria-label="Close">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+            <div tabindex="-1" id="canvasNovedadesVidrio" aria-labelledby="offcanvasNovedadesLabel"
+                class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog"
+                data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="offcanvas-header bg-light">
+                    <div class="d-flex w-100 align-items-center justify-content-start">
+                        <h5 id="offcanvasNovedadesLabel" class="m-0"
+                            v-text="'Novedades - ' + registroDetalleLine.orden_produccion"></h5>
+                    </div>
+                    <button type="button" data-bs-dismiss="offcanvas" aria-label="Close"
+                        class="btn-close text-reset"></button>
+                </div>
+                <comp-novedades-ordenes
+                    v-if="mostrarComponenteNovedades"
+                    :id-orden-produccion="registroDetalleLine.id"
+                    :proceso="'7'"
+                    @actualizar-pendientes="ActualizarNovedadesPendientesVidrio"
+                ></comp-novedades-ordenes>
+            </div>
             <div class="modal fade" id="modalAsignarResponsable" data-bs-backdrop="static" data-bs-keyboard="false"
                 tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg">
@@ -1436,6 +1565,8 @@
 
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
     <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-motivos-devolucion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-novedades-ordenes.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/control_vidrio/componentes/comp-control-vidrio.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/control_vidrio/control_vidrio.js?v={{ config('app.app_version') }}"></script>
 @stop
