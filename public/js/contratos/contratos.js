@@ -221,7 +221,6 @@ var vue_contratos = new Vue({
         mostrarDV: false,
         mostrarLugarExterior: false,
         seleccionFormatoCotizacion: 0,
-        selMultipleArchivos: false,
         mostrarPreliquidacion: false, // Bandera para ocultar la prelidicacion del contrato
         fechas: "",
         rangoFechas: "",
@@ -3657,7 +3656,6 @@ var vue_contratos = new Vue({
             $(".folder").removeClass("active");
             $(`#folder-id-${idCodigo}`).addClass("active");
             this.ArchivosSeleccionados = [];
-            this.selMultipleArchivos = false;
             if (idCodigo == 2) {
                 var idTercero = this.registro.idCliente;
                 var registro = {
@@ -5077,25 +5075,32 @@ var vue_contratos = new Vue({
         AbrirModalParticipantes(){
             $("#ModalParticipantes").modal("show");
         },
-        SeleccionarMultiplesArchivos(){
-            if (this.selMultipleArchivos) {
-                this.selMultipleArchivos = false
-            }else{
-                this.selMultipleArchivos = true
-            }
+        limpiarSeleccionArchivos() {
             this.ArchivosSeleccionados = [];
         },
+        alternarSeleccionTodosLosArchivos() {
+            if (this.todosLosArchivosSeleccionados) {
+                this.ArchivosSeleccionados = [];
+                return false;
+            }
+            this.ArchivosSeleccionados = this.archivosVisibles.slice();
+        },
         DescargarSeleccionados() {
-            this.ArchivosSeleccionados.forEach((item) => {
-                // Crea un elemento <a> temporalmente
-                const a = document.createElement("a");
-                a.href = item.url; // La URL del archivo a descargar
-                a.download = item.nombre || "archivo"; // El nombre deseado para el archivo descargado
-                document.body.appendChild(a); // Agrega el <a> al documento
-                a.click(); // Simula un clic para descargar
-                document.body.removeChild(a); // Elimina el <a> del documento
+            var archivos = this.ArchivosSeleccionados.slice();
+            archivos.forEach((item, indice) => {
+                // Se separan las descargas porque el navegador ignora varias
+                // seguidas cuando se disparan en el mismo instante.
+                setTimeout(() => {
+                    // Crea un elemento <a> temporalmente
+                    const a = document.createElement("a");
+                    a.href = item.url; // La URL del archivo a descargar
+                    a.download = item.nombre || "archivo"; // El nombre deseado para el archivo descargado
+                    document.body.appendChild(a); // Agrega el <a> al documento
+                    a.click(); // Simula un clic para descargar
+                    document.body.removeChild(a); // Elimina el <a> del documento
+                }, indice * 400);
             });
-            this.SeleccionarMultiplesArchivos();
+            this.limpiarSeleccionArchivos();
         },
         AbrirModalCambioColor(){
             $("#ModalCambioColor").modal("show");
@@ -5459,6 +5464,30 @@ var vue_contratos = new Vue({
                         ])
                     }
                 });
+        },
+    },
+    computed: {
+        // Archivos de la carpeta que se está viendo en la sección de adjuntos. Las
+        // listas llegan vacías como "" desde el backend, por eso se validan.
+        archivosVisibles() {
+            var visibles = [];
+            [
+                this.adjuntosClientesContrato,
+                this.adjuntosContrato,
+                this.adjuntosAlistamiento,
+            ].forEach((lista) => {
+                if (Array.isArray(lista)) {
+                    visibles = visibles.concat(lista);
+                }
+            });
+            return visibles;
+        },
+        todosLosArchivosSeleccionados() {
+            return (
+                this.archivosVisibles.length > 0 &&
+                this.ArchivosSeleccionados.length ==
+                    this.archivosVisibles.length
+            );
         },
     },
     created() {

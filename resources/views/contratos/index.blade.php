@@ -3966,21 +3966,25 @@
                                                     <i class="fas fa-upload"></i>&nbsp;Subir
                                                 </button>
 
-                                                <button type="button" class="btn btn-sm btn-outline-primary"
-                                                    :class="{ 'active': selMultipleArchivos, '': !selMultipleArchivos }"
-                                                    @click="SeleccionarMultiplesArchivos()">
-                                                    <span class="icon-on" v-show="!selMultipleArchivos"><i
-                                                            class="bx bx-select-multiple align-middle mx-2 fs-15"></i>Seleccionar</span>
-                                                    <span class="icon-off" v-show="selMultipleArchivos"><i
-                                                            class=" bx bx-checkbox align-middle mx-2 fs-15"></i>Limpiar
-                                                        selección</span>
+                                                <span class="text-muted me-2 fs-13"
+                                                    v-show="ArchivosSeleccionados.length > 0">
+                                                    @{{ ArchivosSeleccionados.length }}
+                                                    @{{ ArchivosSeleccionados.length == 1 ? 'seleccionado' : 'seleccionados' }}
+                                                </span>
+
+                                                <button type="button"
+                                                    class="btn btn-sm btn-soft-primary waves-effect me-1"
+                                                    v-show="ArchivosSeleccionados.length > 0"
+                                                    @click="limpiarSeleccionArchivos()">
+                                                    <i class="bx bx-x align-middle me-1 fs-15"></i>Limpiar selección
                                                 </button>
 
                                                 <button type="button"
-                                                    class="btn btn-sm btn-outline-info waves-effect waves-light shadow-none mx-2"
-                                                    v-show="selMultipleArchivos && ArchivosSeleccionados.length > 0"
-                                                    @click="DescargarSeleccionados()"><i
-                                                        class=" bx bx-download align-middle px-2 fs-15"></i></button>
+                                                    class="btn btn-sm btn-info waves-effect waves-light"
+                                                    v-show="ArchivosSeleccionados.length > 0"
+                                                    @click="DescargarSeleccionados()">
+                                                    <i class="bx bx-download align-middle me-1 fs-15"></i>Descargar
+                                                </button>
                                             </div><!-- end card header -->
                                             <div class="card-body p-0">
                                                 <div data-simplebar="init" style="height: 750px;"
@@ -4005,6 +4009,16 @@
                                                                                         class="table table-borderless align-middle mb-0">
                                                                                         <thead class="table-light">
                                                                                             <tr>
+                                                                                                <th scope="col"
+                                                                                                    style="width: 44px;">
+                                                                                                    <input
+                                                                                                        class="form-check-input"
+                                                                                                        type="checkbox"
+                                                                                                        title="Seleccionar todos"
+                                                                                                        :disabled="archivosVisibles.length == 0"
+                                                                                                        :checked="todosLosArchivosSeleccionados"
+                                                                                                        @change="alternarSeleccionTodosLosArchivos()">
+                                                                                                </th>
                                                                                                 <th scope="col">Nombre
                                                                                                     del archivo</th>
                                                                                                 <th scope="col">Tipo
@@ -4020,7 +4034,15 @@
                                                                                         </thead>
                                                                                         <tbody>
                                                                                             <tr
-                                                                                                v-for="item in adjuntosClientesContrato">
+                                                                                                v-for="item in adjuntosClientesContrato"
+                                                                                                :class="{'table-active': ArchivosSeleccionados.includes(item)}">
+                                                                                                <td>
+                                                                                                    <input
+                                                                                                        class="form-check-input"
+                                                                                                        type="checkbox"
+                                                                                                        :value="item"
+                                                                                                        v-model="ArchivosSeleccionados">
+                                                                                                </td>
                                                                                                 <td>
                                                                                                     <div
                                                                                                         class="d-flex align-items-center">
@@ -4090,17 +4112,19 @@
                                                                                                             target="_blank"
                                                                                                             rel="noopener noreferrer"><i
                                                                                                                 class="ri-window-fill"></i></a>
-                                                                                                        <input
-                                                                                                            type="checkbox"
-                                                                                                            class="align-middle"
-                                                                                                            :value="item"
-                                                                                                            v-model="ArchivosSeleccionados"
-                                                                                                            v-show="selMultipleArchivos">
                                                                                                     </div>
                                                                                                 </td>
                                                                                             </tr>
                                                                                             <tr
-                                                                                                v-for="item in adjuntosContrato">
+                                                                                                v-for="item in adjuntosContrato"
+                                                                                                :class="{'table-active': ArchivosSeleccionados.includes(item)}">
+                                                                                                <td>
+                                                                                                    <input
+                                                                                                        class="form-check-input"
+                                                                                                        type="checkbox"
+                                                                                                        :value="item"
+                                                                                                        v-model="ArchivosSeleccionados">
+                                                                                                </td>
                                                                                                 <td>
                                                                                                     <div
                                                                                                         class="d-flex align-items-center">
@@ -4191,17 +4215,19 @@
                                                                                                             target="_blank"
                                                                                                             rel="noopener noreferrer"><i
                                                                                                                 class="ri-window-fill align-bottom me-2 text-muted"></i></a>
-                                                                                                        <input
-                                                                                                            type="checkbox"
-                                                                                                            class="align-middle"
-                                                                                                            :value="item"
-                                                                                                            v-model="ArchivosSeleccionados"
-                                                                                                            v-show="selMultipleArchivos">
                                                                                                     </div>
                                                                                                 </td>
                                                                                             </tr>
                                                                                             <tr
-                                                                                                v-for="item in adjuntosAlistamiento">
+                                                                                                v-for="item in adjuntosAlistamiento"
+                                                                                                :class="{'table-active': ArchivosSeleccionados.includes(item)}">
+                                                                                                <td>
+                                                                                                    <input
+                                                                                                        class="form-check-input"
+                                                                                                        type="checkbox"
+                                                                                                        :value="item"
+                                                                                                        v-model="ArchivosSeleccionados">
+                                                                                                </td>
                                                                                                 <td>
                                                                                                     <div
                                                                                                         class="d-flex align-items-center">
@@ -4292,12 +4318,6 @@
                                                                                                             @click="EliminarAdjuntoContrato(item.id)"><i
                                                                                                                 class="ri-delete-bin-6-line align-bottom me-2 text-muted"
                                                                                                                 v-if="Tipouser == 'presupuestos' || Tipouser == 'admin'"></i></a>
-                                                                                                        <input
-                                                                                                            type="checkbox"
-                                                                                                            class="align-middle"
-                                                                                                            :value="item"
-                                                                                                            v-model="ArchivosSeleccionados"
-                                                                                                            v-show="selMultipleArchivos">
                                                                                                     </div>
                                                                                                 </td>
                                                                                             </tr>
