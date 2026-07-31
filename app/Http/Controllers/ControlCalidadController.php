@@ -41,6 +41,25 @@ class ControlCalidadController extends Controller
                 ->where('opr.actividad', '!=', 0)
                 ->where('opr.estado_ensamble', 2)
                 ->whereRaw('(opr.origen != 2 OR opr.estado_silicona = 2)')
+                // No contar órdenes en estado Devolución (estado proceso = 3)
+                ->where(function ($q) {
+                    $q->where(function ($qCorte) {
+                        $qCorte->whereNull('opr.estado_corte')
+                            ->orWhere('opr.estado_corte', '!=', 3);
+                    })
+                    ->where(function ($qTroquelado) {
+                        $qTroquelado->whereNull('opr.estado_troquelado')
+                            ->orWhere('opr.estado_troquelado', '!=', 3);
+                    })
+                    ->where(function ($qSilicona) {
+                        $qSilicona->whereNull('opr.estado_silicona')
+                            ->orWhere('opr.estado_silicona', '!=', 3);
+                    })
+                    ->where(function ($qVidrio) {
+                        $qVidrio->whereNull('opr.estado_vidrio')
+                            ->orWhere('opr.estado_vidrio', '!=', 3);
+                    });
+                })
                 ->groupBy('opr.id_radicado')
                 ->select('opr.id_radicado', DB::raw('COUNT(*) as cantidad_ordenes_pendientes_calidad'));
 
