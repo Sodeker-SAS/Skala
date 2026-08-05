@@ -298,7 +298,7 @@
 											<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" v-if="(item.estado_corte == 2 || item.estado_corte == 3) || (tipoUser != 'supervisor_corte' &&  tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" v-if="(item.estado_corte == 2 || item.estado_corte == 3 || item.actividad == 0) || (tipoUser != 'supervisor_corte' &&  tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
 								</div>
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_corte || item.estado_corte == 0 || item.estado_corte == 1) && item.estado_corte != 3 && item.actividad != 0">Pendiente</span>
