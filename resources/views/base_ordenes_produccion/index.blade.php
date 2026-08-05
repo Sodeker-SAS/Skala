@@ -1263,6 +1263,31 @@
                     </div>
 
                     <div id="card-ordenes-produccion-pc" class="card" style="padding: 0px;" v-if="sinResultadosBusqueda == false">
+<!-- 
+                        <div class="alert alert-info d-flex align-items-center justify-content-center flex-wrap gap-2 mb-0 rounded-0 py-2" v-show="mostrarFranjaSeleccion">
+                            <span v-if="todoElFiltroSeleccionado">
+                                Las <span class="fw-semibold" v-text="cantidarOrdenesProduccion"></span> órdenes del filtro están seleccionadas.
+                            </span>
+                            <span v-else>
+                                Se seleccionaron las <span class="fw-semibold" v-text="ordenesPaginaVisible.length"></span> órdenes de esta página.
+                            </span>
+
+                            <button type="button" class="btn btn-sm btn-link p-0 text-decoration-underline"
+                                v-if="!todoElFiltroSeleccionado && puedeSeleccionarTodoElFiltro"
+                                :disabled="cargandoSeleccionTotal"
+                                @click="SeleccionarTodoElFiltro()">
+                                Seleccionar las <span v-text="cantidarOrdenesProduccion"></span> del filtro
+                            </button>
+                            <span class="text-muted" v-else-if="!todoElFiltroSeleccionado">
+                                Hay <span class="fw-semibold" v-text="cantidarOrdenesProduccion"></span> en total: ajuste el filtro a <span v-text="topeSeleccionarTodo"></span> órdenes o menos para poder seleccionarlas todas.
+                            </span>
+
+                            <button type="button" class="btn btn-sm btn-link p-0 text-decoration-underline"
+                                v-if="todoElFiltroSeleccionado"
+                                @click="LimpiarSeleccionOrdenes()">
+                                Quitar la selección
+                            </button>
+                        </div> -->
 
                         <div class="table-responsive" style="overflow-x: auto;">
                             <div id="tabla-ordenes-produccion" class="row mb-3 mt-3" style="min-width: 2800px; white-space: nowrap;">
@@ -1270,7 +1295,7 @@
                                     <div class="col-1 mt-2 pt-2 align-items-center sticky-column" style="left: 0">
                                         <div class="d-flex">
                                             <div class="form-check form-check-secondary" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte' ">
-                                                <input class="form-check-input " type="checkbox" id="check-box-seleccionar-todos" @input="seleccionarMultiplesOrdenesProduccion(null, 'todos')">
+                                                <input class="form-check-input " type="checkbox" id="check-box-seleccionar-todos" title="Seleccionar las órdenes de esta página" :checked="paginaCompletaSeleccionada" @change="AlternarSeleccionPaginaVisible($event)">
                                             </div>
                                             <h6>Radicado</h6>
                                         </div>
@@ -1371,7 +1396,7 @@
                                         <div class="d-flex flex-grow-1 overflow-hidden">  
                                             <!-- Without labels Checkbox -->
                                             <div class="form-check form-check-secondary mt-2 mx-0" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte'">
-                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="multiplesOrdenesSeleccionadas.includes(orden)">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="idsOrdenesSeleccionadas[orden.id]">
                                             </div>
                                             <div>
                                                 <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"

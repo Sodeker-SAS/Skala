@@ -81,6 +81,10 @@ var vue_base_ordenes_produccion = new Vue({
         paginasVacias: {}, // páginas que el servidor devolvió sin filas: no se reintentan
         busquedaToken: 0, // descarta respuestas de búsquedas ya reemplazadas
         totalesFiltro: { area: 0, cantidad: 0 },
+        // Máximo de órdenes que se pueden seleccionar de una vez desde la franja: por
+        // encima de esto el panel de actividades deja de ser manejable
+        topeSeleccionarTodo: 200,
+        cargandoSeleccionTotal: false,
 
         totalPaginasAgrupado: 0,
         cantidadRegistrosAgrupados: 0,
@@ -178,6 +182,56 @@ var vue_base_ordenes_produccion = new Vue({
                 orden,
                 indexGlobal: off + i,
             }));
+        },
+
+        // Órdenes que se están mostrando en la página actual
+        ordenesPaginaVisible() {
+            return this.ordenesProduccion[this.paginaActual] || [];
+        },
+
+        // Se compara por id y no por identidad: al recargar una página los objetos son
+        // nuevos, y "seleccionar todo el filtro" trae los suyos desde el servidor
+        idsOrdenesSeleccionadas() {
+            const mapa = {};
+            this.multiplesOrdenesSeleccionadas.forEach((orden) => {
+                mapa[orden.id] = true;
+            });
+            return mapa;
+        },
+
+        // El check de la cabecera refleja solo la página que se está viendo
+        paginaCompletaSeleccionada() {
+            const pagina = this.ordenesPaginaVisible;
+            return (
+                pagina.length > 0 &&
+                pagina.every((orden) => this.idsOrdenesSeleccionadas[orden.id])
+            );
+        },
+
+        // La franja de "seleccionar todo el filtro" solo tiene sentido cuando la página
+        // está entera marcada y el filtro tiene más resultados de los que se ven
+        mostrarFranjaSeleccion() {
+            return (
+                this.paginacionServidor &&
+                this.paginaCompletaSeleccionada &&
+                this.cantidarOrdenesProduccion >
+                    this.ordenesPaginaVisible.length
+            );
+        },
+
+        puedeSeleccionarTodoElFiltro() {
+            return (
+                this.cantidarOrdenesProduccion > 0 &&
+                this.cantidarOrdenesProduccion <= this.topeSeleccionarTodo
+            );
+        },
+
+        todoElFiltroSeleccionado() {
+            return (
+                this.cantidarOrdenesProduccion > 0 &&
+                this.multiplesOrdenesSeleccionadas.length ===
+                    this.cantidarOrdenesProduccion
+            );
         },
     },
     watch: {
@@ -2114,35 +2168,82 @@ var vue_base_ordenes_produccion = new Vue({
         },
 
         seleccionarMultiplesOrdenesProduccion(orden, tipo) {
-            if (tipo == "todos") {
-                // Verificar si se seleccionaron todos los registros
-                let estadoSeleccionTodos = $("#check-box-seleccionar-todos").is(
-                    ":checked"
+            if (tipo == "individual") {
+                const index = this.multiplesOrdenesSeleccionadas.findIndex(
+                    (seleccionada) => seleccionada.id == orden.id
                 );
-                // Si se seleccionaron todos los registros, se agregan todos los id a la lista de multiplesOrdenesSeleccionadas
-                if (estadoSeleccionTodos) {
-                    this.multiplesOrdenesSeleccionadas = [];
-                    // Con paginación en servidor solo está descargada la página visible,
-                    // así que la selección se limita a ella
-                    const paginas = this.paginacionServidor
-                        ? [this.ordenesProduccion[this.paginaActual] || []]
-                        : this.ordenesProduccion;
-                    paginas.forEach((pagina) => {
-                        pagina.forEach((orden) => {
-                            this.multiplesOrdenesSeleccionadas.push(orden);
-                        });
-                    });
-                } else {
-                    this.multiplesOrdenesSeleccionadas = [];
-                }
-            } else if (tipo == "individual") {
-                const index = this.multiplesOrdenesSeleccionadas.indexOf(orden);
                 if (index > -1) {
                     this.multiplesOrdenesSeleccionadas.splice(index, 1);
                 } else {
                     this.multiplesOrdenesSeleccionadas.push(orden);
                 }
             }
+        },
+
+        // El check de la cabecera marca o desmarca solo la página que se está viendo,
+        // conservando lo que ya se hubiera elegido en otras páginas
+        AlternarSeleccionPaginaVisible(evento) {
+            const marcar = evento.target.checked;
+            const pagina = this.ordenesPaginaVisible;
+
+            if (marcar) {
+                pagina.forEach((orden) => {
+                    if (!this.idsOrdenesSeleccionadas[orden.id]) {
+                        this.multiplesOrdenesSeleccionadas.push(orden);
+                    }
+                });
+            } else {
+                const idsPagina = {};
+                pagina.forEach((orden) => {
+                    idsPagina[orden.id] = true;
+                });
+                this.multiplesOrdenesSeleccionadas =
+                    this.multiplesOrdenesSeleccionadas.filter(
+                        (seleccionada) => !idsPagina[seleccionada.id]
+                    );
+            }
+
+            // Vue no vuelve a aplicar :checked si el valor calculado no cambió, así que
+            // cuando el clic no tuvo efecto (página aún cargando) se corrige a mano
+            this.$nextTick(() => {
+                evento.target.checked = this.paginaCompletaSeleccionada;
+            });
+        },
+
+        // Trae del servidor todas las órdenes del filtro y las deja seleccionadas
+        SeleccionarTodoElFiltro() {
+            if (
+                !this.puedeSeleccionarTodoElFiltro ||
+                this.cargandoSeleccionTotal
+            ) {
+                return;
+            }
+            this.cargandoSeleccionTotal = true;
+
+            const peticion = Object.assign({}, this.filtroPaginado, {
+                offset: 0,
+                limit: this.cantidarOrdenesProduccion,
+            });
+
+            vue_global
+                .ajax_peticion_async(this.endpointPaginado, peticion)
+                .then((respuesta) => {
+                    if (respuesta.Tipo !== "success") {
+                        return;
+                    }
+                    this.multiplesOrdenesSeleccionadas =
+                        respuesta.ordenesProduccion ||
+                        respuesta.base_ordenes_produccion ||
+                        [];
+                })
+                .catch(() => {})
+                .then(() => {
+                    this.cargandoSeleccionTotal = false;
+                });
+        },
+
+        LimpiarSeleccionOrdenes() {
+            this.multiplesOrdenesSeleccionadas = [];
         },
 
         estadoGeneralOrden(
