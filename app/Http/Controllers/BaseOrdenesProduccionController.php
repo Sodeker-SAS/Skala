@@ -33,6 +33,7 @@ use App\Imports\planillaProduccionImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use App\Services\ControlesRadicadoService;
 date_default_timezone_set('America/Bogota');
 
 class BaseOrdenesProduccionController extends Controller {
@@ -5411,6 +5412,7 @@ class BaseOrdenesProduccionController extends Controller {
                 }
 
                 $actividadAnterior = $ordenProduccion->actividad;
+                $radicadoAnterior = $ordenProduccion->id_radicado;
 
                 $ordenProduccion->id_radicado = $orden->id_radicado ?? null;
                 $ordenProduccion->actividad = $orden->actividad ?? null;
@@ -5443,54 +5445,15 @@ class BaseOrdenesProduccionController extends Controller {
 
                 $actualizadas++;
 
-               
+                // Al anular una orden (o al sacarla de anulada) deja de contar como
+                // trabajo pendiente, así que se revisan todos los procesos del radicado:
+                // los que se quedan sin nada por gestionar se cierran solos
+                if (($orden->actividad ?? null) == 0 || $actividadAnterior == 0) {
+                    ControlesRadicadoService::sincronizar($ordenProduccion->id_radicado);
 
-                $id_radicado = $ordenProduccion->id_radicado;
-                if ((($orden->actividad ?? null) == 0 || $actividadAnterior == 0) && $id_radicado) {
-                    $procesos = ['corte', 'troquelado', 'ensamble', 'silicona', 'vidrio', 'calidad'];
-                    foreach ($procesos as $proceso) {
-                        $campoEstado = "estado_$proceso";
-                        $tablaControl = "control_$proceso";
-
-                        $query = DB::table('ordenes_produccion_radicados')
-                            ->where('id_radicado', $id_radicado)
-                            ->whereNotNull('orden_produccion')
-                            ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15]);
-                        if ($proceso == 'silicona') {
-                            $query->where('origen', 2);
-                        }
-                        $estados = $query->pluck($campoEstado);
-                        if ($estados->isEmpty()) {
-                            DB::table($tablaControl)
-                                ->where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 3,
-                                    'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
-                                ]);
-                            continue;
-                        }
-
-                        $estados = $estados->map(fn($estado) => (int) $estado);
-                        if (in_array($proceso, ['ensamble', 'silicona'])) {
-                            if ($estados->contains(3)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 4, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
-                            } elseif ($estados->every(fn($estado) => $estado == 2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 3, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
-                            } elseif ($estados->contains(1) || $estados->contains(2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 2, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
-                            } else {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 1, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            }
-                        } else {
-                            if ($estados->every(fn($estado) => $estado == 2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 3, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            } elseif ($estados->contains(1) || $estados->contains(2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 2, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            } else {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 1, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            }
-                        }
+                    // Si además cambió de radicado, el anterior también queda afectado
+                    if ($radicadoAnterior && $radicadoAnterior != $ordenProduccion->id_radicado) {
+                        ControlesRadicadoService::sincronizar($radicadoAnterior);
                     }
                 }
             }
@@ -5502,8 +5465,8 @@ class BaseOrdenesProduccionController extends Controller {
                 : "Se actualizaron {$actualizadas} órdenes correctamente.";
             $mensaje = ["Titulo" => $titulo, "Respuesta" => $mensajeTexto, "Tipo" => $tipo];
         } catch (\Throwable $th) {
-            dd($th);
             DB::rollBack();
+            Log::error("Error al guardar la edicion de ordenes de produccion: " . $th->getMessage());
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal, conctatese con el administrador del sitema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);

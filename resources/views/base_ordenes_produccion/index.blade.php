@@ -339,12 +339,12 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Actividad</label>
                                     <select id="sel_edicion_actividad" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.actividad ?? '0')">
-                                        <option value="1" v-if="ordenEdicionActiva.actividad != 3 && ordenEdicionActiva.actividad != 4">Pintura</option>
-                                        <option value="2" v-if="ordenEdicionActiva.actividad == 2">Corte</option>
-                                        <option value="3" v-if="ordenEdicionActiva.actividad == 3">Troquelado</option>
-                                        <option value="4" v-if="ordenEdicionActiva.actividad == 4">Ensamble</option>
-                                        <option value="6" v-if="ordenEdicionActiva.actividad == 6">Despacho</option>
-                                        <option value="9" v-if="ordenEdicionActiva.actividad == 9">Calidad</option>
+                                        <option value="1">Pintura</option>
+                                        <option value="2">Corte</option>
+                                        <option value="3">Troquelado</option>
+                                        <option value="4">Ensamble</option>
+                                        <option value="6">Despacho</option>
+                                        <option value="9">Calidad</option>
                                         <option value="12">Inox</option>
                                         <option value="8">Vidrio</option>
                                         <option value="10">Lamina</option>
