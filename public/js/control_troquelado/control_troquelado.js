@@ -684,7 +684,7 @@ let vue_control_troquelado = new Vue({
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, asginar",
+                    confirmButtonText: "Sí, asignar",
                     cancelButtonText: "No, cancelar",
                     reverseButtons: true,
                 })

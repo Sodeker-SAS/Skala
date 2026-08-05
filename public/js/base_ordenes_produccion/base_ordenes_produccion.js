@@ -85,8 +85,6 @@ var vue_base_ordenes_produccion = new Vue({
         // encima de esto el panel de actividades deja de ser manejable
         topeSeleccionarTodo: 200,
         cargandoSeleccionTotal: false,
-        // Motivo que el usuario escribe al devolver órdenes a un proceso anterior
-        motivoRetroceso: null,
 
         totalPaginasAgrupado: 0,
         cantidadRegistrosAgrupados: 0,
@@ -4339,7 +4337,6 @@ var vue_base_ordenes_produccion = new Vue({
             return {
                 id_orden: orden.id,
                 actividad: orden.actividad,
-                motivo_retroceso: this.motivoRetroceso || null,
                 sistema: orden.id_sistema_produccion,
                 id_radicado: orden.id_radicado,
                 // id_municipio: orden.id_municipio,
@@ -4433,10 +4430,17 @@ var vue_base_ordenes_produccion = new Vue({
                 return;
             }
 
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
             // Devolver una orden a un proceso anterior reabre ese proceso y todos los
-            // que tendrá que volver a recorrer, así que se confirma aparte y con motivo
+            // que tendrá que volver a recorrer, así que se avisa qué va a pasar
             const retrocesos = this.retrocesosPendientes();
-            this.motivoRetroceso = null;
 
             if (retrocesos.length > 0) {
                 const detalle = retrocesos
@@ -4448,31 +4452,24 @@ var vue_base_ordenes_produccion = new Vue({
                     })
                     .join("");
 
-                const confirmaRetroceso = await Swal.fire({
-                    title: "Retroceso de proceso",
+                const confirmaRetroceso = await swalWithBootstrapButtons.fire({
+                    title: "¡Alerta!",
                     html:
                         `<p>Estas órdenes volverán a un proceso anterior y deberán recorrer de nuevo el flujo:</p>` +
                         `<ul style="text-align:left">${detalle}</ul>` +
                         `<p>La información de los procesos que ya recorrieron se conserva.</p>`,
                     icon: "warning",
-                    input: "text",
-                    inputLabel: "Motivo del retroceso",
-                    inputPlaceholder: "Por qué vuelve a este proceso",
-                    inputValidator: (valor) =>
-                        !valor || valor.trim() === ""
-                            ? "Indique el motivo del retroceso"
-                            : undefined,
                     showCancelButton: true,
+                    showCloseButton: true,
                     confirmButtonText: "Sí, retroceder",
                     cancelButtonText: "No, cancelar",
                     reverseButtons: true,
                 });
 
                 if (!confirmaRetroceso.isConfirmed) return;
-                this.motivoRetroceso = confirmaRetroceso.value.trim();
             } else {
-                const confirmacion = await Swal.fire({
-                    title: "!Alerta¡",
+                const confirmacion = await swalWithBootstrapButtons.fire({
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea actualizar las órdenes de producción seleccionadas?",
                     icon: "warning",
                     showCancelButton: true,
