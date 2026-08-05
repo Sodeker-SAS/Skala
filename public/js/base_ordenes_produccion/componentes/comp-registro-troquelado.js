@@ -19,6 +19,9 @@ Vue.component("comp-registro-troquelado", {
                 observaciones: "",
             },
             listaRegistros: [],
+            // Ciclo productivo vigente de la orden. Si retrocedió a troquelado, los
+            // registros de las vueltas anteriores quedan solo como consulta.
+            cicloActual: 1,
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
@@ -165,6 +168,7 @@ Vue.component("comp-registro-troquelado", {
             vue_global.ajax_peticion("ListarDetallesTroquelado", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
+                    this.cicloActual = respuesta.cicloActual || 1;
                     this.formularioCalidad = respuesta.formulario_calidad || "";
                     console.log(this.registro);
                     if (
@@ -479,6 +483,12 @@ Vue.component("comp-registro-troquelado", {
             this.mostrarFormulario();
         },
 
+        // Un registro de una vuelta anterior queda solo como consulta: la orden
+        // retrocedió y lo de ese ciclo ya no corresponde al trabajo actual
+        esRegistroDeCicloAnterior(item) {
+            return Number(item.ciclo || 1) < Number(this.cicloActual || 1);
+        },
+
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
             return vue_global.obtenerLetrasInicialesPalabras(
                 palabra,
@@ -583,9 +593,13 @@ Vue.component("comp-registro-troquelado", {
                                             No hay información
                                         </td>
                                     </tr>
-                                    <tr v-for="item in listaRegistros" :key="item.id">
+                                    <tr v-for="item in listaRegistros" :key="item.id"
+                                        :class="{ 'text-muted bg-light': esRegistroDeCicloAnterior(item) }">
                                         <td>
                                             <span>{{ formatDate(item.fecha_inicio) }}</span>
+                                            <span class="badge bg-soft-secondary text-muted ms-1"
+                                                v-if="esRegistroDeCicloAnterior(item)"
+                                                :title="'Registro del ciclo ' + item.ciclo + ', antes del retroceso'">Ciclo {{ item.ciclo }}</span>
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -616,10 +630,11 @@ Vue.component("comp-registro-troquelado", {
                                             <span class="me-3 ">
                                                 <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleTroquelado(item.id, 'listar')"></i>
                                             </span>
-                                            <span  class="me-3" v-show="tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion'">
+                                            <!-- Los registros de ciclos anteriores solo se consultan -->
+                                            <span  class="me-3" v-show="!esRegistroDeCicloAnterior(item) && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
                                                 <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleTroquelado(item.id,'actualizar')"></i>
                                             </span>
-                                            <span v-if="orden.estado_troquelado != 2 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" >
+                                            <span v-if="!esRegistroDeCicloAnterior(item) && orden.estado_troquelado != 2 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" >
                                                 <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleTroquelado(item.id)"></i>
                                             </span>
                                         </td>

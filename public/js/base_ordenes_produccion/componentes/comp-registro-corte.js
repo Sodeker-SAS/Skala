@@ -21,6 +21,9 @@ Vue.component("comp-registro-corte", {
                 observaciones: "",
             },
             listaRegistros: [],
+            // Ciclo productivo vigente de la orden. Si retrocedió a corte, los
+            // registros de las vueltas anteriores quedan solo como consulta.
+            cicloActual: 1,
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
@@ -161,6 +164,7 @@ Vue.component("comp-registro-corte", {
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
+                    this.cicloActual = respuesta.cicloActual || 1;
                     this.formularioCalidad = respuesta.formulario_calidad || "";
                     if (
                         this.listaRegistros.length == 0 &&
@@ -421,8 +425,9 @@ Vue.component("comp-registro-corte", {
             let totalCortes = parseInt(this.registro.totalCortes);
             let numeroPerfiles = totalCortes;
             let observaciones = this.registro.observaciones;
-            // Suma todo MENOS el registro que se está editando
-            const totalSinEste = this.listaRegistros
+            // Suma lo cortado en este ciclo MENOS el registro que se está editando; lo
+            // de vueltas anteriores no cuenta, si no el tope quedaría agotado de entrada
+            const totalSinEste = this.registrosCicloActual()
                 .filter((item) => item.id != id)
                 .reduce(
                     (sum, item) => sum + parseInt(item.cantidad_perfiles),
@@ -493,9 +498,20 @@ Vue.component("comp-registro-corte", {
             ]);
         },
 
+        // Un registro de una vuelta anterior no cuenta para lo que falta cortar ahora
+        esRegistroDeCicloAnterior(item) {
+            return Number(item.ciclo || 1) < Number(this.cicloActual || 1);
+        },
+
+        registrosCicloActual() {
+            return this.listaRegistros.filter(
+                (item) => !this.esRegistroDeCicloAnterior(item)
+            );
+        },
+
         CalcularCortesTerminados() {
             let totalCortes = 0;
-            this.listaRegistros.forEach((element) => {
+            this.registrosCicloActual().forEach((element) => {
                 totalCortes += parseInt(element.cantidad_perfiles);
             });
             return totalCortes;
@@ -621,9 +637,13 @@ Vue.component("comp-registro-corte", {
                                                 No hay información
                                             </td>
                                         </tr>
-                                        <tr v-for="item in listaRegistros" :key="item.id">
+                                        <tr v-for="item in listaRegistros" :key="item.id"
+                                            :class="{ 'text-muted bg-light': esRegistroDeCicloAnterior(item) }">
                                             <td>
                                                 <span>{{ formatDate(item.fecha_inicio) }}</span>
+                                                <span class="badge bg-soft-secondary text-muted ms-1"
+                                                    v-if="esRegistroDeCicloAnterior(item)"
+                                                    :title="'Registro del ciclo ' + item.ciclo + ', antes del retroceso'">Ciclo {{ item.ciclo }}</span>
                                             </td>
                                             <td>
                                                 <div class="d-flex align-items-center">
@@ -654,11 +674,11 @@ Vue.component("comp-registro-corte", {
                                                 <span class="me-3 " >
                                                     <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleCorte(item.id, 'listar')"></i>
                                                 </span>
-                                                <!-- v-if="orden.estado_corte != 2" -->
-                                                <span class="me-3" v-show="tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion'">
+                                                <!-- Los registros de ciclos anteriores solo se consultan -->
+                                                <span class="me-3" v-show="!esRegistroDeCicloAnterior(item) && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleCorte(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_corte != 2 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+                                                <span v-if="!esRegistroDeCicloAnterior(item) && orden.estado_corte != 2 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
                                                     <i class="ri-delete-bin-line f-3 text-danger" @click="AnularDetalleCorte(item.id)"></i>
                                                 </span>
                                             </td>

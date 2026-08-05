@@ -714,6 +714,9 @@ class BaseOrdenesProduccionController extends Controller {
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
                 "listaRegistros"=>$listaRegistros,
+                // Los registros de ciclos anteriores quedan solo como informativos:
+                // no suman a lo trabajado en el ciclo vigente ni se pueden editar
+                "cicloActual"=>$this->cicloActualOrden($datos->idOrdenProduccion),
                 "formulario_calidad"=>$formulario_calidad
             ];
         } catch (\Throwable $th) {
@@ -1025,6 +1028,9 @@ class BaseOrdenesProduccionController extends Controller {
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
                 "listaRegistros"=>$listaRegistros,
+                // Los registros de ciclos anteriores quedan solo como informativos:
+                // no suman a lo trabajado en el ciclo vigente ni se pueden editar
+                "cicloActual"=>$this->cicloActualOrden($datos->idOrdenProduccion),
                 "formulario_calidad"=>$formulario_calidad
             ];
         } catch (\Throwable $th) {
@@ -3106,6 +3112,14 @@ class BaseOrdenesProduccionController extends Controller {
         }
 
         return json_encode($mensaje);
+    }
+
+    /** Ciclo productivo en el que va la orden; 1 si nunca ha retrocedido. */
+    private function cicloActualOrden($idOrdenProduccion): int
+    {
+        return (int) (DB::table('ordenes_produccion_radicados')
+            ->where('id', $idOrdenProduccion)
+            ->value('ciclo_produccion') ?: 1);
     }
 
     /**
