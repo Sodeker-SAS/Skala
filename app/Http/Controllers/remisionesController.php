@@ -352,6 +352,7 @@ class remisionesController extends Controller
                             if (!$existeOrdenProduccionDespacho) {
                                 DB::table('ordenes_produccion_despachos')->insert([
                                     'id_orden_produccion' => $detalle->id_orden_produccion,
+                                    'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $detalle->id_orden_produccion)->value('ciclo_produccion') ?: 1,
                                     'fecha' => $remision->fecha,
                                     'numero_remision' => $remision->codigo,
                                     'observaciones' => $remision->observaciones,

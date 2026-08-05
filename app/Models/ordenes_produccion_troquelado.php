@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\RegistraCicloProduccion;
 
 class ordenes_produccion_troquelado extends Model
 {
     use HasFactory;
+    use RegistraCicloProduccion;
 
     protected $table = 'ordenes_produccion_troquelado';
 

@@ -85,6 +85,8 @@ var vue_base_ordenes_produccion = new Vue({
         // encima de esto el panel de actividades deja de ser manejable
         topeSeleccionarTodo: 200,
         cargandoSeleccionTotal: false,
+        // Motivo que el usuario escribe al devolver órdenes a un proceso anterior
+        motivoRetroceso: null,
 
         totalPaginasAgrupado: 0,
         cantidadRegistrosAgrupados: 0,
@@ -4306,10 +4308,38 @@ var vue_base_ordenes_produccion = new Vue({
         CancelarCambioActividad() {
             this.CerrarModalEdicionOrdenes();
         },
+        // Orden real del flujo productivo. No coincide con el código de actividad:
+        // silicona es 7 y despacho 6, así que comparar códigos daría avance a un
+        // retroceso. El backend usa esta misma tabla como fuente de verdad.
+        posicionEnFlujo(actividad) {
+            const flujo = { 1: 1, 2: 2, 3: 3, 4: 4, 7: 5, 9: 6, 6: 7, 13: 8 };
+            return flujo[String(actividad)] ?? flujo[Number(actividad)] ?? null;
+        },
+
+        nombreProceso(actividad) {
+            const nombres = {
+                1: "Pintura", 2: "Corte", 3: "Troquelado", 4: "Ensamble",
+                7: "Silicona", 9: "Calidad", 6: "Despacho", 13: "Despachado",
+            };
+            return nombres[Number(actividad)] || "otro proceso";
+        },
+
+        // Órdenes del modal cuya actividad quedó en un proceso anterior al que tenían
+        retrocesosPendientes() {
+            return (this.ordenesParaEdicionActividad || []).filter((orden) => {
+                const previa = this.snapshotsEdicionOrdenPorId?.[orden.id];
+                if (!previa) return false;
+                const desde = this.posicionEnFlujo(previa.actividad);
+                const hasta = this.posicionEnFlujo(orden.actividad);
+                return desde !== null && hasta !== null && hasta < desde;
+            });
+        },
+
         construirRegistroEdicionOrden(orden) {
             return {
                 id_orden: orden.id,
                 actividad: orden.actividad,
+                motivo_retroceso: this.motivoRetroceso || null,
                 sistema: orden.id_sistema_produccion,
                 id_radicado: orden.id_radicado,
                 // id_municipio: orden.id_municipio,
@@ -4403,18 +4433,57 @@ var vue_base_ordenes_produccion = new Vue({
                 return;
             }
 
-            const confirmacion = await Swal.fire({
-                title: "!Alerta¡",
-                text: "¿Está seguro que desea actualizar las órdenes de producción seleccionadas?",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "Sí, actualizar",
-                cancelButtonText: "No, cancelar",
-                reverseButtons: true,
-            });
+            // Devolver una orden a un proceso anterior reabre ese proceso y todos los
+            // que tendrá que volver a recorrer, así que se confirma aparte y con motivo
+            const retrocesos = this.retrocesosPendientes();
+            this.motivoRetroceso = null;
 
-            if (!confirmacion.isConfirmed) return;
+            if (retrocesos.length > 0) {
+                const detalle = retrocesos
+                    .map((orden) => {
+                        const previa = this.snapshotsEdicionOrdenPorId[orden.id];
+                        return `<li>${orden.orden_produccion}: ${this.nombreProceso(
+                            previa.actividad
+                        )} → ${this.nombreProceso(orden.actividad)}</li>`;
+                    })
+                    .join("");
+
+                const confirmaRetroceso = await Swal.fire({
+                    title: "Retroceso de proceso",
+                    html:
+                        `<p>Estas órdenes volverán a un proceso anterior y deberán recorrer de nuevo el flujo:</p>` +
+                        `<ul style="text-align:left">${detalle}</ul>` +
+                        `<p>La información de los procesos que ya recorrieron se conserva.</p>`,
+                    icon: "warning",
+                    input: "text",
+                    inputLabel: "Motivo del retroceso",
+                    inputPlaceholder: "Por qué vuelve a este proceso",
+                    inputValidator: (valor) =>
+                        !valor || valor.trim() === ""
+                            ? "Indique el motivo del retroceso"
+                            : undefined,
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, retroceder",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                });
+
+                if (!confirmaRetroceso.isConfirmed) return;
+                this.motivoRetroceso = confirmaRetroceso.value.trim();
+            } else {
+                const confirmacion = await Swal.fire({
+                    title: "!Alerta¡",
+                    text: "¿Está seguro que desea actualizar las órdenes de producción seleccionadas?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, actualizar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                });
+
+                if (!confirmacion.isConfirmed) return;
+            }
 
             this.guardandoEdicionOrdenes = true;
             const resultado = await this.ejecutarEdicionOrdenesLote(

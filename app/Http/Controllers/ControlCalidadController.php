@@ -460,6 +460,7 @@ class ControlCalidadController extends Controller
                 // Insertar un nuevo registro
                 DB::table('ordenes_produccion_calidad')->insert([
                     'id_orden_produccion'  => $id_orden,
+                    'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $id_orden)->value('ciclo_produccion') ?: 1,
                     'fecha'                => date('y-m-d'),
                     'ids_revisadores'      => $ids_revisadores,
                     'codigo_supervisor'    => $codigo_supervisor,
@@ -525,6 +526,7 @@ class ControlCalidadController extends Controller
                     // Insertar un nuevo registro
                     DB::table('ordenes_produccion_calidad')->insert([
                         'id_orden_produccion'  => $ordenProduccion->id, // Aquí estaba el error
+                        'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccion->id)->value('ciclo_produccion') ?: 1,
                         'fecha'                => date('Y-m-d'),
                         'ids_revisadores'      => $ids_revisadores,
                         'codigo_supervisor'    => $codigo_supervisor,

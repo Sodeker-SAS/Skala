@@ -222,6 +222,7 @@ class ControlSiliconaController extends Controller
                 // Insertar un nuevo registro
                 DB::table('ordenes_produccion_silicona')->insert([
                     'id_orden_produccion'  => $id_orden,
+                    'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $id_orden)->value('ciclo_produccion') ?: 1,
                     'fecha_inicio'                => date('y-m-d'),
                     'ids_responsables'      => $ids_responsables,
                     'estado'               => 1,
@@ -284,6 +285,7 @@ class ControlSiliconaController extends Controller
             } else {
                 DB::table('ordenes_produccion_silicona')->insert([
                     'id_orden_produccion' => $id_orden,
+                    'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $id_orden)->value('ciclo_produccion') ?: 1,
                     'fecha_inicio'        => date('y-m-d'),
                     'ids_responsables'    => $ids_responsables,
                     'estado'              => 1,
@@ -345,6 +347,7 @@ class ControlSiliconaController extends Controller
                     // Insertar un nuevo registro
                     DB::table('ordenes_produccion_silicona')->insert([
                         'id_orden_produccion'  => $ordenProduccion->id, // Aquí estaba el error
+                        'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccion->id)->value('ciclo_produccion') ?: 1,
                         'fecha_inicio'                => date('Y-m-d'),
                         'ids_responsables'      => $ids_responsables,
                         'estado'               => 1,
@@ -423,6 +426,7 @@ class ControlSiliconaController extends Controller
                 // Insertar nuevo registro
                 $idSilicona = DB::table('ordenes_produccion_silicona')->insertGetId([
                     'id_orden_produccion'  => $id_orden,
+                    'ciclo'                => DB::table('ordenes_produccion_radicados')->where('id', $id_orden)->value('ciclo_produccion') ?: 1,
                     'fecha_inicio'         => $fechaFin,
                     'fecha_fin'            => $fechaFin,
                     'estado'               => 1,

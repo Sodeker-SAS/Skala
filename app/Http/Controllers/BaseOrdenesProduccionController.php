@@ -34,6 +34,8 @@ use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use App\Services\ControlesRadicadoService;
+use App\Services\FlujoProduccionService;
+use App\Services\RetrocesoProcesoService;
 date_default_timezone_set('America/Bogota');
 
 class BaseOrdenesProduccionController extends Controller {
@@ -5389,6 +5391,7 @@ class BaseOrdenesProduccionController extends Controller {
 
         $actualizadas = 0;
         $conErrores = 0;
+        $motivosRechazo = [];
         try {
             DB::beginTransaction();
             foreach ($ordenesPayload as $item) {
@@ -5413,6 +5416,9 @@ class BaseOrdenesProduccionController extends Controller {
 
                 $actividadAnterior = $ordenProduccion->actividad;
                 $radicadoAnterior = $ordenProduccion->id_radicado;
+                // Copia de los valores previos: si el cambio resulta ser un retroceso,
+                // hace falta saber de qué proceso y con qué estados venía la orden
+                $ordenAntes = (object) $ordenProduccion->getAttributes();
 
                 $ordenProduccion->id_radicado = $orden->id_radicado ?? null;
                 $ordenProduccion->actividad = $orden->actividad ?? null;
@@ -5445,6 +5451,35 @@ class BaseOrdenesProduccionController extends Controller {
 
                 $actualizadas++;
 
+                // Cambiar la actividad hacia un proceso anterior no es solo mover el
+                // campo: hay que reabrir ese proceso y los que la orden volverá a
+                // recorrer, abriendo un ciclo nuevo sin borrar el anterior
+                $movimiento = FlujoProduccionService::clasificarMovimiento(
+                    $actividadAnterior,
+                    $ordenProduccion->actividad
+                );
+
+                if ($movimiento === 'retroceso') {
+                    $ordenAntes->id_radicado = $ordenProduccion->id_radicado;
+                    $retroceso = RetrocesoProcesoService::ejecutar(
+                        $ordenAntes,
+                        $ordenProduccion->actividad,
+                        $orden->motivo_retroceso ?? null
+                    );
+
+                    if (!$retroceso['ok']) {
+                        // No se puede retroceder: se deja la orden en su proceso y se
+                        // conservan los demás campos que el usuario haya editado
+                        $ordenProduccion->actividad = $actividadAnterior;
+                        $ordenProduccion->save();
+                        $actualizadas--;
+                        $conErrores++;
+                        $motivosRechazo[] = ($ordenProduccion->orden_produccion ?? $ordenProduccion->id)
+                            . ': ' . $retroceso['motivo'];
+                        continue;
+                    }
+                }
+
                 // Al anular una orden (o al sacarla de anulada) deja de contar como
                 // trabajo pendiente, así que se revisan todos los procesos del radicado:
                 // los que se quedan sin nada por gestionar se cierran solos
@@ -5463,6 +5498,10 @@ class BaseOrdenesProduccionController extends Controller {
             $mensajeTexto = $conErrores > 0
                 ? "Se actualizaron {$actualizadas} órdenes y {$conErrores} presentaron error."
                 : "Se actualizaron {$actualizadas} órdenes correctamente.";
+            // Los retrocesos rechazados llevan su motivo, para que el usuario sepa por qué
+            if (!empty($motivosRechazo)) {
+                $mensajeTexto .= ' ' . implode(' ', $motivosRechazo);
+            }
             $mensaje = ["Titulo" => $titulo, "Respuesta" => $mensajeTexto, "Tipo" => $tipo];
         } catch (\Throwable $th) {
             DB::rollBack();
