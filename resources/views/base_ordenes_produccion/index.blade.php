@@ -1591,7 +1591,7 @@
                             <div class="align-items-center justify-content-between row text-center text-sm-start">
                                 <div class="col-sm d-flex">
                                     <div class="text-muted">
-                                        Mostrando <span class="fw-semibold">10</span> de <span class="fw-semibold" v-text="cantidarOrdenesProduccion">25</span> Resultados
+                                        Mostrando <span class="fw-semibold" v-text="(ordenesProduccion[paginaActual] || []).length">10</span> de <span class="fw-semibold" v-text="cantidarOrdenesProduccion">25</span> Resultados
                                     </div>
                                     {{-- <h6 class="mx-4" v-text="'Total M2: ' + ' ' + calcularAreaTotal()"></h6> --}}
                                 </div>
@@ -1655,7 +1655,7 @@
                             <div class="align-items-center justify-content-between row text-center text-sm-start">
                                 {{-- <div class="col-sm d-flex">
                                     <div class="text-muted">
-                                        Mostrando <span class="fw-semibold">10</span> de <span class="fw-semibold" v-text="cantidarOrdenesProduccion">25</span> Resultados
+                                        Mostrando <span class="fw-semibold" v-text="(ordenesProduccion[paginaActual] || []).length">10</span> de <span class="fw-semibold" v-text="cantidarOrdenesProduccion">25</span> Resultados
                                     </div>
                                 </div> --}}
                                 <div class="col-sm-auto  mt-3 mt-sm-0">

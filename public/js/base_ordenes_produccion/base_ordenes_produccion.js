@@ -10,7 +10,6 @@ var vue_base_ordenes_produccion = new Vue({
     },
     data: {
         registroRadicadoData: {},
-        ordenesProduccionSinPaginas: [], // Lista de ordenes de producción sin paginar
         ordenesProduccion: [], // Lista de ordenes de producción detallado
         ordenProduccionSeleccionada: {}, // Orden de producción seleccionada para ver detalles
         multiplesOrdenesSeleccionadas: [],
@@ -35,7 +34,6 @@ var vue_base_ordenes_produccion = new Vue({
 
         // ! Reportes
         registrosReporteSemanal: [],
-        registrosReporteSemanalSinPaginas: [],
         totalGeneral: 0,
 
         registroControlPintura: {
@@ -72,6 +70,18 @@ var vue_base_ordenes_produccion = new Vue({
         limit: 10, // Número de registros por página
         paginaActual: 0,
         totalPaginas: 0,
+
+        // El listado detallado se pagina en el servidor: solo se descargan la página que
+        // se está viendo y sus vecinas, para que al cambiar de página ya estén listas.
+        paginacionServidor: false,
+        filtroPaginado: null, // filtro que produjo el listado paginado actual
+        endpointPaginado: "FiltrarOrdenesProduccion",
+        paginasPorBloque: 2, // páginas que se traen en cada petición
+        paginasEnCurso: {},
+        paginasVacias: {}, // páginas que el servidor devolvió sin filas: no se reintentan
+        busquedaToken: 0, // descarta respuestas de búsquedas ya reemplazadas
+        totalesFiltro: { area: 0, cantidad: 0 },
+
         totalPaginasAgrupado: 0,
         cantidadRegistrosAgrupados: 0,
         totalAreaPorLineasProduccion: 0,
@@ -1959,18 +1969,42 @@ var vue_base_ordenes_produccion = new Vue({
             });
         },
         ListarBaseOrdenesProduccionDetallado() {
-            vue_global.ajax_peticion("ListarBaseOrdenesProduccion", null, [
+            // La carga inicial es el listado sin filtros: trae el primer bloque de páginas
+            // junto con los catálogos, y desde ahí sigue la paginación en servidor
+            this.busquedaToken++;
+            const token = this.busquedaToken;
+            this.filtroPaginado = this.FiltroListadoInicial();
+            this.endpointPaginado = "FiltrarOrdenesProduccion";
+            this.paginacionServidor = true;
+            this.paginasEnCurso = {};
+            this.paginasVacias = {};
+            this.multiplesOrdenesSeleccionadas = [];
+            this.paginaActual = 0;
+
+            const peticion = Object.assign({}, this.filtroPaginado, {
+                offset: 0,
+                limit: this.limit * this.paginasPorBloque,
+            });
+
+            vue_global.ajax_peticion("ListarBaseOrdenesProduccion", peticion, [
                 (respuesta) => {
-                    this.cantidarOrdenesProduccion =
-                        respuesta.cantidadTotalOrdenesProduccion;
-                    this.ordenesProduccion = respuesta.base_ordenes_produccion;
-                    this.ordenesProduccionSinPaginas =
-                        respuesta.base_ordenes_produccion;
-                    this.ordenesProduccion = this.chunkArray(
-                        respuesta.base_ordenes_produccion,
-                        this.limit
-                    );
-                    this.totalPaginas = this.ordenesProduccion.length;
+                    if (token !== this.busquedaToken) {
+                        return;
+                    }
+
+                    const ordenes = respuesta.base_ordenes_produccion || [];
+                    this.AplicarTotalesListado(respuesta);
+
+                    for (let i = 0; i < this.paginasPorBloque; i++) {
+                        const trozo = ordenes.slice(
+                            i * this.limit,
+                            (i + 1) * this.limit
+                        );
+                        if (trozo.length > 0) {
+                            this.$set(this.ordenesProduccion, i, trozo);
+                        }
+                    }
+
                     this.operariosCorte = respuesta.operariosCorte;
                     this.operariosTroquelado = respuesta.operariosTroquelado;
                     this.operariosEnsamble = respuesta.operariosEnsamble;
@@ -1979,8 +2013,24 @@ var vue_base_ordenes_produccion = new Vue({
                     this.sinResultadosBusqueda = false;
                     this.obras = respuesta.obras;
                     this.produccion_sistemas = respuesta.produccion_sistemas;
+                    this.AsegurarPaginasVecinas();
                 },
             ]);
+        },
+
+        // Filtro que representa el listado inicial: sin criterios y sin las órdenes
+        // marcadas como "Sin Definir"
+        FiltroListadoInicial() {
+            return {
+                codigoRadicado: "",
+                fecha: "",
+                numeroOrden: "",
+                actividad: "",
+                sistema: "0",
+                id_obra: "todos",
+                fechaActividad: "",
+                excluirSinDefinir: true,
+            };
         },
 
         ListarBaseOrdenesProduccionAgrupado() {
@@ -2037,6 +2087,9 @@ var vue_base_ordenes_produccion = new Vue({
                 default:
                     break;
             }
+
+            // Al moverse, se asegura que la nueva página y sus vecinas estén descargadas
+            this.AsegurarPaginasVecinas();
         },
 
         seleccionarOrdenProduccion(idOrden) {
@@ -2069,7 +2122,12 @@ var vue_base_ordenes_produccion = new Vue({
                 // Si se seleccionaron todos los registros, se agregan todos los id a la lista de multiplesOrdenesSeleccionadas
                 if (estadoSeleccionTodos) {
                     this.multiplesOrdenesSeleccionadas = [];
-                    this.ordenesProduccion.forEach((pagina) => {
+                    // Con paginación en servidor solo está descargada la página visible,
+                    // así que la selección se limita a ella
+                    const paginas = this.paginacionServidor
+                        ? [this.ordenesProduccion[this.paginaActual] || []]
+                        : this.ordenesProduccion;
+                    paginas.forEach((pagina) => {
                         pagina.forEach((orden) => {
                             this.multiplesOrdenesSeleccionadas.push(orden);
                         });
@@ -2395,6 +2453,120 @@ var vue_base_ordenes_produccion = new Vue({
             );
         },
 
+        // Arranca un listado paginado en el servidor. El filtro queda guardado para pedir
+        // las páginas siguientes, y se descarga el primer bloque.
+        IniciarListadoPaginado(filtro, endpoint = "FiltrarOrdenesProduccion") {
+            this.busquedaToken++;
+            this.filtroPaginado = Object.assign({}, filtro);
+            this.endpointPaginado = endpoint;
+            this.paginacionServidor = true;
+            this.paginasEnCurso = {};
+            this.paginasVacias = {};
+            this.multiplesOrdenesSeleccionadas = [];
+            this.paginaActual = 0;
+            return this.CargarBloqueOrdenes(0, this.paginasPorBloque, true);
+        },
+
+        // Trae varias páginas contiguas en una sola petición y las reparte en el listado
+        CargarBloqueOrdenes(paginaInicial, cantidadPaginas, esNuevaBusqueda = false) {
+            const token = this.busquedaToken;
+
+            for (let i = 0; i < cantidadPaginas; i++) {
+                this.$set(this.paginasEnCurso, paginaInicial + i, true);
+            }
+
+            const peticion = Object.assign({}, this.filtroPaginado, {
+                offset: paginaInicial * this.limit,
+                limit: cantidadPaginas * this.limit,
+            });
+
+            return vue_global
+                .ajax_peticion_async(this.endpointPaginado, peticion)
+                .then((respuesta) => {
+                    // Una búsqueda posterior ya reemplazó a esta: se descarta la respuesta
+                    if (token !== this.busquedaToken) {
+                        return;
+                    }
+                    if (respuesta.Tipo !== "success") {
+                        return;
+                    }
+
+                    const ordenes =
+                        respuesta.ordenesProduccion ||
+                        respuesta.base_ordenes_produccion ||
+                        [];
+
+                    if (esNuevaBusqueda) {
+                        this.AplicarTotalesListado(respuesta);
+                    }
+
+                    for (let i = 0; i < cantidadPaginas; i++) {
+                        const pagina = paginaInicial + i;
+                        const trozo = ordenes.slice(
+                            i * this.limit,
+                            (i + 1) * this.limit
+                        );
+                        if (trozo.length > 0) {
+                            this.$set(this.ordenesProduccion, pagina, trozo);
+                        } else if (pagina < this.totalPaginas) {
+                            // No hay filas para esa página: se marca para no reintentarla
+                            this.$set(this.paginasVacias, pagina, true);
+                        }
+                    }
+                })
+                .catch(() => {})
+                .then(() => {
+                    for (let i = 0; i < cantidadPaginas; i++) {
+                        this.$delete(this.paginasEnCurso, paginaInicial + i);
+                    }
+                    if (token === this.busquedaToken) {
+                        this.AsegurarPaginasVecinas();
+                    }
+                });
+        },
+
+        AplicarTotalesListado(respuesta) {
+            const total = respuesta.total || 0;
+            this.cantidarOrdenesProduccion = total;
+            this.totalesFiltro = {
+                area: respuesta.areaTotal || 0,
+                cantidad: respuesta.cantidadTotal || 0,
+            };
+            this.totalPaginas = Math.ceil(total / this.limit);
+            this.sinResultadosBusqueda = total === 0;
+            // Una posición por página; se llenan a medida que se descargan
+            this.ordenesProduccion = Array.from(
+                { length: this.totalPaginas },
+                () => []
+            );
+        },
+
+        // Mantiene descargadas la página visible y sus vecinas. Se encadena sola: al
+        // terminar un bloque vuelve a evaluar qué falta.
+        AsegurarPaginasVecinas() {
+            if (!this.paginacionServidor || this.tipoVista !== "detallado") {
+                return;
+            }
+
+            const falta = (pagina) =>
+                pagina >= 0 &&
+                pagina < this.totalPaginas &&
+                !this.paginasEnCurso[pagina] &&
+                !this.paginasVacias[pagina] &&
+                (this.ordenesProduccion[pagina] || []).length === 0;
+
+            const actual = this.paginaActual;
+
+            // La página visible manda, y se aprovecha para traer la siguiente con ella
+            if (falta(actual)) {
+                this.CargarBloqueOrdenes(actual, falta(actual + 1) ? 2 : 1);
+            } else if (falta(actual + 1)) {
+                this.CargarBloqueOrdenes(actual + 1, 1);
+            } else if (falta(actual - 1)) {
+                this.CargarBloqueOrdenes(actual - 1, 1);
+            }
+        },
+
         filtrarOrdenes(filtroRapido = null) {
             const {
                 codigoRadicado,
@@ -2405,32 +2577,10 @@ var vue_base_ordenes_produccion = new Vue({
                 id_obra,
                 fechaActividad,
             } = this.registroFiltro;
-            const actualizarResultados = (ordenesFiltradas) => {
-                this.ordenesProduccion = [];
-                this.sinResultadosBusqueda = ordenesFiltradas.length === 0;
-                this.ordenesProduccion = this.chunkArray(
-                    ordenesFiltradas,
-                    this.limit
-                );
-                this.totalPaginas = this.ordenesProduccion.length;
-                this.cantidarOrdenesProduccion = ordenesFiltradas.length;
-                this.paginaActual = 0;
-            };
 
             if (!filtroRapido) {
                 if (this.tipoVista === "detallado") {
-                    vue_global.ajax_peticion(
-                        "FiltrarOrdenesProduccion",
-                        this.registroFiltro,
-                        [
-                            (respuesta) => {
-                                actualizarResultados(
-                                    respuesta.ordenesProduccion
-                                );
-                                this.multiplesOrdenesSeleccionadas = [];
-                            },
-                        ]
-                    );
+                    this.IniciarListadoPaginado(this.registroFiltro);
                     // let ordenesFiltradas =
                     //     this.ordenesProduccionSinPaginas.filter((orden) =>
                     //         cumpleFiltro(orden, this.registroFiltro)
@@ -2480,30 +2630,14 @@ var vue_base_ordenes_produccion = new Vue({
                     this.paginaActual = 0;
                 }
             } else {
-                let ordenesFiltradas;
                 switch (filtroRapido) {
+                    // "Todos" y "Pendientes" son el listado sin filtros: el servidor ya
+                    // devuelve únicamente las órdenes en estado 2
                     case "todos":
-                        ordenesFiltradas = this.ordenesProduccionSinPaginas;
-                        actualizarResultados(ordenesFiltradas);
-                        break;
                     case "pendientes":
-                        Swal.fire({
-                            title: "Cargando...",
-                            html: "Por favor espera un momento",
-                            allowOutsideClick: false, // Evita que se cierre haciendo clic fuera
-                            didOpen: () => {
-                                Swal.showLoading(); // Muestra el loader
-                            },
-                            timer: 2000, // Tiempo en milisegundos (2 segundos)
-                            timerProgressBar: true, // Muestra la barra de progreso del tiempo
-                        });
-                        ordenesFiltradas =
-                            this.ordenesProduccionSinPaginas.filter(
-                                (orden) => orden.estado !== 3
-                            );
-                        this.registrosReporteSemanalSinPaginas =
-                            ordenesFiltradas;
-                        actualizarResultados(ordenesFiltradas);
+                        this.IniciarListadoPaginado(
+                            this.FiltroListadoInicial()
+                        );
                         break;
                     case "obras":
                         this.mostrarReporteContratos = true;
@@ -2602,6 +2736,12 @@ var vue_base_ordenes_produccion = new Vue({
         },
 
         calcularAreaTotal() {
+            // Con paginación en servidor solo hay páginas sueltas en memoria: el total
+            // completo lo calcula la consulta
+            if (this.paginacionServidor) {
+                return this.formatear_numeros(this.totalesFiltro.area);
+            }
+
             let areaTotal = 0;
             this.ordenesProduccion.forEach((pagina) => {
                 pagina.forEach((orden) => {
@@ -2615,6 +2755,10 @@ var vue_base_ordenes_produccion = new Vue({
         },
 
         calcularCantidadTotal() {
+            if (this.paginacionServidor) {
+                return this.formatear_numeros(this.totalesFiltro.cantidad);
+            }
+
             let cantidadTotal = 0;
             this.ordenesProduccion.forEach((pagina) => {
                 pagina.forEach((orden) => {
@@ -2690,23 +2834,8 @@ var vue_base_ordenes_produccion = new Vue({
             switch (tipo) {
                 case "semanal":
                     this.tituloHeader = "Reporte semanal";
-
-                    const ordenesFiltradas =
-                        this.ordenesProduccionSinPaginas.filter((orden) => {
-                            const ordenSinFinzalizar = orden.estado != 3;
-
-                            return ordenSinFinzalizar;
-                        });
-                    this.sinResultadosBusqueda = false;
-                    // Actualizar la lista paginada después de filtrar
-                    this.registrosReporteSemanalSinPaginas = ordenesFiltradas;
-                    this.ordenesProduccion = this.chunkArray(
-                        ordenesFiltradas,
-                        this.limit
-                    );
-                    this.totalPaginas = this.ordenesProduccion.length;
-                    this.cantidarOrdenesProduccion = ordenesFiltradas.length;
-                    this.paginaActual = 0;
+                    // El listado sin filtros ya trae solo las órdenes sin finalizar
+                    this.IniciarListadoPaginado(this.FiltroListadoInicial());
                     break;
                 default:
                     break;
@@ -2782,7 +2911,9 @@ var vue_base_ordenes_produccion = new Vue({
         },
         FiltrarOrdenesXActividad(ids_ordenes, id_obra, id_sistema_produccion, id_radicado) {
             this.ordenesProduccion = [];
-            
+            this.paginacionServidor = false;
+            this.filtroPaginado = null;
+
             // Preparar los datos para enviar al backend
             const datosFiltro = {
                 ids_ordenes: ids_ordenes || [],
@@ -2814,12 +2945,51 @@ var vue_base_ordenes_produccion = new Vue({
                 },
             ]);
         },
-        ExportarOrdenesProduccion() {
+        // Trae todas las órdenes del filtro activo en lotes, para que el servidor nunca
+        // tenga que cargar el resultado completo de una sola vez
+        async DescargarOrdenesFiltradasPorLotes() {
+            const tamanoLote = 2000;
+            const totalLotes = Math.ceil(
+                this.cantidarOrdenesProduccion / tamanoLote
+            );
+            const todas = [];
+
+            try {
+                for (let lote = 0; lote < totalLotes; lote++) {
+                    Swal.fire({
+                        title: "Preparando exportación",
+                        html: `Descargando ${todas.length} de ${this.cantidarOrdenesProduccion} órdenes...`,
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading(),
+                    });
+
+                    const peticion = Object.assign({}, this.filtroPaginado, {
+                        offset: lote * tamanoLote,
+                        limit: tamanoLote,
+                    });
+                    const respuesta = await vue_global.ajax_peticion_async(
+                        "FiltrarOrdenesProduccion",
+                        peticion
+                    );
+                    if (respuesta.Tipo !== "success") {
+                        break;
+                    }
+                    todas.push(...(respuesta.ordenesProduccion || []));
+                }
+            } finally {
+                Swal.close();
+            }
+
+            return todas;
+        },
+
+        async ExportarOrdenesProduccion() {
             const fileName = `Reporte_base_ordenes.xlsx`;
-            const data = this.ordenesProduccion;
 
             // Aplanar los subarreglos de `ordenesProduccion` en un único arreglo
-            const todasLasOrdenes = data.flat();
+            const todasLasOrdenes = this.paginacionServidor
+                ? await this.DescargarOrdenesFiltradasPorLotes()
+                : this.ordenesProduccion.flat();
 
             // Crear un libro de trabajo y una hoja de cálculo
             const workbook = new ExcelJS.Workbook();
@@ -3598,7 +3768,7 @@ var vue_base_ordenes_produccion = new Vue({
                 this.tipoUser == "admin" ||
                 this.tipoUser == "asistenteproduccion" ||
                 this.tipoUser == "liderproduccion";
-            const actividadesPermitidas = ["1", "2", "8", "10", "11", "12", "14", "15"];
+            const actividadesPermitidas = ["1", "2", "6", "8", "10", "11", "12", "14", "15"];
             return permitidoPorRol && actividadesPermitidas.includes(String(orden.actividad));
         },
         obtenerOrdenPorId(id_orden) {
