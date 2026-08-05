@@ -3871,7 +3871,7 @@ var vue_base_ordenes_produccion = new Vue({
                 this.tipoUser == "admin" ||
                 this.tipoUser == "asistenteproduccion" ||
                 this.tipoUser == "liderproduccion";
-            const actividadesPermitidas = ["1", "2", "3", "4", "6", "8", "9", "10", "11", "12", "14", "15"];
+            const actividadesPermitidas = ["1", "2", "3", "4", "6", "7", "8", "9", "10", "11", "12", "14", "15"];
             return permitidoPorRol && actividadesPermitidas.includes(String(orden.actividad));
         },
         obtenerOrdenPorId(id_orden) {

@@ -343,8 +343,9 @@
                                         <option value="2">Corte</option>
                                         <option value="3">Troquelado</option>
                                         <option value="4">Ensamble</option>
-                                        <option value="6">Despacho</option>
+                                        <option value="7">Silicona</option>
                                         <option value="9">Calidad</option>
+                                        <option value="6">Despacho</option>
                                         <option value="12">Inox</option>
                                         <option value="8">Vidrio</option>
                                         <option value="10">Lamina</option>
