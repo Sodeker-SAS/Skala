@@ -920,6 +920,9 @@ class ControlCalidadController extends Controller
                         ->where('id_radicado', $id_radicado)
                         ->whereNotNull('orden_produccion')
                         ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                        // Solo las órdenes que llevan silicona: las demás nunca van a
+                        // tener estado_silicona en 2 y dejarían el tablero abierto siempre
+                        ->where('origen', 2)
                         ->pluck('estado_silicona');
 
                     if ($estadosSilicona->isNotEmpty()) {
