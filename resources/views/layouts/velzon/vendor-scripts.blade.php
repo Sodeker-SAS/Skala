@@ -8,7 +8,7 @@
 <script src="{{ URL::asset('build/libs/glightbox/js/glightbox.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
-<script src="/js/topbar/componentes/comp-notifications.js"></script>
-<script src="/js/topbar/topbar.js"></script>
+<script src="/js/topbar/componentes/comp-notifications.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/topbar/topbar.js?v={{ config('app.app_version') }}"></script>
 @yield('js')
 @yield('script-bottom')
