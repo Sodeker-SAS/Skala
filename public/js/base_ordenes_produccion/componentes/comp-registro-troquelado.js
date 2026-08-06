@@ -597,9 +597,9 @@ Vue.component("comp-registro-troquelado", {
                                         :class="{ 'text-muted bg-light': esRegistroDeCicloAnterior(item) }">
                                         <td>
                                             <span>{{ formatDate(item.fecha_inicio) }}</span>
-                                            <span class="badge bg-soft-secondary text-muted ms-1"
+                                            <small class="d-block text-muted fs-12"
                                                 v-if="esRegistroDeCicloAnterior(item)"
-                                                :title="'Registro del ciclo ' + item.ciclo + ', antes del retroceso'">Ciclo {{ item.ciclo }}</span>
+                                                :title="'Registro del ciclo ' + item.ciclo + ', antes del retroceso'">Ciclo {{ item.ciclo }}</small>
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center">

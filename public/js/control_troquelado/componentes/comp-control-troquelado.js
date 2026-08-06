@@ -3,6 +3,9 @@ Vue.component("comp-control-troquelado", {
         return {
             mostrarFormulario: false,
             ordenes_produccion_troquelado: [],
+            // Ciclo vigente de la orden: los registros de vueltas anteriores quedan
+            // solo como consulta cuando la orden retrocedió a troquelado
+            cicloActual: 1,
             registroControl: {
                 cantidad: "",
                 observaciones: "",
@@ -16,6 +19,12 @@ Vue.component("comp-control-troquelado", {
         };
     },
     methods: {
+        // Un registro de una vuelta anterior queda solo como consulta: la orden
+        // retrocedió y lo de ese ciclo ya no corresponde al trabajo actual
+        esRegistroDeCicloAnterior(item) {
+            return Number(item.ciclo || 1) < Number(this.cicloActual || 1);
+        },
+
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
         },
@@ -27,6 +36,7 @@ Vue.component("comp-control-troquelado", {
                 (respuesta) => {
                     this.ordenes_produccion_troquelado =
                         respuesta.listaRegistros;
+                    this.cicloActual = respuesta.cicloActual || 1;
                     // Condición inicial
                     if (respuesta.listaRegistros.length == 0) {
                         this.mostrarFormulario = true;
@@ -245,21 +255,17 @@ Vue.component("comp-control-troquelado", {
 									<thead class="text-muted" style="background-color: white !important;">
 										<tr class="border-bottom mx-3">
 											<th scope="col">Fecha</th>
-											<th scope="col" class="text-center">Cantidad</th>
 											<th scope="col" class="text-center">Acciones</th>
 										</tr>
 									</thead>
 									<tbody>
-										<tr v-for="item in ordenes_produccion_troquelado">
+										<tr v-for="item in ordenes_produccion_troquelado"
+											:class="{ 'text-muted bg-light': esRegistroDeCicloAnterior(item) }">
 											<td>
 												<span v-text="convertirFechaMostrar(item.fecha_inicio)"></span>
-											</td>
-											<td>
-												<div class="d-flex align-items-center">
-													<div class="flex-grow-1 text-center">
-														<span v-text="item.total_piezas"></span>
-													</div>
-												</div>
+												<small class="d-block text-muted fs-12"
+													v-if="esRegistroDeCicloAnterior(item)"
+													:title="'Registro del ciclo ' + item.ciclo + ', antes del retroceso'">Ciclo {{ item.ciclo }}</small>
 											</td>
                                             <td class="text-center">
                                                 <button class="btn btn-soft-dark btn-sm"  data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="MostrarDetalleTroquelado(item.id,'ver')"><i class="ri-eye-line fs-13"></i></button>

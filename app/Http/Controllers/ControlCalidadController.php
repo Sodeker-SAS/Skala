@@ -13,6 +13,7 @@ use App\Models\control_silicona;
 use App\Models\control_despachos;
 use App\Models\User;
 use App\Services\NotificacionDevolucionService;
+use App\Services\FlujoProduccionService;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -423,6 +424,10 @@ class ControlCalidadController extends Controller
 
                 return $item;
             });
+
+            // En qué proceso está realmente detenida cada orden, para que el estado
+            // señale lo que falta y no simplemente el proceso anterior
+            $ordenes_produccion_radicados = FlujoProduccionService::agregarProcesoPendiente($ordenes_produccion_radicados);
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {

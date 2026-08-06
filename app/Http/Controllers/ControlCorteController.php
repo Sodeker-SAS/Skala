@@ -13,6 +13,7 @@ use App\Models\control_vidrio;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
+use App\Services\FlujoProduccionService;
 date_default_timezone_set('America/Bogota');
 
 class ControlCorteController extends Controller
@@ -626,13 +627,19 @@ class ControlCorteController extends Controller
                 ->value('id_radicado');
 
                 $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-                    ->leftJoin('ordenes_produccion_corte', 'ordenes_produccion_radicados.id', '=', 'ordenes_produccion_corte.id_orden_produccion')
+                    // Solo cuenta lo cortado en el ciclo vigente: si la orden retrocedió
+                    // a corte, lo de la vuelta anterior ya no es trabajo pendiente
+                    ->leftJoin('ordenes_produccion_corte', function ($join) {
+                        $join->on('ordenes_produccion_radicados.id', '=', 'ordenes_produccion_corte.id_orden_produccion')
+                            ->on('ordenes_produccion_corte.ciclo', '=', 'ordenes_produccion_radicados.ciclo_produccion');
+                    })
                     ->select(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.numero_estructura',
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_perfiles_total',
                         'ordenes_produccion_radicados.estado_corte',
+                        'ordenes_produccion_radicados.ciclo_produccion',
                         DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_corte.ids_cortadores SEPARATOR ",") as all_cortadores'),
                         DB::raw('COALESCE(SUM(ordenes_produccion_corte.total_cortes), 0) as total_cortado'),
                         'ordenes_produccion_radicados.ids_cortadores as ids_cortadores_radicado',
@@ -646,7 +653,8 @@ class ControlCorteController extends Controller
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_perfiles_total'
+                        'ordenes_produccion_radicados.cantidad_perfiles_total',
+                        'ordenes_produccion_radicados.ciclo_produccion'
                     )
                     ->orderByRaw('
                         CASE
@@ -697,6 +705,10 @@ class ControlCorteController extends Controller
                             ->count();
                         return $item;
                     });
+            // En qué proceso está realmente detenida cada orden, para que el estado
+            // señale lo que falta y no simplemente el proceso anterior
+            $ordenes_produccion_radicados = FlujoProduccionService::agregarProcesoPendiente($ordenes_produccion_radicados);
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
             dd($th);

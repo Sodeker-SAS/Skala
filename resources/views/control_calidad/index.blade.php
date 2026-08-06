@@ -505,11 +505,7 @@
                                                 <span class="badge bg-soft-success text-success"
                                                     v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
-                                                    Ensamble</span>
-                                                <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
-                                                    Silicona</span>
+                                                    v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'calidad' && item.estado_calidad != 2 && item.estado_ensamble != 3 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
                                                 <span class="badge bg-soft-danger text-danger"
                                                     v-show="item.actividad == 0">Anulado</span>
                                                 <span class="badge bg-soft-danger text-danger"
@@ -523,7 +519,7 @@
                                                     <i class="ri-check-fill fs-15"></i>
                                                 </button>
                                                 <button class="btn btn-soft-success btn-sm mt-0"
-                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"
+                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"
                                                     @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip"
                                                     data-bs-placement="top" title="Asignar Responsable/s">
                                                     Asignar Responsable/s
@@ -615,11 +611,7 @@
                                                 <span class="badge bg-soft-success text-success"
                                                     v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
-                                                    Ensamble</span>
-                                                <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente
-                                                    Silicona</span>
+                                                    v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'calidad' && item.estado_calidad != 2 && item.estado_ensamble != 3 && item.estado_silicona != 3 && !enDevolucion(item)">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
                                                 <span class="badge bg-soft-danger text-danger"
                                                     v-show="item.actividad == 0">Anulado</span>
                                                 <span class="badge bg-soft-danger text-danger"
@@ -633,7 +625,7 @@
                                                     <i class="ri-check-fill fs-15"></i>
                                                 </button>
                                                 <button class="btn btn-soft-success btn-sm mt-0"
-                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"
+                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"
                                                     @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip"
                                                     data-bs-placement="top" title="Asignar Responsable/s">
                                                     Asignar Responsable/s
@@ -1019,11 +1011,7 @@
                                                         <span class="badge bg-soft-success text-success ms-2 mb-2"
                                                             v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                         <span class="badge bg-soft-dark text-dark ms-2 mb-2"
-                                                            v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && !enDevolucion(item)">Pendiente
-                                                            Ensamble</span>
-                                                        <span class="badge bg-soft-dark text-dark ms-2 mb-2"
-                                                            v-show="item.origen == 2 && item.estado_silicona != 2 && !enDevolucion(item)">Pendiente
-                                                            Silicona</span>
+                                                            v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'calidad' && item.estado_calidad != 2 && item.estado_ensamble != 3 && !enDevolucion(item)">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-2"
                                                             v-show="item.actividad == 0">Anulado</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-2"
@@ -1031,7 +1019,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="row" style="margin-left: 0px;">
-                                                    <div class="col-12 px-1" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"                                                        >
+                                                    <div class="col-12 px-1" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0 && !enDevolucion(item)"                                                        >
                                                         <button class="btn btn-soft-success btn-sm mt-0 w-100 fs-15 py-2"
                                                             @click="AsignarResponsableCalidad(item)"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\ordenes_produccion_radicados;
 use App\Services\NotificacionDevolucionService;
 use App\Models\ordenes_produccion_troquelado;
+use App\Services\FlujoProduccionService;
 date_default_timezone_set('America/Bogota');
 
 class ControlTroqueladoController extends Controller
@@ -104,6 +105,7 @@ class ControlTroqueladoController extends Controller
                         'ordenes_produccion_radicados.ids_troqueladores as ids_troqueladores_radicado',
                         'ordenes_produccion_radicados.fecha_inicio_troquelado',
                         'ordenes_produccion_radicados.estado_corte',
+                        'ordenes_produccion_radicados.ciclo_produccion',
                         'ordenes_produccion_radicados.actividad',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
@@ -167,15 +169,22 @@ class ControlTroqueladoController extends Controller
                             ->where('estado', '1')
                             ->where('proceso', '2')
                             ->count();
-                        // Evaluar habilitadoTroquelado
+                        // Evaluar habilitadoTroquelado. Solo cuenta el corte del ciclo
+                        // vigente: si la orden retrocedió, el corte de la vuelta anterior
+                        // no habilita a troquelar de nuevo hasta volver a cortar
                         $hasFechaFin = DB::table('ordenes_produccion_corte')
                             ->where('id_orden_produccion', $item->id)
+                            ->where('ciclo', $item->ciclo_produccion ?? 1)
                             ->whereNotNull('fecha_fin')
                             ->exists();
 
                         $item->habilitadoTroquelado = $item->estado_corte == 2 || $hasFechaFin;
                         return $item;
                     });
+            // En qué proceso está realmente detenida cada orden, para que el estado
+            // señale lo que falta y no simplemente el proceso anterior
+            $ordenes_produccion_radicados = FlujoProduccionService::agregarProcesoPendiente($ordenes_produccion_radicados);
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
             dd($th);

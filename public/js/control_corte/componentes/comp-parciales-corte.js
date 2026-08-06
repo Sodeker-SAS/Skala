@@ -3,6 +3,9 @@ Vue.component("comp-parciales-corte", {
         return {
             mostrarFormulario: false,
             ordenes_produccion_corte: [],
+            // Ciclo vigente de la orden: los parciales de vueltas anteriores quedan
+            // solo como consulta cuando la orden retrocedió a corte
+            cicloActual: 1,
             registroControl: {
                 cantidad: "",
                 observaciones: "",
@@ -18,6 +21,11 @@ Vue.component("comp-parciales-corte", {
         };
     },
     methods: {
+        // Un parcial de una vuelta anterior no cuenta para lo que falta cortar ahora
+        esRegistroDeCicloAnterior(item) {
+            return Number(item.ciclo || 1) < Number(this.cicloActual || 1);
+        },
+
         Listar() {
             let registro = {
                 idOrdenProduccion: this.orden.id,
@@ -25,6 +33,7 @@ Vue.component("comp-parciales-corte", {
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.ordenes_produccion_corte = respuesta.listaRegistros;
+                    this.cicloActual = respuesta.cicloActual || 1;
                     if (respuesta.listaRegistros.length == 0) {
                         this.mostrarFormulario = true;
                     } else {
@@ -346,9 +355,13 @@ Vue.component("comp-parciales-corte", {
 										</tr>
 									</thead>
 									<tbody>
-										<tr v-for="item in ordenes_produccion_corte">
+										<tr v-for="item in ordenes_produccion_corte"
+											:class="{ 'text-muted bg-light': esRegistroDeCicloAnterior(item) }">
 											<td>
 												<span v-text="convertirFechaMostrar(item.fecha_inicio)"></span>
+												<small class="d-block text-muted fs-12"
+													v-if="esRegistroDeCicloAnterior(item)"
+													:title="'Parcial del ciclo ' + item.ciclo + ', antes del retroceso'">Ciclo {{ item.ciclo }}</small>
 											</td>
 											<td>
 												<div class="d-flex align-items-center">

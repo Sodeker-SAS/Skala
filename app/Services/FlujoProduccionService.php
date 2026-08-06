@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\DB;
+
 /**
  * Declara el orden real del flujo productivo y clasifica los movimientos de una
  * orden entre procesos.
@@ -170,5 +172,91 @@ class FlujoProduccionService
     public static function procesosReabribles(): array
     {
         return self::PROCESOS_REABRIBLES;
+    }
+
+    /** Nombre legible de cada proceso, para mostrar en pantalla. */
+    private const NOMBRE_PROCESO = [
+        'corte'      => 'Corte',
+        'troquelado' => 'Troquelado',
+        'ensamble'   => 'Ensamble',
+        'silicona'   => 'Silicona',
+        'calidad'    => 'Calidad',
+        'despacho'   => 'Despacho',
+    ];
+
+    public static function nombreProceso(?string $proceso): ?string
+    {
+        return $proceso ? (self::NOMBRE_PROCESO[$proceso] ?? $proceso) : null;
+    }
+
+    /**
+     * Primer proceso del flujo que la orden todavía no terminó, recorriendo en el
+     * orden real. Es donde está realmente detenida: de nada sirve decir "pendiente
+     * troquelado" si lo que falta es cortar.
+     *
+     * Silicona solo cuenta para las órdenes que la llevan (origen = 2).
+     *
+     * @return string|null null si ya terminó todo el flujo
+     */
+    public static function primerProcesoPendiente($orden): ?string
+    {
+        $llevaSilicona = (int) (is_array($orden) ? ($orden['origen'] ?? 0) : ($orden->origen ?? 0)) === 2;
+
+        foreach (self::PROCESOS_REABRIBLES as $proceso) {
+            if ($proceso === 'silicona' && !$llevaSilicona) {
+                continue;
+            }
+
+            $campo = self::CAMPO_ESTADO[$proceso];
+            $estado = is_array($orden) ? ($orden[$campo] ?? null) : ($orden->$campo ?? null);
+
+            if ((int) $estado !== 2) {
+                return $proceso;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Agrega a cada orden del listado en qué proceso está realmente detenida.
+     *
+     * Los módulos mostraban "pendiente" del proceso inmediatamente anterior, que no
+     * siempre es el que falta: una orden en ensamble puede estar esperando corte.
+     * Se resuelve con una sola consulta para todo el listado.
+     */
+    public static function agregarProcesoPendiente($ordenes)
+    {
+        $ordenes = collect($ordenes);
+        $ids = $ordenes->pluck('id')->filter()->unique()->all();
+
+        if (empty($ids)) {
+            return $ordenes;
+        }
+
+        $estados = DB::table('ordenes_produccion_radicados')
+            ->whereIn('id', $ids)
+            ->get([
+                'id', 'origen', 'estado_corte', 'estado_troquelado', 'estado_ensamble',
+                'estado_silicona', 'estado_calidad', 'estado_despacho',
+            ])
+            ->keyBy('id');
+
+        return $ordenes->map(function ($item) use ($estados) {
+            $id = is_array($item) ? ($item['id'] ?? null) : ($item->id ?? null);
+            $proceso = ($id && $estados->has($id))
+                ? self::primerProcesoPendiente($estados->get($id))
+                : null;
+
+            if (is_array($item)) {
+                $item['proceso_pendiente'] = $proceso;
+                $item['proceso_pendiente_nombre'] = self::nombreProceso($proceso);
+            } else {
+                $item->proceso_pendiente = $proceso;
+                $item->proceso_pendiente_nombre = self::nombreProceso($proceso);
+            }
+
+            return $item;
+        });
     }
 }

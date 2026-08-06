@@ -316,13 +316,13 @@
 											<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="(item.estado_troquelado == 2 || item.estado_troquelado == 3) || (tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="(item.estado_troquelado == 2 || item.estado_troquelado == 3) || !item.habilitadoTroquelado || (tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
 								</div>
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_troquelado != 3 && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_troquelado == 2 && item.habilitadoTroquelado && item.actividad != 0">Finalizado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.estado_troquelado == 3 && item.actividad != 0">Devolución</span>
-									<span class="badge bg-soft-dark text-dark" v-show="!item.habilitadoTroquelado && item.actividad != 0">Pendiente En Corte</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'troquelado' && item.estado_troquelado != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
@@ -340,7 +340,7 @@
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasDevolucionTroquelado(item)" v-show="item.estado_troquelado == 3 && item.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar Devolución">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && item.habilitadoTroquelado && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 										Asignar Troquelador/es
 									</button>
 									<button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesTroquelado(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesTroquelado(item)"
@@ -591,7 +591,7 @@
 													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-1" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_troquelado != 3 && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
 													<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado_troquelado == 2 && item.habilitadoTroquelado && item.actividad != 0">Finalizado</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-1" v-show="item.estado_troquelado == 3 && item.actividad != 0">Devolución</span>
-													<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="!item.habilitadoTroquelado && item.actividad != 0">Pendiente En Corte</span>
+													<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'troquelado' && item.estado_troquelado != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-1" v-show="item.actividad == 0">Anulado</span>
 												</div>
 											</div>

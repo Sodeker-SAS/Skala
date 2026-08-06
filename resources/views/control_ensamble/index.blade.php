@@ -1211,8 +1211,7 @@
                                         <span class="badge bg-soft-success text-success"
                                             v-show="item.estado_ensamble == 2 && item.habilitadoEnsamble && item.actividad != 0">Finalizado</span>
                                         <span class="badge bg-soft-dark text-dark"
-                                            v-show="!item.habilitadoEnsamble && item.actividad != 0">Pendiente En
-                                            Troquelado</span>
+                                            v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'ensamble' && item.estado_ensamble != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
                                         <span class="badge bg-soft-danger text-danger"
                                             v-show="item.actividad == 0">Anulado</span>
                                         <span class="badge bg-soft-danger text-danger"
@@ -1547,8 +1546,7 @@
                                                         <span class="badge bg-soft-success text-success ms-2 mb-1"
                                                             v-show="item.estado_ensamble == 2 && item.habilitadoEnsamble && item.actividad != 0">Finalizado</span>
                                                         <span class="badge bg-soft-dark text-dark ms-2 mb-1"
-                                                            v-show="!item.habilitadoEnsamble && item.actividad != 0">Pendiente
-                                                            En Troquelado</span>
+                                                            v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'ensamble' && item.estado_ensamble != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-1"
                                                             v-show="item.actividad == 0">Anulado</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-1"

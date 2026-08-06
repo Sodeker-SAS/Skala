@@ -342,7 +342,7 @@
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && item.origen == 2">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_silicona == 2 && item.actividad != 0">Finalizado</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2">Pendiente Ensamble</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'silicona' && item.estado_silicona != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.origen != 2">En Calidad</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.estado_silicona == 3">Devolución</span>
@@ -357,7 +357,7 @@
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'finalizar')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && item.estado_ensamble == 2 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 										Asignar Responsable/s
 									</button>
 									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
@@ -614,7 +614,7 @@
 												<div class="d-flex align-items-center">
 													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-2" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && item.origen == 2">Pendiente</span>
 													<span class="badge bg-soft-success text-success ms-2 mb-2" v-show="item.estado_silicona == 2 && item.actividad != 0">Finalizado</span>
-													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble != 2">Pendiente Ensamble</span>
+													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'silicona' && item.estado_silicona != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
 													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.origen != 2">En Calidad</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad == 0">Anulado</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.estado_silicona == 3">Devolución</span>
