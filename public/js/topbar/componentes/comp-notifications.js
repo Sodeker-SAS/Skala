@@ -120,6 +120,7 @@ Vue.component("comp-notifications", {
                             modulo == "control-troquelado" ||
                             modulo == "control-ensamble" ||
                             modulo == "control-silicona" ||
+                            modulo == "control-vidrio" ||
                             modulo == "control-calidad"
                         ) {
                             // Los módulos de control usan como ruta su mismo nombre.
