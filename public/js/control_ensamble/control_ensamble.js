@@ -810,36 +810,40 @@ let vue_control_ensamble = new Vue({
             }
         },
         FinalizarEnsamble() {
-            const responsables = [];
-            for (
-                let index = 0;
-                index < this.ordenes_produccion_radicados_responsables.length;
-                index++
-            ) {
-                let item =
-                    this.ordenes_produccion_radicados_responsables[index];
-                let cantidad = $("#txt_cantidad_unidades" + index).val();
+            // La cantidad se ingresa una sola vez: los responsables trabajaron
+            // todos sobre las mismas piezas, así que no se reparte entre ellos
+            let cantidad = parseInt(this.registroOrden.cantidad_a_finalizar);
+            let pendiente = parseInt(
+                this.registroOrden.cantidad_pendiente_ensamble || 0
+            );
 
-                if (cantidad == "") {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "¡Alerta!",
-                        text: "Debe ingresar la cantidad de unidades",
-                    });
-                    return false;
-                }
-
-                cantidad = String(cantidad)
-                    .replace(/\./g, "")
-                    .replace(/,/g, ".");
-
-                item.cantidad_unidades = parseFloat(cantidad);
-
-                responsables.push({
-                    id: item.id,
-                    cantidad_unidades: parseFloat(cantidad),
+            if (isNaN(cantidad) || cantidad <= 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe ingresar la cantidad de piezas ensambladas",
                 });
+                return false;
             }
+
+            if (cantidad > pendiente) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text:
+                        "La cantidad supera las piezas pendientes de ensamble (" +
+                        pendiente +
+                        ")",
+                });
+                return false;
+            }
+
+            const esParcial = cantidad < pendiente;
+            // El destino se elige en la primera entrega; de ahí en adelante las
+            // piezas siguen el mismo camino que las anteriores
+            const destinoDefinido = parseInt(
+                this.registroOrden.total_ensamblado || 0
+            ) > 0;
 
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -852,11 +856,19 @@ let vue_control_ensamble = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "¡Alerta!",
-                    text: "¿Está seguro de finalizar y enviar la orden?",
+                    text: esParcial
+                        ? "Se registrarán " +
+                          cantidad +
+                          " piezas y quedarán " +
+                          (pendiente - cantidad) +
+                          " pendientes de ensamble. ¿Continuar?"
+                        : "¿Está seguro de finalizar y enviar la orden?",
                     icon: "warning",
                     showCancelButton: true,
-                    showDenyButton: true,
-                    confirmButtonText: "Sí, Enviar a Calidad",
+                    showDenyButton: !destinoDefinido,
+                    confirmButtonText: destinoDefinido
+                        ? "Sí, registrar"
+                        : "Sí, Enviar a Calidad",
                     denyButtonText: "Sí, Enviar a Silicona",
                     cancelButtonText: "Cancelar",
                     reverseButtons: true,
@@ -865,7 +877,7 @@ let vue_control_ensamble = new Vue({
                     if (result.isConfirmed || result.isDenied) {
                         let registro = {
                             id_orden: this.registroOrden.id,
-                            responsables: responsables,
+                            cantidad: cantidad,
                             actividad: result.isConfirmed ? 9 : 7,
                             origen: result.isConfirmed ? 1 : 2, // 1: Calidad, 2: Silicona
                             observaciones: this.registroOrden.observaciones,
@@ -884,6 +896,11 @@ let vue_control_ensamble = new Vue({
                                     if (respuesta.Tipo == "success") {
                                         this.ListarControlEnsamble();
                                         this.CambiarNav("en_proceso");
+                                        const avance = respuesta.avance || {};
+                                        // El estado lo decide el servidor: sigue en
+                                        // proceso mientras queden piezas por ensamblar
+                                        const estado =
+                                            respuesta.estado_ensamble;
                                         // Actualizar la orden en la lista
                                         let orden =
                                             this.ordenes_produccion_radicados.find(
@@ -892,14 +909,17 @@ let vue_control_ensamble = new Vue({
                                                     this.registroOrden.id
                                             );
                                         if (orden) {
-                                            orden.estado_ensamble = 2;
+                                            orden.estado_ensamble = estado;
                                             orden.responsables =
                                                 respuesta.responsables;
-                                            this.registroOrden.estado_ensamble = 2;
                                             orden.nombres_responsables =
                                                 respuesta.nombres_responsables;
                                             orden.observaciones =
                                                 this.registroOrden.observaciones;
+                                            this.ActualizarAvanceEnsamble(
+                                                orden,
+                                                avance
+                                            );
                                         }
                                         //actualizar el old
                                         let ordenold =
@@ -909,18 +929,40 @@ let vue_control_ensamble = new Vue({
                                                     this.registroOrden.id
                                             );
                                         if (ordenold) {
-                                            ordenold.estado_ensamble = 2;
+                                            ordenold.estado_ensamble = estado;
                                             ordenold.responsables =
                                                 respuesta.responsables;
                                             ordenold.nombres_responsables =
                                                 respuesta.nombres_responsables;
                                             ordenold.observaciones =
                                                 this.registroOrden.observaciones;
+                                            this.ActualizarAvanceEnsamble(
+                                                ordenold,
+                                                avance
+                                            );
                                         }
-                                        // Cerrar el offcanvas
-                                        $("#canvasControlEnsamble").offcanvas(
-                                            "hide"
+                                        this.registroOrden.estado_ensamble =
+                                            estado;
+                                        this.ordenes_produccion_radicados_responsables =
+                                            respuesta.responsables;
+                                        this.ActualizarAvanceEnsamble(
+                                            this.registroOrden,
+                                            avance
                                         );
+                                        // La siguiente entrega vuelve a arrancar en
+                                        // lo que quedó pendiente
+                                        this.registroOrden.cantidad_a_finalizar =
+                                            avance.pendiente > 0
+                                                ? avance.pendiente
+                                                : "";
+
+                                        // Quedan piezas: el panel sigue abierto para
+                                        // registrar la siguiente entrega
+                                        if (avance.pendiente == 0) {
+                                            $(
+                                                "#canvasControlEnsamble"
+                                            ).offcanvas("hide");
+                                        }
                                     }
                                 },
                             ]
@@ -1021,6 +1063,16 @@ let vue_control_ensamble = new Vue({
 
             return "accordion-warning";
         },
+        // Refleja en la orden el avance de piezas que devolvió el servidor, para no
+        // tener que recargar el listado completo tras cada entrega
+        ActualizarAvanceEnsamble(orden, avance) {
+            if (!orden || !avance) return;
+            this.$set(orden, "total_piezas_ensamble", avance.total);
+            this.$set(orden, "total_ensamblado", avance.ensamblado);
+            this.$set(orden, "cantidad_pendiente_ensamble", avance.pendiente);
+            this.$set(orden, "ensamble_disponible", avance.disponible);
+            this.$set(orden, "destino_ensamble", avance.destino);
+        },
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
         },
@@ -1119,6 +1171,15 @@ let vue_control_ensamble = new Vue({
                 ordenCopia.formulario_calidad = formularioCalidad;
             }
 
+            // Arranca en lo que falta, que es el caso normal: se finaliza todo lo
+            // pendiente y solo se baja el número cuando la entrega es parcial. Se
+            // declara antes de asignar la orden para que Vue la siga (una propiedad
+            // agregada después no sería reactiva)
+            ordenCopia.cantidad_a_finalizar =
+                ordenCopia.cantidad_pendiente_ensamble > 0
+                    ? ordenCopia.cantidad_pendiente_ensamble
+                    : "";
+
             // Asignar la orden final
             this.registroOrden = ordenCopia;
 
@@ -1157,7 +1218,6 @@ let vue_control_ensamble = new Vue({
                                     responsable.valor_liquidacion
                                 )
                             );
-                            $("#txt_cantidad_unidades" + index).val("");
                         }
                     );
                     this.habilitarInputLiquidaccion = true;
@@ -3806,6 +3866,14 @@ let vue_control_ensamble = new Vue({
         );
     },
     computed: {
+        // Piezas ya registradas a cada responsable: solo las ensambladas del ciclo
+        // vigente, no lo que se esté digitando, que todavía no se ha guardado. Es
+        // igual para todos porque las piezas no se reparten. No se lee
+        // cantidad_unidades porque puede venir de un cierre anterior de la orden y
+        // contradecir el contador.
+        unidadesPorResponsable() {
+            return parseInt(this.registroOrden.total_ensamblado) || 0;
+        },
         radicadosConNovedadesPendientes() {
             return this.control_ensambleold.filter(
                 (item) => (item.novedades_pendientes || 0) > 0

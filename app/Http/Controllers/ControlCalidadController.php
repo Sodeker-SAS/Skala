@@ -14,6 +14,7 @@ use App\Models\control_despachos;
 use App\Models\User;
 use App\Services\NotificacionDevolucionService;
 use App\Services\FlujoProduccionService;
+use App\Services\AvanceProcesoService;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -217,10 +218,29 @@ class ControlCalidadController extends Controller
                             OR ordenes_produccion_radicados.estado_vidrio = 3 THEN 1
                         -- 2: En proceso en calidad (responsable asignado)
                         WHEN ordenes_produccion_radicados.estado_calidad = 1 THEN 2
-                        -- 3: Lista para calidad pero sin responsable asignado
+                        -- 3: Lista para calidad pero sin responsable asignado. Con
+                        -- entregas parciales basta que el proceso anterior haya
+                        -- entregado piezas del ciclo vigente: exigir su cierre dejaría
+                        -- ordenes revisables en la cola de otros procesos
                         WHEN (ordenes_produccion_radicados.estado_calidad IS NULL OR ordenes_produccion_radicados.estado_calidad IN (0, ''))
-                            AND ((ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 2)
-                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 2)) THEN 3
+                            AND ((ordenes_produccion_radicados.origen = 1
+                                    AND (ordenes_produccion_radicados.estado_ensamble = 2
+                                        OR EXISTS (
+                                            SELECT 1 FROM ordenes_produccion_ensamble ope
+                                            WHERE ope.id_orden_produccion = ordenes_produccion_radicados.id
+                                                AND ope.ciclo = ordenes_produccion_radicados.ciclo_produccion
+                                                AND ope.estado = 1
+                                                AND ope.cantidad > 0
+                                        )))
+                                OR (ordenes_produccion_radicados.origen = 2
+                                    AND (ordenes_produccion_radicados.estado_silicona = 2
+                                        OR EXISTS (
+                                            SELECT 1 FROM ordenes_produccion_silicona ops
+                                            WHERE ops.id_orden_produccion = ordenes_produccion_radicados.id
+                                                AND ops.ciclo = ordenes_produccion_radicados.ciclo_produccion
+                                                AND ops.estado = 1
+                                                AND ops.cantidad > 0
+                                        )))) THEN 3
                         -- 4: Pendiente en otros procesos (ensamble o silicona segun el origen)
                         WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble != 2)
                             OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona != 2) THEN 4
@@ -428,6 +448,11 @@ class ControlCalidadController extends Controller
             // En qué proceso está realmente detenida cada orden, para que el estado
             // señale lo que falta y no simplemente el proceso anterior
             $ordenes_produccion_radicados = FlujoProduccionService::agregarProcesoPendiente($ordenes_produccion_radicados);
+            // Calidad puede revisar las piezas que el proceso anterior ya entregó,
+            // sin esperar a que la orden entera pase. El avance trae lo recibido, lo
+            // ya revisado y lo que falta, para que dos parciales no se revisen como
+            // si fueran uno
+            $ordenes_produccion_radicados = AvanceProcesoService::agregarAvance($ordenes_produccion_radicados, 'calidad');
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
@@ -574,6 +599,54 @@ class ControlCalidadController extends Controller
             $formulario_calidad = $datos->formulario_calidad;
             $id_usuario = auth()->user()->id;
             $date = date('y-m-d H:i:s');
+
+            // La revisión es por piezas: desde que ensamble entrega parciales, calidad
+            // puede recibir 12 hoy y 6 después, y hay que saber cuántas cubre esta
+            // revisión para no revisar dos veces el mismo parcial
+            $avance = AvanceProcesoService::avance('calidad', $id_orden);
+            $ciclo = (int) (DB::table('ordenes_produccion_radicados')
+                ->where('id', $id_orden)
+                ->value('ciclo_produccion') ?: 1);
+
+            // El registro de calidad de la base de órdenes no pide cantidad: allí la
+            // revisión se entiende sobre todo lo que el proceso anterior entregó
+            $cantidad = isset($datos->cantidad) ? (int) $datos->cantidad : $avance['pendiente'];
+
+            if ($avance['recibido'] <= 0) {
+                DB::rollBack();
+                return json_encode([
+                    "Titulo" => "¡Alerta!",
+                    "Respuesta" => "Todavía no hay piezas entregadas de esta orden para revisar.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            if ($avance['pendiente'] <= 0) {
+                DB::rollBack();
+                return json_encode([
+                    "Titulo" => "¡Alerta!",
+                    "Respuesta" => "Esta orden ya tiene revisadas las {$avance['recibido']} piezas entregadas. Faltan {$avance['por_llegar']} por llegar del proceso anterior.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            if ($cantidad <= 0) {
+                DB::rollBack();
+                return json_encode([
+                    "Titulo" => "¡Alerta!",
+                    "Respuesta" => "Debe ingresar la cantidad de piezas revisadas.",
+                    "Tipo" => "warning",
+                ]);
+            }
+
+            if ($cantidad > $avance['pendiente']) {
+                DB::rollBack();
+                return json_encode([
+                    "Titulo" => "¡Alerta!",
+                    "Respuesta" => "La cantidad supera las piezas pendientes de revisión ({$avance['pendiente']}).",
+                    "Tipo" => "warning",
+                ]);
+            }
             //si el modulo es ordenes de produccion verificar si ya existe elencabezado o si no crearlo
             if ($datos->modulo == "ordenes-produccion") {
                 // Buscar si ya existe un registro en la tabla 'ordenes_produccion_calidad' para la orden actual
@@ -668,12 +741,20 @@ class ControlCalidadController extends Controller
                 ]);
             }
 
+            // Una revisión con devolución no adelanta el contador: esas piezas
+            // regresan al proceso anterior y hay que volver a revisarlas cuando
+            // vuelvan, así que no cuentan como revisadas.
+            $piezasRevisadas = $tieneNo ? 0 : $cantidad;
+            $calidadCompleta = !$tieneNo && ($avance['procesado'] + $cantidad) >= $avance['total'];
+
             // 2. Guardar el historial
             $idHistorialCalidad = null;
             if ($registroFinal) {
                 $idHistorialCalidad = DB::table('ordenes_produccion_calidad_historial')->insertGetId([
                     'id_orden_calidad' => $registroFinal->id,
                     'id_orden_produccion' => $id_orden,
+                    'ciclo' => $ciclo,
+                    'cantidad' => $piezasRevisadas ?: null,
                     'descripcion' => $descripcionJson,
                     'estado' => 1,
                     'piezas_devolucion' => $piezasDevolucion,
@@ -694,9 +775,12 @@ class ControlCalidadController extends Controller
                         $ordenProduccion->actividad = 9;
                     }
                 } else {
-                    $ordenProduccion->estado_calidad = 2;
+                    // Mientras queden piezas de la orden sin revisar, calidad sigue
+                    // abierta y la orden no pasa a despacho: si cerrara con el primer
+                    // parcial, las piezas que faltan se quedarían sin revisión
+                    $ordenProduccion->estado_calidad = $calidadCompleta ? 2 : 1;
 
-                    if (in_array($ordenProduccion->actividad, [1, 2, 3, 4, 9, 7])) {
+                    if ($calidadCompleta && in_array($ordenProduccion->actividad, [1, 2, 3, 4, 9, 7])) {
                         $ordenProduccion->actividad = 6;
                     }
                 }
@@ -708,7 +792,7 @@ class ControlCalidadController extends Controller
             // 4. Actualizar el estado en control_calidad según si hay "no" o no
             $id_radicado = $ordenProduccion->id_radicado;
 
-            $estadoActual = $tieneNo ? 1 : 2;
+            $estadoActual = $calidadCompleta ? 2 : 1;
 
              // Verificar si todas las órdenes asociadas al radicado ya terminaron el ensamble
             if (isset($id_radicado)) {
@@ -863,7 +947,10 @@ class ControlCalidadController extends Controller
                     (int) $id_radicado,
                     $ordenProduccion->orden_produccion ?? null
                 );
-            }else{
+            }elseif ($calidadCompleta) {
+                // Cerrar el proceso anterior solo cuando calidad revisó toda la orden.
+                // Con una revisión parcial esto daría por ensamblada (o siliconada) una
+                // orden a la que todavía le faltan piezas por entregar.
                 if ($datos->origen == 1) {
                     ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->where('id', $id_orden)
@@ -958,7 +1045,9 @@ class ControlCalidadController extends Controller
                     }
                 }
             }
-            if ($tieneNo == false) {
+            // El control de despachos se abre cuando la orden ya está revisada
+            // completa: un parcial aprobado todavía no es una orden despachable
+            if ($calidadCompleta) {
                 $id_control_calidad = control_calidad::where('id_radicado', $id_radicado)->value('id');
                 // Verificar si ya existe un registro para este radicado en control_despachos
                 $existeDespacho = control_despachos::where('id_radicado', $id_radicado)->exists();
@@ -994,7 +1083,12 @@ class ControlCalidadController extends Controller
                 }
             }
             DB::commit();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual, "piezasDevolucion"=>$piezasDevolucion];
+            $avanceNuevo = AvanceProcesoService::avance('calidad', $id_orden);
+            $respuesta = "Se guardo el registro de manera correcta";
+            if (!$tieneNo && !$calidadCompleta) {
+                $respuesta = "Se revisaron {$cantidad} piezas. Quedan {$avanceNuevo['pendiente']} recibidas por revisar y {$avanceNuevo['por_llegar']} por llegar del proceso anterior.";
+            }
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>$respuesta,"Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual, "piezasDevolucion"=>$piezasDevolucion, "avance"=>$avanceNuevo];
         } catch (\Throwable $th) {
             dd($th);
             DB::rollBack();

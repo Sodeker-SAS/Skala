@@ -1724,6 +1724,52 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            {{-- A dónde salieron las piezas. Solo al finalizar: al asignar
+                                 responsables el destino todavía no se ha decidido --}}
+                            <div class="d-flex align-items-center mb-2"
+                                v-if="registroOrden.destino_ensamble && tipo == 'finalizar'">
+                                <h6 class="text-muted fs-14 mb-0 me-2">Enviado a:</h6>
+                                <span class="badge"
+                                    :class="registroOrden.destino_ensamble == 'Silicona' ? 'bg-soft-info text-info' : 'bg-soft-success text-success'"
+                                    v-text="registroOrden.destino_ensamble"></span>
+                            </div>
+                            {{-- Piezas de la orden: el ensamble se puede entregar por partes,
+                                 así que se ve cuántas van y cuántas faltan --}}
+                            <div class="row g-0 text-center bg-light mb-3"
+                                v-show="tipo == 'finalizar' || tipo == 'ver' || tipo == 'devolucion'">
+                                <div class="col-4">
+                                    <div class="p-2 border border-dashed border-start-0">
+                                        <h6 class="mb-1"><span class="counter-value"
+                                                v-text="registroOrden.total_piezas_ensamble"></span></h6>
+                                        <p class="text-muted mb-0">Cantidad</p>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border border-dashed border-start-0">
+                                        <h6 class="mb-1"><span class="counter-value"
+                                                v-text="registroOrden.total_ensamblado"></span></h6>
+                                        <p class="text-muted mb-0">Ensambladas</p>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border border-dashed border-start-0">
+                                        <h6 class="mb-1"><span class="counter-value"
+                                                v-text="registroOrden.cantidad_pendiente_ensamble"></span></h6>
+                                        <p class="text-muted mb-0">Pendiente</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {{-- La cantidad se ingresa una sola vez y aplica a todos los
+                                 responsables: los cinco trabajaron sobre las mismas piezas --}}
+                            <div class="row" v-show="tipo == 'finalizar' && registroOrden.estado_ensamble != 2">
+                                <div class="col-12 mb-3">
+                                    <label class="form-label fw-bold">Cantidad a finalizar</label>
+                                    <input class="form-control" id="txt_cantidad_ensamble" type="number" min="1"
+                                        :max="registroOrden.cantidad_pendiente_ensamble"
+                                        v-model="registroOrden.cantidad_a_finalizar"
+                                        placeholder="Piezas ensambladas">
+                                </div>
+                            </div>
                             <table class="table align-middle  table-centered  mb-0"
                                 v-show="tipo == 'finalizar' || tipo == 'ver' || tipo == 'devolucion'">
                                 <thead class="text-muted table-light">
@@ -1753,13 +1799,10 @@
                                             </div>
                                         </td>
                                         <td class="px-1">
-                                            <input class="form-control liqui-responsable"
-                                                :id="'txt_cantidad_unidades' + index" type="text"
-                                                placeholder="Unidades"
-                                                v-show="registroOrden.estado_ensamble != 2 && registroOrden.estado_ensamble != 3 ">
+                                            {{-- Piezas del responsable: las ensambladas más lo que se digite
+                                                 arriba. La cantidad no se reparte, es la misma para todos --}}
                                             <p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0"
-                                                v-text="item.cantidad_unidades"
-                                                v-show="registroOrden.estado_ensamble == 2 || registroOrden.estado_ensamble == 3">
+                                                v-text="unidadesPorResponsable">
                                             </p>
                                         </td>
                                     </tr>

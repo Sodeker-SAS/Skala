@@ -356,7 +356,7 @@ let vue_control_silicona = new Vue({
                         this.ordenes_produccion_radicados.forEach((orden) => {
                             if (
                                 orden.estado_silicona != 2 &&
-                                orden.estado_ensamble == 2
+                                orden.ensamble_disponible
                             ) {
                                 let selectId =
                                     "sel_responsables_silicona" + orden.id;
@@ -403,7 +403,7 @@ let vue_control_silicona = new Vue({
             const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
                 (item) =>
                     item.estado_silicona != 2 &&
-                    item.estado_ensamble == 2 &&
+                    item.ensamble_disponible &&
                     item.origen == 2 &&
                     item.estado_silicona != 3
             );
@@ -417,7 +417,7 @@ let vue_control_silicona = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     const seleccionado =
-                        item.estado_ensamble == 2 &&
+                        item.ensamble_disponible &&
                         item.estado_silicona != 2 &&
                         item.actividad != 0 &&
                         item.origen == 2 &&
@@ -547,11 +547,11 @@ let vue_control_silicona = new Vue({
                 let estado = "";
                 if (persona.actividad == 0) {
                     estado = "anulado";
-                } else if (persona.estado_ensamble != 2) {
+                } else if (!persona.ensamble_disponible) {
                     estado = "pendiente en ensamble";
                 } else if (
                     persona.estado_silicona == 2 &&
-                    persona.estado_ensamble == 2 &&
+                    persona.ensamble_disponible &&
                     persona.actividad != 0
                 ) {
                     estado = "finalizado";
@@ -559,9 +559,12 @@ let vue_control_silicona = new Vue({
                     (!persona.estado_silicona ||
                         persona.estado_silicona == 0 ||
                         persona.estado_silicona == 1) &&
-                    persona.estado_ensamble == 2 &&
+                    persona.ensamble_disponible &&
                     persona.actividad != 0
                 ) {
+                    // Mientras silicona no termine la orden está pendiente, sin
+                    // importar si ensamble ya entregó todas las piezas. Es el
+                    // mismo estado que muestra el badge.
                     estado = "pendiente";
                 }
 
@@ -604,7 +607,7 @@ let vue_control_silicona = new Vue({
             // Caso normal: la orden está pendiente de silicona y aún no finaliza.
             const casoNormal =
                 item.estado_silicona != 2 &&
-                item.estado_ensamble == 2 &&
+                item.ensamble_disponible &&
                 item.origen == 2 &&
                 item.estado_silicona != 3;
             // Caso devolución pendiente de asignar: la orden se devolvió a silicona sin
@@ -856,19 +859,39 @@ let vue_control_silicona = new Vue({
                 $("#canvasControlSilicona").offcanvas("show");
             });
         },
-        ActualiarOrdenProduccion(id_orden, estado) {
-            let ordenOld = this.ordenes_produccion_radicadosold.find(
-                (orden) => orden.id == id_orden
-            );
-            if (ordenOld) {
-                ordenOld.estado_silicona = estado;
-            }
-            let orden = this.ordenes_produccion_radicados.find(
-                (orden) => orden.id == id_orden
-            );
-            if (orden) {
+        ActualiarOrdenProduccion(id_orden, estado, avance) {
+            // El offcanvas trabaja sobre una copia de la orden, así que el conteo de
+            // piezas del listado hay que actualizarlo aquí: si no, después de un
+            // parcial seguiría mostrando el conteo anterior
+            const campos = avance
+                ? {
+                      piezas_recibidas: avance.recibido,
+                      piezas_procesadas: avance.procesado,
+                      piezas_pendientes: avance.pendiente,
+                      piezas_por_llegar: avance.por_llegar,
+                      total_piezas_ensamble: avance.total,
+                      total_ensamblado: avance.ensamblado,
+                      cantidad_pendiente_ensamble: avance.pendiente_ensamble,
+                      ensamble_disponible: avance.ensamble_disponible,
+                      proceso_completo: avance.completo,
+                  }
+                : {};
+
+            [
+                this.ordenes_produccion_radicadosold,
+                this.ordenes_produccion_radicados,
+            ].forEach((lista) => {
+                const orden = (lista || []).find(
+                    (item) => item.id == id_orden
+                );
+                if (!orden) {
+                    return;
+                }
                 orden.estado_silicona = estado;
-            }
+                Object.keys(campos).forEach((campo) => {
+                    this.$set(orden, campo, campos[campo]);
+                });
+            });
         },
         ReenviarDevoluviones() {
             // Solo se permite reenviar la devolución si la orden ya tiene responsable.

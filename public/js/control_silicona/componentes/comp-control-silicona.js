@@ -40,6 +40,13 @@ Vue.component("comp-control-silicona", {
                         this.mostrarFormulario = false;
                         return;
                     }
+                    // Tampoco cuando ya se trabajaron todas las piezas que ensamble
+                    // entregó: no hay nada que registrar hasta que llegue la siguiente
+                    // tanda, así que el formulario solo confundiría
+                    if (this.avance.total > 0 && this.avance.pendientes <= 0) {
+                        this.mostrarFormulario = false;
+                        return;
+                    }
                     // Condición inicial
                     if (respuesta.listaRegistros.length == 0) {
                         this.mostrarFormulario = true;
@@ -89,11 +96,22 @@ Vue.component("comp-control-silicona", {
             ]);
         },
         GuardarDetalleControlSilicona() {
-            if (this.registroControl.cantidad == "") {
+            const cantidad = parseInt(this.registroControl.cantidad);
+            if (!cantidad || cantidad <= 0) {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
-                    text: "Por favor, ingrese la cantidad.",
+                    text: "Por favor, ingrese la cantidad de piezas trabajadas.",
+                });
+                return false;
+            }
+            // No se puede siliconar más de lo que ensamble entregó y silicona
+            // todavía no ha trabajado
+            if (this.avance.pendientes > 0 && cantidad > this.avance.pendientes) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: `Solo hay ${this.avance.pendientes} piezas pendientes de silicona.`,
                 });
                 return false;
             }
@@ -129,12 +147,27 @@ Vue.component("comp-control-silicona", {
                 return false;
             }
 
+            // El cierre lo decide el conteo, no el botón que se pulsó: si esta tanda
+            // completa las piezas de la orden, silicona queda finalizada al guardar
+            // aunque se haya entrado por "Parcial". Se avisa para que no sorprenda.
+            const completaOrden =
+                this.avance.total > 0 &&
+                this.avance.procesadas + cantidad >= this.avance.total;
+
             let mensaje = "¿Está seguro de guardar este registro?";
             let textoBoton = "Sí, Guardar";
 
-            if (this.tipo == "finalizar") {
-                mensaje = "¿Está seguro de guardar y finalizar este registro?";
+            if (completaOrden) {
+                mensaje =
+                    `Con estas ${cantidad} piezas se completan las ${this.avance.total} de la orden, ` +
+                    "así que silicona quedará finalizada. ¿Desea continuar?";
                 textoBoton = "Sí, Guardar y Finalizar";
+            } else if (this.tipo == "finalizar") {
+                mensaje =
+                    `Se registrarán ${cantidad} piezas y la orden seguirá pendiente: ` +
+                    `faltan ${this.avance.total - this.avance.procesadas - cantidad} ` +
+                    "piezas de la orden. ¿Desea continuar?";
+                textoBoton = "Sí, Guardar";
             }
 
             const swalWithBootstrapButtons = Swal.mixin({
@@ -161,10 +194,9 @@ Vue.component("comp-control-silicona", {
                         this.registroControl.fecha_vencimiento =
                             vue_global.ConvertirFecha(fecha_vencimiento);
                         const registro = {
-                            cantidad: this.registroControl.cantidad,
+                            cantidad: cantidad,
                             observaciones: this.registroControl.observaciones,
                             id_orden: this.orden.id,
-                            estado_silicona: this.tipo == "parcial" ? 1 : 2,
                             ids_responsables: this.orden.responsables,
                             tipo: this.registroControl.tipo,
                             fecha_vencimiento:
@@ -183,15 +215,19 @@ Vue.component("comp-control-silicona", {
                                         timer: 1500,
                                     });
                                     if (respuesta.Tipo == "success") {
-                                        this.estado =
-                                            this.tipo == "parcial" ? 1 : 2;
+                                        // El estado lo decide el conteo en el
+                                        // servidor: silicona solo queda finalizada
+                                        // cuando se trabajaron todas las piezas
+                                        this.estado = respuesta.estado_silicona;
+                                        this.ActualizarAvance(respuesta.avance);
                                         this.Listar();
                                         this.Cancelar();
                                         this.orden.estado_silicona =
                                             this.estado;
                                         vue_control_silicona.ActualiarOrdenProduccion(
                                             this.orden.id,
-                                            this.orden.estado_silicona
+                                            this.orden.estado_silicona,
+                                            respuesta.avance
                                         );
                                         vue_control_silicona.ListarControlSilicona();
                                     }
@@ -203,12 +239,26 @@ Vue.component("comp-control-silicona", {
         },
         LimpiarCampos() {
             this.registroControl = {
-                cantidad: "",
+                // Por defecto se propone trabajar todo lo que llegó y está
+                // pendiente, que es el caso normal
+                cantidad: this.avance.pendientes > 0 ? this.avance.pendientes : "",
                 observaciones: "",
                 tipo: "",
                 fecha_vencimiento: "",
                 lote: "",
             };
+        },
+        /** Refleja el nuevo conteo del servidor sin recargar el detalle. */
+        ActualizarAvance(avance) {
+            if (!avance) {
+                return;
+            }
+            this.$set(this.orden, "piezas_recibidas", avance.recibido);
+            this.$set(this.orden, "piezas_procesadas", avance.procesado);
+            this.$set(this.orden, "piezas_pendientes", avance.pendiente);
+            this.$set(this.orden, "piezas_por_llegar", avance.por_llegar);
+            this.$set(this.orden, "total_piezas_ensamble", avance.total);
+            this.$set(this.orden, "total_ensamblado", avance.ensamblado);
         },
         Cancelar() {
             this.mostrarFormulario = false;
@@ -274,6 +324,39 @@ Vue.component("comp-control-silicona", {
         },
     },
     computed: {
+        /**
+         * Contador de piezas del proceso, tal como lo entrega el listado.
+         *
+         * "recibidas" es lo que ensamble ya entregó, "procesadas" lo que silicona
+         * lleva trabajado y "porLlegar" lo que ensamble todavía no entrega. Con
+         * esto una segunda tanda no se puede volver a trabajar ni sumar a la
+         * primera.
+         */
+        avance() {
+            const numero = (valor) => Number(valor) || 0;
+            return {
+                total: numero(this.orden.total_piezas_ensamble),
+                recibidas: numero(this.orden.piezas_recibidas),
+                procesadas: numero(this.orden.piezas_procesadas),
+                pendientes: numero(this.orden.piezas_pendientes),
+                porLlegar: numero(this.orden.piezas_por_llegar),
+            };
+        },
+        /** Si hay piezas recibidas sin trabajar, es decir algo que registrar. */
+        puedeRegistrar() {
+            return this.avance.total === 0 || this.avance.pendientes > 0;
+        },
+        /**
+         * Si ya se trabajaron todas las piezas de la orden, no solo las recibidas.
+         * Es la condición para cerrar silicona: con piezas por llegar la orden
+         * tiene que seguir pendiente.
+         */
+        procesoCompleto() {
+            return (
+                this.avance.total > 0 &&
+                this.avance.procesadas >= this.avance.total
+            );
+        },
         estadoComp() {
             // estado_silicona == 3 significa que la orden está en devolución.
             if (Number(this.estado) === 3) {
@@ -298,6 +381,7 @@ Vue.component("comp-control-silicona", {
     mounted() {
         this.Listar();
         this.estado = this.orden.estado_silicona;
+        this.LimpiarCampos();
         this.$nextTick(() => {
             flatpickr(".flatpickrSilicona", {
                 dateFormat: "d M Y",
@@ -400,10 +484,43 @@ Vue.component("comp-control-silicona", {
 					</div>
 					<div v-show="mostrarFormulario == true" class="m-2">
 						<div class="m-2">
+							<!-- Contador de piezas: sin esto no se sabe si esta tanda cubre lo que
+								 acabó de llegar de ensamble o piezas que ya se trabajaron -->
+
+							<div class="row g-2 mb-2" v-show="accion != 'ver' && avance.total > 0">
+								<div class="col-3">
+									<div class="border rounded p-2 text-center">
+										<small class="d-block text-muted fs-11">Cantidad</small>
+										<span class="fw-bold" v-text="avance.total"></span>
+									</div>
+								</div>
+								<div class="col-3">
+									<div class="border rounded p-2 text-center">
+										<small class="d-block text-muted fs-11">Recibidas</small>
+										<span class="fw-bold text-info" v-text="avance.recibidas"></span>
+									</div>
+								</div>
+								<div class="col-3">
+									<div class="border rounded p-2 text-center">
+										<small class="d-block text-muted fs-11">Finalizadas</small>
+										<span class="fw-bold text-success" v-text="avance.procesadas"></span>
+									</div>
+								</div>
+								<div class="col-3">
+									<div class="border rounded p-2 text-center">
+										<small class="d-block text-muted fs-11">Pendientes</small>
+										<span class="fw-bold text-warning" v-text="avance.pendientes"></span>
+									</div>
+								</div>
+							</div>
+							<p class="text-muted fs-11 mb-2" v-show="accion != 'ver' && avance.porLlegar > 0">
+								<i class="ri-information-line me-1 align-middle"></i>
+								Ensamble todavía tiene {{ avance.porLlegar }} piezas por entregar de esta orden.
+							</p>
 							<div class="row">
 								<div class="col-6 mb-3 mt-2">
 									<label class="form-label fw-bold">Cantidad</label>
-									<input type="text" v-model="registroControl.cantidad" placeholder="Ingrese Cantidad" class="form-control" :disabled="accion == 'ver'">
+									<input type="number" min="1" :max="avance.pendientes || null" v-model="registroControl.cantidad" placeholder="Ingrese Cantidad" class="form-control" :disabled="accion == 'ver'">
 								</div>
                                 <div class="col-6 mb-3 mt-2">
                                     <label class="form-label fw-bold">Fecha Vencimiento</label>
@@ -435,9 +552,20 @@ Vue.component("comp-control-silicona", {
 							</div>
 						</div>
 					</div>
-					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.estado != 3">
-                        <button class="btn btn-sm btn-info" v-show="tipo == 'finalizar'" @click="FinalizarOrdenSilicona()">Finalizar</button>
-						<button class="btn btn-sm btn-success"  @click="Nuevo()" >+ Nuevo</button>
+					<div class="d-flex align-items-center justify-content-between me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.estado != 3">
+						<!-- Cuando no queda nada por trabajar se explica por qué: si no,
+							 el botón desaparecido parece un error -->
+						<p class="text-muted fs-11 mb-0" v-show="!puedeRegistrar && avance.porLlegar > 0">
+							<i class="ri-information-line me-1 align-middle"></i>
+							Ensamble tiene {{ avance.porLlegar }} piezas por entregar de esta orden.
+						</p>
+						<div class="ms-auto">
+							<!-- Finalizar cierra la orden, así que solo se ofrece cuando ya
+								 pasaron todas las piezas de la orden de producción -->
+							<button class="btn btn-sm btn-info" v-show="tipo == 'finalizar' && procesoCompleto" @click="FinalizarOrdenSilicona()">Finalizar</button>
+							<!-- Sin piezas recibidas sin trabajar no hay nada que registrar -->
+							<button class="btn btn-sm btn-success" v-show="puedeRegistrar" @click="Nuevo()">+ Nuevo</button>
+						</div>
 					</div>
 				</div>
 			</div>

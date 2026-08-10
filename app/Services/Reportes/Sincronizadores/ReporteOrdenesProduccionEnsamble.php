@@ -13,6 +13,12 @@ use Illuminate\Support\Facades\DB;
  * aquí se reemplaza por un rango equivalente sobre el año FILTRO_ANIO.
  * PENDIENTE DE NEGOCIO: confirmar si el año 2026 es una regla permanente o un
  * filtro temporal que debería parametrizarse/eliminarse.
+ *
+ * El área se reparte por las piezas de cada entrega (ope.cantidad), no por las
+ * de la orden completa: ensamble entrega por partes y una orden tiene una fila
+ * por entrega, así que multiplicar por el total en cada fila contaría el área
+ * tantas veces como entregas hubo. Las filas anteriores a las entregas
+ * parciales no tienen cantidad y siguen valiendo la orden completa.
  */
 class ReporteOrdenesProduccionEnsamble extends ReporteSincronizador
 {
@@ -82,7 +88,7 @@ class ReporteOrdenesProduccionEnsamble extends ReporteSincronizador
                 opr.orden_produccion AS orden_produccion,
                 u.name AS ensamblador,
                 SUM(
-                    opr.cantidad_estructuras * opr.area /
+                    COALESCE(ope.cantidad, opr.cantidad_estructuras) * opr.area /
                     (OCTET_LENGTH(ope.ids_ensambladores)
                         - OCTET_LENGTH(REPLACE(ope.ids_ensambladores, ',', '')) + 1)
                 ) AS area,

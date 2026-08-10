@@ -24,6 +24,15 @@ Vue.component("comp-control-ensamble", {
                 observaciones: "",
                 valor_liquidacion_ensamble: 0,
             },
+            // Piezas de la orden: ensamble se puede entregar por partes
+            avance: {
+                total: 0,
+                ensamblado: 0,
+                pendiente: 0,
+                disponible: false,
+                destino: null,
+            },
+            cantidadAFinalizar: "",
         };
     },
     methods: {
@@ -226,6 +235,13 @@ Vue.component("comp-control-ensamble", {
                     this.ordenes_produccion_radicados_responsables =
                         respuesta.ordenes_produccion_radicados_responsables ||
                         [];
+                    if (respuesta.avance) {
+                        this.avance = respuesta.avance;
+                    }
+                    // Arranca en lo que falta, que es el caso normal: se finaliza
+                    // todo lo pendiente y solo se baja el número si es parcial
+                    this.cantidadAFinalizar =
+                        this.avance.pendiente > 0 ? this.avance.pendiente : "";
                     if (tipo == "responsables") {
                         this.$nextTick(() => {
                             if (
@@ -285,17 +301,6 @@ Vue.component("comp-control-ensamble", {
                         });
                     }
                     if (tipo == "finalizar") {
-                        // asignar las cantidades de unidades a los responsables
-                        this.$nextTick(() => {
-                            console.log(this.ordenes_produccion_radicados_responsables);
-                            
-                        this.ordenes_produccion_radicados_responsables.forEach(
-                            (responsable, index) => {
-                                    $("#txt_cantidad_unidades" + index).val(this.FormatearNumeroMostrar(responsable.cantidad_unidades));
-                                }
-                            );
-                        });
-
                         this.registroOrden.observaciones = this.ordenes_produccion_radicados_responsables.length > 0 ? this.ordenes_produccion_radicados_responsables[0].observaciones : "";
                     }
                 },
@@ -422,36 +427,36 @@ Vue.component("comp-control-ensamble", {
                 });
         },
         FinalizarEnsamble() {
-            const responsables = [];
-            for (
-                let index = 0;
-                index < this.ordenes_produccion_radicados_responsables.length;
-                index++
-            ) {
-                let item =
-                    this.ordenes_produccion_radicados_responsables[index];
-                let cantidad = $("#txt_cantidad_unidades" + index).val();
+            // La cantidad se ingresa una sola vez: los responsables trabajaron
+            // todos sobre las mismas piezas, así que no se reparte entre ellos
+            let cantidad = parseInt(this.cantidadAFinalizar);
+            let pendiente = parseInt(this.avance.pendiente || 0);
 
-                if (cantidad == "") {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "¡Alerta!",
-                        text: "Debe ingresar la cantidad de unidades",
-                    });
-                    return false;
-                }
-
-                cantidad = String(cantidad)
-                    .replace(/\./g, "")
-                    .replace(/,/g, ".");
-
-                item.cantidad_unidades = parseFloat(cantidad);
-
-                responsables.push({
-                    id: item.id,
-                    cantidad_unidades: parseFloat(cantidad),
+            if (isNaN(cantidad) || cantidad <= 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe ingresar la cantidad de piezas ensambladas",
                 });
+                return false;
             }
+
+            if (cantidad > pendiente) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text:
+                        "La cantidad supera las piezas pendientes de ensamble (" +
+                        pendiente +
+                        ")",
+                });
+                return false;
+            }
+
+            const esParcial = cantidad < pendiente;
+            // El destino se elige en la primera entrega; de ahí en adelante las
+            // piezas siguen el mismo camino que las anteriores
+            const destinoDefinido = parseInt(this.avance.ensamblado || 0) > 0;
 
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -464,11 +469,19 @@ Vue.component("comp-control-ensamble", {
             swalWithBootstrapButtons
                 .fire({
                     title: "¡Alerta!",
-                    text: "¿Está seguro de finalizar y enviar la orden?",
+                    text: esParcial
+                        ? "Se registrarán " +
+                          cantidad +
+                          " piezas y quedarán " +
+                          (pendiente - cantidad) +
+                          " pendientes de ensamble. ¿Continuar?"
+                        : "¿Está seguro de finalizar y enviar la orden?",
                     icon: "warning",
                     showCancelButton: true,
-                    showDenyButton: true,
-                    confirmButtonText: "Sí, Enviar a Calidad",
+                    showDenyButton: !destinoDefinido,
+                    confirmButtonText: destinoDefinido
+                        ? "Sí, registrar"
+                        : "Sí, Enviar a Calidad",
                     denyButtonText: "Sí, Enviar a Silicona",
                     cancelButtonText: "Cancelar",
                     reverseButtons: true,
@@ -477,7 +490,7 @@ Vue.component("comp-control-ensamble", {
                     if (result.isConfirmed || result.isDenied) {
                         let registro = {
                             id_orden: this.orden.id,
-                            responsables: responsables,
+                            cantidad: cantidad,
                             actividad: result.isConfirmed ? 9 : 7,
                             origen: result.isConfirmed ? 1 : 2, // 1: Calidad, 2: Silicona
                             observaciones: this.registroOrden.observaciones,
@@ -495,10 +508,30 @@ Vue.component("comp-control-ensamble", {
                                     });
                                     if (respuesta.Tipo == "success") {
                                         this.ListarDetallesEnsamble();
-                                        this.mostrarContenedor = "tabla";
-                                        this.orden.estado_ensamble = 2; // Finalizado
+                                        if (respuesta.avance) {
+                                            this.avance = respuesta.avance;
+                                        }
+                                        // La siguiente entrega vuelve a arrancar en
+                                        // lo que quedó pendiente
+                                        this.cantidadAFinalizar =
+                                            this.avance.pendiente > 0
+                                                ? this.avance.pendiente
+                                                : "";
+                                        // El estado lo decide el servidor: sigue en
+                                        // proceso mientras queden piezas pendientes
+                                        this.orden.estado_ensamble =
+                                            respuesta.estado_ensamble;
                                         this.orden.observaciones =
                                             this.registroOrden.observaciones;
+                                        this.ordenes_produccion_radicados_responsables =
+                                            respuesta.responsables ||
+                                            this.ordenes_produccion_radicados_responsables;
+
+                                        // Quedan piezas: el formulario sigue abierto
+                                        // para registrar la siguiente entrega
+                                        if (this.avance.pendiente == 0) {
+                                            this.mostrarContenedor = "tabla";
+                                        }
                                     }
                                 },
                             ]
@@ -653,6 +686,14 @@ Vue.component("comp-control-ensamble", {
         },
     },
     computed: {
+        // Piezas ya registradas a cada responsable: solo las ensambladas del ciclo
+        // vigente, no lo que se esté digitando, que todavía no se ha guardado. Es
+        // igual para todos porque las piezas no se reparten. No se lee
+        // cantidad_unidades porque puede venir de un cierre anterior de la orden y
+        // contradecir el contador.
+        unidadesPorResponsable() {
+            return parseInt(this.avance.ensamblado) || 0;
+        },
         estadoEnsambleComp() {
             return this.estadosActividadClass[
                 !this.orden.estado_ensamble
@@ -789,6 +830,42 @@ Vue.component("comp-control-ensamble", {
                                         </tr>
                                     </tbody>
                                 </table>
+                                <!-- A dónde salieron las piezas. Solo al finalizar: al asignar
+                                     responsables el destino todavía no se ha decidido -->
+                                <div class="d-flex align-items-center mb-2" v-show="avance.destino && tipo == 'finalizar'">
+                                    <h6 class="text-muted fs-14 mb-0 me-2">Enviado a:</h6>
+                                    <span class="badge" :class="avance.destino == 'Silicona' ? 'bg-soft-info text-info' : 'bg-soft-success text-success'" v-text="avance.destino"></span>
+                                </div>
+                                <!-- Piezas de la orden: el ensamble se puede entregar por partes,
+                                     así que se ve cuántas van y cuántas faltan -->
+                                <div class="row g-0 text-center bg-light mb-3" v-show="tipo == 'finalizar' || tipo == 'ver' || tipo == 'devolucion'">
+                                    <div class="col-4">
+                                        <div class="p-2 border border-dashed border-start-0">
+                                            <h6 class="mb-1"><span class="counter-value" v-text="avance.total"></span></h6>
+                                            <p class="text-muted mb-0">Cantidad</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 border border-dashed border-start-0">
+                                            <h6 class="mb-1"><span class="counter-value" v-text="avance.ensamblado"></span></h6>
+                                            <p class="text-muted mb-0">Ensambladas</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 border border-dashed border-start-0">
+                                            <h6 class="mb-1"><span class="counter-value" v-text="avance.pendiente"></span></h6>
+                                            <p class="text-muted mb-0">Pendiente</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- La cantidad se ingresa una sola vez y aplica a todos los
+                                     responsables: los cinco trabajaron sobre las mismas piezas -->
+                                <div class="row" v-show="tipo == 'finalizar' && orden.estado_ensamble != 2 && orden.estado_ensamble != 3">
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label fw-bold">Cantidad a finalizar</label>
+                                        <input class="form-control" type="number" min="1" :max="avance.pendiente" v-model="cantidadAFinalizar" placeholder="Piezas ensambladas">
+                                    </div>
+                                </div>
                                 <table class="table align-middle  table-centered  mb-0" v-show="tipo == 'finalizar' || tipo == 'ver' || tipo == 'devolucion'">
                                     <thead class="text-muted table-light">
                                         <tr>
@@ -812,8 +889,9 @@ Vue.component("comp-control-ensamble", {
                                                 </div>
                                             </td>
                                             <td class="px-1">
-                                                <input class="form-control liqui-responsable" :id="'txt_cantidad_unidades'+index" type="text" placeholder="Unidades" v-show="orden.estado_ensamble != 2 && orden.estado_ensamble != 3 && tipo != 'ver'">
-                                                <p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="orden.estado_ensamble == 2 || orden.estado_ensamble == 3 || tipo == 'ver'"></p>
+                                                <!-- Piezas del responsable: las ensambladas más lo que se digite
+                                                     arriba. La cantidad no se reparte, es la misma para todos -->
+                                                <p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="unidadesPorResponsable"></p>
                                             </td>
                                         </tr>
                                     </tbody>

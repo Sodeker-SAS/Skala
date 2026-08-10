@@ -306,7 +306,7 @@
 								<div class="col-2 py-2">
 									<div class="row">
 										<div class="col-1 px-0 d-flex align-items-center justify-content-center">
-											<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona != 2  && item.origen == 2 && item.estado_silicona != 3">
+											<div class="form-check mt-0" v-show="item.ensamble_disponible && item.actividad != 0 && item.estado_silicona != 2  && item.origen == 2 && item.estado_silicona != 3">
 												<input class="form-check-input check-tamano" type="checkbox" v-model="item.seleccionado" @change="SeleccionarOrden(item)">
 											</div>
 										</div>
@@ -319,7 +319,7 @@
 									</div>
 								</div>
 								<div class="col-3">
-									<div class="row">
+									<div class="row align-items-center">
 										<div class="col-5 py-2 text-center">
 											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
 										</div>
@@ -328,6 +328,14 @@
 										</div>
 										<div class="col-3 py-2 text-center">
 											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+											{{-- Piezas que ensamble entregó. Se muestra mientras la orden siga en
+												 proceso, aunque ya hayan llegado todas: la orden sigue pendiente --}}
+											<small class="d-block text-info fs-11" v-if="item.ensamble_disponible && item.estado_silicona != 2 && !item.proceso_completo"
+												:title="'Ensamble entregó ' + item.total_ensamblado + ' de ' + item.total_piezas_ensamble + ' piezas'">@{{ item.total_ensamblado }} PZA enviadas</small>
+												{{-- Lo que silicona lleva trabajado de lo recibido, para no volver a
+												     trabajar una tanda ya hecha --}}
+												<small class="d-block text-success fs-11" v-if="item.piezas_procesadas > 0 && item.estado_silicona != 2 && !item.proceso_completo"
+													:title="'Silicona finalizó ' + item.piezas_procesadas + ' de las ' + item.piezas_recibidas + ' piezas recibidas'">@{{ item.piezas_procesadas }}/@{{ item.piezas_recibidas }} finalizadas</small>
 										</div>
 									</div>
 								</div>
@@ -340,9 +348,9 @@
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="!mostrarSelectResponsableSilicona(item)" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
 								</div>
 								<div class="col-1 text-center py-2">
-									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && item.origen == 2">Pendiente</span>
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.ensamble_disponible && item.origen == 2">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_silicona == 2 && item.actividad != 0">Finalizado</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'silicona' && item.estado_silicona != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'silicona' && item.estado_silicona != 2 && !(item.proceso_pendiente == 'ensamble' && item.ensamble_disponible)">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.origen != 2">En Calidad</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.estado_silicona == 3">Devolución</span>
@@ -351,16 +359,16 @@
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'devolucion')" v-show="item.estado_silicona == 3 && item.responsables && item.responsables.length > 0 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-danger btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'parcial')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
+									<button class="btn btn-soft-danger btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'parcial')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.ensamble_disponible && item.piezas_pendientes > 0 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
 										<i class="ri-close-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'finalizar')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'finalizar')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.ensamble_disponible && item.piezas_pendientes > 0 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && item.estado_ensamble == 2 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && item.ensamble_disponible && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 										Asignar Responsable/s
 									</button>
-									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
+									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.ensamble_disponible && item.actividad != 0 && (item.estado_silicona == 2 || (item.piezas_procesadas > 0 && item.piezas_pendientes <= 0))" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
 									<button type="button" :class="['btn btn-sm mt-0 position-relative', CantidadNovedadesPendientesSilicona(item) > 0 ? 'btn-info' : 'btn-soft-info']" @click="AbrirOffcanvasNovedadesSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Novedades">
@@ -580,7 +588,7 @@
 													<div>
 														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
 													</div>
-													<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona != 2  && item.origen == 2 && item.estado_silicona != 3">
+													<div class="form-check mt-0" v-show="item.ensamble_disponible && item.actividad != 0 && item.estado_silicona != 2  && item.origen == 2 && item.estado_silicona != 3">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden(item)" type="checkbox">
 													</div>
 												</div>
@@ -590,6 +598,18 @@
 													</div>
 													<div class="col-6">
 														<h6 class="text-muted">Cantidad:  <span class="text-dark">@{{item.cantidad_estructuras}}</span></h6>
+													</div>
+												</div>
+												{{-- Los contadores van en su propia fila, uno por columna, para no
+													 empujar el alto de la celda de Cantidad --}}
+												<div class="row" v-if="item.ensamble_disponible && item.estado_silicona != 2 && !item.proceso_completo">
+													<div class="col-6 mb-2">
+														{{-- Piezas que ensamble entregó, mientras la orden siga en proceso --}}
+														<h6 class="text-info fs-12 mb-0" v-if="item.ensamble_disponible && item.estado_silicona != 2 && !item.proceso_completo">@{{ item.total_ensamblado }} PZA enviadas</h6>
+													</div>
+													<div class="col-6 mb-2">
+														{{-- Lo que silicona lleva trabajado de lo recibido --}}
+														<h6 class="text-success fs-12 mb-0" v-if="item.piezas_procesadas > 0 && item.estado_silicona != 2 && !item.proceso_completo">@{{ item.piezas_procesadas }}/@{{ item.piezas_recibidas }} finalizadas</h6>
 													</div>
 												</div>
 												<span v-show="item.actividad != 0">
@@ -612,9 +632,9 @@
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
-													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-2" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && item.origen == 2">Pendiente</span>
+													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-2" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.ensamble_disponible && item.origen == 2">Pendiente</span>
 													<span class="badge bg-soft-success text-success ms-2 mb-2" v-show="item.estado_silicona == 2 && item.actividad != 0">Finalizado</span>
-													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'silicona' && item.estado_silicona != 2">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
+													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.proceso_pendiente && item.proceso_pendiente != 'silicona' && item.estado_silicona != 2 && !(item.proceso_pendiente == 'ensamble' && item.ensamble_disponible)">Pendiente @{{ item.proceso_pendiente_nombre }}</span>
 													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.origen != 2">En Calidad</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad == 0">Anulado</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.estado_silicona == 3">Devolución</span>
@@ -631,17 +651,17 @@
 														Asignar Responsable/s
 													</button>
 												</div>
-												<div class="col-12" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2">
+												<div class="col-12" v-show="item.ensamble_disponible && item.actividad != 0 && (item.estado_silicona == 2 || (item.piezas_procesadas > 0 && item.piezas_pendientes <= 0))">
 													<button class="btn btn-soft-dark btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'ver')" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 														<i class="ri-eye-line fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
+												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.ensamble_disponible && item.piezas_pendientes > 0 && !item.nuevoResponsable">
 													<button class="btn btn-soft-danger btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'parcial')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
 														<i class="ri-close-fill fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
+												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.ensamble_disponible && item.piezas_pendientes > 0 && !item.nuevoResponsable">
 													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'finalizar')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 														<i class="ri-check-fill fs-18"></i>
 													</button>

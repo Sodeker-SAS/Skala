@@ -42,6 +42,9 @@ let vue_control_calidad = new Vue({
         novedadOrden: {},
         piezasSeleccionadas: 0,
         todasSeleccionadas: false,
+        // Piezas que cubre la revisión que se está guardando. El proceso anterior
+        // entrega por tandas, así que no siempre son todas las de la orden.
+        cantidadARevisar: "",
         filtroPiezasDevolver: "",
         procesoDevolucionSeleccionado: "",
         procesosDevolucion: [
@@ -389,7 +392,7 @@ let vue_control_calidad = new Vue({
                         this.ordenes_produccion_radicados.forEach((orden) => {
                             if (
                                 orden.estado_calidad != 2 &&
-                                orden.estado_ensamble == 2
+                                orden.ensamble_disponible
                             ) {
                                 let selectId =
                                     "sel_responsables_calidad" + orden.id;
@@ -477,11 +480,18 @@ let vue_control_calidad = new Vue({
                         .filter((pieza) => !Number.isNaN(pieza))
                 );
                 const cantidad_estructuras = Number(this.registroOrden.cantidad_estructuras) || 0;
-                // Si la orden tiene una sola pieza, no hay nada que elegir: se
-                // devuelve esa pieza, así que se marca seleccionada por defecto.
-                const piezaUnica = cantidad_estructuras === 1;
+                // Solo se pueden devolver piezas que ya llegaron: con entregas
+                // parciales la orden puede tener 28 piezas pero haber recibido 12,
+                // y ofrecer las 28 dejaría devolver una que aún está en ensamble.
+                const piezasRecibidas = Number(this.registroOrden.piezas_recibidas) || 0;
+                const piezasDisponibles = piezasRecibidas > 0
+                    ? Math.min(piezasRecibidas, cantidad_estructuras)
+                    : cantidad_estructuras;
+                // Si solo llegó una pieza, no hay nada que elegir: se devuelve esa
+                // pieza, así que se marca seleccionada por defecto.
+                const piezaUnica = piezasDisponibles === 1;
                 this.registroOrden.piezas = [];
-                for (let i = 1; i <= cantidad_estructuras; i++) {
+                for (let i = 1; i <= piezasDisponibles; i++) {
                     this.registroOrden.piezas.push({
                         id: i,
                         seleccionado: piezaUnica || piezasDevolucionSet.has(i),
@@ -503,12 +513,15 @@ let vue_control_calidad = new Vue({
                 this.piezasSeleccionadas = (this.registroOrden.piezas || []).filter(
                     (item) => item.seleccionado
                 ).length;
-                console.log(this.piezasSeleccionadas);
-                
+
                 this.todasSeleccionadas =
                     this.piezasSeleccionadas === (this.registroOrden.piezas || []).length;
-                console.log(this.todasSeleccionadas);
-                
+
+                // Por defecto se propone revisar todo lo recibido que falta, que es
+                // el caso normal
+                const pendientes = this.avanceCalidad.pendientes;
+                this.cantidadARevisar = pendientes > 0 ? pendientes : "";
+
                 this.reinicializarTooltips();
             });
         },
@@ -890,7 +903,6 @@ let vue_control_calidad = new Vue({
                 const cantidadPiezasSeleccionadas = (this.registroOrden.piezas || []).filter(
                     (pieza) => pieza.seleccionado
                 ).length;
-                console.log(cantidadPiezasSeleccionadas);
 
                 if (cantidadPiezasSeleccionadas < 1) {
                     Swal.fire({
@@ -912,6 +924,65 @@ let vue_control_calidad = new Vue({
                 });
                 return false;
             }
+            // No se puede revisar más de lo que llegó y está sin revisar
+            const cantidadARevisar = parseInt(this.cantidadARevisar);
+            if (!cantidadARevisar || cantidadARevisar <= 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, ingrese la cantidad de piezas revisadas.",
+                });
+                return false;
+            }
+            if (
+                this.avanceCalidad.pendientes > 0 &&
+                cantidadARevisar > this.avanceCalidad.pendientes
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: `Solo hay ${this.avanceCalidad.pendientes} piezas pendientes de revisión.`,
+                });
+                return false;
+            }
+            const piezasADevolver = (this.registroOrden.piezas || []).filter(
+                (pieza) => pieza.seleccionado
+            ).length;
+            if (tieneNo && piezasADevolver > cantidadARevisar) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "No puede devolver más piezas de las que está revisando.",
+                });
+                return false;
+            }
+            // El cierre lo decide el conteo: si esta revisión completa las piezas de
+            // la orden, calidad queda finalizada al guardar. Una devolución nunca
+            // cierra, porque esas piezas hay que volver a revisarlas.
+            const completaOrden =
+                !tieneNo &&
+                this.avanceCalidad.total > 0 &&
+                this.avanceCalidad.procesadas + cantidadARevisar >=
+                    this.avanceCalidad.total;
+
+            let mensajeConfirmacion = "¿Está seguro de guardar este registro?";
+            let textoBotonConfirmar = "Sí, guardar";
+
+            if (completaOrden) {
+                mensajeConfirmacion =
+                    `Con estas ${cantidadARevisar} piezas se completan las ${this.avanceCalidad.total} de la orden, ` +
+                    "así que calidad quedará finalizada. ¿Desea continuar?";
+                textoBotonConfirmar = "Sí, guardar y finalizar";
+            } else if (!tieneNo) {
+                const faltan =
+                    this.avanceCalidad.total -
+                    this.avanceCalidad.procesadas -
+                    cantidadARevisar;
+                mensajeConfirmacion =
+                    `Se registrarán ${cantidadARevisar} piezas revisadas y la orden seguirá pendiente: ` +
+                    `faltan ${faltan} piezas de la orden. ¿Desea continuar?`;
+            }
+
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -922,12 +993,12 @@ let vue_control_calidad = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "¡Alerta!",
-                    text: "¿Está seguro de guardar este registro?",
+                    text: mensajeConfirmacion,
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
                     cancelButtonText: "No, cancelar",
-                    confirmButtonText: "Sí, guardar",
+                    confirmButtonText: textoBotonConfirmar,
                     reverseButtons: true,
                 })
                 .then((result) => {
@@ -941,6 +1012,7 @@ let vue_control_calidad = new Vue({
                             observaciones: this.registroOrden.observaciones,
                             origen: this.registroOrden.origen,
                             modulo: "control-calidad",
+                            cantidad: cantidadARevisar,
                             proceso_devolucion: this.procesoDevolucionSeleccionado || null,
                             piezas: (this.registroOrden.piezas || [])
                                 .filter((pieza) => pieza.seleccionado)
@@ -1018,6 +1090,16 @@ let vue_control_calidad = new Vue({
                                             }
                                         }
 
+                                        // ListarControlCalidad solo recarga la lista de
+                                        // radicados, no las órdenes del detalle, y el
+                                        // offcanvas trabaja sobre una copia: sin esto el
+                                        // conteo del listado se quedaría en el de antes
+                                        // de la revisión
+                                        this.ActualizarAvanceCalidad(
+                                            this.registroOrden.id,
+                                            respuesta.avance
+                                        );
+
                                         $("#canvasControlCalidad").offcanvas(
                                             "hide"
                                         );
@@ -1028,6 +1110,42 @@ let vue_control_calidad = new Vue({
                         );
                     }
                 });
+        },
+        /**
+         * Refleja en el listado el conteo de piezas que devolvió el servidor.
+         *
+         * Sin esto una revisión parcial no se vería: el listado seguiría diciendo
+         * que calidad no ha revisado nada hasta volver a abrir el radicado.
+         */
+        ActualizarAvanceCalidad(idOrden, avance) {
+            if (!avance) {
+                return;
+            }
+            const campos = {
+                piezas_recibidas: avance.recibido,
+                piezas_procesadas: avance.procesado,
+                piezas_pendientes: avance.pendiente,
+                piezas_por_llegar: avance.por_llegar,
+                total_piezas_ensamble: avance.total,
+                total_ensamblado: avance.ensamblado,
+                cantidad_pendiente_ensamble: avance.pendiente_ensamble,
+                ensamble_disponible: avance.ensamble_disponible,
+                proceso_habilitado: avance.habilitado,
+                proceso_completo: avance.completo,
+            };
+
+            [
+                this.ordenes_produccion_radicados,
+                this.ordenes_produccion_radicadosold,
+            ].forEach((lista) => {
+                const orden = (lista || []).find((item) => item.id == idOrden);
+                if (!orden) {
+                    return;
+                }
+                Object.keys(campos).forEach((campo) => {
+                    this.$set(orden, campo, campos[campo]);
+                });
+            });
         },
         AbrirOffCanvasAdjuntos(radicado, tipo) {
             this.buscarAdjuntos = tipo;
@@ -1057,8 +1175,8 @@ let vue_control_calidad = new Vue({
             const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
                 (item) =>
                     item.estado_calidad != 2 &&
-                    item.estado_ensamble == 2 &&
-                    (item.origen != 2 || item.estado_silicona == 2)
+                    item.proceso_habilitado &&
+                    item.piezas_pendientes > 0
             );
             // Verificar si todos los filtrados están seleccionados
             const todosSeleccionados =
@@ -1070,7 +1188,7 @@ let vue_control_calidad = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     // const seleccionado =
-                    //     (item.estado_ensamble == 2 &&
+                    //     (item.ensamble_disponible &&
                     //     item.estado_calidad != 2 &&
                     //     item.actividad != 0 &&
                     //     (item.origen != 2 || item.estado_silicona == 2)) || this.tipoUser == 'admin'
@@ -1310,11 +1428,11 @@ let vue_control_calidad = new Vue({
                 let estado = "";
                 if (persona.actividad == 0) {
                     estado = "anulado";
-                } else if (persona.estado_ensamble != 2) {
+                } else if (!persona.proceso_habilitado) {
                     estado = "pendiente en ensamble";
                 } else if (
                     persona.estado_calidad == 2 &&
-                    persona.estado_ensamble == 2 &&
+                    persona.proceso_habilitado &&
                     persona.actividad != 0
                 ) {
                     estado = "finalizado";
@@ -1322,9 +1440,12 @@ let vue_control_calidad = new Vue({
                     (!persona.estado_calidad ||
                         persona.estado_calidad == 0 ||
                         persona.estado_calidad == 1) &&
-                    persona.estado_ensamble == 2 &&
+                    persona.proceso_habilitado &&
                     persona.actividad != 0
                 ) {
+                    // Mientras calidad no termine la orden está pendiente, sin
+                    // importar si el proceso anterior ya entregó todas las piezas.
+                    // Es el mismo estado que muestra el badge.
                     estado = "pendiente";
                 }
 
@@ -2598,6 +2719,23 @@ let vue_control_calidad = new Vue({
                 (item) => Number(item?.no) === 1
             );
         },
+        /**
+         * Contador de piezas de la orden abierta, tal como lo entrega el listado.
+         *
+         * "recibidas" es lo que el proceso anterior ya entregó, "procesadas" lo que
+         * calidad lleva revisado y "porLlegar" lo que todavía no entregan. Con esto
+         * una tanda ya revisada no se vuelve a revisar ni se suma a la siguiente.
+         */
+        avanceCalidad() {
+            const numero = (valor) => Number(valor) || 0;
+            return {
+                total: numero(this.registroOrden.total_piezas_ensamble),
+                recibidas: numero(this.registroOrden.piezas_recibidas),
+                procesadas: numero(this.registroOrden.piezas_procesadas),
+                pendientes: numero(this.registroOrden.piezas_pendientes),
+                porLlegar: numero(this.registroOrden.piezas_por_llegar),
+            };
+        },
         procesosDevolucionDisponibles() {
             // La opción "Vidrio" solo se muestra si el radicado está en control
             // vidrio y tiene consolidados de vidrio relacionados con sus órdenes
@@ -2672,7 +2810,7 @@ let vue_control_calidad = new Vue({
 
             // Verificar si alguno tiene estado_troquelado == 2
             let algunoTieneEstadoCalidad2 = seleccionados.some(
-                (item) => item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3 || (item.origen == 2 && item.estado_silicona != 2 || item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3)
+                (item) => item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3 || (item.actividad != 0 && !item.proceso_habilitado && item.estado_ensamble != 3)
             );
             // Mostrar solo si todos tienen troquelado Y ninguno está en estado 2
             return !algunoTieneEstadoCalidad2;

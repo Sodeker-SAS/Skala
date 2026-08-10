@@ -10,6 +10,7 @@ use App\Services\NotificacionDevolucionService;
 use App\Models\control_silicona;
 use App\Models\control_calidad;
 use App\Services\FlujoProduccionService;
+use App\Services\AvanceProcesoService;
 date_default_timezone_set('America/Bogota');
 class ControlSiliconaController extends Controller
 {
@@ -137,9 +138,19 @@ class ControlSiliconaController extends Controller
                             -- 3: origen diferente de 2
                             WHEN ordenes_produccion_radicados.origen != 2 THEN 3
 
-                            -- 4: estado_ensamble IS NULL, 0 o 1
-                            WHEN ordenes_produccion_radicados.estado_ensamble IS NULL
-                                OR ordenes_produccion_radicados.estado_ensamble IN (0, 1) THEN 4
+                            -- 4: ensamble no ha entregado ninguna pieza todavía. Con
+                            -- entregas parciales no basta estado_ensamble != 2: una
+                            -- orden a medio ensamblar ya tiene piezas que siliconar y
+                            -- debe quedar arriba, no en la cola de otros procesos
+                            WHEN (ordenes_produccion_radicados.estado_ensamble IS NULL
+                                    OR ordenes_produccion_radicados.estado_ensamble IN (0, 1))
+                                AND NOT EXISTS (
+                                    SELECT 1 FROM ordenes_produccion_ensamble ope
+                                    WHERE ope.id_orden_produccion = ordenes_produccion_radicados.id
+                                        AND ope.ciclo = ordenes_produccion_radicados.ciclo_produccion
+                                        AND ope.estado = 1
+                                        AND ope.cantidad > 0
+                                ) THEN 4
 
                             -- 2: estado_silicona IS NULL, 0 o 1
                             WHEN ordenes_produccion_radicados.estado_silicona IS NULL
@@ -191,6 +202,11 @@ class ControlSiliconaController extends Controller
             // En qué proceso está realmente detenida cada orden, para que el estado
             // señale lo que falta y no simplemente el proceso anterior
             $ordenes_produccion_radicados = FlujoProduccionService::agregarProcesoPendiente($ordenes_produccion_radicados);
+            // Silicona puede empezar con las piezas que ensamble ya entregó, sin
+            // esperar a que la orden entera esté ensamblada. El avance trae lo que
+            // silicona recibió, lo que ya lleva hecho y lo que le falta, para
+            // que dos parciales no se revisen como si fueran uno
+            $ordenes_produccion_radicados = AvanceProcesoService::agregarAvance($ordenes_produccion_radicados, 'silicona');
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
@@ -206,15 +222,20 @@ class ControlSiliconaController extends Controller
             $id_orden = $datos->id_orden;
             $id_usuario = auth()->user()->id;
 
+            // Solo se reasigna sobre un registro abierto. Desde que silicona trabaja
+            // por parciales, el último registro puede ser una tanda ya cerrada y
+            // pisarle los responsables borraría a quien la hizo: en ese caso se abre
+            // una tanda nueva
             $ordenSilicona = DB::table('ordenes_produccion_silicona')
                 ->where('id_orden_produccion', $id_orden)
-                ->orderByDesc('id') // Asegura que sea el último
+                ->whereNull('fecha_fin')
+                ->orderByDesc('id')
                 ->first();
 
             $date = date('y-m-d H:i:s');
 
             if ($ordenSilicona) {
-                // Actualizar el último registro existente
+                // Actualizar el registro abierto
                 DB::table('ordenes_produccion_silicona')
                     ->where('id', $ordenSilicona->id)
                     ->update([
@@ -392,9 +413,51 @@ class ControlSiliconaController extends Controller
             $id_usuario = auth()->user()->id;
             $date = date('Y-m-d H:i:s');
             $ids_responsables = implode(',', $datos->ids_responsables);
-            $estado_silicona = $datos->estado_silicona;
             $fecha_vencimiento = $datos->fecha_vencimiento ?? null;
             $lote = $datos->lote ?? null;
+
+            // El registro es por piezas: se valida contra lo que ensamble entregó y
+            // silicona todavía no ha trabajado, para no siliconar dos veces el mismo
+            // parcial ni más piezas de las que llegaron
+            $avance = AvanceProcesoService::avance('silicona', $id_orden);
+            $cantidad = isset($datos->cantidad) ? (int) $datos->cantidad : 0;
+
+            if ($cantidad <= 0) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Debe ingresar la cantidad de piezas trabajadas.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            if ($avance['recibido'] <= 0) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Ensamble todavía no ha entregado piezas de esta orden.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            if ($avance['pendiente'] <= 0) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Esta orden ya tiene siliconadas las {$avance['recibido']} piezas que ensamble entregó.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            if ($cantidad > $avance['pendiente']) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "La cantidad supera las piezas pendientes de silicona ({$avance['pendiente']}).",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            // Mientras queden piezas de la orden sin siliconar, silicona sigue
+            // abierta: el estado lo decide el conteo y no el botón que se pulsó
+            $siliconaCompleta = ($avance['procesado'] + $cantidad) >= $avance['total'];
+            $estado_silicona = $siliconaCompleta ? 2 : 1;
             // Verificar si ya existe un registro activo para esta orden
             $ordenSilicona = DB::table('ordenes_produccion_silicona')
                 ->where('id_orden_produccion', $id_orden)
@@ -420,7 +483,7 @@ class ControlSiliconaController extends Controller
                         'fecha_vencimiento' => $fecha_vencimiento,
                         'lote'                => $lote,
                         'observaciones'       => $datos->observaciones,
-                        'cantidad'            => $datos->cantidad,
+                        'cantidad'            => $cantidad,
                         'tipo'                => $datos->tipo,
                         'total_dias'          => $totalDias,
                         'id_usuario_modifica' => $id_usuario,
@@ -438,7 +501,7 @@ class ControlSiliconaController extends Controller
                     'fecha_vencimiento'    => $fecha_vencimiento,
                     'lote'                 => $lote,
                     'ids_responsables'     => $ids_responsables,
-                    'cantidad'             => $datos->cantidad,
+                    'cantidad'             => $cantidad,
                     'tipo'                 => $datos->tipo,
                     'total_dias'           => $totalDias,
                     'observaciones'        => $datos->observaciones,
@@ -451,10 +514,11 @@ class ControlSiliconaController extends Controller
             // Actualizar estado_silicona en ordenes_produccion_radicados
             $ordenProduccion = ordenes_produccion_radicados::find($id_orden);
             $ordenProduccion->estado_silicona = $estado_silicona;
-            if (in_array($ordenProduccion->actividad, [1, 2, 3, 4, 7]) && $estado_silicona == 2) {
+            // Las piezas siliconadas pasan a calidad desde el primer parcial, aunque
+            // silicona siga abierta por las que faltan: es el mismo criterio con el
+            // que ensamble mueve la orden al entregar su primera tanda
+            if (in_array($ordenProduccion->actividad, [1, 2, 3, 4, 7])) {
                 $ordenProduccion->actividad = 9;
-            } else if (in_array($ordenProduccion->actividad, [1, 2, 3, 4]) && $estado_silicona != 2) {
-                $ordenProduccion->actividad = 7;
             }
             $ordenProduccion->save();
             $id_radicado = $ordenProduccion->id_radicado;
@@ -484,9 +548,11 @@ class ControlSiliconaController extends Controller
                         ]);
                 }
             }
-            // Generar control de calidad si aplica
+            // Generar control de calidad si aplica. Se crea con el primer parcial y
+            // no al cerrar silicona: si esperara el cierre, las piezas ya siliconadas
+            // no tendrían dónde revisarse hasta que llegaran todas
             $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
-            if ($estado_silicona == 2 && !$existeCalidad) {
+            if (!$existeCalidad) {
                 $control = control_calidad::orderBy('id', 'desc')->first();
                 $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
                 $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
@@ -515,7 +581,16 @@ class ControlSiliconaController extends Controller
                 $control_calidad->updated_at = $date;
                 $control_calidad->save();
             }
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
+            $avanceNuevo = AvanceProcesoService::avance('silicona', $id_orden);
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => $siliconaCompleta
+                    ? "Se finalizó la silicona de manera correcta."
+                    : "Se registraron {$cantidad} piezas. Quedan {$avanceNuevo['pendiente']} recibidas por siliconar y {$avanceNuevo['por_llegar']} por llegar de ensamble.",
+                "Tipo" => "success",
+                "estado_silicona" => $estado_silicona,
+                "avance" => $avanceNuevo,
+            ];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
@@ -612,6 +687,19 @@ class ControlSiliconaController extends Controller
         try{
             $id_orden = $datos->id_orden;
             $estado_silicona = $datos->estado_silicona;
+
+            // Cerrar silicona con piezas sin trabajar dejaría fuera del proceso a las
+            // que faltan: la orden tiene que seguir pendiente hasta que pasen todas
+            $avance = AvanceProcesoService::avance('silicona', $id_orden);
+            if ((int) $estado_silicona === 2 && !$avance['completo']) {
+                $faltan = $avance['total'] - $avance['procesado'];
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "No se puede finalizar: faltan {$faltan} de las {$avance['total']} piezas de la orden por siliconar.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
             $ordenProduccion = ordenes_produccion_radicados::find($id_orden);
             $ordenProduccion->estado_silicona = $estado_silicona;
             if (in_array($ordenProduccion->actividad, [1, 2, 3, 4, 7]) && $estado_silicona == 2) {

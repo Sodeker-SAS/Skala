@@ -33,6 +33,7 @@ use App\Imports\planillaProduccionImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use App\Services\AvanceProcesoService;
 use App\Services\ControlesRadicadoService;
 use App\Services\FlujoProduccionService;
 use App\Services\RetrocesoProcesoService;
@@ -5553,7 +5554,9 @@ class BaseOrdenesProduccionController extends Controller {
                 "Titulo" => "Éxito",
                 "Respuesta" => "Registros encontrados",
                 "Tipo" => "success",
-                "ordenes_produccion_radicados_responsables" => $ordenes_produccion_radicados_responsables
+                "ordenes_produccion_radicados_responsables" => $ordenes_produccion_radicados_responsables,
+                // Piezas totales, ensambladas y pendientes, para poder entregar por partes
+                "avance" => AvanceProcesoService::avance('ensamble', (int) $id_orden)
             ];
         } catch (\Throwable $th) {
             dd($th);

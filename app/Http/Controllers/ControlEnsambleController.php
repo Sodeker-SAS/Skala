@@ -20,6 +20,7 @@ use App\Models\consolidadosMateriales;
 use App\Models\ordenes_produccion_detalles;
 
 use App\Services\FlujoProduccionService;
+use App\Services\AvanceProcesoService;
 date_default_timezone_set('America/Bogota');
 class ControlEnsambleController extends Controller
 {
@@ -206,6 +207,9 @@ class ControlEnsambleController extends Controller
             // En qué proceso está realmente detenida cada orden, para que el estado
             // señale lo que falta y no simplemente el proceso anterior
             $ordenes_produccion_radicados = FlujoProduccionService::agregarProcesoPendiente($ordenes_produccion_radicados);
+            // Cuántas piezas van ensambladas y cuántas faltan, para poder
+            // finalizar por partes sin pasarse del total de la orden
+            $ordenes_produccion_radicados = AvanceProcesoService::agregarAvance($ordenes_produccion_radicados, 'ensamble');
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
@@ -370,12 +374,29 @@ class ControlEnsambleController extends Controller
             $ids_responsables = $responsables
                 ->pluck('id_responsable')
                 ->implode(',');
-            $registroEnsamble = ordenes_produccion_ensamble::updateOrCreate(
-                ['id_orden_produccion' => $datos->id_orden], // Condición para encontrar el registro
-                [
+            // Asignar responsables no cierra ninguna entrega: si la orden ya tiene
+            // entregas parciales solo se actualiza quién ensambla y la observación
+            // de la última, para no borrarle su fecha ni su cantidad
+            $ciclo = (int) ($ordenProduccion->ciclo_produccion ?: 1);
+            $ultimaEntrega = ordenes_produccion_ensamble::where('id_orden_produccion', $datos->id_orden)
+                ->where('ciclo', $ciclo)
+                ->orderByDesc('id')
+                ->first();
+
+            if ($ultimaEntrega) {
+                $ultimaEntrega->ids_ensambladores = $ids_responsables;
+                $ultimaEntrega->observaciones = $datos->observaciones ?? $ultimaEntrega->observaciones;
+                $ultimaEntrega->id_usuario_modifica = Auth::user()->id;
+                $ultimaEntrega->updated_at = date('Y-m-d H:i:s');
+                $ultimaEntrega->save();
+                $registroEnsamble = $ultimaEntrega;
+            } else {
+                $registroEnsamble = ordenes_produccion_ensamble::create([
+                    'id_orden_produccion' => $datos->id_orden,
+                    'ciclo'               => $ciclo,
                     'fecha_inicio'        => $responsables[0]->fecha_inicio ?? date('Y-m-d'),
-                    'fecha_fin'           => $responsables[0]->fecha_fin ?? null,
-                    'total_dias'          => $responsables[0]->total_dias ?? 0,
+                    'fecha_fin'           => null,
+                    'total_dias'          => 0,
                     'ids_ensambladores'   => $ids_responsables,
                     'observaciones'       => $datos->observaciones ?? null,
                     'estado'              => 1,
@@ -383,8 +404,8 @@ class ControlEnsambleController extends Controller
                     'created_at'          => date('Y-m-d H:i:s'),
                     'id_usuario_modifica' => Auth::user()->id,
                     'updated_at'          => date('Y-m-d H:i:s'),
-                ]
-            );
+                ]);
+            }
 
             $id_radicado = $ordenProduccion->id_radicado;
 
@@ -456,49 +477,85 @@ class ControlEnsambleController extends Controller
         // dd($datos);
         try {
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
-            $ordenProduccion->estado_ensamble = 2;
+            $ciclo = (int) ($ordenProduccion->ciclo_produccion ?: 1);
+
+            // La entrega es por piezas: se valida contra lo que falta y no contra
+            // la orden completa, para no ensamblar más de lo que existe
+            $avance = AvanceProcesoService::avance('ensamble', $ordenProduccion->id);
+            $cantidad = isset($datos->cantidad) ? (int) $datos->cantidad : 0;
+
+            if ($cantidad <= 0) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Debe ingresar la cantidad de piezas ensambladas.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            if ($avance['pendiente'] <= 0) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "Esta orden ya tiene todas sus piezas ensambladas.",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            if ($cantidad > $avance['pendiente']) {
+                return json_encode([
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "La cantidad supera las piezas pendientes de ensamble ({$avance['pendiente']}).",
+                    "Tipo" => "warning"
+                ]);
+            }
+
+            $esPrimerParcial = $avance['ensamblado'] == 0;
+            $totalEnsamblado = $avance['ensamblado'] + $cantidad;
+            $ensambleCompleto = $totalEnsamblado >= $avance['total'];
+
+            // Mientras queden piezas la orden sigue en proceso: así ensamble la
+            // conserva abierta para las siguientes entregas
+            $ordenProduccion->estado_ensamble = $ensambleCompleto ? 2 : 1;
             //cambiar la actividad a 5 solo si es igual a 1 o 2 o 3 o 4
             if (in_array($ordenProduccion->actividad, [1, 2, 3, 4])) {
                 $ordenProduccion->actividad = $datos->actividad;
             }
-            $ordenProduccion->origen = $datos->origen; // Si no se especifica origen, se asigna 1 por defecto
+            // El destino se decide en la primera entrega y no se cambia después:
+            // cambiarlo dejaría abandonadas las piezas ya enviadas al otro proceso
+            if ($esPrimerParcial) {
+                $ordenProduccion->origen = $datos->origen; // 1: Calidad, 2: Silicona
+            }
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
-            // $cantidad_estructuras = $ordenProduccion->cantidad_estructuras;
+            // El destino definitivo es el guardado, que en las entregas siguientes
+            // no es el que llegó por POST. De ahí en adelante todo el método
+            // (tableros de silicona y calidad incluidos) trabaja con ese.
+            $datos->origen = $ordenProduccion->origen;
+            $datos->actividad = (int) $ordenProduccion->origen === 2
+                ? FlujoProduccionService::ACT_SILICONA
+                : FlujoProduccionService::ACT_CALIDAD;
 
-            // if ($cantidad_estructuras > 0) {
-            //     $detalles = [];
-            //     for ($i = 1; $i <= $cantidad_estructuras; $i++) {
-            //         $detalle_orden = ordenes_produccion_detalles::create([
-            //             'id_orden_produccion' => $ordenProduccion->id,
-            //             'consecutivo' => $i,
-            //             'codigo_producto' => $ordenProduccion->orden_produccion . 'PZ' . $i,
-            //             'estado' => 1,
-            //             'id_usuario_crea' => Auth::user()->id,
-            //             'created_at' => date('Y-m-d H:i:s'),
-            //             'updated_at' => date('Y-m-d H:i:s'),
-            //         ]);
-            //     }
-            // }
+            // Las piezas trabajadas no se reparten: los responsables trabajaron
+            // todos sobre las mismas. Se acumulan entrega tras entrega, y la
+            // primera del ciclo arranca el conteo de cero (una orden que
+            // retrocedió vuelve a ensamblarse completa)
+            $responsablesOrden = ordenes_produccion_ensamble_responsables::where('id_orden_produccion', $datos->id_orden)->get();
 
+            foreach ($responsablesOrden as $responsableEnsamble) {
+                $responsableEnsamble->cantidad_unidades = $esPrimerParcial
+                    ? $cantidad
+                    : (int) $responsableEnsamble->cantidad_unidades + $cantidad;
 
-
-            //recorrer $datos->responsables buscar por el id del registro y actualizar cantidad_unidades, fecha_fin y total de dias 
-            foreach ($datos->responsables as $responsable) {
-                $responsableEnsamble = ordenes_produccion_ensamble_responsables::where('id', $responsable->id)
-                    ->where('id_orden_produccion', $datos->id_orden)
-                    ->first();
-
-                if ($responsableEnsamble) {
-                    $responsableEnsamble->cantidad_unidades = $responsable->cantidad_unidades;
+                // La fecha de fin marca el cierre del ensamble, no una entrega parcial
+                if ($ensambleCompleto) {
                     $responsableEnsamble->fecha_fin = date('Y-m-d');
                     $responsableEnsamble->total_dias = (strtotime(date('Y-m-d')) - strtotime($responsableEnsamble->fecha_inicio)) / (60 * 60 * 24);
-                    $responsableEnsamble->id_usuario_modifica = Auth::user()->id;
-                    $responsableEnsamble->updated_at = date('Y-m-d H:i:s');
-                    $responsableEnsamble->save();
                 }
+
+                $responsableEnsamble->id_usuario_modifica = Auth::user()->id;
+                $responsableEnsamble->updated_at = date('Y-m-d H:i:s');
+                $responsableEnsamble->save();
             }
 
             $responsables = ordenes_produccion_ensamble_responsables::where('id_orden_produccion', $datos->id_orden)
@@ -523,22 +580,55 @@ class ControlEnsambleController extends Controller
                 ->pluck('id_responsable')
                 ->implode(',');
 
-            //necesito que cree un registro en ordenes_produccion_ensamble
-            $registroEnsamble = ordenes_produccion_ensamble::updateOrCreate(
-                ['id_orden_produccion' => $datos->id_orden], // Condición para encontrar el registro
-                [
-                    'fecha_inicio'        => $responsables[0]->fecha_inicio ?? date('Y-m-d'),
-                    'fecha_fin'           => $responsables[0]->fecha_fin ?? null,
-                    'total_dias'          => $responsables[0]->total_dias ?? 0,
-                    'ids_ensambladores'   => $ids_responsables,
-                    'observaciones'       => $datos->observaciones ?? null,
-                    'estado'              => 1,
+            // Cada entrega deja su propia fila: así queda registrado cuántas piezas
+            // se ensamblaron, cuándo y con quiénes, sin borrar las entregas
+            // anteriores. La fila abierta que dejó la asignación de responsables se
+            // completa en lugar de duplicarla, igual que hace silicona.
+            $entregaAbierta = ordenes_produccion_ensamble::where('id_orden_produccion', $datos->id_orden)
+                ->where('ciclo', $ciclo)
+                ->where('estado', 1)
+                ->whereNull('cantidad')
+                ->whereNull('fecha_fin')
+                ->orderByDesc('id')
+                ->first();
+
+            $ultimaEntrega = ordenes_produccion_ensamble::where('id_orden_produccion', $datos->id_orden)
+                ->where('ciclo', $ciclo)
+                ->where('estado', 1)
+                ->whereNotNull('fecha_fin')
+                ->orderByDesc('id')
+                ->first();
+
+            $fechaFin = date('Y-m-d');
+            $fechaInicio = $entregaAbierta->fecha_inicio
+                ?? $ultimaEntrega->fecha_fin
+                ?? $responsables[0]->fecha_inicio
+                ?? $ordenProduccion->fecha_inicio_ensamble
+                ?? $fechaFin;
+
+            $datosEntrega = [
+                'fecha_inicio'        => $fechaInicio,
+                'fecha_fin'           => $fechaFin,
+                'total_dias'          => round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24)),
+                'cantidad'            => $cantidad,
+                'ids_ensambladores'   => $ids_responsables,
+                'observaciones'       => $datos->observaciones ?? null,
+                'estado'              => 1,
+                'id_usuario_modifica' => Auth::user()->id,
+                'updated_at'          => date('Y-m-d H:i:s'),
+            ];
+
+            if ($entregaAbierta) {
+                $entregaAbierta->fill($datosEntrega)->save();
+                $registroEnsamble = $entregaAbierta;
+            } else {
+                $registroEnsamble = ordenes_produccion_ensamble::create($datosEntrega + [
+                    'id_orden_produccion' => $datos->id_orden,
+                    'ciclo'               => $ciclo,
                     'id_usuario_crea'     => Auth::user()->id,
                     'created_at'          => date('Y-m-d H:i:s'),
-                    'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at'          => date('Y-m-d H:i:s'),
-                ]
-            );
+                ]);
+            }
 
             // Verificar y actualizar estado en control_corte
             $id_radicado = $ordenProduccion->id_radicado;
@@ -669,8 +759,14 @@ class ControlEnsambleController extends Controller
             }
             $mensaje = [
                 "Titulo" => "Éxito",
-                "Respuesta" => "Se finalizó el ensamble de manera correcta",
-                "Tipo" => "success","responsables"=>$responsables,"nombres_responsables"=>$nombres_responsables
+                "Respuesta" => $ensambleCompleto
+                    ? "Se finalizó el ensamble de manera correcta"
+                    : "Se registraron {$cantidad} piezas. Quedan " . ($avance['pendiente'] - $cantidad) . " pendientes de ensamble.",
+                "Tipo" => "success",
+                "responsables" => $responsables,
+                "nombres_responsables" => $nombres_responsables,
+                "estado_ensamble" => $ordenProduccion->estado_ensamble,
+                "avance" => AvanceProcesoService::avance('ensamble', $ordenProduccion->id)
             ];
         } catch (\Throwable $th) {
             dd($th);
