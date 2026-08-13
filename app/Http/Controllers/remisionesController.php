@@ -267,7 +267,9 @@ class remisionesController extends Controller
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
         $id = $datos->id ?? null;
-        $codigo = $datos->codigo ?? null;
+        // El código de la remisión es propiedad exclusiva del servidor: nunca se toma del request.
+        // Tomarlo del formulario permitía que un autoguardado rezagado (estado 0, código vacío)
+        // pisara el consecutivo recién generado por la petición de guardado.
         $id_radicado = $datos->id_radicado ?? null;
         $fecha = $datos->fecha ?? null;
         $id_transportadora = $datos->id_transportadora ?? null;
@@ -286,8 +288,13 @@ class remisionesController extends Controller
                 $remision = remisiones::find($id);
             }
             $estado_anterior = $remision->estado ?? 0;
-            if ($estado == 1 && $estado_anterior == 0) {
-                // Generar el código de la remisión automáticamente si es una nueva remisión
+            // Se parte del código que ya tiene la remisión en base de datos, no del que envía el formulario.
+            $codigo = $remision->codigo ?? null;
+            $sin_codigo = ($codigo === null || $codigo === '');
+
+            // El consecutivo se genera una sola vez: cuando la remisión pasa de borrador a guardada
+            // y todavía no tiene código. Una remisión que ya lo tiene nunca lo pierde ni lo cambia.
+            if ($estado == 1 && $estado_anterior == 0 && $sin_codigo) {
                 // Buscar el código mayor existente
                 $ultimaRemision = remisiones::orderBy('codigo', 'desc')->first();
                 if ($ultimaRemision && isset($ultimaRemision->codigo) && is_string($ultimaRemision->codigo) && preg_match('/^\d+$/', $ultimaRemision->codigo)) {
@@ -298,8 +305,19 @@ class remisionesController extends Controller
                     $nuevoCodigo = '001';
                 }
                 $codigo = $nuevoCodigo;
+                $sin_codigo = false;
             }
-            $remision->codigo = $codigo;
+
+            // Solo se escribe la columna cuando hay un código real, para no sobreescribir con vacío.
+            if (!$sin_codigo) {
+                $remision->codigo = $codigo;
+            }
+
+            // Un autoguardado rezagado no puede devolver a borrador una remisión ya guardada.
+            // Las transiciones legítimas a estado 2 (finalizada) y 3 (anulada) tienen sus propios endpoints.
+            if ($estado == 0 && $estado_anterior > 0) {
+                $estado = $estado_anterior;
+            }
             $remision->id_radicado = $datos->id_radicado;
             $remision->id_transportadora = $id_transportadora;
             $remision->fecha = $fecha;
@@ -585,7 +603,7 @@ class remisionesController extends Controller
             // $orden_produccion = ordenes_produccion_radicados::where('orden_produccion', $datos->remisiones_lines->)->first();
 
             $remision = remisiones::find($datos->id);
-            $remision->codigo = $datos->codigo;
+            // El código lo asigna el servidor al guardar la remisión; aquí no se toca.
             $remision->id_contrato = $datos->id_contrato;
             $remision->id_transportadora = $datos->id_transportadora;
             $remision->fecha = $datos->fecha;
