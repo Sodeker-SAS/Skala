@@ -1149,9 +1149,9 @@ var vue_remisiones = new Vue({
         }
         this.registroFormulario.valor = valor;
         let registro = {
+          // El código no se envía: lo asigna el servidor una sola vez al guardar la remisión.
           id: this.registroFormulario.id,
           fecha: this.registroFormulario.fecha,
-          codigo: this.registroFormulario.codigo,
           id_transportadora: this.registroFormulario.id_transportadora,
           id_conductor: this.registroFormulario.id_conductor,
           id_vehiculo: this.registroFormulario.id_vehiculo,
@@ -1678,9 +1678,20 @@ var vue_remisiones = new Vue({
       let detalles = this.remisionesLines;
       if (!encabezado) return;
 
+      // Sin código no se imprime: antes se caía a '001' y salían PDFs con un número que no era el suyo.
+      const codigoRemision = String(encabezado.codigo ?? '').trim();
+      if (codigoRemision === '') {
+        Swal.fire({
+          icon: "warning",
+          title: "¡Alerta!",
+          text: "La remisión no tiene código asignado, por lo que no se puede generar el PDF. Guarde la remisión e inténtelo de nuevo; si el problema persiste contacte al administrador del sistema.",
+        });
+        return;
+      }
+
       const ROWS_PER_PAGE = 14; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
-      const fileName = `REMISION_${encabezado.codigo || '001'}_${encabezado.consecutivo_radicado || ''}_${encabezado.nombre_obra || ''}.pdf`;
+      const fileName = `REMISION_${codigoRemision}_${encabezado.consecutivo_radicado || ''}_${encabezado.nombre_obra || ''}.pdf`;
 
       const obetenerCantidadArticulos = (piezas) => {
         let cantidad = 0;
@@ -1749,7 +1760,7 @@ var vue_remisiones = new Vue({
                 <img src="/build/images/ventanar_logo_2.png" style="width: 130px;">
               </td>
               <td style="width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; text-align: center; font-weight: bold; font-size: 16px; color: black !important;">
-                REMISIÓN DE DESPACHO <br> Nº ${encabezado.codigo || '001'}
+                REMISIÓN DE DESPACHO <br> Nº ${codigoRemision}
               </td>
               <td style="width: 25%; border: 1px solid black; font-size: 10px; padding: 0;">
                 <table style="width: 100%; border-collapse: collapse;">
