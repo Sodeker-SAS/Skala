@@ -35,7 +35,11 @@ class remisionesController extends Controller
                         'radicaciones.consecutivo as consecutivo_radicado',
                         DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad")
                     )
-                    ->orderBy('remisiones.codigo', 'desc')
+                    // El código se guarda como texto ('001', '002'...), así que ordenarlo
+                    // directamente lo compara caracter a caracter y '999' quedaría por
+                    // encima de '1000'. Se ordena por su valor numérico.
+                    ->orderByRaw('CAST(remisiones.codigo AS UNSIGNED) DESC')
+                    ->orderBy('remisiones.id', 'desc')
                     ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Remisiones de manera correcta", "Tipo"=> "success", "remisiones" => $remisiones
@@ -295,16 +299,19 @@ class remisionesController extends Controller
             // El consecutivo se genera una sola vez: cuando la remisión pasa de borrador a guardada
             // y todavía no tiene código. Una remisión que ya lo tiene nunca lo pierde ni lo cambia.
             if ($estado == 1 && $estado_anterior == 0 && $sin_codigo) {
-                // Buscar el código mayor existente
-                $ultimaRemision = remisiones::orderBy('codigo', 'desc')->first();
-                if ($ultimaRemision && isset($ultimaRemision->codigo) && is_string($ultimaRemision->codigo) && preg_match('/^\d+$/', $ultimaRemision->codigo)) {
-                    // Sumarle 1 al último código y rellenar con ceros a la izquierda hasta 3 dígitos
-                    $nuevoCodigo = str_pad((intval($ultimaRemision->codigo) + 1), 3, '0', STR_PAD_LEFT);
-                } else {
-                    // Si no hay remisiones previas, iniciar en 001
-                    $nuevoCodigo = '001';
-                }
-                $codigo = $nuevoCodigo;
+                // El código se guarda como texto, así que hay que buscar el mayor por su
+                // valor numérico: comparándolo como texto '999' quedaba por encima de
+                // '1000' y todas las remisiones nuevas volvían a recibir el mismo código.
+                // Se ignoran los códigos no numéricos y el lockForUpdate impide que dos
+                // guardados simultáneos lean el mismo máximo y generen códigos repetidos.
+                $ultimoCodigo = DB::table('remisiones')
+                    ->whereNotNull('codigo')
+                    ->whereRaw("codigo REGEXP '^[0-9]+$'")
+                    ->lockForUpdate()
+                    ->max(DB::raw('CAST(codigo AS UNSIGNED)'));
+
+                // Si no hay remisiones previas con código numérico, inicia en 001.
+                $codigo = str_pad(((int) $ultimoCodigo) + 1, 3, '0', STR_PAD_LEFT);
                 $sin_codigo = false;
             }
 
