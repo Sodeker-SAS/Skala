@@ -808,7 +808,7 @@ class radicacionController extends Controller{
                 $file = $request->file('fileDato');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -835,7 +835,7 @@ class radicacionController extends Controller{
                 $file = $request->file('file');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('file')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1491,7 +1491,7 @@ class radicacionController extends Controller{
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1562,7 +1562,7 @@ class radicacionController extends Controller{
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1643,7 +1643,7 @@ class radicacionController extends Controller{
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1721,7 +1721,7 @@ class radicacionController extends Controller{
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1819,7 +1819,7 @@ class radicacionController extends Controller{
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1920,7 +1920,7 @@ class radicacionController extends Controller{
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2088,7 +2088,7 @@ class radicacionController extends Controller{
             $file = $request->file('fileDato');
             // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
             $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-            $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+            $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
             $extension = $request->file('fileDato')->getClientOriginalExtension();
             $tamañoEnBytes = $file->getSize();
             $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2235,7 +2235,7 @@ class radicacionController extends Controller{
                 $file = $request->file('fileDato');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2274,6 +2274,9 @@ class radicacionController extends Controller{
             "arrayCorreosContratos"=>$arrayCorreosContratos,"comentario"=>$comentario,"nombreTercero"=>$nombreCliente,"nombreObra"=>$nombreObra,"codigoContrato"=>$codigoContrato];
         }
         return json_encode($mensaje);
+    }
+    public function limpiarNombreArchivo($nombre) {
+        return (new globalController())->limpiarNombreArchivo($nombre);
     }
     public function quitarAcentos($texto) {
         $acentos = [
@@ -2688,7 +2691,7 @@ class radicacionController extends Controller{
                 $file = $request->file('fileDato');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2716,7 +2719,7 @@ class radicacionController extends Controller{
                 $file = $request->file('file');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('file')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2779,7 +2782,7 @@ class radicacionController extends Controller{
                 $file = $request->file('fileDato');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2807,7 +2810,7 @@ class radicacionController extends Controller{
                 $file = $request->file('file');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('file')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -2945,7 +2948,7 @@ class radicacionController extends Controller{
                 $file = $request->file('fileDato');
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo= $this->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -3862,7 +3865,7 @@ function getInformacionRadicado() {
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -3908,7 +3911,7 @@ function getInformacionRadicado() {
                 foreach ($files as $file) {
                     $nombreCompletoArchivo = $file->getClientOriginalName();
                     $nombreArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                    $nombreArchivo= $this->quitarAcentos($nombreArchivo);
+                    $nombreArchivo= $this->limpiarNombreArchivo($nombreArchivo);
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;

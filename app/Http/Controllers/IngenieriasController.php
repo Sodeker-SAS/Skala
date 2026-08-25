@@ -1316,7 +1316,7 @@ class IngenieriasController extends Controller
                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
                 $globalController = new globalController();
-                $nombreDelArchivo = $globalController->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo = $globalController->limpiarNombreArchivo($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
@@ -1376,7 +1376,7 @@ class IngenieriasController extends Controller
                     ->get();
                 // $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
 
-                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $nombreDelArchivo = $this->limpiarNombreArchivo($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
                 $path = $file->storeAs('documentos', $compPic1);
                 $parteUrl= $hostWithProtocol.'/storage/documentos/';
@@ -2041,6 +2041,9 @@ class IngenieriasController extends Controller
             // dd($th);
         }
         return json_encode($mensaje);
+    }
+    public function limpiarNombreArchivo($nombre) {
+        return (new globalController())->limpiarNombreArchivo($nombre);
     }
     public function quitarAcentos($texto) {
         $acentos = [
