@@ -86,6 +86,9 @@ class radicacionController extends Controller{
         $nombreTercero="";
         $nombreObra="";
         $IdUsuarioCrea = Auth::user()->id;
+        if (isset($datos->tipo) && $datos->tipo == 'actualizar' && !$this->puedeEditarRadicado($datos->id)) {
+            return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No tiene permisos para editar este radicado.","Tipo"=>"warning"]);
+        }
         try{
             $fechaCrea = date("Y-m-d");
             if ($datos -> tipo != 'actualizar') { 
@@ -676,6 +679,27 @@ class radicacionController extends Controller{
         }
         return json_encode($mensaje);
     }
+    /**
+     * Un radicado solo lo edita quien lo creo, salvo los roles que gestionan los radicados
+     * de toda la compania (los mismos que los ven todos en el listado).
+     */
+    private function puedeEditarRadicado($idRadicado): bool
+    {
+        $usuario = Auth::user();
+        if (!$usuario) {
+            return false;
+        }
+
+        $rol = optional($usuario->roles->first())->name;
+        if (in_array($rol, ['admin', 'asistentecomercial', 'controlalistamiento', 'directorTecnicoArketipo', 'compras'])) {
+            return true;
+        }
+
+        $radicado = radicaciones::find($idRadicado);
+
+        return $radicado != null && $radicado->idUsuarioCrea == $usuario->id;
+    }
+
     function Mostrar() { 
         $datos=json_decode($_POST['data']);
         $radicado="";
@@ -775,7 +799,8 @@ class radicacionController extends Controller{
                 "radicado"=>$radicado,
                 "radicadoData" => $radicadoData,
                 "confirmaciones" => $confirmaciones,
-                "ingenierias_responsables"=>$ingenierias_responsables
+                "ingenierias_responsables"=>$ingenierias_responsables,
+                "puedeEditarRadicado" => $this->puedeEditarRadicado($datos->id)
             ];
         } catch(\Exception $e) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se actualizó el registro de manera correcta","Tipo"=>"error","radicado"=>$radicado]; 
@@ -3749,6 +3774,9 @@ function getInformacionRadicado() {
                 // Buscar el registro según el ID
                 $registro = radicaciones_adjuntos::findOrFail($id);
                 //  dd($registro);
+                if (in_array((int) $registro->tipoDocumento, self::TIPOS_DOCUMENTO_ORDENES_COMPRA) && !$this->puedeGestionarOrdenesCompra()) {
+                    return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No tiene permisos para eliminar ordenes de compra.","Tipo"=>"warning"]);
+                }
                 if ($registro) {
                     # code...
                     // Obtener la ruta del archivo
@@ -3852,8 +3880,32 @@ function getInformacionRadicado() {
         }
         return json_encode($mensaje);
     }
+    // Carpetas de ordenes de compra del radicado: accesorios, aluminio, cristal y paneles
+    private const TIPOS_DOCUMENTO_ORDENES_COMPRA = [51, 61, 71, 81];
+
+    /**
+     * Roles que no cargan ni eliminan las ordenes de compra de un radicado,
+     * aunque el radicado sea suyo.
+     */
+    private function puedeGestionarOrdenesCompra(): bool
+    {
+        $rol = optional(optional(Auth::user())->roles->first())->name;
+
+        return !in_array($rol, [
+            'directorobra',
+            'coordinador_obra',
+            'residente_obra',
+            'supervisorObra',
+            'asesor',
+            'encargado_post_venta',
+        ]);
+    }
+
     public function CrearAdjuntoOrdenCarpetaRadicado(Request $request) {
         // $datos=json_decode($_POST['data']);
+        if (!$this->puedeGestionarOrdenesCompra()) {
+            return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No tiene permisos para subir ordenes de compra.","Tipo"=>"warning"]);
+        }
         $host = $request->getHost();
         $hostWithProtocol = $request->getSchemeAndHttpHost();
         $string = $request->data;

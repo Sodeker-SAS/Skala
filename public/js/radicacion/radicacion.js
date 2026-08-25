@@ -194,6 +194,7 @@ var vue_radicacion = new Vue({
         // Bandera para saber si esta en Ver o en Editar
         // Se utiliza en el componente de items
         bandera: "",
+        permisoEditarRadicado: false,
         autoCompleteJS: null,
         //Habilitar o deshabilitar check "Seleccionar Todos" Items contratos
         isDisabled: false,
@@ -213,6 +214,42 @@ var vue_radicacion = new Vue({
         },
     },
     computed: {
+        /**
+         * Roles que no cargan ni eliminan las ordenes de compra del radicado
+         * (accesorios, aluminio, cristal y paneles), asi el radicado sea suyo.
+         */
+        puedeGestionarOrdenesCompra() {
+            return ![
+                "directorobra",
+                "coordinador_obra",
+                "residente_obra",
+                "supervisorObra",
+                "asesor",
+                "encargado_post_venta",
+            ].includes(this.TipoUser);
+        },
+        /**
+         * Solo se puede editar un radicado propio (o de los roles que gestionan todos)
+         * y mientras el radicado no haya avanzado en el proceso.
+         */
+        puedeEditarRadicado() {
+            if (!this.permisoEditarRadicado) {
+                return false;
+            }
+
+            if (this.TipoUser == "admin" || this.TipoUser == "asistentecomercial") {
+                return true;
+            }
+
+            const datos = this.registroRadicadoData;
+
+            return (
+                datos.estado == 0 ||
+                (datos.estado == 1 &&
+                    datos.idTipo != 1 &&
+                    datos.gestionCompras != 1)
+            );
+        },
         itemsContratosRadicadosFiltrados() {
             const busqueda = (this.filtroControlItems || "")
                 .toString()
@@ -1197,6 +1234,8 @@ var vue_radicacion = new Vue({
             this.registroRadicado.id = id;
             vue_global.ajax_peticion("MostrarRadicado", this.registroRadicado, [
                 (respuesta) => {
+                    this.permisoEditarRadicado =
+                        respuesta.puedeEditarRadicado === true;
                     for (var key in respuesta.radicadoData) {
                         if (this.registroRadicadoData.hasOwnProperty(key)) {
                             if (key == "fechaRadicacion") {
@@ -1331,6 +1370,15 @@ var vue_radicacion = new Vue({
                     });
 
                     $("#div_main").css("display", "none");
+                    if (accion != "ver" && !this.puedeEditarRadicado) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "No tiene permisos para editar este radicado",
+                            timer: 1500,
+                        });
+                        accion = "ver";
+                    }
                     if (accion == "ver") {
                         this.bandera = "ver";
                         $(".accion").prop("disabled", true);

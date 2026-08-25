@@ -2032,7 +2032,7 @@
                                                         <a class="dropdown-item" @click='AnularRadicado(registroRadicado.id)' v-if="(registroRadicadoData.estado != '6' && (TipoUser == 'asistentecomercial' || TipoUser == 'admin' || TipoUser == 'controlalistamiento' || TipoUser == 'directorTecnicoArketipo')) || TipoUser == 'admin'" href="#">
                                                             <i class="ri-close-circle-line align-middle"></i>&nbsp;Anular
                                                         </a>
-                                                        <a class="dropdown-item" @click='Mostrar(registroRadicado.id,"editar")' href="#" v-if="(registroRadicadoData.estado == 0 || (registroRadicadoData.estado == 1 && registroRadicadoData.idTipo != 1 && registroRadicadoData.gestionCompras != 1)) || (TipoUser == 'admin' || TipoUser == 'asistentecomercial')">
+                                                        <a class="dropdown-item" @click='Mostrar(registroRadicado.id,"editar")' href="#" v-if="puedeEditarRadicado">
                                                             <i class="ri-pencil-line align-middle"></i>&nbsp;Editar
                                                         </a>
                                                     </div>
@@ -2797,7 +2797,7 @@
                                                     <i class="fas fa-upload"></i>&nbsp;Subir Plano
                                                 </button>
 
-                                                <button class="btn btn-success btn-sm" v-show="BtnMostrarOrdenCarpeta && TipoUser != 'directorobra' && TipoUser != 'coordinador_obra' && TipoUser != 'residente_obra' && TipoUser != 'supervisorObra' && TipoUser != 'asesor'" data-bs-toggle="modal" data-bs-target="#ModalOrdenesCarpetas"  @click="vaciarCamposOrdenCarpeta()"> <i class="fas fa-upload"></i>&nbsp;Subir orden</button>
+                                                <button class="btn btn-success btn-sm" v-show="BtnMostrarOrdenCarpeta && puedeGestionarOrdenesCompra" data-bs-toggle="modal" data-bs-target="#ModalOrdenesCarpetas"  @click="vaciarCamposOrdenCarpeta()"> <i class="fas fa-upload"></i>&nbsp;Subir orden</button>
 
                                             </div><!-- end card header -->
                                             <div class="card-body p-0">
@@ -2864,7 +2864,7 @@
                                                                                             </a>
                                                                                         </li>
                                                                                         <li>
-                                                                                            <a class="dropdown-item" v-show="BtnMostrarOrdenCarpeta || BtnMostrarRemisionCarpeta" @click="eliminarArchivoModuloRadicado(item.id, 'orden')">
+                                                                                            <a class="dropdown-item" v-show="(BtnMostrarOrdenCarpeta && puedeGestionarOrdenesCompra) || BtnMostrarRemisionCarpeta" @click="eliminarArchivoModuloRadicado(item.id, 'orden')">
                                                                                                 <i class="bx bx-trash me-2 align-bottom text-muted"></i>Eliminar
                                                                                             </a>
                                                                                         </li>                                                                                      
@@ -2924,7 +2924,7 @@
                                                                                         </li>
 
                                                                                         <li>
-                                                                                            <a class="dropdown-item" v-show="BtnMostrarOrdenCarpeta && registroRadicado.gestionCompras==0" @click="eliminarArchivoModuloRadicado(item.id, 'orden')">
+                                                                                            <a class="dropdown-item" v-show="BtnMostrarOrdenCarpeta && puedeGestionarOrdenesCompra && registroRadicado.gestionCompras==0" @click="eliminarArchivoModuloRadicado(item.id, 'orden')">
                                                                                                 <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Eliminar
                                                                                             </a>
                                                                                         </li> 
