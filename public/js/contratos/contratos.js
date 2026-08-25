@@ -5,6 +5,7 @@ var vue_contratos = new Vue({
         idUsuario: "",
         Tipouser: "",
         idActual: "",
+        contratoSoloLectura: false,
         radioPrueba: null,
         contratos: [],
         contratosold: [],
@@ -454,6 +455,7 @@ var vue_contratos = new Vue({
         },
         Nuevo() {
             this.botonMostrar = "Nuevo";
+            this.contratoSoloLectura = false;
             this.vaciarCampos();
             this.obtenerIdCreacionContrato();
             $("#div_main").css("display", "none");
@@ -475,6 +477,10 @@ var vue_contratos = new Vue({
             }
         },
         EditarContrato() {
+            if (this.contratoSoloLectura) {
+                this.NoAccion("permiso");
+                return false;
+            }
             this.botonMostrar = "Mostrar";
             this.editando = "contrato";
             $("#div_detalles").css("display", "none");
@@ -1141,6 +1147,7 @@ var vue_contratos = new Vue({
             vue_global.ajax_peticion("MostrarContrato", this.registro, [
                 (respuesta) => {
                     this.registro.id = respuesta.contrato.id;
+                    this.contratoSoloLectura = respuesta.soloLectura === true;
                     $("#txt_a_detalle").click();
                     if (accion == "editar") {
                         this.EditarContrato();
@@ -3717,6 +3724,10 @@ var vue_contratos = new Vue({
             }
         },
         NuevoAdjuntoAlistamiento() {
+            if (this.contratoSoloLectura) {
+                this.NoAccion("permiso");
+                return false;
+            }
             $(".dropify-clear").click();
             $("#modalAlistamientos").modal("show");
         },
