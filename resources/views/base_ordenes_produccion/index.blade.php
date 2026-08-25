@@ -1265,8 +1265,8 @@
                     <div id="card-ordenes-produccion-pc" class="card" style="padding: 0px;" v-if="sinResultadosBusqueda == false">
 
                         <div class="table-responsive" style="overflow-x: auto;">
-                            <div id="tabla-ordenes-produccion" class="row mb-3 mt-3" style="min-width: 2800px; white-space: nowrap;">
-                                <div class="row border-bottom mx-3 px-0">
+                            <div id="tabla-ordenes-produccion" class="row mb-3 mt-3" style="min-width: 3050px; white-space: nowrap;">
+                                <div class="row border-bottom mx-3 px-0 fila-ope">
                                     <div class="col-1 mt-2 pt-2 align-items-center sticky-column" style="left: 0">
                                         <div class="d-flex">
                                             <div class="form-check form-check-secondary" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte' ">
@@ -1347,6 +1347,9 @@
                                     <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
                                         <h6>Ensamblador/es</h6>
                                     </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        <h6>Supervisor Calidad</h6>
+                                    </div>
                                     <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
                                         <div class="row">
                                             <div class="col-5 px-0 text-center">
@@ -1366,7 +1369,7 @@
                                 </div>
                                 <div v-for="orden in ordenesProduccion[paginaActual]" 
                                         :key="orden.id" 
-                                        class="row border-bottom card-radicado mx-3 px-0">
+                                        class="row border-bottom card-radicado mx-3 px-0 fila-ope">
                                     <div class="col-1 sticky-column py-2 px-2" :class="estadoGeneralOrden(orden.estado_corte, orden.estado_troquelado, orden.estado_ensamble, orden.estado_liquidacion_ensamble, orden.estado_silicona, orden.estado_calidad, orden.estado_despacho,  orden.estado,orden.actividad)"  style="left: 0">
                                         <div class="d-flex flex-grow-1 overflow-hidden">  
                                             <!-- Without labels Checkbox -->
@@ -1492,6 +1495,22 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="col-1 align-items-center py-2">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase" 
+                                                    v-for="revisador in (orden.revisadores || []).slice(0, 2)" 
+                                                    :key="revisador.id" 
+                                                    v-text="revisador.name">
+                                                </p>
+                                                <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase" 
+                                                    v-if="!orden.revisadores || orden.revisadores.length === 0">
+                                                    Sin definir
+                                                </p>
+
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="col-2 align-items-center px-0 py-2">
                                         <div class="row">
                                             <div class="col-5 px-0 text-center">
@@ -1514,7 +1533,7 @@
                                     </div>
                                 </div>
                                 <div class=" bg-light">
-                                    <div class="row">
+                                    <div class="row fila-ope">
                                         <div class="col-1 mt-2 pt-2 align-items-center">
 
                                         </div>
@@ -1573,6 +1592,9 @@
                                                     <h6 v-text="'Total: ' + calcularAreaTotal()"></h6>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+
                                         </div>
                                         <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
 
@@ -1866,6 +1888,19 @@
             position: sticky;
             background-color: white;
             z-index: 10;
+        }
+
+        /* La tabla de ordenes tiene 13 columnas, no las 12 del grid de bootstrap */
+        .fila-ope > .col-1 {
+            flex: 0 0 7.6923%;
+            width: 7.6923%;
+            max-width: 7.6923%;
+        }
+
+        .fila-ope > .col-2 {
+            flex: 0 0 15.3846%;
+            width: 15.3846%;
+            max-width: 15.3846%;
         }
 
         /* Contador de filtros aplicados en el botón */

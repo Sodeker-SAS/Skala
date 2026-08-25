@@ -3174,6 +3174,7 @@ class BaseOrdenesProduccionController extends Controller {
                     DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
                     DB::raw('GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
                     DB::raw('GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") as all_ensambladores'),
+                    DB::raw('(SELECT GROUP_CONCAT(DISTINCT opca.ids_revisadores SEPARATOR ",") FROM ordenes_produccion_calidad opca WHERE opca.id_orden_produccion = opr.id AND opca.estado = 1) as all_revisadores'),
                     DB::raw('GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") as all_remisiones')
                 ])
                 ->whereNotNull('opr.orden_produccion')
@@ -3544,6 +3545,7 @@ class BaseOrdenesProduccionController extends Controller {
                     DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
                     DB::raw('GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
                     DB::raw('GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") as all_ensambladores'),
+                    DB::raw('(SELECT GROUP_CONCAT(DISTINCT opca.ids_revisadores SEPARATOR ",") FROM ordenes_produccion_calidad opca WHERE opca.id_orden_produccion = opr.id AND opca.estado = 1) as all_revisadores'),
                     DB::raw('GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") as all_remisiones')
                 ])
                 ->whereNotNull('opr.orden_produccion')
@@ -3565,6 +3567,7 @@ class BaseOrdenesProduccionController extends Controller {
                     $idsCortadores = array_unique(array_filter(explode(',', $cortadoresRaw)));
                     $idsTroqueladores = array_unique(array_filter(explode(',', $orden->all_troqueladores ?? '')));
                     $idsEnsambladores = array_unique(array_filter(explode(',', $orden->all_ensambladores ?? '')));
+                    $idsRevisadores = array_unique(array_filter(explode(',', $orden->all_revisadores ?? '')));
 
                     $cortadores = DB::table('users')
                         ->whereIn('id', $idsCortadores)
@@ -3584,6 +3587,12 @@ class BaseOrdenesProduccionController extends Controller {
                         ->get()
                         ->toArray();
 
+                    $revisadores = DB::table('users')
+                        ->whereIn('id', $idsRevisadores)
+                        ->select('id', 'name')
+                        ->get()
+                        ->toArray();
+
                     $ordenEnsamble = DB::table('ordenes_produccion_ensamble')
                         ->where('id_orden_produccion', $orden->id)
                         ->orderByDesc('id')
@@ -3594,6 +3603,7 @@ class BaseOrdenesProduccionController extends Controller {
                     $ordenArray['cortadores'] = $cortadores;
                     $ordenArray['troqueladores'] = $troqueladores;
                     $ordenArray['ensambladores'] = $ensambladores;
+                    $ordenArray['revisadores'] = $revisadores;
                     $ordenArray['observaciones'] = $ordenEnsamble ? $ordenEnsamble->observaciones : null;
 
                     return $ordenArray;
@@ -5822,6 +5832,7 @@ class BaseOrdenesProduccionController extends Controller {
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") FROM ordenes_produccion_corte opc WHERE opc.id_orden_produccion = opr.id) as all_cortadores'),
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") FROM ordenes_produccion_troquelado opt WHERE opt.id_orden_produccion = opr.id) as all_troqueladores'),
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") FROM ordenes_produccion_ensamble ope WHERE ope.id_orden_produccion = opr.id) as all_ensambladores'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT opca.ids_revisadores SEPARATOR ",") FROM ordenes_produccion_calidad opca WHERE opca.id_orden_produccion = opr.id AND opca.estado = 1) as all_revisadores'),
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") FROM ordenes_produccion_despachos opd WHERE opd.id_orden_produccion = opr.id) as all_remisiones'),
         ];
     }
@@ -5845,6 +5856,9 @@ class BaseOrdenesProduccionController extends Controller {
                 $allUserIds[(int) $id] = true;
             }
             foreach (array_filter(explode(',', (string) ($orden->all_ensambladores ?? ''))) as $id) {
+                $allUserIds[(int) $id] = true;
+            }
+            foreach (array_filter(explode(',', (string) ($orden->all_revisadores ?? ''))) as $id) {
                 $allUserIds[(int) $id] = true;
             }
         }
@@ -5886,12 +5900,14 @@ class BaseOrdenesProduccionController extends Controller {
             $idsCortadores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $cortadoresRaw)))));
             $idsTroqueladores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($orden->all_troqueladores ?? ''))))));
             $idsEnsambladores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($orden->all_ensambladores ?? ''))))));
+            $idsRevisadores = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($orden->all_revisadores ?? ''))))));
 
             $ordenArray = (array) $orden;
             $ordenArray['editar_actividad'] = false;
             $ordenArray['cortadores'] = $mapUsers($idsCortadores);
             $ordenArray['troqueladores'] = $mapUsers($idsTroqueladores);
             $ordenArray['ensambladores'] = $mapUsers($idsEnsambladores);
+            $ordenArray['revisadores'] = $mapUsers($idsRevisadores);
             if ($includeObservaciones) {
                 $ordenArray['observaciones'] = $observacionesByOrden->get($orden->id);
             }
