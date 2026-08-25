@@ -46,7 +46,8 @@
                 @if (
                     !Auth::user()->hasRole('supervisor_siso') &&
                         !Auth::user()->hasRole('gestion_humana') &&
-                        !Auth::user()->hasRole('ensamble'))
+                        !Auth::user()->hasRole('ensamble') &&
+                        !Auth::user()->hasRole('encargado_post_venta'))
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="home">
                             <i class="ri-dashboard-2-line"></i> <span>Dashboard</span>
@@ -71,7 +72,8 @@
                             Auth::user()->hasRole('residente_obra') ||
                             Auth::user()->hasRole('api') ||
                             Auth::user()->hasRole('auditoria') ||
-                            Auth::user()->hasRole('asistenteproduccion')
+                            Auth::user()->hasRole('asistenteproduccion') ||
+                            Auth::user()->hasRole('encargado_post_venta')
                         )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="contratos">
@@ -88,7 +90,8 @@
                             Auth::user()->hasRole('coordinador_obra') ||
                             Auth::user()->hasRole('directorTecnicoArketipo') ||
                             Auth::user()->hasRole('directorobra') ||
-                            Auth::user()->hasRole('residente_obra'))
+                            Auth::user()->hasRole('residente_obra') ||
+                            Auth::user()->hasRole('encargado_post_venta'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="radicacion">
                                 <i class=" ri-file-edit-line fs-23"></i> <span>Radicación</span>
@@ -120,7 +123,8 @@
                             Auth::user()->id == 90 ||
                             Auth::user()->id == 377 ||
                             Auth::user()->id == 107
-                            || Auth::user()->id == 57)
+                            || Auth::user()->id == 57
+                            || Auth::user()->hasRole('encargado_post_venta'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="menu-seleccionar-obra">
                                 <i class="ri-survey-line "></i> <span>Ingreso Personal</span>
@@ -380,7 +384,7 @@
                             </div>
                         </li>
                     @endif
-                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('presupuestos') || Auth::user()->hasRole('asesor'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('presupuestos') || Auth::user()->hasRole('asesor') || Auth::user()->hasRole('encargado_post_venta'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button"
                                 aria-expanded="false" aria-controls="sidebarApps">
@@ -391,6 +395,7 @@
                                     <li class="nav-item">
                                         <a href="cotizaciones" class="nav-link">Cotizaciones</a>
                                     </li>
+                                    @if (!Auth::user()->hasRole('encargado_post_venta'))
                                     <li class="nav-item">
                                         <a href="solicitudes-cotizaciones" class="nav-link">Solicitudes Cotizaciones</a>
                                     </li>
@@ -415,6 +420,7 @@
                                     <li class="nav-item">
                                         <a href="plantillas" class="nav-link">Plantillas</a>
                                     </li>
+                                    @endif
                                 </ul>
                             </div>
                         </li>
