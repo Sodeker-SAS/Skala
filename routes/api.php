@@ -62,10 +62,12 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
 
 
-// API V1 - AUTENTICACION
+// API V1 - AUTENTICACION Y CONSULTA DE CONTRATOS
 
 // Limite bajo de intentos: es el unico endpoint publico y protege contra fuerza bruta.
 Route::post('v1/auth/login', [AutenticacionController::class, 'login'])->middleware('throttle:5,1');
+
+Route::get('v1/contratos', [ContratosController::class, 'index'])->middleware('auth:sanctum');
 
 
 // INTEGRACIONES SKALA MOBILE - ALFERTH

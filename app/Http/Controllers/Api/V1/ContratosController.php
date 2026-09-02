@@ -2,14 +2,261 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\Concerns\RespondeJson;
 use App\Http\Controllers\Controller;
+use App\Services\Contratos\ConsultaContratosService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use App\Models\contratos;
 
 class ContratosController extends Controller
 {
+    use RespondeJson;
+
+    /**
+     * Los parámetros aceptados por index() se declaran para poder rechazar el
+     * resto: un nombre mal escrito devolvería la lista completa y el consumidor
+     * creería haber filtrado.
+     */
+    private const PARAMETROS_PERMITIDOS = [
+        'consecutivo',
+        'nombre_obra',
+        'direccion',
+        'ciudad',
+        'fecha_creacion',
+        'fecha_creacion_desde',
+        'fecha_creacion_hasta',
+        'estado',
+        'identificacion_participante',
+        'ordenar_por',
+        'orden',
+        'pagina',
+        'por_pagina',
+    ];
+
+    /**
+     * Filtros que aceptan varios valores repitiendo el parámetro:
+     * `?estado=CREADO&estado=RADICADO`. Un valor suelto también vale; llegan
+     * siempre como arreglo para que la consulta tenga un solo camino.
+     *
+     * Los extremos del rango de fechas y los parámetros de orden y paginación
+     * quedan fuera: no tienen sentido repetidos, y de ellos se toma el último.
+     */
+    private const PARAMETROS_MULTIVALOR = [
+        'consecutivo',
+        'nombre_obra',
+        'direccion',
+        'ciudad',
+        'fecha_creacion',
+        'estado',
+        'identificacion_participante',
+    ];
+
+    /**
+     * Tope de valores por filtro. Sin él, una petición con miles de valores
+     * generaría un IN gigantesco y podría tumbar la consulta.
+     */
+    private const MAXIMO_VALORES_POR_FILTRO = 50;
+
+    public function __construct(private readonly ConsultaContratosService $consultaContratos)
+    {
+    }
+
+    /**
+     * GET /api/v1/contratos
+     *
+     * Consulta de contratos con filtros opcionales en la query string. No se
+     * acota por rol: basta un token valido para consultarlos todos, y es el
+     * consumidor quien delimita lo que busca. Cada campo publicado se puede
+     * filtrar por su propio nombre, y ademas por la identificacion del
+     * participante del contrato. La fecha de creacion admite dia exacto
+     * (fecha_creacion) o rango (fecha_creacion_desde / fecha_creacion_hasta),
+     * nunca las dos formas a la vez.
+     *
+     * Los filtros de valor aceptan varios a la vez repitiendo el parametro
+     * (?estado=CREADO&estado=RADICADO): entre si se combinan con OR, y con los
+     * demas filtros, con AND.
+     *
+     * El orden se elige con ordenar_por y orden; por defecto, fecha de creacion
+     * descendente. La paginación solo se aplica si llega pagina o por_pagina.
+     *
+     * A diferencia de los métodos heredados de este controlador, responde con
+     * el sobre {success, data, meta}.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $parametros = $this->parametrosDeLaConsulta($request);
+
+        $desconocidos = array_diff(array_keys($parametros), self::PARAMETROS_PERMITIDOS);
+
+        if ($desconocidos !== []) {
+            return $this->fail('Error de validación.', 422, [
+                'query' => [sprintf(
+                    'Parámetros no reconocidos: %s. Permitidos: %s.',
+                    implode(', ', $desconocidos),
+                    implode(', ', self::PARAMETROS_PERMITIDOS)
+                )],
+            ]);
+        }
+
+        $multivalor = ['sometimes', 'array', 'max:'.self::MAXIMO_VALORES_POR_FILTRO];
+
+        $validador = Validator::make($parametros, [
+            'consecutivo' => $multivalor,
+            'consecutivo.*' => ['required', 'string', 'max:50'],
+            'nombre_obra' => $multivalor,
+            'nombre_obra.*' => ['required', 'string', 'max:255'],
+            'direccion' => $multivalor,
+            'direccion.*' => ['required', 'string', 'max:255'],
+            'ciudad' => $multivalor,
+            'ciudad.*' => ['required', 'string', 'max:255'],
+            'fecha_creacion' => $multivalor,
+            'fecha_creacion.*' => ['required', 'date_format:Y-m-d'],
+            'fecha_creacion_desde' => ['sometimes', 'date_format:Y-m-d'],
+            'fecha_creacion_hasta' => ['sometimes', 'date_format:Y-m-d'],
+            'identificacion_participante' => $multivalor,
+            'identificacion_participante.*' => ['required', 'string', 'max:50'],
+            'estado' => $multivalor,
+            'estado.*' => ['required', 'string', Rule::in(ConsultaContratosService::ESTADOS)],
+            'ordenar_por' => ['sometimes', 'string', Rule::in(array_keys(ConsultaContratosService::COLUMNAS_ORDENABLES))],
+            'orden' => ['sometimes', 'string', Rule::in(ConsultaContratosService::ORDENES)],
+            'pagina' => ['sometimes', 'integer', 'min:1'],
+            'por_pagina' => ['sometimes', 'integer', 'min:1', 'max:'.ConsultaContratosService::POR_PAGINA_MAXIMO],
+        ], [], $this->nombresDeAtributos());
+
+        if ($validador->fails()) {
+            return $this->fail('Error de validación.', 422, $this->erroresPorCampo($validador->errors()->toArray()));
+        }
+
+        $filtros = $validador->validated();
+
+        if ($errores = $this->erroresDeFecha($filtros)) {
+            return $this->fail('Error de validación.', 422, $errores);
+        }
+
+        $resultado = $this->consultaContratos->consultar($filtros);
+
+        return $this->ok($resultado['data'], $resultado['meta']);
+    }
+
+    /**
+     * Nombra cada elemento de un filtro multivalor como su propio campo, para
+     * que el mensaje diga «estado» y no «estado.0».
+     *
+     * @return array<string,string>
+     */
+    private function nombresDeAtributos(): array
+    {
+        $nombres = [];
+
+        foreach (self::PARAMETROS_MULTIVALOR as $parametro) {
+            $nombres[$parametro.'.*'] = $parametro;
+        }
+
+        return $nombres;
+    }
+
+    /**
+     * Agrupa los errores bajo el nombre del filtro, sin el índice del elemento.
+     *
+     * La normalización a arreglo es un detalle interno: quien envió
+     * `?estado=INVENTADO` no debería recibir el error bajo la clave `estado.0`.
+     *
+     * @param  array<string,array<string>>  $errores
+     * @return array<string,array<string>>
+     */
+    private function erroresPorCampo(array $errores): array
+    {
+        $agrupados = [];
+
+        foreach ($errores as $campo => $mensajes) {
+            $base = strtok($campo, '.');
+            $agrupados[$base] = array_values(array_unique(array_merge($agrupados[$base] ?? [], $mensajes)));
+        }
+
+        return $agrupados;
+    }
+
+    /**
+     * Lee los parámetros de la query string a mano, desde la cadena cruda.
+     *
+     * PHP descarta los parámetros repetidos que no llevan `[]`: ante
+     * `?estado=CREADO&estado=RADICADO`, `$request->query()` devuelve solo
+     * `RADICADO`. La cadena original sí los conserva, así que se parsea aquí
+     * para poder repetir el nombre sin corchetes.
+     *
+     * @return array<string,mixed>
+     */
+    private function parametrosDeLaConsulta(Request $request): array
+    {
+        $crudo = (string) $request->server('QUERY_STRING');
+
+        if ($crudo === '') {
+            return [];
+        }
+
+        $parametros = [];
+
+        foreach (explode('&', $crudo) as $pareja) {
+            if ($pareja === '') {
+                continue;
+            }
+
+            [$clave, $valor] = array_pad(explode('=', $pareja, 2), 2, '');
+
+            // Se sigue admitiendo la sintaxis `campo[]` de quien ya la use.
+            $clave = preg_replace('/\[\]$/', '', urldecode($clave));
+
+            $parametros[$clave][] = urldecode($valor);
+        }
+
+        // Un filtro de un solo valor se queda con la última aparición, que es lo
+        // que habría hecho PHP.
+        foreach ($parametros as $clave => $valores) {
+            if (! in_array($clave, self::PARAMETROS_MULTIVALOR, true)) {
+                $parametros[$clave] = end($valores);
+            }
+        }
+
+        return $parametros;
+    }
+
+    /**
+     * Comprobaciones que cruzan dos parámetros, y que por eso no caben en las
+     * reglas del validador.
+     *
+     * @param  array<string,mixed>  $filtros
+     * @return array<string,array<string>>
+     */
+    private function erroresDeFecha(array $filtros): array
+    {
+        $errores = [];
+
+        $desde = $filtros['fecha_creacion_desde'] ?? null;
+        $hasta = $filtros['fecha_creacion_hasta'] ?? null;
+
+        // Un día exacto y un rango son dos formas de responder a la misma
+        // pregunta. Aceptar ambos devolvería su intersección, que casi nunca es
+        // lo que se quiso pedir.
+        if (isset($filtros['fecha_creacion']) && ($desde !== null || $hasta !== null)) {
+            $errores['fecha_creacion'] = [
+                'No se puede combinar fecha_creacion con fecha_creacion_desde o fecha_creacion_hasta: '
+                .'usa el día exacto o el rango, no ambos.',
+            ];
+        }
+
+        if ($desde !== null && $hasta !== null && $hasta < $desde) {
+            $errores['fecha_creacion_hasta'] = [
+                'fecha_creacion_hasta no puede ser anterior a fecha_creacion_desde.',
+            ];
+        }
+
+        return $errores;
+    }
 
     public function getContrato(Request $request, $codigo) {
         date_default_timezone_set('America/Bogota');
