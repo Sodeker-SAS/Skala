@@ -62,9 +62,7 @@ class ContratosController extends Controller
      */
     private const MAXIMO_VALORES_POR_FILTRO = 50;
 
-    public function __construct(private readonly ConsultaContratosService $consultaContratos)
-    {
-    }
+    public function __construct(private readonly ConsultaContratosService $consultaContratos) {}
 
     /**
      * GET /api/v1/contratos
