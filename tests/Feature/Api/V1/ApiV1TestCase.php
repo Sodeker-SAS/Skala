@@ -96,6 +96,20 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('estado')->nullable();
         });
 
+        Schema::create('radicaciones', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('idContrato')->nullable();
+            $tabla->string('consecutivo')->nullable();
+        });
+
+        Schema::create('remisiones', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('codigo')->nullable();
+            $tabla->integer('id_radicado')->nullable();
+            $tabla->date('fecha')->nullable();
+            $tabla->integer('estado')->nullable();
+        });
+
         Schema::create('personal_access_tokens', function (Blueprint $tabla) {
             $tabla->bigIncrements('id');
             $tabla->morphs('tokenable');
@@ -161,6 +175,34 @@ abstract class ApiV1TestCase extends TestCase
             'estado' => $atributos['estado'] ?? 'RADICADO',
             'fechaCrea' => $atributos['fechaCrea'] ?? '2026-03-14 08:00:00',
             'postVenta' => $atributos['postVenta'] ?? null,
+        ]);
+    }
+
+    /**
+     * Crea una remisión con toda su cadena hasta la obra:
+     * remisión → radicado → contrato → obra.
+     */
+    protected function crearRemision(array $atributos = []): int
+    {
+        $idRadicado = null;
+
+        if (($atributos['con_radicado'] ?? true) === true) {
+            $idContrato = $this->crearContrato([
+                'consecutivo' => $atributos['consecutivo_obra'] ?? '1245235',
+                'obra' => $atributos['obra'] ?? 'Universidad de Caldas',
+            ]);
+
+            $idRadicado = DB::table('radicaciones')->insertGetId([
+                'idContrato' => $idContrato,
+                'consecutivo' => $atributos['consecutivo_radicado'] ?? 'RAD-001',
+            ]);
+        }
+
+        return DB::table('remisiones')->insertGetId([
+            'codigo' => $atributos['consecutivo'] ?? '001',
+            'id_radicado' => $idRadicado,
+            'fecha' => $atributos['fecha'] ?? '2026-08-11',
+            'estado' => $atributos['estado'] ?? 2,
         ]);
     }
 
