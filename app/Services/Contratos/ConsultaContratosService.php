@@ -58,10 +58,21 @@ class ConsultaContratosService
      * dependa de cuál de los dos municipios acabó resolviéndose.
      */
     private const EXPRESIONES_PARCIALES = [
-        'consecutivo' => 'C.consecutivo',
         'nombre_obra' => 'O.nombre',
         'direccion' => 'O.direccion',
         'ciudad' => 'COALESCE(MO.municipio, MC.municipio)',
+    ];
+
+    /**
+     * Filtro de código → columna con la que se compara por igualdad.
+     *
+     * Un consecutivo es un identificador, no un texto donde buscar: si
+     * coincidiera por fragmento, pedir el contrato «1234» traería también el
+     * «123456» y no habría forma de pedir solo uno. Al comparar por columna
+     * directa el motor puede además usar su índice.
+     */
+    private const COLUMNAS_EXACTAS = [
+        'consecutivo' => 'C.consecutivo',
     ];
 
     /**
@@ -190,9 +201,9 @@ class ConsultaContratosService
 
     /**
      * Cada campo publicado se puede filtrar por su propio nombre. Los textos
-     * buscan por coincidencia parcial; el estado y la identificación del
-     * participante, por valor exacto; la fecha de creación, por día exacto o por
-     * rango.
+     * descriptivos —obra, dirección, ciudad— buscan por coincidencia parcial; el
+     * consecutivo, el estado y la identificación del participante, por valor
+     * exacto; la fecha de creación, por día exacto o por rango.
      *
      * Varios valores del mismo filtro se combinan con OR; filtros distintos, con
      * AND. Así `estado[]=CREADO&estado[]=RADICADO&ciudad=MANIZALES` significa
@@ -202,6 +213,12 @@ class ConsultaContratosService
      */
     private function aplicarFiltros(Builder $consulta, array $filtros): void
     {
+        foreach (self::COLUMNAS_EXACTAS as $filtro => $columna) {
+            if (! empty($filtros[$filtro])) {
+                $consulta->whereIn($columna, (array) $filtros[$filtro]);
+            }
+        }
+
         foreach (self::EXPRESIONES_PARCIALES as $filtro => $expresion) {
             if (! empty($filtros[$filtro])) {
                 $this->filtrarParcial($consulta, $expresion, (array) $filtros[$filtro]);

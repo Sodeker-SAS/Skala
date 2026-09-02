@@ -303,17 +303,51 @@ class ConsultaContratosTest extends ApiV1TestCase
             ->assertJsonPath('data.1.consecutivo', 'CT-VIEJO');
     }
 
-    public function test_filtra_por_consecutivo_de_forma_parcial(): void
+    public function test_filtra_por_consecutivo_de_forma_exacta(): void
     {
         $this->crearContrato(['consecutivo' => 'CT-001042']);
         $this->crearContrato(['consecutivo' => 'CT-002099']);
 
         Sanctum::actingAs($this->crearUsuario());
 
-        $this->getJson(self::RUTA.'?consecutivo=1042')
+        $this->getJson(self::RUTA.'?consecutivo=CT-001042')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.consecutivo', 'CT-001042');
+    }
+
+    public function test_el_consecutivo_no_coincide_por_fragmento(): void
+    {
+        // Con coincidencia parcial, pedir 1234 traeria tambien 123456 y no
+        // habria forma de pedir solo uno.
+        $this->crearContrato(['consecutivo' => '1234']);
+        $this->crearContrato(['consecutivo' => '123456']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?consecutivo=1234')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '1234');
+    }
+
+    public function test_la_identificacion_del_participante_no_coincide_por_fragmento(): void
+    {
+        $corta = $this->crearUsuario(['identificacion' => '1234']);
+        $larga = $this->crearUsuario(['identificacion' => '123456']);
+
+        $contratoCorta = $this->crearContrato(['consecutivo' => 'CT-CORTA']);
+        $this->agregarParticipante($contratoCorta, $corta->id);
+
+        $contratoLarga = $this->crearContrato(['consecutivo' => 'CT-LARGA']);
+        $this->agregarParticipante($contratoLarga, $larga->id);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_participante=1234')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', 'CT-CORTA');
     }
 
     public function test_filtra_por_nombre_de_obra_sin_distinguir_mayusculas(): void
