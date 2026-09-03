@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\V1;
 use App\Http\Controllers\Api\Concerns\RespondeJson;
 use App\Http\Controllers\Controller;
 use App\Services\Remisiones\ConsultaRemisionesService;
+use App\Services\Remisiones\FirmaRemisionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +58,103 @@ class RemisionesController extends Controller {
      */
     private const MAXIMO_VALORES_POR_FILTRO = 50;
 
-    public function __construct(private readonly ConsultaRemisionesService $consultaRemisiones) {}
+    /**
+     * Tope de la firma en base64. Una firma manuscrita ronda las decenas de
+     * kilobytes; un megabyte deja margen de sobra y evita que una imagen a
+     * pantalla completa entre por descuido.
+     */
+    private const MAXIMO_BASE64 = 1048576;
+
+    public function __construct(
+        private readonly ConsultaRemisionesService $consultaRemisiones,
+        private readonly FirmaRemisionService $firmaRemision,
+    ) {}
+
+    /**
+     * POST /api/v1/remisiones/{consecutivo}/firmas
+     *
+     * Registra una de las dos firmas del despacho y mueve el estado de la
+     * remision: la del transportador la deja En Transito y la de quien recibe
+     * en obra, Recibido Obra.
+     *
+     * Se envia una sola firma por llamada, porque ocurren en momentos
+     * distintos, y la del transportador va primero.
+     */
+    public function firmar(Request $request, string $consecutivo): JsonResponse
+    {
+        $validador = Validator::make($request->all(), [
+            FirmaRemisionService::TRANSPORTADOR => ['sometimes', 'string', 'max:'.self::MAXIMO_BASE64],
+            FirmaRemisionService::RECIBE_OBRA => ['sometimes', 'string', 'max:'.self::MAXIMO_BASE64],
+        ]);
+
+        if ($validador->fails()) {
+            return $this->fail('Error de validación.', 422, $validador->errors()->toArray());
+        }
+
+        $firmas = array_keys($validador->validated());
+
+        if (count($firmas) !== 1) {
+            return $this->fail('Error de validación.', 422, [
+                'firma' => [sprintf(
+                    'Envía exactamente una firma por petición: %s o %s.',
+                    FirmaRemisionService::TRANSPORTADOR,
+                    FirmaRemisionService::RECIBE_OBRA
+                )],
+            ]);
+        }
+
+        $firma = $firmas[0];
+        $contenido = $this->contenidoBase64($validador->validated()[$firma]);
+
+        if ($contenido === null) {
+            return $this->fail('Error de validación.', 422, [
+                $firma => ['La firma debe venir en base64, con o sin prefijo data:image.'],
+            ]);
+        }
+
+        $resultado = $this->firmaRemision->registrar($consecutivo, $firma, $contenido);
+
+        return match ($resultado) {
+            FirmaRemisionService::ERROR_NO_EXISTE => $this->fail('No existe una remisión con ese consecutivo.', 404),
+            FirmaRemisionService::ERROR_YA_FIRMADA => $this->fail('Esa firma ya está registrada y no se puede reemplazar.', 409),
+            FirmaRemisionService::ERROR_FUERA_DE_ORDEN => $this->fail('Falta la firma del transportador, que se registra primero.', 422),
+            // Se compone campo a campo en vez de unir arreglos: asi el orden de la
+            // respuesta esta a la vista y no depende de como se armo el resultado.
+            default => $this->ok([
+                'consecutivo' => $resultado['consecutivo'],
+                'firma' => $resultado['firma'],
+                'fecha_firma' => $resultado['fecha_firma'],
+                'estado' => $resultado['estado'],
+                'nombre_estado' => ConsultaRemisionesService::NOMBRES_ESTADO[$resultado['estado']],
+            ]),
+        };
+    }
+
+    /**
+     * Valida la firma y la devuelve tal como llego, o null si no es base64.
+     *
+     * Se acepta con y sin el prefijo `data:image/...;base64,` porque los lienzos
+     * del navegador lo incluyen y las apps moviles no. Se guarda la cadena
+     * original: quien la envio espera recuperarla igual.
+     */
+    private function contenidoBase64(string $firma): ?string
+    {
+        $firma = trim($firma);
+
+        if ($firma === '') {
+            return null;
+        }
+
+        $carga = $firma;
+
+        if (preg_match('#^data:image/[a-zA-Z0-9.+-]+;base64,(.*)$#s', $firma, $partes) === 1) {
+            $carga = $partes[1];
+        }
+
+        // strict: una cadena con caracteres fuera del alfabeto base64 se rechaza
+        // en vez de decodificarse a medias.
+        return base64_decode($carga, true) === false ? null : $firma;
+    }
 
     /**
      * GET /api/v1/remisiones

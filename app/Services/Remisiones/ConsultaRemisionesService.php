@@ -30,12 +30,14 @@ class ConsultaRemisionesService
         1 => 'En Proceso',
         2 => 'Despachado',
         3 => 'Anulado',
+        4 => 'En Tránsito',
+        5 => 'Recibido Obra',
     ];
 
     /**
      * Estados de una remisión a lo largo de su vida.
      */
-    public const ESTADOS = [0, 1, 2, 3];
+    public const ESTADOS = [0, 1, 2, 3, 4, 5];
 
     /**
      * Campo publicado → expresión por la que se ordena. Lista blanca: la
@@ -61,7 +63,8 @@ class ConsultaRemisionesService
      * sería desconcertante.
      */
     private const ORDEN_POR_NOMBRE_ESTADO =
-        "CASE R.estado WHEN 0 THEN 'Borrador' WHEN 1 THEN 'En Proceso' WHEN 2 THEN 'Despachado' WHEN 3 THEN 'Anulado' END";
+        "CASE R.estado WHEN 0 THEN 'Borrador' WHEN 1 THEN 'En Proceso' WHEN 2 THEN 'Despachado' ".
+        "WHEN 3 THEN 'Anulado' WHEN 4 THEN 'En Tránsito' WHEN 5 THEN 'Recibido Obra' END";
 
     public const ORDENES = ['asc', 'desc'];
 

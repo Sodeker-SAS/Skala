@@ -71,6 +71,7 @@ Route::get('v1/contratos', [ContratosController::class, 'index'])->middleware('a
 
 Route::get('v1/remisiones', [RemisionesController::class, 'index'])->middleware('auth:sanctum');
 Route::get('v1/remisiones/{consecutivo}', [RemisionesController::class, 'show'])->middleware('auth:sanctum');
+Route::post('v1/remisiones/{consecutivo}/firmas', [RemisionesController::class, 'firmar'])->middleware('auth:sanctum');
 
 
 // INTEGRACIONES SKALA MOBILE - ALFERTH
