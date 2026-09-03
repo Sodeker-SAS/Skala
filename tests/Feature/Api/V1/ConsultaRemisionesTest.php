@@ -313,7 +313,7 @@ class ConsultaRemisionesTest extends ApiV1TestCase
 
     public function test_publica_el_nombre_de_cada_estado(): void
     {
-        foreach ([0, 1, 2, 3] as $estado) {
+        foreach ([0, 1, 2, 3, 4, 5] as $estado) {
             $this->crearRemision(['consecutivo' => (string) $estado, 'estado' => $estado]);
         }
 
@@ -322,7 +322,7 @@ class ConsultaRemisionesTest extends ApiV1TestCase
         $respuesta = $this->getJson(self::RUTA.'?ordenar_por=estado&orden=asc')->assertOk();
 
         $this->assertSame(
-            ['Borrador', 'En Proceso', 'Despachado', 'Anulado'],
+            ['Borrador', 'En Proceso', 'Despachado', 'Anulado', 'En Tránsito', 'Recibido Obra'],
             array_column($respuesta->json('data'), 'nombre_estado')
         );
     }
@@ -368,7 +368,9 @@ class ConsultaRemisionesTest extends ApiV1TestCase
 
     public function test_ordena_por_el_nombre_del_estado_alfabeticamente(): void
     {
-        foreach ([0, 1, 2, 3] as $estado) {
+        // Los seis estados, para que el CASE del ORDER BY no se quede corto si
+        // alguien agrega otro al catalogo y olvida esa expresion.
+        foreach ([0, 1, 2, 3, 4, 5] as $estado) {
             $this->crearRemision(['consecutivo' => (string) $estado, 'estado' => $estado]);
         }
 
@@ -377,7 +379,7 @@ class ConsultaRemisionesTest extends ApiV1TestCase
         $respuesta = $this->getJson(self::RUTA.'?ordenar_por=nombre_estado&orden=asc')->assertOk();
 
         $this->assertSame(
-            ['Anulado', 'Borrador', 'Despachado', 'En Proceso'],
+            ['Anulado', 'Borrador', 'Despachado', 'En Proceso', 'En Tránsito', 'Recibido Obra'],
             array_column($respuesta->json('data'), 'nombre_estado')
         );
     }

@@ -1,0 +1,214 @@
+<?php
+
+namespace Tests\Feature\Api\V1;
+
+use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
+
+class FirmasRemisionTest extends ApiV1TestCase
+{
+    /** Una firma real en base64: un PNG de 1x1. */
+    private const FIRMA = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    private function ruta(string $consecutivo): string
+    {
+        return '/api/v1/remisiones/'.$consecutivo.'/firmas';
+    }
+
+    public function test_exige_autenticacion(): void
+    {
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])
+            ->assertStatus(401);
+    }
+
+    public function test_la_firma_del_transportador_deja_la_remision_en_transito(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])
+            ->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonPath('data.consecutivo', '001')
+            ->assertJsonPath('data.firma', 'firma_transportador')
+            ->assertJsonPath('data.estado', 4)
+            ->assertJsonPath('data.nombre_estado', 'En Tránsito')
+            ->assertJsonStructure(['data' => ['consecutivo', 'firma', 'fecha_firma', 'estado', 'nombre_estado']]);
+
+        $remision = DB::table('remisiones')->find($id);
+
+        $this->assertSame(self::FIRMA, $remision->firma_transportador);
+        $this->assertNotNull($remision->fecha_firma_transportador);
+        $this->assertSame(4, (int) $remision->estado);
+    }
+
+    public function test_la_respuesta_conserva_el_orden_de_los_campos(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $respuesta = $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])
+            ->assertOk();
+
+        $this->assertSame(
+            ['consecutivo', 'firma', 'fecha_firma', 'estado', 'nombre_estado'],
+            array_keys($respuesta->json('data'))
+        );
+    }
+
+    public function test_la_firma_de_obra_deja_la_remision_recibida(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])->assertOk();
+        $this->postJson($this->ruta('001'), ['firma_recibe_obra' => self::FIRMA])
+            ->assertOk()
+            ->assertJsonPath('data.estado', 5)
+            ->assertJsonPath('data.nombre_estado', 'Recibido Obra');
+
+        $remision = DB::table('remisiones')->find($id);
+
+        $this->assertSame(self::FIRMA, $remision->firma_recibe_obra);
+        $this->assertNotNull($remision->fecha_firma_recibe_obra);
+        $this->assertSame(5, (int) $remision->estado);
+    }
+
+    public function test_guarda_la_fecha_y_hora_de_cada_firma(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->travelTo('2026-09-03 10:15:00');
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])->assertOk();
+
+        $this->travelTo('2026-09-03 16:40:00');
+        $this->postJson($this->ruta('001'), ['firma_recibe_obra' => self::FIRMA])->assertOk();
+
+        $remision = DB::table('remisiones')->find($id);
+
+        $this->assertSame('2026-09-03 10:15:00', $remision->fecha_firma_transportador);
+        $this->assertSame('2026-09-03 16:40:00', $remision->fecha_firma_recibe_obra);
+
+        $this->travelBack();
+    }
+
+    public function test_la_firma_de_obra_sin_la_del_transportador_se_rechaza(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_recibe_obra' => self::FIRMA])
+            ->assertStatus(422)
+            ->assertJson(['success' => false]);
+
+        $remision = DB::table('remisiones')->find($id);
+
+        $this->assertNull($remision->firma_recibe_obra);
+        $this->assertSame(2, (int) $remision->estado);
+    }
+
+    public function test_una_firma_ya_registrada_no_se_reemplaza(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])->assertOk();
+
+        $primera = DB::table('remisiones')->find($id)->fecha_firma_transportador;
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => 'b3RyYSBmaXJtYQ=='])
+            ->assertStatus(409)
+            ->assertJson(['success' => false]);
+
+        $remision = DB::table('remisiones')->find($id);
+
+        $this->assertSame(self::FIRMA, $remision->firma_transportador);
+        $this->assertSame($primera, $remision->fecha_firma_transportador);
+    }
+
+    public function test_acepta_la_firma_con_prefijo_data_image(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $conPrefijo = 'data:image/png;base64,'.self::FIRMA;
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => $conPrefijo])->assertOk();
+
+        // Se guarda tal como llegó: quien la envió espera recuperarla igual.
+        $this->assertSame($conPrefijo, DB::table('remisiones')->find($id)->firma_transportador);
+    }
+
+    public function test_rechaza_una_firma_que_no_es_base64(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => 'esto no es base64 %%%'])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['firma_transportador']]);
+    }
+
+    public function test_rechaza_las_dos_firmas_en_la_misma_peticion(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), [
+            'firma_transportador' => self::FIRMA,
+            'firma_recibe_obra' => self::FIRMA,
+        ])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['firma']]);
+    }
+
+    public function test_rechaza_una_peticion_sin_firma(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), [])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['firma']]);
+    }
+
+    public function test_devuelve_404_cuando_el_consecutivo_no_existe(): void
+    {
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('999'), ['firma_transportador' => self::FIRMA])
+            ->assertStatus(404)
+            ->assertJson(['success' => false]);
+    }
+
+    public function test_los_estados_nuevos_se_pueden_consultar_en_el_listado(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+        $this->crearRemision(['consecutivo' => '002']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])->assertOk();
+
+        $this->getJson('/api/v1/remisiones?nombre_estado=En Tránsito')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '001')
+            ->assertJsonPath('data.0.estado', 4);
+
+        $this->getJson('/api/v1/remisiones?estado=4')
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+    }
+}

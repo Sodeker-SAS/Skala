@@ -114,6 +114,11 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->string('sello_seguridad')->nullable();
             $tabla->string('valor')->nullable();
             $tabla->text('observaciones')->nullable();
+            $tabla->text('firma_transportador')->nullable();
+            $tabla->dateTime('fecha_firma_transportador')->nullable();
+            $tabla->text('firma_recibe_obra')->nullable();
+            $tabla->dateTime('fecha_firma_recibe_obra')->nullable();
+            $tabla->timestamps();
         });
 
         Schema::create('transportadoras', function (Blueprint $tabla) {
