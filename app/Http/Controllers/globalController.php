@@ -16,5 +16,18 @@ class globalController extends Controller
         ];
         return strtr($texto, $acentos);
     }
-    
+
+    /**
+     * Deja el nombre de un archivo en caracteres que las columnas latin1 de la base de datos
+     * puedan guardar (los nombres de macOS traen espacios especiales como U+202F).
+     */
+    public function limpiarNombreArchivo($nombre) {
+        // Espacios especiales (no-break, angosto, fino, ideografico...) -> espacio normal
+        $nombre = preg_replace('/[\x{00A0}\x{2000}-\x{200B}\x{202F}\x{205F}\x{3000}]/u', ' ', $nombre);
+        $nombre = $this->quitarAcentos($nombre);
+        // Cualquier otro caracter fuera de ASCII imprimible no se puede guardar en latin1
+        $nombre = preg_replace('/[^\x20-\x7E]/', '', $nombre);
+        $nombre = trim(preg_replace('/\s+/', ' ', $nombre));
+        return $nombre === '' ? 'archivo' : $nombre;
+    }
 }

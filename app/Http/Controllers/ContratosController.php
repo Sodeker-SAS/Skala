@@ -165,15 +165,29 @@ class ContratosController extends Controller
                         ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
                         ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
                         ->whereNotNull('contratos.idCliente')
-                        ->where(function ($query) use ($idActual) {
-                            $query->where('contratos.idUsuarioCrea', $idActual)
-                                ->orWhere('contratos.idCliente', $idActual)
-                                ->orWhere('contratos_participantes.idUsuario', $idActual)
-                                ->where('contratos_participantes.estado', 1);
+                        ->where(function ($query) use ($idActual, $Tipouser) {
+                            $query->where(function ($propios) use ($idActual) {
+                                $propios->where('contratos.idUsuarioCrea', $idActual)
+                                    ->orWhere('contratos.idCliente', $idActual)
+                                    ->orWhere('contratos_participantes.idUsuario', $idActual)
+                                    ->where('contratos_participantes.estado', 1);
+                            });
+                            // El encargado de post-venta ve ademas todos los contratos marcados como post-venta
+                            if ($Tipouser == 'encargado_post_venta') {
+                                $query->orWhere('contratos.postVenta', 1);
+                            }
                         })
                         ->groupBy('contratos.id')
                         ->orderBy('contratos.fechaCrea', 'desc')
                         ->get();
+
+                // Los contratos de post-venta que no son propios solo se pueden consultar
+                if ($Tipouser == 'encargado_post_venta') {
+                    $idsContratosPropios = $this->idsContratosPropios($idActual);
+                    foreach ($contratos as $contrato) {
+                        $contrato->solo_lectura = in_array($contrato->id, $idsContratosPropios) ? 0 : 1;
+                    }
+                }
             }
             $terceros =  DB::table('terceros')
                         ->selectRaw('id,identificacion,nombres,apellidos,estado, razon_social,nombre_contacto')
@@ -231,6 +245,52 @@ class ContratosController extends Controller
         }
         return json_encode($mensaje);
     }
+    /**
+     * Ids de los contratos creados por el usuario o en los que participa.
+     */
+    private function idsContratosPropios($idUsuario): array
+    {
+        return DB::table('contratos')
+            ->leftJoin('contratos_participantes', 'contratos_participantes.idContrato', '=', 'contratos.id')
+            ->where(function ($query) use ($idUsuario) {
+                $query->where('contratos.idUsuarioCrea', $idUsuario)
+                    ->orWhere('contratos.idCliente', $idUsuario)
+                    ->orWhere(function ($participa) use ($idUsuario) {
+                        $participa->where('contratos_participantes.idUsuario', $idUsuario)
+                            ->where('contratos_participantes.estado', 1);
+                    });
+            })
+            ->distinct()
+            ->pluck('contratos.id')
+            ->all();
+    }
+
+    /**
+     * El encargado de post-venta solo puede consultar los contratos de post-venta que no son suyos.
+     */
+    private function esContratoSoloLecturaPostVenta($idContrato): bool
+    {
+        $usuario = Auth::user();
+        if (!$usuario || optional($usuario->roles->first())->name != 'encargado_post_venta') {
+            return false;
+        }
+
+        $esPropio = DB::table('contratos')
+            ->leftJoin('contratos_participantes', 'contratos_participantes.idContrato', '=', 'contratos.id')
+            ->where('contratos.id', $idContrato)
+            ->where(function ($query) use ($usuario) {
+                $query->where('contratos.idUsuarioCrea', $usuario->id)
+                    ->orWhere('contratos.idCliente', $usuario->id)
+                    ->orWhere(function ($participa) use ($usuario) {
+                        $participa->where('contratos_participantes.idUsuario', $usuario->id)
+                            ->where('contratos_participantes.estado', 1);
+                    });
+            })
+            ->exists();
+
+        return !$esPropio;
+    }
+
     public function Eliminar(){
         $datos=json_decode($_POST['data']);
         $timezone='America/Bogota';
@@ -538,13 +598,15 @@ class ContratosController extends Controller
             $mensaje = [
                 "Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success",
                 "contrato"=>$contrato,
-                "contratoInformacion"=>$contratoInformacion
+                "contratoInformacion"=>$contratoInformacion,
+                "soloLectura"=>$this->esContratoSoloLecturaPostVenta($datos->id)
             ];
         } catch(\Exception $e) {
             $mensaje = [
                 "Titulo"=>"Error","Respuesta"=>"No se creó el registro de manera correcta","Tipo"=>"error",
                 "contrato"=>$contrato,
-                "contratoInformacion"=>$contratoInformacion
+                "contratoInformacion"=>$contratoInformacion,
+                "soloLectura"=>false
             ];
             // //dd($e);
         }
@@ -555,6 +617,9 @@ class ContratosController extends Controller
         if ($datos == null) {
             // Si los adjuntos superan post_max_size PHP descarta todo el POST.
             return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No se recibió la información del contrato, revise que los adjuntos no superen el tamaño permitido por el servidor.","Tipo"=>"warning"]);
+        }
+        if ($this->esContratoSoloLecturaPostVenta($datos->id)) {
+            return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No tiene permisos para modificar este contrato.","Tipo"=>"warning"]);
         }
         $adjuntosCliente=[];
         $timezone='America/Bogota';
@@ -933,6 +998,10 @@ class ContratosController extends Controller
             // $urlbucket='https://ventanarfiles.s3.us-east-2.amazonaws.com/';
             $string = $request->data;
             $datos = json_decode($string);
+            $idContratoAdjunto = $datos->idContrato ?? $datos->id ?? null;
+            if ($idContratoAdjunto != null && $this->esContratoSoloLecturaPostVenta($idContratoAdjunto)) {
+                return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No tiene permisos para modificar este contrato.","Tipo"=>"warning"]);
+            }
             if ($request->hasFile('fileDato')) {
                 $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName();
                 //cargar archivo a amazon s3
@@ -1099,6 +1168,9 @@ class ContratosController extends Controller
         $datos=json_decode($_POST['data']);
         try {
             $flight = contratos_adjuntos::find($datos->id);
+            if ($flight != null && $this->esContratoSoloLecturaPostVenta($flight->idContrato)) {
+                return json_encode(["Titulo"=>"Alerta","Respuesta"=>"No tiene permisos para modificar este contrato.","Tipo"=>"warning"]);
+            }
             // //dd($flight);
             if ($flight!=null) {
                 $compPic1 =$flight->url;

@@ -1619,12 +1619,12 @@
                                                     v-if="Tipouser != 'presupuestos' && Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser!='direccionCalidad'">
                                                     <a class="link-primary" @click="NoAccion('editar')" href="#!"
                                                         title="Editar" style="margin-inline: 5px"
-                                                        v-if="(reg.estado=='RADICADO' || reg.estado == 'ANULADO' || reg.ok_contratacion == 1 || reg.ok_juridica == 1) && Tipouser != 'admin' && Tipouser != 'contratacion' && Tipouser != 'asistentecomercial'">
+                                                        v-if="reg.solo_lectura == 1 || ((reg.estado=='RADICADO' || reg.estado == 'ANULADO' || reg.ok_contratacion == 1 || reg.ok_juridica == 1) && Tipouser != 'admin' && Tipouser != 'contratacion' && Tipouser != 'asistentecomercial')">
                                                         <i class="ri-pencil-line align-middle fs-16"></i>
                                                     </a>
                                                     <a class="link-primary" @click="Mostrar(reg.id,'editar')"
                                                         href="#!" title="Editar" style="margin-inline: 5px"
-                                                        v-if="(reg.estado=='CREADO' && reg.ok_contratacion != 1 && reg.ok_juridica != 1) || Tipouser == 'admin' || Tipouser == 'contratacion' || Tipouser == 'asistentecomercial'">
+                                                        v-if="reg.solo_lectura != 1 && ((reg.estado=='CREADO' && reg.ok_contratacion != 1 && reg.ok_juridica != 1) || Tipouser == 'admin' || Tipouser == 'contratacion' || Tipouser == 'asistentecomercial')">
                                                         <i class="ri-pencil-line align-middle fs-16"></i>
                                                     </a>
                                                     <a class="link-danger" id="e-si" @click="Eliminar(reg.id)"
@@ -1850,7 +1850,7 @@
                                                             <i class="ri-close-circle-line align-middle"></i>&nbsp;Anular
                                                         </a>
                                                         <a class="dropdown-item" @click="EditarContrato()"
-                                                            v-if="registro.estado=='CREADO' && registro.ok_contratacion != 1 && registro.ok_juridica != 1"
+                                                            v-if="!contratoSoloLectura && registro.estado=='CREADO' && registro.ok_contratacion != 1 && registro.ok_juridica != 1"
                                                             href="#">
                                                             <i class="ri-pencil-line align-middle"></i>&nbsp;Editar
                                                         </a>
@@ -3950,7 +3950,7 @@
                                                 <h4 class="card-title mb-0 flex-grow-1">Documentos</h4>
                                                 <!-- Boton para subir los adjuntos de alistamiento contrato-->
                                                 <button type="button" id="btn_subir_alistamiento"
-                                                    v-if="Tipouser != 'directorobra' && Tipouser != 'coordinador_obra' && Tipouser != 'residente_obra' && Tipouser != 'supervisorObra'"
+                                                    v-if="!contratoSoloLectura && Tipouser != 'directorobra' && Tipouser != 'coordinador_obra' && Tipouser != 'residente_obra' && Tipouser != 'supervisorObra'"
                                                     class="btn btn-sm btn-success" data-bs-toggle="modal"
                                                     data-bs-target="#modalAlistamientos"
                                                     @click="NuevoAdjuntoAlistamiento()"
@@ -3959,6 +3959,7 @@
                                                 </button>
 
                                                 <button type="button" id="btn_subir_adjunto_contrato"
+                                                    v-if="!contratoSoloLectura"
                                                     class="btn btn-sm btn-success" data-bs-toggle="modal"
                                                     data-bs-target="#modalAlistamientos"
                                                     @click="NuevoAdjuntoAlistamiento()"

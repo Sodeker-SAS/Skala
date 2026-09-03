@@ -51,6 +51,9 @@ class HomeController extends Controller
             // return view('menu_seleccionar_obra.index');
             return redirect()->route('menu-seleccionar-obra');
         }
+        if ($Tipouser == 'encargado_post_venta') {
+            return redirect('contratos');
+        }
         if ($Tipouser == 'gestion_humana') {
             return redirect()->route('asistencia-obras');
         }
