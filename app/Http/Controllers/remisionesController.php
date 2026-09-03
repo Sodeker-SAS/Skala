@@ -20,7 +20,7 @@ class remisionesController extends Controller
         try {
             $remisiones = DB::table('remisiones')
                     ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
-                    ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                    ->leftJoin('users as conductores', 'remisiones.id_conductor', 'conductores.id')
                     ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
                     ->join('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
                     ->join('contratos', 'radicaciones.idContrato', 'contratos.id')
@@ -394,7 +394,7 @@ class remisionesController extends Controller
 
             $remision = DB::table('remisiones')
                 ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
-                ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                ->leftJoin('users as conductores', 'remisiones.id_conductor', 'conductores.id')
                 ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
                 ->leftJoin('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
                 ->leftJoin('contratos', 'radicaciones.idContrato', 'contratos.id')
@@ -405,8 +405,8 @@ class remisionesController extends Controller
                 ->select(
                     'remisiones.*',
                     'transportadoras.descripcion as nombre_transportadora', 
-                    'conductores.nombre as nombre_conductor',
-                    'conductores.apellido as apellido_conductor',
+                    'conductores.name as nombre_conductor',
+                    DB::raw("'' as apellido_conductor"),
                     'vehiculos.descripcion as placa_vehiculo',
                     'obras.nombre as nombre_obra',
                     'obras.direccion as direccion', 
@@ -437,7 +437,7 @@ class remisionesController extends Controller
             // $usuarios = User::find($datos->id);
             $remision = DB::table('remisiones')
                         ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
-                        ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                        ->leftJoin('users as conductores', 'remisiones.id_conductor', 'conductores.id')
                         ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
                         ->leftJoin('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
                         ->leftJoin('contratos', 'radicaciones.idContrato', 'contratos.id')
@@ -448,8 +448,8 @@ class remisionesController extends Controller
                         ->select(
                             'remisiones.*',
                             'transportadoras.descripcion as nombre_transportadora', 
-                            'conductores.nombre as nombre_conductor',
-                            'conductores.apellido as apellido_conductor',
+                            'conductores.name as nombre_conductor',
+                            DB::raw("'' as apellido_conductor"),
                             'vehiculos.descripcion as placa_vehiculo',
                             'obras.nombre as nombre_obra',
                             'obras.direccion as direccion', 

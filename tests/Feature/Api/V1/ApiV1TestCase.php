@@ -126,12 +126,6 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->string('descripcion')->nullable();
         });
 
-        Schema::create('conductores', function (Blueprint $tabla) {
-            $tabla->increments('id');
-            $tabla->string('nombre')->nullable();
-            $tabla->string('apellido')->nullable();
-        });
-
         Schema::create('vehiculos', function (Blueprint $tabla) {
             $tabla->increments('id');
             // La placa se guarda en `descripcion`, igual que en produccion.

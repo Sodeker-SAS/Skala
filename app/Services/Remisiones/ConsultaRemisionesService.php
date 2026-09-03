@@ -168,17 +168,15 @@ class ConsultaRemisionesService
     {
         $remision = DB::table('remisiones AS R')
             ->leftJoin('transportadoras AS T', 'T.id', '=', 'R.id_transportadora')
-            ->leftJoin('conductores AS C', 'C.id', '=', 'R.id_conductor')
+            // El conductor es un usuario con rol conductor desde la migracion
+            // 2026_09_03_110000: users guarda el nombre completo en `name`.
+            ->leftJoin('users AS C', 'C.id', '=', 'R.id_conductor')
             ->leftJoin('vehiculos AS V', 'V.id', '=', 'R.id_vehiculo')
             ->where('R.codigo', $consecutivo)
             ->select([
                 'R.id',
                 'T.descripcion AS transportadora',
-                // Nombre y apellido se traen por separado y se unen en PHP:
-                // SQLite no tiene CONCAT y en MySQL `||` significa OR, así que no
-                // hay un operador de concatenación común a ambos motores.
-                'C.nombre AS conductor_nombre',
-                'C.apellido AS conductor_apellido',
+                'C.name AS conductor_nombre',
                 // En vehiculos la placa se guarda en `descripcion`: VehiculosController
                 // valida los duplicados contra esa columna con el mensaje «ya existe
                 // un vehículo con la misma placa».
@@ -194,7 +192,7 @@ class ConsultaRemisionesService
             return null;
         }
 
-        $conductor = trim(($remision->conductor_nombre ?? '').' '.($remision->conductor_apellido ?? ''));
+        $conductor = trim((string) ($remision->conductor_nombre ?? ''));
 
         return [
             'encabezado' => [

@@ -20,7 +20,8 @@ class DetalleRemisionTest extends ApiV1TestCase
     public function test_devuelve_el_encabezado_con_los_campos_acordados(): void
     {
         $idTransportadora = DB::table('transportadoras')->insertGetId(['descripcion' => 'Transportes del Café']);
-        $idConductor = DB::table('conductores')->insertGetId(['nombre' => 'Juan', 'apellido' => 'Pérez']);
+        // El conductor es un usuario con rol conductor.
+        $idConductor = $this->crearUsuario(['name' => 'Juan Pérez', 'rol' => 'conductor'])->id;
         $idVehiculo = DB::table('vehiculos')->insertGetId(['descripcion' => 'WGX-123']);
 
         $this->crearRemision([

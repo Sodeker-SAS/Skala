@@ -418,14 +418,14 @@ class RemisionesController extends Controller {
         }
 
         $remisiones = DB::table('remisiones as r')
-            ->join('conductores as c', 'r.id_conductor', '=', 'c.id')
+            ->join('users as c', 'r.id_conductor', '=', 'c.id')
             ->join('contratos as ct', 'r.id_contrato', '=', 'ct.id')
             ->join('obras as o', 'ct.idObra', '=', 'o.id')
             ->where('r.estado', $estado)
             ->select(
                 'r.id',
                 'r.codigo as codigoRemision',
-                DB::raw("CONCAT(c.nombre, ' ', c.apellido) as nombreConductor"),
+                'c.name as nombreConductor',
                 'r.sello_seguridad as selloSeguridad',
                 'r.estado',
                 'r.observaciones',
@@ -444,14 +444,14 @@ class RemisionesController extends Controller {
     public function getDetallesRemision($id) {
 
         $remision = DB::table('remisiones as r')
-            ->join('conductores as c', 'r.id_conductor', '=', 'c.id')
+            ->join('users as c', 'r.id_conductor', '=', 'c.id')
             ->join('contratos as ct', 'r.id_contrato', '=', 'ct.id')
             ->join('obras as o', 'ct.idObra', '=', 'o.id')
             ->where('r.id', $id)
             ->select(
                 'r.id',
                 'r.codigo as codigoRemision',
-                DB::raw("CONCAT(c.nombre, ' ', c.apellido) as nombreConductor"),
+                'c.name as nombreConductor',
                 'r.sello_seguridad as selloSeguridad',
                 'r.estado',
                 'r.observaciones',
