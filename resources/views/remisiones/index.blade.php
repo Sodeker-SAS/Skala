@@ -422,6 +422,9 @@ Listado Remisiones
 									<span class="badge bg-soft-dark my-2 text-dark" v-if="item.estado == 0">Borrador</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-if="item.estado == 1">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-if="item.estado == 2">Despachado</span>
+									{{-- Estados que fija la API al recibir las firmas del despacho --}}
+									<span class="badge bg-soft-info my-2 text-info" v-if="item.estado == 4">En Tr&aacute;nsito</span>
+									<span class="badge bg-soft-primary my-2 text-primary" v-if="item.estado == 5">Recibido Obra</span>
 								</div>
 							</div>
 						</div>
