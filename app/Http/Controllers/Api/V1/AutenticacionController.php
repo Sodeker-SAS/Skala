@@ -43,11 +43,13 @@ class AutenticacionController extends Controller
     public function login(Request $request): JsonResponse
     {
         $validador = Validator::make($request->all(), [
-            'email' => ['required', 'email', 'max:255'],
+            // 'string' y no 'email': los conductores entran con su identificación
+            // pelada en la columna email, y la validación de formato los dejaría
+            // fuera antes de llegar a comprobar las credenciales.
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ], [
             'email.required' => 'El correo es obligatorio.',
-            'email.email' => 'El correo no tiene un formato válido.',
             'password.required' => 'La contraseña es obligatoria.',
         ]);
 
