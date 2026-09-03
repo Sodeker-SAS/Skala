@@ -1,0 +1,245 @@
+<?php
+
+namespace Tests\Feature\Api\V1;
+
+use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
+
+class DetalleRemisionTest extends ApiV1TestCase
+{
+    private function ruta(string $consecutivo): string
+    {
+        return '/api/v1/remisiones/'.$consecutivo;
+    }
+
+    public function test_exige_autenticacion(): void
+    {
+        $this->getJson($this->ruta('001'))->assertStatus(401);
+    }
+
+    public function test_devuelve_el_encabezado_con_los_campos_acordados(): void
+    {
+        $idTransportadora = DB::table('transportadoras')->insertGetId(['descripcion' => 'Transportes del Café']);
+        $idConductor = DB::table('conductores')->insertGetId(['nombre' => 'Juan', 'apellido' => 'Pérez']);
+        $idVehiculo = DB::table('vehiculos')->insertGetId(['descripcion' => 'WGX-123']);
+
+        $this->crearRemision([
+            'consecutivo' => '001',
+            'id_transportadora' => $idTransportadora,
+            'id_conductor' => $idConductor,
+            'id_vehiculo' => $idVehiculo,
+            'sello_seguridad' => 'SS-9087',
+            'valor' => '1500000',
+            'observaciones' => 'Entregar en portería',
+        ]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonPath('data.encabezado.transportadora', 'Transportes del Café')
+            ->assertJsonPath('data.encabezado.conductor', 'Juan Pérez')
+            ->assertJsonPath('data.encabezado.placa_vehiculo', 'WGX-123')
+            ->assertJsonPath('data.encabezado.sello_seguridad', 'SS-9087')
+            ->assertJsonPath('data.encabezado.valor', '1500000')
+            ->assertJsonPath('data.encabezado.observacion', 'Entregar en portería')
+            ->assertJsonStructure(['data' => [
+                'encabezado' => [
+                    'transportadora', 'conductor', 'placa_vehiculo',
+                    'sello_seguridad', 'valor', 'observacion',
+                ],
+                'detalles',
+            ]]);
+    }
+
+    public function test_devuelve_los_detalles_con_los_campos_acordados(): void
+    {
+        $idRemision = $this->crearRemision(['consecutivo' => '001']);
+
+        $this->agregarLineaRemision($idRemision, [
+            'pieza' => 'P-01',
+            'codigo_producto' => 'PRD-4471',
+            'orden_produccion' => 'OP-1001',
+            'tipo_etiqueta' => 'Marco',
+            'cantidad' => '4',
+            'consecutivo_etiqueta' => 6,
+        ]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonCount(1, 'data.detalles')
+            ->assertJsonPath('data.detalles.0.pieza', 'P-01')
+            ->assertJsonPath('data.detalles.0.codigo_producto', 'PRD-4471')
+            ->assertJsonPath('data.detalles.0.orden_produccion', 'OP-1001')
+            ->assertJsonPath('data.detalles.0.tipo_etiqueta', 'Marco')
+            ->assertJsonPath('data.detalles.0.cantidad', '4')
+            ->assertJsonPath('data.detalles.0.consecutivo_etiqueta', 6)
+            ->assertJsonStructure(['data' => ['detalles' => [[
+                'pieza', 'codigo_producto', 'orden_produccion', 'tipo_etiqueta', 'cantidad',
+                'consecutivo_etiqueta', 'consecutivo_etiqueta_total',
+            ]]]]);
+    }
+
+    public function test_la_etiqueta_dice_cual_es_del_total_del_juego(): void
+    {
+        $idRemision = $this->crearRemision(['consecutivo' => '001']);
+
+        // El juego de la pieza P-01 va del 1 al 13; en la remision se despacho
+        // solo la numero 6.
+        foreach (range(1, 13) as $numero) {
+            if ($numero === 6) {
+                continue;
+            }
+
+            $this->crearEtiqueta(['pieza' => 'P-01', 'consecutivo_etiqueta' => $numero]);
+        }
+
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonCount(1, 'data.detalles')
+            ->assertJsonPath('data.detalles.0.consecutivo_etiqueta', 6)
+            ->assertJsonPath('data.detalles.0.consecutivo_etiqueta_total', 13);
+    }
+
+    public function test_el_total_no_baja_cuando_faltan_etiquetas_intermedias(): void
+    {
+        // El total es el consecutivo mas alto del juego, no cuantas filas hay:
+        // si se anula una etiqueta intermedia el juego sigue numerado hasta 13.
+        $idRemision = $this->crearRemision(['consecutivo' => '001']);
+
+        $this->crearEtiqueta(['pieza' => 'P-01', 'consecutivo_etiqueta' => 13]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.detalles.0.consecutivo_etiqueta_total', 13);
+    }
+
+    public function test_cada_pieza_tiene_su_propio_juego_de_etiquetas(): void
+    {
+        $idRemision = $this->crearRemision(['consecutivo' => '001']);
+
+        $this->crearEtiqueta(['pieza' => 'P-01', 'consecutivo_etiqueta' => 13]);
+        $this->crearEtiqueta(['pieza' => 'P-02', 'consecutivo_etiqueta' => 4]);
+
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-02', 'consecutivo_etiqueta' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $respuesta = $this->getJson($this->ruta('001'))->assertOk();
+
+        $this->assertSame(
+            [['P-01', 6, 13], ['P-02', 2, 4]],
+            array_map(
+                fn ($d) => [$d['pieza'], $d['consecutivo_etiqueta'], $d['consecutivo_etiqueta_total']],
+                $respuesta->json('data.detalles')
+            )
+        );
+    }
+
+    public function test_devuelve_todas_las_lineas_de_la_remision(): void
+    {
+        $idRemision = $this->crearRemision(['consecutivo' => '001']);
+
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01']);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-02']);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-03']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $respuesta = $this->getJson($this->ruta('001'))->assertOk();
+
+        $this->assertSame(
+            ['P-01', 'P-02', 'P-03'],
+            array_column($respuesta->json('data.detalles'), 'pieza')
+        );
+    }
+
+    public function test_no_mezcla_las_lineas_de_otra_remision(): void
+    {
+        $primera = $this->crearRemision(['consecutivo' => '001']);
+        $segunda = $this->crearRemision(['consecutivo' => '002']);
+
+        $this->agregarLineaRemision($primera, ['pieza' => 'DE-LA-001']);
+        $this->agregarLineaRemision($segunda, ['pieza' => 'DE-LA-002']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonCount(1, 'data.detalles')
+            ->assertJsonPath('data.detalles.0.pieza', 'DE-LA-001');
+    }
+
+    public function test_una_remision_sin_lineas_devuelve_detalles_vacios(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.detalles', []);
+    }
+
+    public function test_el_encabezado_llega_con_nulos_cuando_faltan_los_datos_del_despacho(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.encabezado.transportadora', null)
+            ->assertJsonPath('data.encabezado.conductor', null)
+            ->assertJsonPath('data.encabezado.placa_vehiculo', null)
+            ->assertJsonPath('data.encabezado.sello_seguridad', null);
+    }
+
+    public function test_devuelve_404_cuando_el_consecutivo_no_existe(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('999'))
+            ->assertStatus(404)
+            ->assertJson(['success' => false]);
+    }
+
+    public function test_el_consecutivo_debe_coincidir_completo(): void
+    {
+        $this->crearRemision(['consecutivo' => '1234']);
+        $this->crearRemision(['consecutivo' => '123456']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('1234'))
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->getJson($this->ruta('12'))
+            ->assertStatus(404);
+    }
+
+    public function test_rechaza_parametros_de_consulta(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001').'?estado=2')
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['query']]);
+    }
+}

@@ -108,6 +108,55 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('id_radicado')->nullable();
             $tabla->date('fecha')->nullable();
             $tabla->integer('estado')->nullable();
+            $tabla->integer('id_transportadora')->nullable();
+            $tabla->integer('id_conductor')->nullable();
+            $tabla->integer('id_vehiculo')->nullable();
+            $tabla->string('sello_seguridad')->nullable();
+            $tabla->string('valor')->nullable();
+            $tabla->text('observaciones')->nullable();
+        });
+
+        Schema::create('transportadoras', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('descripcion')->nullable();
+        });
+
+        Schema::create('conductores', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('nombre')->nullable();
+            $tabla->string('apellido')->nullable();
+        });
+
+        Schema::create('vehiculos', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            // La placa se guarda en `descripcion`, igual que en produccion.
+            $tabla->string('descripcion')->nullable();
+        });
+
+        Schema::create('tipos_etiquetas', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('descripcion')->nullable();
+        });
+
+        Schema::create('ordenes_produccion_radicados', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('orden_produccion')->nullable();
+        });
+
+        Schema::create('ordenes_produccion_detalles', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('id_orden_produccion')->nullable();
+            $tabla->integer('id_tipo_etiqueta')->nullable();
+            $tabla->string('pieza')->nullable();
+            $tabla->string('codigo_producto')->nullable();
+            $tabla->integer('consecutivo_etiqueta')->nullable();
+            $tabla->string('cantidad')->nullable();
+        });
+
+        Schema::create('remisiones_lines', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('id_remision')->nullable();
+            $tabla->integer('id_orden_produccion_detalle')->nullable();
         });
 
         Schema::create('personal_access_tokens', function (Blueprint $tabla) {
@@ -203,7 +252,57 @@ abstract class ApiV1TestCase extends TestCase
             'id_radicado' => $idRadicado,
             'fecha' => $atributos['fecha'] ?? '2026-08-11',
             'estado' => $atributos['estado'] ?? 2,
+            'id_transportadora' => $atributos['id_transportadora'] ?? null,
+            'id_conductor' => $atributos['id_conductor'] ?? null,
+            'id_vehiculo' => $atributos['id_vehiculo'] ?? null,
+            'sello_seguridad' => $atributos['sello_seguridad'] ?? null,
+            'valor' => $atributos['valor'] ?? null,
+            'observaciones' => $atributos['observaciones'] ?? null,
         ]);
+    }
+
+    /**
+     * Añade a la remisión una línea de despacho, con su etiqueta y su orden de
+     * producción.
+     */
+    protected function agregarLineaRemision(int $idRemision, array $atributos = []): void
+    {
+        $this->crearEtiqueta($atributos, $idRemision);
+    }
+
+    /**
+     * Crea una etiqueta (detalle de orden de producción) y, si se indica una
+     * remisión, la despacha en ella.
+     *
+     * La orden y el tipo se reutilizan cuando ya existen con esa descripción,
+     * para poder armar un juego de varias etiquetas de la misma pieza.
+     */
+    protected function crearEtiqueta(array $atributos = [], ?int $idRemision = null): void
+    {
+        $tipoEtiqueta = $atributos['tipo_etiqueta'] ?? 'Marco';
+        $ordenProduccion = $atributos['orden_produccion'] ?? 'OP-001';
+
+        $idTipoEtiqueta = DB::table('tipos_etiquetas')->where('descripcion', $tipoEtiqueta)->value('id')
+            ?: DB::table('tipos_etiquetas')->insertGetId(['descripcion' => $tipoEtiqueta]);
+
+        $idOrden = DB::table('ordenes_produccion_radicados')->where('orden_produccion', $ordenProduccion)->value('id')
+            ?: DB::table('ordenes_produccion_radicados')->insertGetId(['orden_produccion' => $ordenProduccion]);
+
+        $idDetalle = DB::table('ordenes_produccion_detalles')->insertGetId([
+            'id_orden_produccion' => $idOrden,
+            'id_tipo_etiqueta' => $idTipoEtiqueta,
+            'pieza' => $atributos['pieza'] ?? 'P-01',
+            'codigo_producto' => $atributos['codigo_producto'] ?? 'PRD-001',
+            'consecutivo_etiqueta' => $atributos['consecutivo_etiqueta'] ?? 1,
+            'cantidad' => $atributos['cantidad'] ?? '2',
+        ]);
+
+        if ($idRemision !== null) {
+            DB::table('remisiones_lines')->insert([
+                'id_remision' => $idRemision,
+                'id_orden_produccion_detalle' => $idDetalle,
+            ]);
+        }
     }
 
     protected function agregarParticipante(int $idContrato, int $idUsuario, ?int $estado = 1): void
