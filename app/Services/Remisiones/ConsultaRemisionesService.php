@@ -153,6 +153,168 @@ class ConsultaRemisionesService
         ];
     }
 
+    /**
+     * Encabezado y detalles de una remisión, buscada por su consecutivo.
+     *
+     * Devuelve null si no existe, para que el controlador responda 404 sin tener
+     * que interpretar un arreglo vacío.
+     *
+     * @return array{encabezado:array,detalles:array}|null
+     */
+    public function detalle(string $consecutivo): ?array
+    {
+        $remision = DB::table('remisiones AS R')
+            ->leftJoin('transportadoras AS T', 'T.id', '=', 'R.id_transportadora')
+            ->leftJoin('conductores AS C', 'C.id', '=', 'R.id_conductor')
+            ->leftJoin('vehiculos AS V', 'V.id', '=', 'R.id_vehiculo')
+            ->where('R.codigo', $consecutivo)
+            ->select([
+                'R.id',
+                'T.descripcion AS transportadora',
+                // Nombre y apellido se traen por separado y se unen en PHP:
+                // SQLite no tiene CONCAT y en MySQL `||` significa OR, así que no
+                // hay un operador de concatenación común a ambos motores.
+                'C.nombre AS conductor_nombre',
+                'C.apellido AS conductor_apellido',
+                // En vehiculos la placa se guarda en `descripcion`: VehiculosController
+                // valida los duplicados contra esa columna con el mensaje «ya existe
+                // un vehículo con la misma placa».
+                'V.descripcion AS placa_vehiculo',
+                'R.sello_seguridad',
+                'R.valor',
+                'R.observaciones AS observacion',
+            ])
+            ->orderByDesc('R.id')
+            ->first();
+
+        if ($remision === null) {
+            return null;
+        }
+
+        $conductor = trim(($remision->conductor_nombre ?? '').' '.($remision->conductor_apellido ?? ''));
+
+        return [
+            'encabezado' => [
+                'transportadora' => $remision->transportadora,
+                // Sin conductor la unión queda vacía; se publica null, que es lo
+                // que significa.
+                'conductor' => $conductor === '' ? null : $conductor,
+                'placa_vehiculo' => $remision->placa_vehiculo,
+                'sello_seguridad' => $remision->sello_seguridad,
+                'valor' => $remision->valor,
+                'observacion' => $remision->observacion,
+            ],
+            'detalles' => $this->detallesDeLaRemision((int) $remision->id),
+        ];
+    }
+
+    /**
+     * Líneas de la remisión.
+     *
+     * Cada línea apunta a un detalle de orden de producción —una etiqueta—, y de
+     * ahí salen la pieza, su tipo de etiqueta y la cantidad. La orden de
+     * producción se alcanza a través de ese mismo detalle.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    private function detallesDeLaRemision(int $idRemision): array
+    {
+        $lineas = DB::table('remisiones_lines AS RL')
+            ->leftJoin('ordenes_produccion_detalles AS OPD', 'OPD.id', '=', 'RL.id_orden_produccion_detalle')
+            ->leftJoin('ordenes_produccion_radicados AS OPR', 'OPR.id', '=', 'OPD.id_orden_produccion')
+            ->leftJoin('tipos_etiquetas AS TE', 'TE.id', '=', 'OPD.id_tipo_etiqueta')
+            ->where('RL.id_remision', $idRemision)
+            ->select([
+                'OPD.pieza',
+                'OPD.codigo_producto',
+                'OPR.orden_produccion',
+                'TE.descripcion AS tipo_etiqueta',
+                'OPD.cantidad',
+                'OPD.consecutivo_etiqueta',
+                'OPD.id_orden_produccion',
+                'OPD.id_tipo_etiqueta',
+            ])
+            ->orderByRaw('OPD.pieza IS NULL, OPD.pieza')
+            ->orderBy('RL.id')
+            ->get();
+
+        $totales = $this->totalesDeEtiquetas($lineas);
+
+        return $lineas
+            ->map(fn ($linea) => [
+                'pieza' => $linea->pieza,
+                'codigo_producto' => $linea->codigo_producto,
+                'orden_produccion' => $linea->orden_produccion,
+                'tipo_etiqueta' => $linea->tipo_etiqueta,
+                'cantidad' => $linea->cantidad,
+                'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null
+                    ? null
+                    : (int) $linea->consecutivo_etiqueta,
+                'consecutivo_etiqueta_total' => $totales[$this->claveDeEtiqueta($linea)] ?? null,
+            ])
+            ->all();
+    }
+
+    /**
+     * Cuántas etiquetas componen el juego al que pertenece cada línea, para que
+     * una etiqueta pueda leerse como «la 6 de 13».
+     *
+     * El total es el consecutivo **más alto** del juego —misma orden, pieza y
+     * tipo de etiqueta—, no cuántas filas hay: es lo que hace la aplicación
+     * (remisionesController@ListarEtiquetasOrdenProduccion) y es lo correcto,
+     * porque si se anula una etiqueta intermedia el juego sigue numerado hasta
+     * 13 aunque queden menos filas.
+     *
+     * Se resuelve en una sola consulta agrupada en vez de una subconsulta
+     * correlacionada por fila.
+     *
+     * @param  \Illuminate\Support\Collection<int,object>  $lineas
+     * @return array<string,int>
+     */
+    private function totalesDeEtiquetas($lineas): array
+    {
+        $idsOrden = $lineas->pluck('id_orden_produccion')->filter()->unique()->all();
+
+        if ($idsOrden === []) {
+            return [];
+        }
+
+        $filas = DB::table('ordenes_produccion_detalles')
+            ->whereIn('id_orden_produccion', $idsOrden)
+            ->groupBy('id_orden_produccion', 'pieza', 'id_tipo_etiqueta')
+            ->select([
+                'id_orden_produccion',
+                'pieza',
+                'id_tipo_etiqueta',
+                DB::raw('MAX(consecutivo_etiqueta) AS total'),
+            ])
+            ->get();
+
+        $totales = [];
+
+        foreach ($filas as $fila) {
+            if ($fila->total !== null) {
+                $totales[$this->claveDeEtiqueta($fila)] = (int) $fila->total;
+            }
+        }
+
+        return $totales;
+    }
+
+    /**
+     * Identifica el juego de etiquetas al que pertenece una fila. La pieza puede
+     * ser nula, así que se usa un centinela en vez de dejar que dos nulos se
+     * confundan con una cadena vacía.
+     */
+    private function claveDeEtiqueta(object $fila): string
+    {
+        return implode('|', [
+            $fila->id_orden_produccion ?? '∅',
+            $fila->pieza ?? '∅',
+            $fila->id_tipo_etiqueta ?? '∅',
+        ]);
+    }
+
     private function consultaBase(): Builder
     {
         // Todos los joins por la izquierda: una remisión que todavía no tiene

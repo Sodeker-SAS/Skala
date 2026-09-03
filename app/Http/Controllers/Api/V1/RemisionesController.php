@@ -134,6 +134,33 @@ class RemisionesController extends Controller {
     }
 
     /**
+     * GET /api/v1/remisiones/{consecutivo}
+     *
+     * Encabezado y detalles de una remision, identificada por el mismo
+     * consecutivo que publica el listado.
+     *
+     * El encabezado trae los datos del despacho —transportadora, conductor,
+     * placa, sello, valor y observacion—; los detalles, una linea por etiqueta
+     * despachada.
+     */
+    public function show(Request $request, string $consecutivo): JsonResponse
+    {
+        if ($request->query() !== []) {
+            return $this->fail('Error de validación.', 422, [
+                'query' => ['Este endpoint no acepta parámetros de consulta.'],
+            ]);
+        }
+
+        $remision = $this->consultaRemisiones->detalle($consecutivo);
+
+        if ($remision === null) {
+            return $this->fail('No existe una remisión con ese consecutivo.', 404);
+        }
+
+        return $this->ok($remision);
+    }
+
+    /**
      * Lee los parametros de la query string a mano, desde la cadena cruda.
      *
      * PHP descarta los parametros repetidos que no llevan `[]`: ante
