@@ -10,6 +10,7 @@ use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\V1\AutenticacionController;
 use App\Http\Controllers\Api\V1\ContratosController;
+use App\Http\Controllers\Api\V1\EtiquetasController;
 use App\Http\Controllers\Api\V1\RadicadosController;
 use App\Http\Controllers\Api\V1\TercerosController;
 use App\Http\Controllers\Api\V1\UsuariosController;
@@ -72,6 +73,8 @@ Route::get('v1/contratos', [ContratosController::class, 'index'])->middleware('a
 Route::get('v1/remisiones', [RemisionesController::class, 'index'])->middleware('auth:sanctum');
 Route::get('v1/remision/{consecutivo}', [RemisionesController::class, 'show'])->middleware('auth:sanctum');
 Route::post('v1/remision/{consecutivo}/firmas', [RemisionesController::class, 'firmar'])->middleware('auth:sanctum');
+
+Route::get('v1/etiqueta/{codigo}', [EtiquetasController::class, 'show'])->middleware('auth:sanctum');
 
 
 // INTEGRACIONES SKALA MOBILE - ALFERTH

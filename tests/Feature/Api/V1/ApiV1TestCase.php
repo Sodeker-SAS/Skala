@@ -140,6 +140,7 @@ abstract class ApiV1TestCase extends TestCase
         Schema::create('ordenes_produccion_radicados', function (Blueprint $tabla) {
             $tabla->increments('id');
             $tabla->string('orden_produccion')->nullable();
+            $tabla->integer('id_radicado')->nullable();
         });
 
         Schema::create('ordenes_produccion_detalles', function (Blueprint $tabla) {
@@ -148,6 +149,8 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('id_tipo_etiqueta')->nullable();
             $tabla->string('pieza')->nullable();
             $tabla->string('codigo_producto')->nullable();
+            $tabla->string('codigo_producto_temp')->nullable();
+            $tabla->integer('estado')->nullable();
             $tabla->integer('consecutivo_etiqueta')->nullable();
             $tabla->string('cantidad')->nullable();
         });
@@ -294,7 +297,9 @@ abstract class ApiV1TestCase extends TestCase
             'id_tipo_etiqueta' => $idTipoEtiqueta,
             'pieza' => $atributos['pieza'] ?? 'P-01',
             'codigo_producto' => $atributos['codigo_producto'] ?? 'PRD-001',
+            'codigo_producto_temp' => $atributos['codigo_producto_temp'] ?? null,
             'consecutivo_etiqueta' => $atributos['consecutivo_etiqueta'] ?? 1,
+            'estado' => $atributos['estado'] ?? 1,
             'cantidad' => $atributos['cantidad'] ?? '2',
         ]);
 
