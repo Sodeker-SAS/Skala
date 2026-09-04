@@ -161,10 +161,34 @@ class LoginTest extends ApiV1TestCase
             ->assertJsonStructure(['errors' => ['email', 'password']]);
     }
 
-    public function test_valida_el_formato_del_correo(): void
+    public function test_un_conductor_entra_con_su_identificacion(): void
     {
+        // Los conductores tienen su identificacion en la columna email, sin
+        // dominio: es la credencial con la que entran.
+        $this->crearUsuario([
+            'name' => 'ANGEL CHINCHILLA',
+            'email' => '91498533',
+            'password' => Hash::make('91498533'),
+            'identificacion' => '91498533',
+            'rol' => 'conductor',
+        ]);
+
+        $this->postJson(self::RUTA, ['email' => '91498533', 'password' => '91498533'])
+            ->assertOk()
+            ->assertJson(['success' => true, 'data' => [
+                'nombre' => 'ANGEL CHINCHILLA',
+                'rol' => 'conductor',
+                'identificacion' => '91498533',
+            ]]);
+    }
+
+    public function test_un_identificador_sin_formato_de_correo_no_es_error_de_validacion(): void
+    {
+        // La regla es 'string' y no 'email' justamente para no dejar fuera a los
+        // conductores: un identificador desconocido llega a comprobar
+        // credenciales y responde 401, no 422.
         $this->postJson(self::RUTA, ['email' => 'no-es-un-correo', 'password' => 'secreto123'])
-            ->assertStatus(422)
-            ->assertJsonStructure(['errors' => ['email']]);
+            ->assertStatus(401)
+            ->assertJson(['success' => false, 'message' => 'Las credenciales no son correctas.']);
     }
 }

@@ -700,6 +700,7 @@ Route::post('ActualizarFamilia', [ProduccionFamiliasController::class,'Actualiza
 // Base ordenes produccion
 Route::get('base-ordenes-produccion', [BaseOrdenesProduccionController::class,'index'])->middleware('auth')->name('base-ordenes-produccion');
 Route::post('ListarBaseOrdenesProduccion', [BaseOrdenesProduccionController::class,'ListarBaseOrdenesProduccion'])->middleware('auth');
+Route::post('ListarOperariosProduccion', [BaseOrdenesProduccionController::class,'ListarOperariosProduccion'])->middleware('auth');
 // Route::post('GuardarRegistroPintura', [BaseOrdenesProduccionController::class,'GuardarRegistroPintura'])->middleware('auth');
 Route::post('TraerInformacionRegistroPintura', [BaseOrdenesProduccionController::class,'TraerInformacionRegistroPintura'])->middleware('auth');
 Route::post('GuardarDetalleCorte', [BaseOrdenesProduccionController::class,'GuardarDetalleCorte'])->middleware('auth');

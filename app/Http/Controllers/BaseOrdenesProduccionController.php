@@ -55,79 +55,16 @@ class BaseOrdenesProduccionController extends Controller {
                 ->where('opr.estado', 2)
                 ->where('opr.orden_produccion', 'not like', '%Sin Definir%')
                 ->whereNotNull('opr.orden_produccion')
-                ->orderBy('r.fecha_ok_ingenieria', 'asc')
-                ->get();
+                ->orderBy('r.fecha_ok_ingenieria', 'asc');
+
+            $ordenes = $this->limitarOrdenesProduccion($ordenes, 'r.fecha_ok_ingenieria');
 
             $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($ordenes);
 
-            $cantidadTotalOrdenesProduccion = DB::table('ordenes_produccion_radicados as opr')
-                                                // ->where('opr.estado', '!=', 1)
-                                                // ->where('opr.estado', '!=', 3)
-                                                ->where('opr.estado', 2)
-                                                ->count();
-
-            // Se corrige el filtrado para que siempre se aplique el estado=1 (usuarios activos)
-
-            $operariosCorte = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->where(function($query) {
-                    $query->whereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 39);
-                    })
-                    ->orWhereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 40);
-                    });
-                })
-                ->get();
-
-            $operariosTroquelado = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->where(function($query) {
-                    $query->whereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 41);
-                    })
-                    ->orWhereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 42);
-                    });
-                })
-                ->get();
-
-            $operariosEnsamble = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->where(function($query) {
-                    $query->whereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 43);
-                    })
-                    ->orWhereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 44);
-                    });
-                })
-                ->get();
-
-            $operariosSupervisores = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->whereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 45);
-                })
-                ->get();
+            // El contador refleja lo que se envía. Antes era un COUNT aparte sobre
+            // toda la tabla, que con el tope habría mostrado más órdenes de las
+            // que la pantalla realmente tiene.
+            $cantidadTotalOrdenesProduccion = count($ordenesProduccion);
 
             //listar obras que tengan ordenes_produccion_radicados
             $obras = DB::table('obras as o')
@@ -149,10 +86,6 @@ class BaseOrdenesProduccionController extends Controller {
                 "Tipo"=>"success",
                 "base_ordenes_produccion"=>$ordenesProduccion,
                 "cantidadTotalOrdenesProduccion"=>$cantidadTotalOrdenesProduccion,
-                "operariosCorte"=>$operariosCorte,
-                "operariosTroquelado"=>$operariosTroquelado,
-                "operariosEnsamble"=>$operariosEnsamble,
-                "operariosSupervisores"=>$operariosSupervisores,
                 "obras"=>$obras,
                 "produccion_sistemas"=>$produccion_sistemas
             ];
@@ -160,6 +93,31 @@ class BaseOrdenesProduccionController extends Controller {
             $mensaje = [
                 "Titulo"=>"Error",
                 "Respuesta"=>"Error al listar la informaci&oacuten",
+                "Tipo"=>"error"];
+        }
+
+        return json_encode($mensaje);
+    }
+
+    /**
+     * Listas de operarios que alimentan los selects de los formularios de actividades.
+     *
+     * Va aparte de ListarBaseOrdenesProduccion a proposito: esa respuesta pesa
+     * varios MB y cuando se queda sin memoria el navegador nunca llega a asignar
+     * los operarios, dejando los formularios sin opciones. Son 76 registros que
+     * no tienen por que depender de que el listado completo alcance a armarse.
+     */
+    public function ListarOperariosProduccion() {
+        try {
+            $mensaje = array_merge([
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"Se listaron los operarios de manera correcta",
+                "Tipo"=>"success"
+            ], $this->operariosPorGrupo());
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Error al listar los operarios",
                 "Tipo"=>"error"];
         }
 
@@ -3312,10 +3270,11 @@ class BaseOrdenesProduccionController extends Controller {
                             ->pluck('id_orden_produccion');
                         $q->where('opr.estado_despacho', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
                     }
-                })
-                ->get();
+                });
 
-            $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($ordenesProduccion, false);
+            $filas = $this->limitarOrdenesProduccion($ordenesProduccion, 'r.fecha_ok_ingenieria');
+
+            $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($filas, false);
 
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -5774,6 +5733,67 @@ class BaseOrdenesProduccionController extends Controller {
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error"];
         }
         return json_encode($mensaje);
+    }
+
+    /**
+     * Tope temporal de filas por respuesta, mientras se implementa la paginación
+     * en servidor.
+     *
+     * Sin tope la respuesta pesa 14,47 MB para 8.944 órdenes y agota los 128 MB
+     * de memoria de PHP: la petición muere y la pantalla queda sin ninguna orden.
+     * Medido: 3.000 filas son 4,67 MB y 64 MB de pico, la mitad del límite, con
+     * margen para lo que agregue el resto del framework.
+     */
+    private const MAXIMO_ORDENES_LISTADO = 3000;
+
+    /**
+     * Aplica el tope trayendo las órdenes MÁS RECIENTES, no las primeras.
+     *
+     * La pantalla ordena por fecha ascendente, así que cortar por el final
+     * escondería justo las órdenes que acaban de entrar a planta, que son las que
+     * se están trabajando. Se piden por fecha descendente y se devuelve el orden
+     * ascendente que espera la vista.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    private function limitarOrdenesProduccion($consulta, string $columnaFecha)
+    {
+        return $consulta
+            ->reorder($columnaFecha, 'desc')
+            ->limit(self::MAXIMO_ORDENES_LISTADO)
+            ->get()
+            ->reverse()
+            ->values();
+    }
+
+    /**
+     * Roles que componen cada grupo de operarios de los formularios de actividades.
+     * Solo se listan usuarios activos (estado = 1).
+     */
+    private const ROLES_OPERARIOS = [
+        'operariosCorte' => [39, 40],        // supervisor_corte, cortador
+        'operariosTroquelado' => [41, 42],   // supervisor_troquelado, troquelador
+        'operariosEnsamble' => [43, 44],     // supervisor_ensamble, ensamblador
+        'operariosSupervisores' => [45],     // supervisor_calidad
+    ];
+
+    private function operariosPorGrupo(): array
+    {
+        $operarios = [];
+
+        foreach (self::ROLES_OPERARIOS as $grupo => $roles) {
+            $operarios[$grupo] = DB::table('users')
+                ->select('id', 'name')
+                ->where('estado', 1)
+                ->whereIn('id', function ($query) use ($roles) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->whereIn('role_id', $roles);
+                })
+                ->get();
+        }
+
+        return $operarios;
     }
 
     /**

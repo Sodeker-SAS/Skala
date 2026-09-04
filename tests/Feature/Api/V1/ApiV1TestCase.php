@@ -114,17 +114,16 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->string('sello_seguridad')->nullable();
             $tabla->string('valor')->nullable();
             $tabla->text('observaciones')->nullable();
+            $tabla->text('firma_transportador')->nullable();
+            $tabla->dateTime('fecha_firma_transportador')->nullable();
+            $tabla->text('firma_recibe_obra')->nullable();
+            $tabla->dateTime('fecha_firma_recibe_obra')->nullable();
+            $tabla->timestamps();
         });
 
         Schema::create('transportadoras', function (Blueprint $tabla) {
             $tabla->increments('id');
             $tabla->string('descripcion')->nullable();
-        });
-
-        Schema::create('conductores', function (Blueprint $tabla) {
-            $tabla->increments('id');
-            $tabla->string('nombre')->nullable();
-            $tabla->string('apellido')->nullable();
         });
 
         Schema::create('vehiculos', function (Blueprint $tabla) {
@@ -141,6 +140,7 @@ abstract class ApiV1TestCase extends TestCase
         Schema::create('ordenes_produccion_radicados', function (Blueprint $tabla) {
             $tabla->increments('id');
             $tabla->string('orden_produccion')->nullable();
+            $tabla->integer('id_radicado')->nullable();
         });
 
         Schema::create('ordenes_produccion_detalles', function (Blueprint $tabla) {
@@ -149,6 +149,13 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('id_tipo_etiqueta')->nullable();
             $tabla->string('pieza')->nullable();
             $tabla->string('codigo_producto')->nullable();
+            $tabla->string('codigo_producto_temp')->nullable();
+            $tabla->decimal('porcentaje_instalacion', 5, 2)->nullable();
+            $tabla->dateTime('fecha_porcentaje_instalacion')->nullable();
+            $tabla->integer('id_usuario_porcentaje_instalacion')->nullable();
+            $tabla->integer('id_usuario_modifica')->nullable();
+            $tabla->timestamps();
+            $tabla->integer('estado')->nullable();
             $tabla->integer('consecutivo_etiqueta')->nullable();
             $tabla->string('cantidad')->nullable();
         });
@@ -157,6 +164,8 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->increments('id');
             $tabla->integer('id_remision')->nullable();
             $tabla->integer('id_orden_produccion_detalle')->nullable();
+            $tabla->integer('estado')->nullable();
+            $tabla->timestamps();
         });
 
         Schema::create('personal_access_tokens', function (Blueprint $tabla) {
@@ -293,7 +302,10 @@ abstract class ApiV1TestCase extends TestCase
             'id_tipo_etiqueta' => $idTipoEtiqueta,
             'pieza' => $atributos['pieza'] ?? 'P-01',
             'codigo_producto' => $atributos['codigo_producto'] ?? 'PRD-001',
+            'codigo_producto_temp' => $atributos['codigo_producto_temp'] ?? null,
             'consecutivo_etiqueta' => $atributos['consecutivo_etiqueta'] ?? 1,
+            'porcentaje_instalacion' => $atributos['porcentaje_instalacion'] ?? null,
+            'estado' => $atributos['estado'] ?? 1,
             'cantidad' => $atributos['cantidad'] ?? '2',
         ]);
 
@@ -301,6 +313,7 @@ abstract class ApiV1TestCase extends TestCase
             DB::table('remisiones_lines')->insert([
                 'id_remision' => $idRemision,
                 'id_orden_produccion_detalle' => $idDetalle,
+                'estado' => $atributos['estado_linea'] ?? 1,
             ]);
         }
     }

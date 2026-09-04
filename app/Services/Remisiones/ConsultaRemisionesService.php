@@ -30,12 +30,14 @@ class ConsultaRemisionesService
         1 => 'En Proceso',
         2 => 'Despachado',
         3 => 'Anulado',
+        4 => 'En Tránsito',
+        5 => 'Recibido Obra',
     ];
 
     /**
      * Estados de una remisión a lo largo de su vida.
      */
-    public const ESTADOS = [0, 1, 2, 3];
+    public const ESTADOS = [0, 1, 2, 3, 4, 5];
 
     /**
      * Campo publicado → expresión por la que se ordena. Lista blanca: la
@@ -61,7 +63,8 @@ class ConsultaRemisionesService
      * sería desconcertante.
      */
     private const ORDEN_POR_NOMBRE_ESTADO =
-        "CASE R.estado WHEN 0 THEN 'Borrador' WHEN 1 THEN 'En Proceso' WHEN 2 THEN 'Despachado' WHEN 3 THEN 'Anulado' END";
+        "CASE R.estado WHEN 0 THEN 'Borrador' WHEN 1 THEN 'En Proceso' WHEN 2 THEN 'Despachado' ".
+        "WHEN 3 THEN 'Anulado' WHEN 4 THEN 'En Tránsito' WHEN 5 THEN 'Recibido Obra' END";
 
     public const ORDENES = ['asc', 'desc'];
 
@@ -165,17 +168,15 @@ class ConsultaRemisionesService
     {
         $remision = DB::table('remisiones AS R')
             ->leftJoin('transportadoras AS T', 'T.id', '=', 'R.id_transportadora')
-            ->leftJoin('conductores AS C', 'C.id', '=', 'R.id_conductor')
+            // El conductor es un usuario con rol conductor desde la migracion
+            // 2026_09_03_110000: users guarda el nombre completo en `name`.
+            ->leftJoin('users AS C', 'C.id', '=', 'R.id_conductor')
             ->leftJoin('vehiculos AS V', 'V.id', '=', 'R.id_vehiculo')
             ->where('R.codigo', $consecutivo)
             ->select([
                 'R.id',
                 'T.descripcion AS transportadora',
-                // Nombre y apellido se traen por separado y se unen en PHP:
-                // SQLite no tiene CONCAT y en MySQL `||` significa OR, así que no
-                // hay un operador de concatenación común a ambos motores.
-                'C.nombre AS conductor_nombre',
-                'C.apellido AS conductor_apellido',
+                'C.name AS conductor_nombre',
                 // En vehiculos la placa se guarda en `descripcion`: VehiculosController
                 // valida los duplicados contra esa columna con el mensaje «ya existe
                 // un vehículo con la misma placa».
@@ -191,7 +192,7 @@ class ConsultaRemisionesService
             return null;
         }
 
-        $conductor = trim(($remision->conductor_nombre ?? '').' '.($remision->conductor_apellido ?? ''));
+        $conductor = trim((string) ($remision->conductor_nombre ?? ''));
 
         return [
             'encabezado' => [
@@ -230,6 +231,7 @@ class ConsultaRemisionesService
                 'OPR.orden_produccion',
                 'TE.descripcion AS tipo_etiqueta',
                 'OPD.cantidad',
+                'OPD.porcentaje_instalacion',
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
                 'OPD.id_tipo_etiqueta',
@@ -247,6 +249,8 @@ class ConsultaRemisionesService
                 'orden_produccion' => $linea->orden_produccion,
                 'tipo_etiqueta' => $linea->tipo_etiqueta,
                 'cantidad' => $linea->cantidad,
+                // Sin reportar equivale a no haber instalado nada: 0, no null.
+                'porcentaje_instalacion' => (float) ($linea->porcentaje_instalacion ?? 0),
                 'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null
                     ? null
                     : (int) $linea->consecutivo_etiqueta,
