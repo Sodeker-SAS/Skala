@@ -99,13 +99,23 @@ class SincronizarEstadosControlPintura extends Command
             $totales = [1 => (float) $linea->p1, 2 => (float) $linea->p2, 3 => (float) $linea->p3];
             $nuevos = EstadosLineaPintura::calcular((float) $linea->cantidad_alistada, $totales);
 
-            $actuales = [
-                1 => (int) $linea->estado_recibe_pintura,
-                2 => (int) $linea->estado_pintura,
-                3 => (int) $linea->estado_almacen,
+            $crudos = [
+                1 => $linea->estado_recibe_pintura,
+                2 => $linea->estado_pintura,
+                3 => $linea->estado_almacen,
             ];
 
-            if ($actuales === $nuevos) {
+            // Solo se escriben los procesos que realmente cambian. Un estado en NULL
+            // ("sin iniciar") no se rellena con 1: el guardado masivo del módulo
+            // depende de ese NULL para saber qué líneas faltan por procesar.
+            $aplicar = [];
+            foreach ([1, 2, 3] as $proceso) {
+                if (EstadosLineaPintura::debeActualizar($crudos[$proceso], $nuevos[$proceso])) {
+                    $aplicar[$proceso] = $nuevos[$proceso];
+                }
+            }
+
+            if (!$aplicar) {
                 continue;
             }
 
@@ -114,8 +124,12 @@ class SincronizarEstadosControlPintura extends Command
                 'id_control_pintura' => $linea->id_control_pintura,
                 'alistada' => (float) $linea->cantidad_alistada,
                 'firmas' => $totales,
-                'antes' => $actuales,
-                'despues' => $nuevos,
+                'antes' => array_map(fn ($v) => $v === null ? 'null' : (int) $v, $crudos),
+                'despues' => array_replace(
+                    array_map(fn ($v) => $v === null ? 'null' : (int) $v, $crudos),
+                    $aplicar
+                ),
+                'aplicar' => $aplicar,
             ];
         }
 
@@ -130,7 +144,7 @@ class SincronizarEstadosControlPintura extends Command
     {
         $estadosCorregidos = [];
         foreach ($cambiosLineas as $cambio) {
-            $estadosCorregidos[$cambio['id']] = $cambio['despues'];
+            $estadosCorregidos[$cambio['id']] = $cambio['aplicar'];
         }
 
         $controlesConFirmas = DB::table('control_pintura_lines as l')
@@ -158,11 +172,14 @@ class SincronizarEstadosControlPintura extends Command
         foreach ($encabezados as $encabezado) {
             $pendientes = 0;
             foreach ($lineasPorControl->get($encabezado->id, collect()) as $linea) {
-                $estados = $estadosCorregidos[$linea->id] ?? [
+                $estados = [
                     1 => (int) $linea->estado_recibe_pintura,
                     2 => (int) $linea->estado_pintura,
                     3 => (int) $linea->estado_almacen,
                 ];
+                foreach ($estadosCorregidos[$linea->id] ?? [] as $proceso => $valor) {
+                    $estados[$proceso] = $valor;
+                }
                 if ($estados !== [1 => 2, 2 => 2, 3 => 2]) {
                     $pendientes++;
                 }
@@ -228,12 +245,11 @@ class SincronizarEstadosControlPintura extends Command
 
         DB::transaction(function () use ($cambiosLineas, $cambiosEncabezados, $now) {
             foreach ($cambiosLineas as $cambio) {
-                DB::table('control_pintura_lines')->where('id', $cambio['id'])->update([
-                    'estado_recibe_pintura' => $cambio['despues'][1],
-                    'estado_pintura' => $cambio['despues'][2],
-                    'estado_almacen' => $cambio['despues'][3],
-                    'updated_at' => $now,
-                ]);
+                $valores = ['updated_at' => $now];
+                foreach ($cambio['aplicar'] as $proceso => $estado) {
+                    $valores[EstadosLineaPintura::CAMPOS[$proceso]] = $estado;
+                }
+                DB::table('control_pintura_lines')->where('id', $cambio['id'])->update($valores);
             }
 
             foreach ($cambiosEncabezados as $cambio) {

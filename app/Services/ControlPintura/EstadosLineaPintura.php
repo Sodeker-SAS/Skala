@@ -64,6 +64,21 @@ class EstadosLineaPintura
     }
 
     /**
+     * Un estado en NULL significa "sin iniciar" y el módulo lo distingue de
+     * "pendiente" (1): el guardado masivo (RecibirTodaLaOrden) solo toma las
+     * líneas cuyo estado sigue en NULL. Por eso un NULL solo se escribe cuando
+     * el proceso queda completado; nunca se rellena con 1.
+     */
+    public static function debeActualizar($estadoActual, int $estadoNuevo): bool
+    {
+        if ($estadoActual === null || $estadoActual === '') {
+            return $estadoNuevo === self::COMPLETADO;
+        }
+
+        return (int) $estadoActual !== $estadoNuevo;
+    }
+
+    /**
      * Estado del encabezado. No toca controles anulados (0) ni borradores (4),
      * ni controles que todavía no tienen ningún movimiento registrado.
      */

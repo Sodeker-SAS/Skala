@@ -539,7 +539,13 @@ class ControlPinturaController extends Controller
                 $totales = $this->totalesFirmasLinea($control_pintura_line->id);
                 $nuevos = EstadosLineaPintura::calcular((float) $control_pintura_line->cantidad_alistada, $totales);
                 foreach (EstadosLineaPintura::CAMPOS as $proceso => $campo) {
-                    $control_pintura_line->{$campo} = $nuevos[$proceso];
+                    // El proceso que se acaba de firmar siempre se escribe; los otros dos
+                    // solo si ya estaban iniciados o si quedan completados, para no
+                    // convertir en 1 los estados que siguen en NULL (sin iniciar).
+                    if ($proceso == $id_proceso
+                        || EstadosLineaPintura::debeActualizar($control_pintura_line->{$campo}, $nuevos[$proceso])) {
+                        $control_pintura_line->{$campo} = $nuevos[$proceso];
+                    }
                 }
                 $control_pintura_line->id_usuario_modifica = $userId;
                 $control_pintura_line->updated_at = $now;
