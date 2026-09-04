@@ -1971,14 +1971,25 @@ var vue_base_ordenes_produccion = new Vue({
                         this.limit
                     );
                     this.totalPaginas = this.ordenesProduccion.length;
-                    this.operariosCorte = respuesta.operariosCorte;
-                    this.operariosTroquelado = respuesta.operariosTroquelado;
-                    this.operariosEnsamble = respuesta.operariosEnsamble;
-                    this.operariosSupervisores =
-                        respuesta.operariosSupervisores;
                     this.sinResultadosBusqueda = false;
                     this.obras = respuesta.obras;
                     this.produccion_sistemas = respuesta.produccion_sistemas;
+                },
+            ]);
+        },
+
+        // Los operarios se piden aparte del listado: esa respuesta pesa varios MB
+        // y si falla, los selects de los formularios se quedaban sin opciones.
+        ListarOperariosProduccion() {
+            vue_global.ajax_peticion("ListarOperariosProduccion", null, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        this.operariosCorte = respuesta.operariosCorte;
+                        this.operariosTroquelado = respuesta.operariosTroquelado;
+                        this.operariosEnsamble = respuesta.operariosEnsamble;
+                        this.operariosSupervisores =
+                            respuesta.operariosSupervisores;
+                    }
                 },
             ]);
         },
@@ -4202,6 +4213,7 @@ var vue_base_ordenes_produccion = new Vue({
         this.ObtenerRolUsuario();
         this.configurarFlatpickr();
         this.obtenerDatosInicialesOrdenesProduccion();
+        this.ListarOperariosProduccion();
         // this.ObtenerInformacionPorLineaProduccion();
         $(".select2").select2();
 

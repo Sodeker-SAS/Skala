@@ -66,69 +66,6 @@ class BaseOrdenesProduccionController extends Controller {
                                                 ->where('opr.estado', 2)
                                                 ->count();
 
-            // Se corrige el filtrado para que siempre se aplique el estado=1 (usuarios activos)
-
-            $operariosCorte = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->where(function($query) {
-                    $query->whereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 39);
-                    })
-                    ->orWhereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 40);
-                    });
-                })
-                ->get();
-
-            $operariosTroquelado = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->where(function($query) {
-                    $query->whereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 41);
-                    })
-                    ->orWhereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 42);
-                    });
-                })
-                ->get();
-
-            $operariosEnsamble = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->where(function($query) {
-                    $query->whereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 43);
-                    })
-                    ->orWhereIn('id', function($q) {
-                        $q->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 44);
-                    });
-                })
-                ->get();
-
-            $operariosSupervisores = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->whereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 45);
-                })
-                ->get();
-
             //listar obras que tengan ordenes_produccion_radicados
             $obras = DB::table('obras as o')
                 ->join('contratos as c', 'o.id', '=', 'c.idObra')
@@ -149,10 +86,6 @@ class BaseOrdenesProduccionController extends Controller {
                 "Tipo"=>"success",
                 "base_ordenes_produccion"=>$ordenesProduccion,
                 "cantidadTotalOrdenesProduccion"=>$cantidadTotalOrdenesProduccion,
-                "operariosCorte"=>$operariosCorte,
-                "operariosTroquelado"=>$operariosTroquelado,
-                "operariosEnsamble"=>$operariosEnsamble,
-                "operariosSupervisores"=>$operariosSupervisores,
                 "obras"=>$obras,
                 "produccion_sistemas"=>$produccion_sistemas
             ];
@@ -160,6 +93,31 @@ class BaseOrdenesProduccionController extends Controller {
             $mensaje = [
                 "Titulo"=>"Error",
                 "Respuesta"=>"Error al listar la informaci&oacuten",
+                "Tipo"=>"error"];
+        }
+
+        return json_encode($mensaje);
+    }
+
+    /**
+     * Listas de operarios que alimentan los selects de los formularios de actividades.
+     *
+     * Va aparte de ListarBaseOrdenesProduccion a proposito: esa respuesta pesa
+     * varios MB y cuando se queda sin memoria el navegador nunca llega a asignar
+     * los operarios, dejando los formularios sin opciones. Son 76 registros que
+     * no tienen por que depender de que el listado completo alcance a armarse.
+     */
+    public function ListarOperariosProduccion() {
+        try {
+            $mensaje = array_merge([
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"Se listaron los operarios de manera correcta",
+                "Tipo"=>"success"
+            ], $this->operariosPorGrupo());
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Error al listar los operarios",
                 "Tipo"=>"error"];
         }
 
@@ -5774,6 +5732,36 @@ class BaseOrdenesProduccionController extends Controller {
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error"];
         }
         return json_encode($mensaje);
+    }
+
+    /**
+     * Roles que componen cada grupo de operarios de los formularios de actividades.
+     * Solo se listan usuarios activos (estado = 1).
+     */
+    private const ROLES_OPERARIOS = [
+        'operariosCorte' => [39, 40],        // supervisor_corte, cortador
+        'operariosTroquelado' => [41, 42],   // supervisor_troquelado, troquelador
+        'operariosEnsamble' => [43, 44],     // supervisor_ensamble, ensamblador
+        'operariosSupervisores' => [45],     // supervisor_calidad
+    ];
+
+    private function operariosPorGrupo(): array
+    {
+        $operarios = [];
+
+        foreach (self::ROLES_OPERARIOS as $grupo => $roles) {
+            $operarios[$grupo] = DB::table('users')
+                ->select('id', 'name')
+                ->where('estado', 1)
+                ->whereIn('id', function ($query) use ($roles) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->whereIn('role_id', $roles);
+                })
+                ->get();
+        }
+
+        return $operarios;
     }
 
     /**
