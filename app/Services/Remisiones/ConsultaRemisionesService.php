@@ -231,6 +231,7 @@ class ConsultaRemisionesService
                 'OPR.orden_produccion',
                 'TE.descripcion AS tipo_etiqueta',
                 'OPD.cantidad',
+                'OPD.porcentaje_instalacion',
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
                 'OPD.id_tipo_etiqueta',
@@ -248,6 +249,8 @@ class ConsultaRemisionesService
                 'orden_produccion' => $linea->orden_produccion,
                 'tipo_etiqueta' => $linea->tipo_etiqueta,
                 'cantidad' => $linea->cantidad,
+                // Sin reportar equivale a no haber instalado nada: 0, no null.
+                'porcentaje_instalacion' => (float) ($linea->porcentaje_instalacion ?? 0),
                 'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null
                     ? null
                     : (int) $linea->consecutivo_etiqueta,

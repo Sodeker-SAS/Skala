@@ -20,9 +20,27 @@ class ConsultaEtiquetasService
      */
     public function buscarPorCodigo(string $codigo): ?array
     {
+        $etiqueta = $this->buscarFilaPorCodigo($codigo);
+
+        if ($etiqueta === null) {
+            return null;
+        }
+
+        return $this->transformar($etiqueta, $this->totalesDeEtiquetas(collect([$etiqueta])));
+    }
+
+    /**
+     * La fila cruda de la etiqueta, con su id.
+     *
+     * La usa el servicio que escribe el porcentaje de instalación: así leer y
+     * escribir buscan con el mismo criterio y no pueden apuntar a etiquetas
+     * distintas ante el mismo código.
+     */
+    public function buscarFilaPorCodigo(string $codigo): ?object
+    {
         $codigo = trim($codigo);
 
-        $etiquetas = $this->consultaBase()
+        return $this->consultaBase()
             ->where(function ($grupo) use ($codigo) {
                 // Mismas tres formas de coincidir que usa la aplicación al leer
                 // un código: si el lector encuentra la etiqueta en pantalla, este
@@ -39,15 +57,7 @@ class ConsultaEtiquetasService
             // texto. Se devuelve la más antigua para que la respuesta sea siempre
             // la misma ante la misma consulta.
             ->orderBy('OPD.id')
-            ->get();
-
-        if ($etiquetas->isEmpty()) {
-            return null;
-        }
-
-        $totales = $this->totalesDeEtiquetas($etiquetas);
-
-        return $this->transformar($etiquetas->first(), $totales);
+            ->first();
     }
 
     private function consultaBase()
@@ -67,6 +77,7 @@ class ConsultaEtiquetasService
                 'OPD.codigo_producto',
                 'OPD.pieza',
                 'OPD.cantidad',
+                'OPD.porcentaje_instalacion',
                 'OPD.estado',
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
@@ -139,6 +150,10 @@ class ConsultaEtiquetasService
             'orden_produccion' => $etiqueta->orden_produccion,
             'tipo_etiqueta' => $etiqueta->tipo_etiqueta,
             'cantidad' => $etiqueta->cantidad,
+            // Sin reportar equivale a no haber instalado nada: se publica 0 y no
+            // null, para que quien lo consuma pueda sumar y comparar sin tener
+            // que contemplar el caso vacío.
+            'porcentaje_instalacion' => (float) ($etiqueta->porcentaje_instalacion ?? 0),
             'consecutivo_etiqueta' => $etiqueta->consecutivo_etiqueta === null
                 ? null
                 : (int) $etiqueta->consecutivo_etiqueta,
