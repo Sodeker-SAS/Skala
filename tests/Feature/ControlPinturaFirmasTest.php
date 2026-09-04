@@ -28,8 +28,12 @@ use Tests\TestCase;
  *     CREATE TABLE control_pintura_lines LIKE skala_ventanar.control_pintura_lines;
  *     CREATE TABLE control_pinturas_lines_firmas LIKE skala_ventanar.control_pinturas_lines_firmas;
  *     CREATE TABLE users LIKE skala_ventanar.users;"
- *   docker exec -e DB_DATABASE=skala_pintura_test laravel_app_skala \
+ *   docker exec -e APP_CONFIG_CACHE=/tmp/config-tests.php laravel_app_skala \\
  *     php vendor/bin/phpunit tests/Feature/ControlPinturaFirmasTest.php
+ *
+ * APP_CONFIG_CACHE apunta el caché de configuración a una ruta inexistente para
+ * esta corrida: con bootstrap/cache/config.php presente, Laravel ignora las
+ * variables de phpunit.xml (entre ellas TELESCOPE_ENABLED=false) y las pruebas fallan.
  */
 class ControlPinturaFirmasTest extends TestCase
 {
@@ -44,8 +48,14 @@ class ControlPinturaFirmasTest extends TestCase
     {
         parent::setUp();
 
-        // Salvaguarda: jamás ejecutar contra una base distinta a la de pruebas.
-        if (config('database.connections.mysql.database') !== self::BD_PRUEBAS) {
+        // La base de pruebas se fija aquí, no desde el entorno: así el test no puede
+        // apuntar a la base real aunque la configuración esté cacheada (config:cache
+        // ignora las variables de entorno).
+        config(['database.connections.mysql.database' => self::BD_PRUEBAS]);
+        DB::purge('mysql');
+
+        // Salvaguarda sobre la conexión efectiva, no sobre la configuración.
+        if (DB::connection()->getDatabaseName() !== self::BD_PRUEBAS) {
             $this->fail('Las pruebas solo pueden correr contra ' . self::BD_PRUEBAS);
         }
 
@@ -451,6 +461,64 @@ class ControlPinturaFirmasTest extends TestCase
         $this->assertSame(3, $this->estadoControl(), 'el encabezado pasa a Finalizado');
         $this->nota('El comando no toca cantidades ni firmas, solo estados.');
         $this->assertSame([8, 8, 8], $this->firmas(1), 'las cantidades no se modifican');
+    }
+
+    /**
+     * NULL significa "sin iniciar" y el guardado masivo del modulo
+     * (RecibirTodaLaOrden) solo toma las lineas cuyo estado sigue en NULL.
+     * Ni el endpoint ni el comando pueden rellenarlo con 1.
+     *
+     * @test
+     */
+    public function los_estados_sin_iniciar_se_mantienen_en_null(): void
+    {
+        $this->crearControl();
+        $this->crearLinea(1, 10);
+        DB::table('control_pintura_lines')->where('id', 1)->update([
+            'estado_recibe_pintura' => null,
+            'estado_pintura' => null,
+            'estado_almacen' => null,
+        ]);
+
+        $this->titulo('ESCENARIO 9 - Los estados sin iniciar (NULL) no se rellenan con 1');
+
+        // Un parcial del proceso 1 no debe iniciar los procesos 2 y 3.
+        $this->paso('P1 recibe 4 de 10 (parcial)', 1, $this->firmar(1, 1, 4, 'parcial'));
+        $linea = DB::table('control_pintura_lines')->find(1);
+        $this->assertSame(1, (int) $linea->estado_recibe_pintura, 'el proceso firmado si se escribe');
+        $this->assertNull($linea->estado_pintura, 'pintura sigue sin iniciar');
+        $this->assertNull($linea->estado_almacen, 'almacen sigue sin iniciar');
+        $this->nota('Tras firmar solo el proceso 1, los procesos 2 y 3 siguen en NULL.');
+
+        // Al completarse si se cierran, aunque vinieran de NULL.
+        $this->paso('P1 completa 10', 1, $this->firmar(1, 1, 6));
+        $this->paso('P2 entrega 10', 1, $this->firmar(1, 2, 10));
+        $linea = DB::table('control_pintura_lines')->find(1);
+        $this->assertSame(2, (int) $linea->estado_pintura, 'un proceso completado si sale de NULL');
+        $this->assertNull($linea->estado_almacen, 'almacen sigue sin iniciar');
+
+        // El comando tampoco rellena NULL con 1.
+        $this->crearLinea(2, 10);
+        DB::table('control_pintura_lines')->where('id', 2)->update([
+            'estado_recibe_pintura' => null,
+            'estado_pintura' => null,
+            'estado_almacen' => null,
+        ]);
+        DB::table('control_pinturas_lines_firmas')->insert([
+            'id_control_pintura_line' => 2,
+            'id_proceso' => '1',
+            'fecha' => date('Y-m-d'),
+            'cantidad_recibida' => 4,
+            'id_usuario_crea' => self::ID_USUARIO,
+        ]);
+
+        Artisan::call('pintura:sincronizar-estados');
+
+        $linea2 = DB::table('control_pintura_lines')->find(2);
+        $this->assertNull($linea2->estado_recibe_pintura, 'el comando no rellena un parcial con 1');
+        $this->assertNull($linea2->estado_pintura);
+        $this->assertNull($linea2->estado_almacen);
+        $this->nota('El comando solo escribe cuando el proceso queda completado (2).');
     }
 
     /** @test */
