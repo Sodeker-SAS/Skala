@@ -1032,27 +1032,14 @@ var vue_control_pintura = new Vue({
                     this.registroDetalle[key] = detalle[key];
                 }
             }
-            // Agregar el primer objeto al arreglo control_pintura_detalle
-            this.control_pintura_detalle.push({
-                nombre_acordion: "Recibir Para Pintar",
-                id_proceso: 1,
-                detalle: detalle,
-            });
-            this.control_pintura_detalle.push({
-                nombre_acordion: "Enviar Pintadas",
-                id_proceso: 2,
-                detalle: detalle,
-            });
-            // Condición para agregar el segundo objeto al arreglo control_pintura_detalle
+            // Flujo: recibe pintura -> pinta -> almacen accesorios
+            this.AgregarAcordionDetalle("Recibir Para Pintar", 1, detalle);
+            this.AgregarAcordionDetalle("Enviar Pintadas", 2, detalle);
             if (
                 this.registroDetalle.estado_pintura == 1 ||
                 this.registroDetalle.estado_pintura == 2
             ) {
-                this.control_pintura_detalle.push({
-                    nombre_acordion: "Control Almacen",
-                    id_proceso: 3,
-                    detalle: detalle,
-                });
+                this.AgregarAcordionDetalle("Control Almacen", 3, detalle);
             }
         },
         CambiarVista(nombre) {
@@ -1336,194 +1323,71 @@ var vue_control_pintura = new Vue({
                 },
             ]);
         },
-        CambiarEstado(id_proceso, id_control_pintura_line, estado) {
-            //buscar en el array y cambiar el estado
-            let detalle = this.control_pintura_detallado.find(
-                (item) => item.id == id_control_pintura_line
-            );
-            if (detalle) {
-                if (id_proceso == 1) {
-                    detalle.estado_recibe_pintura = estado;
-                } else if (id_proceso == 2) {
-                    detalle.estado_pintura = estado;
-                } else {
-                    detalle.estado_almacen = estado;
-                }
+        AgregarAcordionDetalle(nombre_acordion, id_proceso, detalle) {
+            // Un solo acordeon por proceso: si ya existe no se vuelve a agregar.
+            if (
+                this.control_pintura_detalle.some(
+                    (item) => item.id_proceso == id_proceso
+                )
+            ) {
+                return;
             }
-            //buscar en this.control_pintura_lines y cambiar el estado
-            let line = this.control_pintura_lines.find(
-                (item) => item.id == id_control_pintura_line
-            );
-            if (line) {
-                if (id_proceso == 1) {
-                    line.estado_recibe_pintura = estado;
-                } else if (id_proceso == 2) {
-                    line.estado_pintura = estado;
-                } else {
-                    line.estado_almacen = estado;
-                }
-            }
+            this.control_pintura_detalle.push({
+                nombre_acordion: nombre_acordion,
+                id_proceso: id_proceso,
+                detalle: detalle,
+            });
         },
-        ActualizarDatosDetalle(
-            id_control_pintura_line,
-            cantidad_recibida,
-            idProceso
-        ) {
+        AplicarEstadosLinea(estados) {
+            // Los estados y totales llegan recalculados por el servidor a partir
+            // de las firmas guardadas, no se acumulan en el navegador.
+            if (
+                !estados ||
+                typeof estados !== "object" ||
+                !estados.id_control_pintura_line
+            ) {
+                return null;
+            }
+
+            const aplicar = (item) => {
+                if (!item) return;
+                item.estado_recibe_pintura = parseInt(
+                    estados.estado_recibe_pintura
+                );
+                item.estado_pintura = parseInt(estados.estado_pintura);
+                item.estado_almacen = parseInt(estados.estado_almacen);
+                item.total_recibe_pintura =
+                    parseFloat(estados.total_recibe_pintura) || 0;
+                item.total_entregado_pintura =
+                    parseFloat(estados.total_entregado_pintura) || 0;
+                item.total_entregado_almacen =
+                    parseFloat(estados.total_entregado_almacen) || 0;
+            };
+
             let detalle = this.control_pintura_detallado.find(
-                (item) => item.id == id_control_pintura_line
+                (item) => item.id == estados.id_control_pintura_line
             );
+            aplicar(detalle);
+            aplicar(
+                this.control_pintura_lines.find(
+                    (item) => item.id == estados.id_control_pintura_line
+                )
+            );
+            return detalle;
+        },
+        ActualizarDatosDetalle(estados) {
+            let detalle = this.AplicarEstadosLinea(estados);
             if (!detalle) return;
 
-            const sumarCantidad = (actual, nueva) =>
-                parseFloat(actual || 0) + parseFloat(nueva || 0);
-
-            if (idProceso == 1) {
-                detalle.total_recibe_pintura = sumarCantidad(
-                    detalle.total_recibe_pintura,
-                    cantidad_recibida
-                );
-
-                if ([1, 2].includes(detalle.estado_recibe_pintura)) {
-                    this.control_pintura_detalle.push({
-                        nombre_acordion: "Enviar Pintadas",
-                        id_proceso: 2,
-                        detalle: detalle,
-                    });
-                }
-            } else if (idProceso == 2) {
-                detalle.total_entregado_pintura = sumarCantidad(
-                    detalle.total_entregado_pintura,
-                    cantidad_recibida
-                );
-
-                if ([1, 2].includes(detalle.estado_recibe_pintura)) {
-                    this.control_pintura_detalle.push({
-                        nombre_acordion: "Control Almacen",
-                        id_proceso: 3,
-                        detalle: detalle,
-                    });
-                }
+            // Flujo: recibe pintura -> pinta -> almacen accesorios.
+            if ([1, 2].includes(detalle.estado_recibe_pintura)) {
+                this.AgregarAcordionDetalle("Enviar Pintadas", 2, detalle);
             }
-
-            let lines = this.control_pintura_lines.find(
-                (item) => item.id == id_control_pintura_line
-            );
-            if (!lines) return;
-
-            if (idProceso == 1) {
-                lines.total_recibe_pintura = sumarCantidad(
-                    lines.total_recibe_pintura,
-                    cantidad_recibida
-                );
-                lines.estado_recibe_pintura = detalle.estado_recibe_pintura;
-            } else if (idProceso == 2) {
-                lines.total_entregado_pintura = sumarCantidad(
-                    lines.total_entregado_pintura,
-                    cantidad_recibida
-                );
-                lines.estado_pintura = detalle.estado_pintura;
-            } else if (idProceso == 3) {
-                lines.total_entregado_almacen = sumarCantidad(
-                    lines.total_entregado_almacen,
-                    cantidad_recibida
-                );
-                lines.estado_almacen = detalle.estado_almacen;
+            if ([1, 2].includes(detalle.estado_pintura)) {
+                this.AgregarAcordionDetalle("Control Almacen", 3, detalle);
             }
         },
 
-        // ActualizarDatosDetalle(
-        //   id_control_pintura_line,
-        //   cantidad_recibida,
-        //   idProceso
-        // ) {
-        //   let detalle = this.control_pintura_detallado.find(
-        //     (item) => item.id == id_control_pintura_line
-        //   );
-        //   if (detalle) {
-        //     if (idProceso == 1) {
-        //       let total_recibe_pintura =
-        //         detalle.total_recibe_pintura != null
-        //           ? detalle.total_recibe_pintura
-        //           : 0;
-        //       let cantidad =
-        //         parseFloat(cantidad_recibida) + parseFloat(total_recibe_pintura);
-        //       detalle.total_recibe_pintura = cantidad;
-        //       //buscar en this.control_pintura_detalle y eliminar el registro de id_proceso 2
-        //       // let index = this.control_pintura_detalle.findIndex(
-        //       //   (item) => item.id_proceso == 2
-        //       // );
-        //       // if (index != -1) {
-        //       //   this.control_pintura_detalle.splice(index, 1);
-        //       // }
-        //       if (detalle.estado_recibe_pintura == 1 || detalle.estado_recibe_pintura == 2) {
-        //         this.control_pintura_detalle.push({
-        //           nombre_acordion: "Control Pintura",
-        //           id_proceso: 2,
-        //           detalle: detalle,
-        //         });
-        //       }
-        //     }else if (idProceso == 2) {
-        //       let total_entregado_pintura =
-        //         detalle.total_entregado_pintura != null
-        //           ? detalle.total_entregado_pintura
-        //           : 0;
-        //       let cantidad =
-        //         parseFloat(cantidad_recibida) + parseFloat(total_entregado_pintura);
-        //       detalle.total_entregado_pintura = cantidad;
-        //       //buscar en this.control_pintura_detalle y eliminar el registro de id_proceso 2
-        //       // let index = this.control_pintura_detalle.findIndex(
-        //       //   (item) => item.id_proceso == 3
-        //       // );
-        //       // if (index != -1) {
-        //       //   this.control_pintura_detalle.splice(index, 1);
-        //       // }
-        //       if (detalle.estado_recibe_pintura == 1 || detalle.estado_recibe_pintura == 2) {
-        //         this.control_pintura_detalle.push({
-        //           nombre_acordion: "Control Almacen",
-        //           id_proceso: 3,
-        //           detalle: detalle,
-        //         });
-        //       }
-        //     }
-        //     let lines = this.control_pintura_lines.find(
-        //       (item) => item.id == id_control_pintura_line
-        //     );
-        //     if (lines) {
-        //       if (idProceso == 1) {
-        //         let total_recibe_pintura =
-        //           lines.total_recibe_pintura != null
-        //             ? lines.total_recibe_pintura
-        //             : 0;
-        //         let cantidad_recibe_pintura =
-        //           parseFloat(cantidad_recibida) +
-        //           parseFloat(total_recibe_pintura);
-        //         lines.total_recibe_pintura = cantidad_recibe_pintura;
-        //         lines.estado_recibe_pintura = detalle.estado_recibe_pintura;
-        //       } else if(idProceso == 2){
-        //         let total_entregado_pintura =
-        //           lines.total_entregado_pintura != null
-        //             ? lines.total_entregado_pintura
-        //             : 0;
-        //         let cantidad_pintura =
-        //           parseFloat(cantidad_recibida) +
-        //           parseFloat(total_entregado_pintura);
-        //         lines.total_entregado_pintura = cantidad_pintura;
-        //         lines.estado_pintura = detalle.estado_pintura;
-        //       }else{
-        //         let total_entregado_almacen =
-        //           lines.total_entregado_almacen != null
-        //             ? lines.total_entregado_almacen
-        //             : 0;
-        //         let cantidad_almacen =
-        //           parseFloat(cantidad_recibida) +
-        //           parseFloat(total_entregado_almacen);
-        //         lines.total_entregado_almacen = cantidad_almacen;
-        //         lines.estado_almacen = detalle.estado_almacen;
-
-        //       }
-        //     }
-        //   }
-        // },
         VolverMovil() {
             $("#card-agrupado-movil").css("display", "");
             $("#card-movil").css("display", "");
@@ -1573,7 +1437,6 @@ var vue_control_pintura = new Vue({
                         let idProceso = 0;
                         let id_control_pintura_line = item.id;
                         let observacion = "";
-                        let estado = null;
 
                         // Asegurarse de que los valores sean numéricos
                         const cantidadAlistada =
@@ -1592,7 +1455,6 @@ var vue_control_pintura = new Vue({
                             cantidad_recibida =
                                 cantidadAlistada - totalRecibePintura;
                             idProceso = 1;
-                            estado = 2;
                         } else if (
                             this.tipoUser == "supervisor_pintura" &&
                             this.navDetallesOrden == "en_pintura"
@@ -1600,25 +1462,16 @@ var vue_control_pintura = new Vue({
                             cantidad_recibida =
                                 totalRecibePintura - totalEntregadoPintura;
                             idProceso = 2;
-
-                            let cantidad =
-                                cantidad_recibida + totalEntregadoPintura;
-                            estado = cantidad == cantidadAlistada ? 2 : 1;
                         } else {
                             cantidad_recibida =
                                 totalEntregadoPintura - totalEntregadoAlmacen;
                             idProceso = 3;
-
-                            let cantidad =
-                                cantidad_recibida + totalEntregadoAlmacen;
-                            estado = cantidad == cantidadAlistada ? 2 : 1;
                         }
 
                         let registro = {
                             id_control_pintura_line: id_control_pintura_line,
                             cantidad_recibida: cantidad_recibida,
                             observacion: observacion,
-                            estado: estado,
                             id_proceso: idProceso,
                         };
                         vue_global.ajax_peticion(
@@ -1639,64 +1492,7 @@ var vue_control_pintura = new Vue({
                                     if (respuesta.Tipo == "success") {
                                         this.ListarControlPinturaAgrupado();
                                         this.ListarControlPinturaDetallado();
-                                        let lines =
-                                            this.control_pintura_lines.find(
-                                                (item) =>
-                                                    item.id ==
-                                                    id_control_pintura_line
-                                            );
-                                        if (lines) {
-                                            if (idProceso == 1) {
-                                                let total_recibe_pintura =
-                                                    lines.total_recibe_pintura !=
-                                                    null
-                                                        ? lines.total_recibe_pintura
-                                                        : 0;
-                                                let cantidad =
-                                                    parseInt(
-                                                        cantidad_recibida
-                                                    ) +
-                                                    parseInt(
-                                                        total_recibe_pintura
-                                                    );
-                                                lines.total_recibe_pintura =
-                                                    cantidad;
-                                                lines.estado_recibe_pintura =
-                                                    estado;
-                                            } else if (idProceso == 2) {
-                                                let total_entregado_pintura =
-                                                    lines.total_entregado_pintura !=
-                                                    null
-                                                        ? lines.total_entregado_pintura
-                                                        : 0;
-                                                let cantidad_pintura =
-                                                    parseInt(
-                                                        cantidad_recibida
-                                                    ) +
-                                                    parseInt(
-                                                        total_entregado_pintura
-                                                    );
-                                                lines.total_entregado_pintura =
-                                                    cantidad_pintura;
-                                                lines.estado_pintura = estado;
-                                            } else {
-                                                let total_entregado_almacen =
-                                                    lines.total_entregado_almacen !=
-                                                    null
-                                                        ? lines.total_entregado_almacen
-                                                        : 0;
-                                                let cantidad_almacen =
-                                                    parseInt(
-                                                        cantidad_recibida
-                                                    ) +
-                                                    parseInt(
-                                                        total_entregado_almacen
-                                                    );
-                                                lines.total_entregado_almacen =
-                                                    cantidad_almacen;
-                                                lines.estado_almacen = estado;
-                                            }
-                                        }
+                                        this.AplicarEstadosLinea(respuesta.estados);
                                     }
                                 },
                             ]
@@ -1745,7 +1541,6 @@ var vue_control_pintura = new Vue({
                             let cantidad_recibida = 0;
                             let idProceso = 0;
                             let id_control_pintura_line = item.id;
-                            let estado = null;
 
                             // Asegurarse de que los valores sean numéricos
                             const cantidadAlistada =
@@ -1765,7 +1560,6 @@ var vue_control_pintura = new Vue({
                                 cantidad_recibida =
                                     cantidadAlistada - totalRecibePintura;
                                 idProceso = 1;
-                                estado = 2; // Confirmado
                             } else if (
                                 this.tipoUser == "supervisor_pintura" &&
                                 this.navDetallesOrden == "en_pintura" &&
@@ -1774,9 +1568,6 @@ var vue_control_pintura = new Vue({
                                 cantidad_recibida =
                                     totalRecibePintura - totalEntregadoPintura;
                                 idProceso = 2;
-                                let cantidad =
-                                    cantidad_recibida + totalEntregadoPintura;
-                                estado = cantidad == cantidadAlistada ? 2 : 1; // Confirmado o en progreso
                             } else if (
                                 this.tipoUser == "almacen_aluminio" &&
                                 item.estado_almacen == null
@@ -1785,9 +1576,6 @@ var vue_control_pintura = new Vue({
                                     totalEntregadoPintura -
                                     totalEntregadoAlmacen;
                                 idProceso = 3;
-                                let cantidad =
-                                    cantidad_recibida + totalEntregadoAlmacen;
-                                estado = cantidad == cantidadAlistada ? 2 : 1; // Confirmado o en progreso
                             }
 
                             // Solo guardar registro si la cantidad recibida es mayor que 0
@@ -1797,7 +1585,6 @@ var vue_control_pintura = new Vue({
                                         id_control_pintura_line,
                                     cantidad_recibida: cantidad_recibida,
                                     observacion: "", // Puede agregar observaciones si es necesario
-                                    estado: estado,
                                     id_proceso: idProceso,
                                 };
 
@@ -1822,43 +1609,7 @@ var vue_control_pintura = new Vue({
                                                 this.ListarControlPinturaAgrupado();
                                                 this.ListarControlPinturaDetallado();
 
-                                                let lines =
-                                                    this.control_pintura_lines.find(
-                                                        (item) =>
-                                                            item.id ==
-                                                            id_control_pintura_line
-                                                    );
-
-                                                if (lines) {
-                                                    if (idProceso == 1) {
-                                                        let total_recibe_pintura =
-                                                            lines.total_recibe_pintura ||
-                                                            0;
-                                                        lines.total_recibe_pintura =
-                                                            total_recibe_pintura +
-                                                            cantidad_recibida;
-                                                        lines.estado_recibe_pintura =
-                                                            estado;
-                                                    } else if (idProceso == 2) {
-                                                        let total_entregado_pintura =
-                                                            lines.total_entregado_pintura ||
-                                                            0;
-                                                        lines.total_entregado_pintura =
-                                                            total_entregado_pintura +
-                                                            cantidad_recibida;
-                                                        lines.estado_pintura =
-                                                            estado;
-                                                    } else if (idProceso == 3) {
-                                                        let total_entregado_almacen =
-                                                            lines.total_entregado_almacen ||
-                                                            0;
-                                                        lines.total_entregado_almacen =
-                                                            total_entregado_almacen +
-                                                            cantidad_recibida;
-                                                        lines.estado_almacen =
-                                                            estado;
-                                                    }
-                                                }
+                                                this.AplicarEstadosLinea(respuesta.estados);
                                             }
                                         },
                                     ]
