@@ -1349,13 +1349,21 @@ var vue_control_pintura = new Vue({
                 return null;
             }
 
+            // Un estado sin iniciar se mantiene en null: el boton de recibir/enviar
+            // todo y RecibirTodaLaOrden lo comparan contra null, y un NaN los deja
+            // sin lineas que procesar.
+            const aEstado = (valor) =>
+                valor === null || valor === undefined || valor === ""
+                    ? null
+                    : parseInt(valor);
+
             const aplicar = (item) => {
                 if (!item) return;
-                item.estado_recibe_pintura = parseInt(
+                item.estado_recibe_pintura = aEstado(
                     estados.estado_recibe_pintura
                 );
-                item.estado_pintura = parseInt(estados.estado_pintura);
-                item.estado_almacen = parseInt(estados.estado_almacen);
+                item.estado_pintura = aEstado(estados.estado_pintura);
+                item.estado_almacen = aEstado(estados.estado_almacen);
                 item.total_recibe_pintura =
                     parseFloat(estados.total_recibe_pintura) || 0;
                 item.total_entregado_pintura =
