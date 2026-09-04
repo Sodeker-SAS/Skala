@@ -156,6 +156,8 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->increments('id');
             $tabla->integer('id_remision')->nullable();
             $tabla->integer('id_orden_produccion_detalle')->nullable();
+            $tabla->integer('estado')->nullable();
+            $tabla->timestamps();
         });
 
         Schema::create('personal_access_tokens', function (Blueprint $tabla) {
@@ -300,6 +302,7 @@ abstract class ApiV1TestCase extends TestCase
             DB::table('remisiones_lines')->insert([
                 'id_remision' => $idRemision,
                 'id_orden_produccion_detalle' => $idDetalle,
+                'estado' => $atributos['estado_linea'] ?? 1,
             ]);
         }
     }

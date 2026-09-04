@@ -43,7 +43,8 @@ class FirmaRemisionService
     public const ERROR_FUERA_DE_ORDEN = 'fuera_de_orden';
 
     /**
-     * Guarda una de las dos firmas y mueve el estado de la remisión.
+     * Guarda una de las dos firmas y mueve el estado de la remisión y el de sus
+     * líneas.
      *
      * Devuelve el resultado, o una de las constantes ERROR_* para que el
      * controlador elija el código HTTP sin tener que interpretar excepciones.
@@ -85,6 +86,18 @@ class FirmaRemisionService
                 ->update([
                     $firma => $contenido,
                     $columnaFecha => $fecha,
+                    'estado' => $estado,
+                    'updated_at' => $fecha,
+                ]);
+
+            // Las líneas acompañan al encabezado con el mismo estado: así una
+            // línea suelta dice en qué punto del despacho está sin tener que
+            // consultar su remisión. No se tocan las etiquetas de producción
+            // (ordenes_produccion_detalles), que ya quedaron en su estado de
+            // despacho cuando se finalizó la remisión.
+            DB::table('remisiones_lines')
+                ->where('id_remision', $remision->id)
+                ->update([
                     'estado' => $estado,
                     'updated_at' => $fecha,
                 ]);

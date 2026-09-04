@@ -77,6 +77,59 @@ class FirmasRemisionTest extends ApiV1TestCase
         $this->assertSame(5, (int) $remision->estado);
     }
 
+    public function test_las_lineas_acompanan_al_encabezado_en_cada_firma(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        $this->agregarLineaRemision($id, ['pieza' => 'P-01']);
+        $this->agregarLineaRemision($id, ['pieza' => 'P-02']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])->assertOk();
+
+        $this->assertSame(
+            [4, 4],
+            DB::table('remisiones_lines')->where('id_remision', $id)->pluck('estado')->map(fn ($e) => (int) $e)->all()
+        );
+
+        $this->postJson($this->ruta('001'), ['firma_recibe_obra' => self::FIRMA])->assertOk();
+
+        $this->assertSame(
+            [5, 5],
+            DB::table('remisiones_lines')->where('id_remision', $id)->pluck('estado')->map(fn ($e) => (int) $e)->all()
+        );
+    }
+
+    public function test_no_toca_las_lineas_de_otra_remision(): void
+    {
+        $primera = $this->crearRemision(['consecutivo' => '001']);
+        $segunda = $this->crearRemision(['consecutivo' => '002']);
+
+        $this->agregarLineaRemision($primera, ['pieza' => 'P-01']);
+        $this->agregarLineaRemision($segunda, ['pieza' => 'P-02']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])->assertOk();
+
+        $this->assertSame(4, (int) DB::table('remisiones_lines')->where('id_remision', $primera)->value('estado'));
+        $this->assertSame(1, (int) DB::table('remisiones_lines')->where('id_remision', $segunda)->value('estado'));
+    }
+
+    public function test_una_firma_rechazada_no_mueve_las_lineas(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001']);
+        $this->agregarLineaRemision($id, ['pieza' => 'P-01']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        // La de obra sin la del transportador se rechaza: nada debe moverse.
+        $this->postJson($this->ruta('001'), ['firma_recibe_obra' => self::FIRMA])->assertStatus(422);
+
+        $this->assertSame(1, (int) DB::table('remisiones_lines')->where('id_remision', $id)->value('estado'));
+    }
+
     public function test_guarda_la_fecha_y_hora_de_cada_firma(): void
     {
         $id = $this->crearRemision(['consecutivo' => '001']);
