@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\control_pintura;
 use App\Models\control_pintura_lines;
 use App\Models\control_pinturas_lines_firmas;
+use App\Services\ControlPintura\EstadosLineaPintura;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Auth;
 use App\Imports\controlPinturaImport;
@@ -484,54 +485,149 @@ class ControlPinturaController extends Controller
         $datos = json_decode($_POST['data']);
         // dd($datos);
         try {
-            $control_pinturas_lines_firmas = new control_pinturas_lines_firmas();
-            $control_pinturas_lines_firmas->id_control_pintura_line = $datos->id_control_pintura_line;
-            $control_pinturas_lines_firmas->fecha = date('Y-m-d');
-            $control_pinturas_lines_firmas->id_proceso = $datos->id_proceso;
-            $control_pinturas_lines_firmas->cantidad_recibida = $datos->cantidad_recibida;
-            $control_pinturas_lines_firmas->observacion = $datos->observacion;
-            $control_pinturas_lines_firmas->id_usuario_crea = auth()->user()->id;
-            $control_pinturas_lines_firmas->id_usuario_modifica = auth()->user()->id;
-            $control_pinturas_lines_firmas->created_at = date('Y-m-d H:i:s');
-            $control_pinturas_lines_firmas->updated_at = date('Y-m-d H:i:s');
-            $control_pinturas_lines_firmas->save();
-
-
-            $control_pintura_line = control_pintura_lines::find($datos->id_control_pintura_line);
-            if ($datos->id_proceso == 1) {
-                $control_pintura_line->estado_recibe_pintura = $datos->estado;
-            }else if($datos->id_proceso == 2){
-                $control_pintura_line->estado_pintura = $datos->estado;
-            }else{
-                $control_pintura_line->estado_almacen = $datos->estado;
+            $id_proceso = (int) $datos->id_proceso;
+            if (!in_array($id_proceso, [1, 2, 3], true)) {
+                return json_encode(["Titulo"=>"Error","Respuesta"=>"Proceso no válido","Tipo"=>"error"]);
             }
-            $control_pintura_line->id_usuario_modifica = auth()->user()->id;
-            $control_pintura_line->updated_at = date('Y-m-d H:i:s');
-            $control_pintura_line->save();
-            $id_control_pintura = $control_pintura_line->id_control_pintura;
 
-            $control_pintura_lines = control_pintura_lines::where('id_control_pintura', $id_control_pintura)->get();
-            // Validar si todos los registros tienen estado_almacen en 2
-            $all_almacen_valid = $control_pintura_lines->every(function ($line) {
-                return $line->estado_almacen == 2 && $line->estado_pintura == 2;
+            $cantidad_recibida = (float) $datos->cantidad_recibida;
+            if ($cantidad_recibida <= 0) {
+                return json_encode(["Titulo"=>"Error","Respuesta"=>"La cantidad a recibir debe ser mayor a cero","Tipo"=>"error"]);
+            }
+
+            $userId = auth()->user()->id;
+            $now = date('Y-m-d H:i:s');
+            $estados = [];
+
+            DB::transaction(function () use ($datos, $id_proceso, $cantidad_recibida, $userId, $now, &$estados) {
+                // Se bloquea la línea antes de leer los totales: dos envíos simultáneos
+                // (doble clic o doble ejecución del guardado masivo) quedan serializados
+                // y el segundo ya ve la firma del primero.
+                $control_pintura_line = control_pintura_lines::where('id', $datos->id_control_pintura_line)
+                    ->lockForUpdate()
+                    ->first();
+                if (!$control_pintura_line) {
+                    throw new \DomainException('La línea del control ya no existe, actualice la página');
+                }
+
+                // Cascada del flujo: cada proceso solo puede recibir lo que le entregó el anterior.
+                // Proceso 1 (almacén pintura) recibe contra lo alistado en la línea.
+                // Proceso 2 (pintor) entrega contra lo que recibió el proceso 1.
+                // Proceso 3 (almacén accesorios) recibe contra lo que entregó el proceso 2.
+                $totales = $this->totalesFirmasLinea($control_pintura_line->id);
+                $base = $this->baseProcesoPintura($control_pintura_line, $totales, $id_proceso);
+                $pendiente = $base - $totales[$id_proceso];
+
+                if ($cantidad_recibida > $pendiente + 0.0001) {
+                    throw new \DomainException('La cantidad a recibir no puede ser mayor a la cantidad pendiente (' . max(0, $pendiente) . ')');
+                }
+
+                $control_pinturas_lines_firmas = new control_pinturas_lines_firmas();
+                $control_pinturas_lines_firmas->id_control_pintura_line = $control_pintura_line->id;
+                $control_pinturas_lines_firmas->fecha = date('Y-m-d');
+                $control_pinturas_lines_firmas->id_proceso = $id_proceso;
+                $control_pinturas_lines_firmas->cantidad_recibida = $cantidad_recibida;
+                $control_pinturas_lines_firmas->observacion = $datos->observacion;
+                $control_pinturas_lines_firmas->id_usuario_crea = $userId;
+                $control_pinturas_lines_firmas->id_usuario_modifica = $userId;
+                $control_pinturas_lines_firmas->created_at = $now;
+                $control_pinturas_lines_firmas->updated_at = $now;
+                $control_pinturas_lines_firmas->save();
+
+                // El estado se recalcula en el servidor a partir de las firmas ya guardadas,
+                // no se toma el valor que envía el navegador.
+                $totales = $this->totalesFirmasLinea($control_pintura_line->id);
+                $nuevos = EstadosLineaPintura::calcular((float) $control_pintura_line->cantidad_alistada, $totales);
+                foreach (EstadosLineaPintura::CAMPOS as $proceso => $campo) {
+                    $control_pintura_line->{$campo} = $nuevos[$proceso];
+                }
+                $control_pintura_line->id_usuario_modifica = $userId;
+                $control_pintura_line->updated_at = $now;
+                $control_pintura_line->save();
+
+                $this->sincronizarEstadoControlPintura($control_pintura_line->id_control_pintura, $userId, $now);
+
+                // Se devuelven los estados y totales reales para que la vista no dependa
+                // del valor optimista que calculó el navegador.
+                $estados = [
+                    'id_control_pintura_line' => $control_pintura_line->id,
+                    'estado_recibe_pintura' => $control_pintura_line->estado_recibe_pintura,
+                    'estado_pintura' => $control_pintura_line->estado_pintura,
+                    'estado_almacen' => $control_pintura_line->estado_almacen,
+                    'total_recibe_pintura' => $totales[1],
+                    'total_entregado_pintura' => $totales[2],
+                    'total_entregado_almacen' => $totales[3],
+                ];
             });
-            $control_pintura = control_pintura::find($id_control_pintura);
-            if ($control_pintura->estado == 1) {
-                $control_pintura->estado = 2; // Cambiar el estado a 2 si todos cumplen con la condición de pintura
-            }
-            if ($all_almacen_valid) {
-                $control_pintura->estado = 3; // Cambiar el estado a 3 si todos cumplen con la condición de almacén
-            }
-            $control_pintura->id_usuario_modifica = auth()->user()->id;
-            $control_pintura->updated_at = date('Y-m-d H:i:s');
-            $control_pintura->save();
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo de manera correcta","Tipo"=>"success"];
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo de manera correcta","Tipo"=>"success","estados"=>$estados];
+        } catch (\DomainException $e) {
+            // Reglas del flujo: el mensaje se muestra tal cual al usuario.
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>$e->getMessage(),"Tipo"=>"error"];
         } catch (\Throwable $th) {
             // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No guardo de manera correcta","Tipo"=>"error"];
         }
         return json_encode($mensaje);
+    }
+
+    /**
+     * Suma incremental de las firmas de una línea, agrupada por proceso.
+     * cantidad_recibida es la cantidad de cada movimiento, por eso se acumula con SUM.
+     */
+    private function totalesFirmasLinea($id_control_pintura_line)
+    {
+        $totales = DB::table('control_pinturas_lines_firmas')
+            ->where('id_control_pintura_line', $id_control_pintura_line)
+            ->selectRaw('SUM(CASE WHEN id_proceso = 1 THEN cantidad_recibida ELSE 0 END) as p1')
+            ->selectRaw('SUM(CASE WHEN id_proceso = 2 THEN cantidad_recibida ELSE 0 END) as p2')
+            ->selectRaw('SUM(CASE WHEN id_proceso = 3 THEN cantidad_recibida ELSE 0 END) as p3')
+            ->first();
+
+        return [
+            1 => (float) ($totales->p1 ?? 0),
+            2 => (float) ($totales->p2 ?? 0),
+            3 => (float) ($totales->p3 ?? 0),
+        ];
+    }
+
+    /**
+     * Cantidad contra la que se cierra cada proceso, siguiendo la cascada del flujo.
+     */
+    private function baseProcesoPintura($control_pintura_line, array $totales, $id_proceso)
+    {
+        return EstadosLineaPintura::base((float) $control_pintura_line->cantidad_alistada, $totales, (int) $id_proceso);
+    }
+
+    /**
+     * Mueve el encabezado: 1 -> 2 al primer movimiento, 2 -> 3 cuando todas las líneas
+     * tienen los tres procesos completos. No toca controles anulados (0) ni borradores (4).
+     */
+    private function sincronizarEstadoControlPintura($id_control_pintura, $userId, $now)
+    {
+        $control_pintura = control_pintura::find($id_control_pintura);
+        if (!$control_pintura) {
+            return;
+        }
+
+        $pendientes = control_pintura_lines::where('id_control_pintura', $id_control_pintura)
+            ->where(function ($query) {
+                $query->where('estado_recibe_pintura', '!=', 2)->orWhereNull('estado_recibe_pintura')
+                    ->orWhere('estado_pintura', '!=', 2)->orWhereNull('estado_pintura')
+                    ->orWhere('estado_almacen', '!=', 2)->orWhereNull('estado_almacen');
+            })
+            ->count();
+
+        // Se llega aquí siempre después de registrar una firma, por eso hay movimientos.
+        $control_pintura->estado = EstadosLineaPintura::estadoEncabezado(
+            (int) $control_pintura->estado,
+            $pendientes,
+            true
+        );
+
+        $control_pintura->id_usuario_modifica = $userId;
+        $control_pintura->updated_at = $now;
+        $control_pintura->save();
     }
     public function MostrarControlPintura(){
         $datos = json_decode($_POST['data']);
