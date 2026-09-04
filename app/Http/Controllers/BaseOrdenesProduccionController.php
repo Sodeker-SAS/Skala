@@ -40,31 +40,25 @@ class BaseOrdenesProduccionController extends Controller {
         return view('base_ordenes_produccion.index');
     }
 
+    /**
+     * Primera página del listado, más los datos que llenan los selects de filtro.
+     *
+     * Los cambios de página y de filtro van por FiltrarOrdenesProduccion; este
+     * endpoint es solo la entrada a la pantalla, y por eso es el único que manda
+     * obras y sistemas, que no cambian al paginar.
+     */
     public function ListarBaseOrdenesProduccion() {
         try {
-            $ordenes = DB::table('ordenes_produccion_radicados as opr')
-                ->leftjoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
-                ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
-                ->join('contratos as c', 'opr.id_contrato', '=', 'c.id')
-                ->join('obras as o', 'c.idObra', '=', 'o.id')
-                ->join('municipios as m', 'c.idMunicipio', '=', 'm.id_municipio')
-                ->leftjoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
-                ->leftJoin('produccion_lineas as prl', 'opr.id_produccion_linea', '=', 'prl.id')
-                ->leftJoin('produccion_sistemas as sp', 'opr.id_sistema_produccion', '=', 'sp.id')
-                ->select($this->selectColumnsBaseOrdenesProduccion())
-                ->where('opr.estado', 2)
-                ->where('opr.orden_produccion', 'not like', '%Sin Definir%')
-                ->whereNotNull('opr.orden_produccion')
-                ->orderBy('r.fecha_ok_ingenieria', 'asc');
+            $datos = json_decode($_POST['data'] ?? 'null');
 
-            $ordenes = $this->limitarOrdenesProduccion($ordenes, 'r.fecha_ok_ingenieria');
+            $consulta = $this->consultaBaseOrdenesProduccion()
+                ->where('opr.estado', 2);
 
-            $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($ordenes);
-
-            // El contador refleja lo que se envía. Antes era un COUNT aparte sobre
-            // toda la tabla, que con el tope habría mostrado más órdenes de las
-            // que la pantalla realmente tiene.
-            $cantidadTotalOrdenesProduccion = count($ordenesProduccion);
+            $pagina = $this->paginarOrdenesProduccion(
+                $consulta,
+                $datos->pagina ?? 1,
+                $datos->limit ?? self::ORDENES_POR_PAGINA
+            );
 
             //listar obras que tengan ordenes_produccion_radicados
             $obras = DB::table('obras as o')
@@ -84,8 +78,12 @@ class BaseOrdenesProduccionController extends Controller {
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"la informaci&oacuten satisfatoria",
                 "Tipo"=>"success",
-                "base_ordenes_produccion"=>$ordenesProduccion,
-                "cantidadTotalOrdenesProduccion"=>$cantidadTotalOrdenesProduccion,
+                "base_ordenes_produccion"=>$pagina['ordenes'],
+                "cantidadTotalOrdenesProduccion"=>$pagina['total'],
+                "areaTotal"=>$pagina['areaTotal'],
+                "cantidadTotal"=>$pagina['cantidadTotal'],
+                "pagina"=>$pagina['pagina'],
+                "totalPaginas"=>$pagina['totalPaginas'],
                 "obras"=>$obras,
                 "produccion_sistemas"=>$produccion_sistemas
             ];
@@ -3059,9 +3057,13 @@ class BaseOrdenesProduccionController extends Controller {
             $id_obra = $datos->id_obra ?? null;
             $sistema = $datos->sistema ?? null;
             $fechaActividad = $datos->fechaActividad ?? null;
+            // Filtro rápido "Semanal": órdenes sin finalizar. Antes se resolvía en
+            // el navegador recorriendo el listado completo.
+            $soloPendientes = (bool) ($datos->soloPendientes ?? false);
             // dd($fechaActividad);
             // Verificar si todos los filtros están vacíos o en estado neutral
-            $sinFiltros = empty($consecutivoRadicado) &&
+            $sinFiltros = !$soloPendientes &&
+                        empty($consecutivoRadicado) &&
                         empty($ordenProduccion) &&
                         empty($fecha) &&
                         (empty($id_obra) || $id_obra == 'todos') &&
@@ -3070,77 +3072,11 @@ class BaseOrdenesProduccionController extends Controller {
                         empty($fechaActividad);
 
             // Base de la consulta
-            $ordenesProduccion = DB::table('ordenes_produccion_radicados as opr')
-                ->leftJoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
-                ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
-                ->join('contratos as c', 'opr.id_contrato', '=', 'c.id')
-                ->join('obras as o', 'c.idObra', '=', 'o.id')
-                ->join('municipios as m', 'c.idMunicipio', '=', 'm.id_municipio')
-                ->leftJoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
-                ->leftJoin('produccion_lineas as prl', 'opr.id_produccion_linea', '=', 'prl.id')
-                ->leftJoin('produccion_sistemas as sp', 'opr.id_sistema_produccion', '=', 'sp.id')
-                ->leftJoin('ordenes_produccion_corte as opc', 'opr.id', '=', 'opc.id_orden_produccion')
-                ->leftJoin('ordenes_produccion_troquelado as opt', 'opr.id', '=', 'opt.id_orden_produccion')
-                ->leftJoin('ordenes_produccion_ensamble as ope', 'opr.id', '=', 'ope.id_orden_produccion')
-                ->leftJoin('ordenes_produccion_despachos as opd', 'opr.id', '=', 'opd.id_orden_produccion')
-                ->select([
-                    'opr.id',
-                    'opr.id_item_radicado',
-                    'opr.numero_estructura',
-                    'opr.orden_produccion',
-                    'opr.largo',
-                    'opr.alto',
-                    'opr.area',
-                    'opr.color_aluminio as color_aluminio_import',
-                    'opr.ubicacion',
-                    'opr.cantidad_perfiles_total as cantidad_perfiles',
-                    'opr.cantidad_estructuras',
-                    'opr.descripcion',
-                    'opr.id_sistema_produccion',
-                    'opr.fecha_despacho',
-                    'opr.estado',
-                    'opr.actividad',
-                    'opr.ids_cortadores',
-                    'opr.valor_liquidacion_ensamble',
-                    'opr.origen',
-                    'opr.solicitud_material',
-                    DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
-                    DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
-                    DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
-                    DB::raw('CASE WHEN opr.estado_ensamble = 0 THEN NULL ELSE opr.estado_ensamble END as estado_ensamble'),
-                    DB::raw('CASE WHEN opr.estado_liquidacion_ensamble = 0 THEN NULL ELSE opr.estado_liquidacion_ensamble END as estado_liquidacion_ensamble'),
-                    DB::raw('CASE WHEN opr.estado_silicona = 0 THEN NULL ELSE opr.estado_silicona END as estado_silicona'),
-                    DB::raw('CASE WHEN opr.estado_calidad = 0 THEN NULL ELSE opr.estado_calidad END as estado_calidad'),
-                    DB::raw('CASE WHEN opr.estado_despacho = 0 THEN NULL ELSE opr.estado_despacho END as estado_despacho'),
-                    'cl.color as color_aluminio',
-                    'opr.id_usuario_crea',
-                    DB::raw('DATE(opr.created_at) as created_at'),
-                    'opr.id_usuario_modifica',
-                    DB::raw('DATE(opr.updated_at) as updated_at'),
-                    'r.id as id_radicado',
-                    'r.consecutivo as consecutivo_radicado',
-                    'r.fechaCrea as fecha_radicado',
-                    'r.fecha_bajar_planta',
-                    'r.fecha_ok_ingenieria',
-                    'o.nombre as nombre_obra',
-                    'o.id as id_obra',
-                    'm.municipio as nombre_municipio',
-                    'm.id_municipio as id_municipio',
-                    'c.id as id_contrato',
-                    DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
-                    'prl.descripcion as linea_produccion',
-                    DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
-                    DB::raw('GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
-                    DB::raw('GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") as all_ensambladores'),
-                    DB::raw('(SELECT GROUP_CONCAT(DISTINCT opca.ids_revisadores SEPARATOR ",") FROM ordenes_produccion_calidad opca WHERE opca.id_orden_produccion = opr.id AND opca.estado = 1) as all_revisadores'),
-                    DB::raw('GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") as all_remisiones')
-                ])
-                ->whereNotNull('opr.orden_produccion')
-                ->orderBy('r.fecha_ok_ingenieria', 'asc')
-                ->groupBy('opr.id', 'ri.id', 'r.id', 'c.id', 'o.id', 'm.id_municipio', 'cl.id', 'prl.id', 'sp.id');
+            $ordenesProduccion = $this->consultaBaseOrdenesProduccion();
 
             // Aplicar filtros dinámicos (si no hay ningún filtro, traer todo pero solo órdenes con estado = 2)
             $ordenesProduccion = $ordenesProduccion
+                ->when($soloPendientes, fn($q) => $q->where('opr.estado', '!=', 3))
                 ->when($sinFiltros, fn($q) => $q->where('opr.estado', 2))
                 ->when($consecutivoRadicado, fn($q) => $q->where('r.consecutivo', 'like', "%$consecutivoRadicado%"))
                 ->when($ordenProduccion, fn($q) => $q->where('opr.orden_produccion', 'like', "%$ordenProduccion%"))
@@ -3272,22 +3208,29 @@ class BaseOrdenesProduccionController extends Controller {
                     }
                 });
 
-            $filas = $this->limitarOrdenesProduccion($ordenesProduccion, 'r.fecha_ok_ingenieria');
-
-            $ordenesProduccion = $this->enrichOrdenesProduccionWithOperarios($filas, false);
+            $pagina = $this->paginarOrdenesProduccion(
+                $ordenesProduccion,
+                $datos->pagina ?? 1,
+                $datos->limit ?? self::ORDENES_POR_PAGINA,
+                false
+            );
 
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registros encontrados",
                 "Tipo"=>"success",
-                "ordenesProduccion"=>$ordenesProduccion
+                "ordenesProduccion"=>$pagina['ordenes'],
+                "total"=>$pagina['total'],
+                "areaTotal"=>$pagina['areaTotal'],
+                "cantidadTotal"=>$pagina['cantidadTotal'],
+                "pagina"=>$pagina['pagina'],
+                "totalPaginas"=>$pagina['totalPaginas']
             ];
         } catch (\Throwable $th) {
             $mensaje = [
                 "Titulo"=>"Error",
                 "Respuesta"=>"Error al buscar los registros",
                 "Tipo"=>"error"];
-                dd($th);
         }
 
         return json_encode($mensaje);
@@ -5735,35 +5678,78 @@ class BaseOrdenesProduccionController extends Controller {
         return json_encode($mensaje);
     }
 
-    /**
-     * Tope temporal de filas por respuesta, mientras se implementa la paginación
-     * en servidor.
-     *
-     * Sin tope la respuesta pesa 14,47 MB para 8.944 órdenes y agota los 128 MB
-     * de memoria de PHP: la petición muere y la pantalla queda sin ninguna orden.
-     * Medido: 3.000 filas son 4,67 MB y 64 MB de pico, la mitad del límite, con
-     * margen para lo que agregue el resto del framework.
-     */
-    private const MAXIMO_ORDENES_LISTADO = 3000;
+    /** Filas por página cuando el navegador no pide otra cosa. */
+    private const ORDENES_POR_PAGINA = 10;
+
+    /** Techo de filas por petición: evita que un cliente pida el listado entero. */
+    private const MAXIMO_ORDENES_POR_PAGINA = 200;
 
     /**
-     * Aplica el tope trayendo las órdenes MÁS RECIENTES, no las primeras.
+     * Consulta base del listado de órdenes, sin filtros ni orden.
      *
-     * La pantalla ordena por fecha ascendente, así que cortar por el final
-     * escondería justo las órdenes que acaban de entrar a planta, que son las que
-     * se están trabajando. Se piden por fecha descendente y se devuelve el orden
-     * ascendente que espera la vista.
-     *
-     * @return \Illuminate\Support\Collection
+     * La comparten el listado inicial y el filtro, porque el listado inicial no es
+     * más que el filtro sin criterios. Antes eran dos consultas copiadas que ya se
+     * habían separado: una traía id_linea_produccion y la otra no, y una resolvía
+     * los operarios con subconsultas mientras la otra usaba JOIN + GROUP BY.
      */
-    private function limitarOrdenesProduccion($consulta, string $columnaFecha)
+    private function consultaBaseOrdenesProduccion()
     {
-        return $consulta
-            ->reorder($columnaFecha, 'desc')
-            ->limit(self::MAXIMO_ORDENES_LISTADO)
-            ->get()
-            ->reverse()
-            ->values();
+        return DB::table('ordenes_produccion_radicados as opr')
+            ->leftJoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
+            ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
+            ->join('contratos as c', 'opr.id_contrato', '=', 'c.id')
+            ->join('obras as o', 'c.idObra', '=', 'o.id')
+            ->join('municipios as m', 'c.idMunicipio', '=', 'm.id_municipio')
+            ->leftJoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
+            ->leftJoin('produccion_lineas as prl', 'opr.id_produccion_linea', '=', 'prl.id')
+            ->leftJoin('produccion_sistemas as sp', 'opr.id_sistema_produccion', '=', 'sp.id')
+            ->select($this->selectColumnsBaseOrdenesProduccion())
+            ->whereNotNull('opr.orden_produccion')
+            ->where('opr.orden_produccion', 'not like', '%Sin Definir%');
+    }
+
+    /**
+     * Devuelve una página de órdenes junto con los totales de todo el conjunto.
+     *
+     * El conteo y el área total se calculan en SQL sobre la consulta completa, no
+     * sobre la página: el pie de la grilla y el total de área tienen que hablar de
+     * todo lo que coincide, no de las diez filas que se alcanzaron a enviar.
+     */
+    private function paginarOrdenesProduccion($consulta, $pagina, $porPagina, bool $conObservaciones = true): array
+    {
+        $porPagina = max(1, min((int) $porPagina, self::MAXIMO_ORDENES_POR_PAGINA));
+        $pagina = max(1, (int) $pagina);
+
+        $totales = (clone $consulta)
+            ->reorder()
+            ->select([
+                DB::raw('COUNT(*) as total'),
+                DB::raw('COALESCE(SUM(opr.area * opr.cantidad_estructuras), 0) as area_total'),
+                DB::raw('COALESCE(SUM(opr.cantidad_estructuras), 0) as cantidad_total'),
+            ])
+            ->first();
+
+        $total = (int) ($totales->total ?? 0);
+
+        // El id desempata: fecha_ok_ingenieria se repite en muchas órdenes y sin
+        // un orden total MySQL puede devolver los empates en distinto orden en
+        // cada consulta, lo que con OFFSET hace que una orden salga en dos
+        // páginas y otra no salga en ninguna.
+        $filas = $consulta
+            ->orderBy('r.fecha_ok_ingenieria', 'asc')
+            ->orderBy('opr.id', 'asc')
+            ->forPage($pagina, $porPagina)
+            ->get();
+
+        return [
+            'ordenes' => $this->enrichOrdenesProduccionWithOperarios($filas, $conObservaciones),
+            'total' => $total,
+            'areaTotal' => (float) ($totales->area_total ?? 0),
+            'cantidadTotal' => (int) ($totales->cantidad_total ?? 0),
+            'pagina' => $pagina,
+            'porPagina' => $porPagina,
+            'totalPaginas' => (int) ceil($total / $porPagina),
+        ];
     }
 
     /**

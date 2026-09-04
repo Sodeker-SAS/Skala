@@ -1270,7 +1270,7 @@
                                     <div class="col-1 mt-2 pt-2 align-items-center sticky-column" style="left: 0">
                                         <div class="d-flex">
                                             <div class="form-check form-check-secondary" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte' ">
-                                                <input class="form-check-input " type="checkbox" id="check-box-seleccionar-todos" @input="seleccionarMultiplesOrdenesProduccion(null, 'todos')">
+                                                <input class="form-check-input " type="checkbox" id="check-box-seleccionar-todos" :checked="paginaCompletaSeleccionada" @change="seleccionarMultiplesOrdenesProduccion(null, 'todos')">
                                             </div>
                                             <h6>Radicado</h6>
                                         </div>
@@ -1374,7 +1374,7 @@
                                         <div class="d-flex flex-grow-1 overflow-hidden">  
                                             <!-- Without labels Checkbox -->
                                             <div class="form-check form-check-secondary mt-2 mx-0" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte'">
-                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="multiplesOrdenesSeleccionadas.includes(orden)">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="estaSeleccionada(orden)">
                                             </div>
                                             <div>
                                                 <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"

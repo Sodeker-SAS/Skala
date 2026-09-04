@@ -10,7 +10,6 @@ var vue_base_ordenes_produccion = new Vue({
     },
     data: {
         registroRadicadoData: {},
-        ordenesProduccionSinPaginas: [], // Lista de ordenes de producción sin paginar
         ordenesProduccion: [], // Lista de ordenes de producción detallado
         ordenProduccionSeleccionada: {}, // Orden de producción seleccionada para ver detalles
         multiplesOrdenesSeleccionadas: [],
@@ -35,7 +34,6 @@ var vue_base_ordenes_produccion = new Vue({
 
         // ! Reportes
         registrosReporteSemanal: [],
-        registrosReporteSemanalSinPaginas: [],
         totalGeneral: 0,
 
         registroControlPintura: {
@@ -70,6 +68,18 @@ var vue_base_ordenes_produccion = new Vue({
         cantidarOrdenesProduccion: 0,
         pagina: 1,
         limit: 10, // Número de registros por página
+        // Totales de TODO lo que coincide con el filtro, calculados en el
+        // servidor: la grilla ya solo tiene la página que se está viendo.
+        areaTotal: 0,
+        cantidadTotal: 0,
+        // Criterio del filtro rápido "Semanal", que antes se resolvía en el
+        // navegador recorriendo el listado completo.
+        soloPendientes: false,
+        // FiltrarOrdenesXActividad (reporte semanal) trae su resultado completo y
+        // lo pagina en el navegador. El paginador necesita distinguir los dos
+        // casos: con paginación en servidor pide la página, sin ella solo mueve
+        // el índice como antes.
+        paginacionEnServidor: true,
         paginaActual: 0,
         totalPaginas: 0,
         totalPaginasAgrupado: 0,
@@ -144,6 +154,18 @@ var vue_base_ordenes_produccion = new Vue({
         sincronizandoInputsMilesEdicion: false,
     },
     computed: {
+        // ¿Están seleccionadas todas las órdenes de la página que se ve?
+        // De aquí sale la marca del check del encabezado, para que no pueda
+        // quedar marcado sobre una página cuyas filas no están seleccionadas.
+        paginaCompletaSeleccionada() {
+            const pagina = this.ordenesProduccion[this.paginaActual] || [];
+
+            return (
+                pagina.length > 0 &&
+                pagina.every((orden) => this.estaSeleccionada(orden))
+            );
+        },
+
         cantidadFiltrosAplicados() {
             const r = this.registroFiltro;
             let n = 0;
@@ -1958,24 +1980,75 @@ var vue_base_ordenes_produccion = new Vue({
                     .filter((detalle) => detalle.seleccionado).length; // 🔹 Filtrar solo los seleccionados // 🔹 Contar los seleccionados
             });
         },
+        // Entrada a la pantalla: primera página más los datos que llenan los
+        // selects de filtro. Los cambios de página van por cargarPagina().
         ListarBaseOrdenesProduccionDetallado() {
-            vue_global.ajax_peticion("ListarBaseOrdenesProduccion", null, [
+            this.soloPendientes = false;
+            vue_global.ajax_peticion(
+                "ListarBaseOrdenesProduccion",
+                { pagina: 1, limit: this.limit },
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo != "success") return;
+                        this.obras = respuesta.obras;
+                        this.produccion_sistemas = respuesta.produccion_sistemas;
+                        this.recibirPagina(respuesta, 0, {
+                            ordenes: respuesta.base_ordenes_produccion,
+                            total: respuesta.cantidadTotalOrdenesProduccion,
+                        });
+                    },
+                ]
+            );
+        },
+
+        // Guarda en la grilla la página que acaba de llegar.
+        //
+        // ordenesProduccion sigue estando indexado por número de página, como
+        // siempre, pero ahora solo una casilla está llena. Por eso el blade no
+        // cambia y los sitios que refrescan estados tras un guardado masivo
+        // siguen funcionando: recorren las páginas cargadas, que ahora es una.
+        recibirPagina(respuesta, pagina, datos) {
+            const ordenes = datos.ordenes || [];
+            this.paginaActual = pagina;
+            this.totalPaginas = respuesta.totalPaginas || 0;
+            this.cantidarOrdenesProduccion = datos.total || 0;
+            this.areaTotal = respuesta.areaTotal || 0;
+            this.cantidadTotal = respuesta.cantidadTotal || 0;
+            this.sinResultadosBusqueda = (datos.total || 0) === 0;
+            this.paginacionEnServidor = true;
+            this.ordenesProduccion = [];
+            // Vue 2 no detecta asignar un índice de arreglo: sin $set la página
+            // queda en memoria y la pantalla no repinta nada.
+            this.$set(this.ordenesProduccion, pagina, ordenes);
+        },
+
+        // Único camino por el que entran órdenes a la grilla: el paginador y
+        // los filtros pasan todos por aquí.
+        cargarPagina(pagina) {
+            const destino = Math.max(0, pagina);
+            const criterios = Object.assign({}, this.registroFiltro, {
+                pagina: destino + 1,
+                limit: this.limit,
+                soloPendientes: this.soloPendientes,
+            });
+
+            vue_global.ajax_peticion("FiltrarOrdenesProduccion", criterios, [
                 (respuesta) => {
-                    this.cantidarOrdenesProduccion =
-                        respuesta.cantidadTotalOrdenesProduccion;
-                    this.ordenesProduccion = respuesta.base_ordenes_produccion;
-                    this.ordenesProduccionSinPaginas =
-                        respuesta.base_ordenes_produccion;
-                    this.ordenesProduccion = this.chunkArray(
-                        respuesta.base_ordenes_produccion,
-                        this.limit
-                    );
-                    this.totalPaginas = this.ordenesProduccion.length;
-                    this.sinResultadosBusqueda = false;
-                    this.obras = respuesta.obras;
-                    this.produccion_sistemas = respuesta.produccion_sistemas;
+                    if (respuesta.Tipo != "success") return;
+                    this.recibirPagina(respuesta, destino, {
+                        ordenes: respuesta.ordenesProduccion,
+                        total: respuesta.total,
+                    });
                 },
             ]);
+        },
+
+        // Arranca una búsqueda nueva: la selección anterior se suelta porque el
+        // conjunto de resultados es otro. Cambiar de página, en cambio, la
+        // conserva.
+        reiniciarBusqueda() {
+            this.multiplesOrdenesSeleccionadas = [];
+            this.cargarPagina(0);
         },
 
         // Los operarios se piden aparte del listado: esa respuesta pesa varios MB
@@ -2028,26 +2101,38 @@ var vue_base_ordenes_produccion = new Vue({
 
         // funcion para cambiar de pagina
         cambiarPagina(tipoCambio) {
+            let destino = this.paginaActual;
             switch (tipoCambio) {
                 case "primera":
-                    this.paginaActual = 0;
+                    destino = 0;
                     break;
                 case "anterior":
-                    if (this.paginaActual > 0) {
-                        this.paginaActual--;
-                    }
+                    destino = this.paginaActual - 1;
                     break;
                 case "siguiente":
-                    if (this.paginaActual < this.totalPaginas - 1) {
-                        this.paginaActual++;
-                    }
+                    destino = this.paginaActual + 1;
                     break;
                 case "ultima":
-                    this.paginaActual = this.totalPaginas - 1;
+                    destino = this.totalPaginas - 1;
                     break;
                 default:
-                    break;
+                    return;
             }
+
+            if (
+                destino < 0 ||
+                destino > this.totalPaginas - 1 ||
+                destino === this.paginaActual
+            ) {
+                return;
+            }
+
+            if (!this.paginacionEnServidor) {
+                this.paginaActual = destino;
+                return;
+            }
+
+            this.cargarPagina(destino);
         },
 
         seleccionarOrdenProduccion(idOrden) {
@@ -2064,32 +2149,47 @@ var vue_base_ordenes_produccion = new Vue({
             ) {
                 return false;
             }
-            this.ordenProduccionSeleccionada = this.ordenesProduccion[
-                this.paginaActual
-            ].find((orden) => orden.id == idOrden);
+            this.ordenProduccionSeleccionada = (
+                this.ordenesProduccion[this.paginaActual] || []
+            ).find((orden) => orden.id == idOrden);
             this.listarAdjuntosIngenieria();
             this.AbrirOffcanvas();
         },
 
+        // ¿Esta orden está en la selección? Por id y no por identidad del
+        // objeto: al volver a una página se pide de nuevo al servidor y llegan
+        // objetos distintos con los mismos datos.
+        estaSeleccionada(orden) {
+            return this.multiplesOrdenesSeleccionadas.some(
+                (seleccionada) => seleccionada.id == orden.id
+            );
+        },
+
         seleccionarMultiplesOrdenesProduccion(orden, tipo) {
             if (tipo == "todos") {
-                // Verificar si se seleccionaron todos los registros
-                let estadoSeleccionTodos = $("#check-box-seleccionar-todos").is(
-                    ":checked"
-                );
-                // Si se seleccionaron todos los registros, se agregan todos los id a la lista de multiplesOrdenesSeleccionadas
-                if (estadoSeleccionTodos) {
-                    this.multiplesOrdenesSeleccionadas = [];
-                    this.ordenesProduccion.forEach((pagina) => {
-                        pagina.forEach((orden) => {
-                            this.multiplesOrdenesSeleccionadas.push(orden);
-                        });
+                // Marca solo la página visible. Lo ya marcado en otras páginas se
+                // conserva, igual que hace la selección individual.
+                //
+                // El estado de partida sale de los datos, no de leer el checkbox
+                // del DOM: ese conservaba su marca al cambiar de página.
+                const pagina = this.ordenesProduccion[this.paginaActual] || [];
+                const idsPagina = pagina.map((fila) => fila.id);
+                const estabanTodas = this.paginaCompletaSeleccionada;
+
+                this.multiplesOrdenesSeleccionadas =
+                    this.multiplesOrdenesSeleccionadas.filter(
+                        (fila) => !idsPagina.includes(fila.id)
+                    );
+
+                if (!estabanTodas) {
+                    pagina.forEach((fila) => {
+                        this.multiplesOrdenesSeleccionadas.push(fila);
                     });
-                } else {
-                    this.multiplesOrdenesSeleccionadas = [];
                 }
             } else if (tipo == "individual") {
-                const index = this.multiplesOrdenesSeleccionadas.indexOf(orden);
+                const index = this.multiplesOrdenesSeleccionadas.findIndex(
+                    (seleccionada) => seleccionada.id == orden.id
+                );
                 if (index > -1) {
                     this.multiplesOrdenesSeleccionadas.splice(index, 1);
                 } else {
@@ -2228,7 +2328,9 @@ var vue_base_ordenes_produccion = new Vue({
                                 showConfirmButton: false,
                             });
 
-                            this.ordenesProduccion[this.paginaActual].forEach(
+                            (
+                                this.ordenesProduccion[this.paginaActual] || []
+                            ).forEach(
                                 (orden) => {
                                     if (
                                         orden.id ==
@@ -2416,62 +2518,11 @@ var vue_base_ordenes_produccion = new Vue({
                 id_obra,
                 fechaActividad,
             } = this.registroFiltro;
-            const actualizarResultados = (ordenesFiltradas) => {
-                this.ordenesProduccion = [];
-                this.sinResultadosBusqueda = ordenesFiltradas.length === 0;
-                this.ordenesProduccion = this.chunkArray(
-                    ordenesFiltradas,
-                    this.limit
-                );
-                this.totalPaginas = this.ordenesProduccion.length;
-                this.cantidarOrdenesProduccion = ordenesFiltradas.length;
-                this.paginaActual = 0;
-            };
-
             if (!filtroRapido) {
                 if (this.tipoVista === "detallado") {
-                    vue_global.ajax_peticion(
-                        "FiltrarOrdenesProduccion",
-                        this.registroFiltro,
-                        [
-                            (respuesta) => {
-                                actualizarResultados(
-                                    respuesta.ordenesProduccion
-                                );
-                                this.multiplesOrdenesSeleccionadas = [];
-                            },
-                        ]
-                    );
-                    // let ordenesFiltradas =
-                    //     this.ordenesProduccionSinPaginas.filter((orden) =>
-                    //         cumpleFiltro(orden, this.registroFiltro)
-                    //     );
-
-                    // if (
-                    //     ordenesFiltradas.length == 0 &&
-                    //     (this.registroFiltro.codigoRadicado ||
-                    //         this.registroFiltro.numeroOrden)
-                    // ) {
-                    //     vue_global.ajax_peticion(
-                    //         "FiltrarOrdenesProduccion",
-                    //         this.registroFiltro,
-                    //         [
-                    //             (respuesta) => {
-                    //                 ordenesFiltradas =
-                    //                     respuesta.ordenesProduccion.filter(
-                    //                         (orden) =>
-                    //                             cumpleFiltro(
-                    //                                 orden,
-                    //                                 this.registroFiltro
-                    //                             )
-                    //                     );
-                    //                 actualizarResultados(ordenesFiltradas);
-                    //             },
-                    //         ]
-                    //     );
-                    // } else {
-                    //     actualizarResultados(ordenesFiltradas);
-                    // }
+                    // Cualquier cambio de filtro vuelve a la primera página: las
+                    // páginas siguientes ya no corresponden a esta búsqueda.
+                    this.reiniciarBusqueda();
                 } else if (this.tipoVista === "agrupado") {
                     const radicadosFiltrados =
                         this.ordenesProduccionAgrupadoSinPaginas.filter(
@@ -2494,27 +2545,12 @@ var vue_base_ordenes_produccion = new Vue({
                 let ordenesFiltradas;
                 switch (filtroRapido) {
                     case "todos":
-                        ordenesFiltradas = this.ordenesProduccionSinPaginas;
-                        actualizarResultados(ordenesFiltradas);
+                        this.soloPendientes = false;
+                        this.reiniciarBusqueda();
                         break;
                     case "pendientes":
-                        Swal.fire({
-                            title: "Cargando...",
-                            html: "Por favor espera un momento",
-                            allowOutsideClick: false, // Evita que se cierre haciendo clic fuera
-                            didOpen: () => {
-                                Swal.showLoading(); // Muestra el loader
-                            },
-                            timer: 2000, // Tiempo en milisegundos (2 segundos)
-                            timerProgressBar: true, // Muestra la barra de progreso del tiempo
-                        });
-                        ordenesFiltradas =
-                            this.ordenesProduccionSinPaginas.filter(
-                                (orden) => orden.estado !== 3
-                            );
-                        this.registrosReporteSemanalSinPaginas =
-                            ordenesFiltradas;
-                        actualizarResultados(ordenesFiltradas);
+                        this.soloPendientes = true;
+                        this.reiniciarBusqueda();
                         break;
                     case "obras":
                         this.mostrarReporteContratos = true;
@@ -2612,28 +2648,14 @@ var vue_base_ordenes_produccion = new Vue({
             this.sinResultadosBusqueda = false;
         },
 
+        // El total es de todo lo que coincide con el filtro, no de la página:
+        // lo suma el servidor con SUM(), porque la grilla ya no tiene el resto.
         calcularAreaTotal() {
-            let areaTotal = 0;
-            this.ordenesProduccion.forEach((pagina) => {
-                pagina.forEach((orden) => {
-                    areaTotal += parseFloat(
-                        orden.area * orden.cantidad_estructuras
-                    );
-                });
-            });
-
-            return this.formatear_numeros(areaTotal);
+            return this.formatear_numeros(this.areaTotal);
         },
 
         calcularCantidadTotal() {
-            let cantidadTotal = 0;
-            this.ordenesProduccion.forEach((pagina) => {
-                pagina.forEach((orden) => {
-                    cantidadTotal += parseInt(orden.cantidad_estructuras);
-                });
-            });
-
-            return this.formatear_numeros(cantidadTotal);
+            return this.formatear_numeros(this.cantidadTotal);
         },
 
         AbrirFiltros() {
@@ -2701,23 +2723,10 @@ var vue_base_ordenes_produccion = new Vue({
             switch (tipo) {
                 case "semanal":
                     this.tituloHeader = "Reporte semanal";
-
-                    const ordenesFiltradas =
-                        this.ordenesProduccionSinPaginas.filter((orden) => {
-                            const ordenSinFinzalizar = orden.estado != 3;
-
-                            return ordenSinFinzalizar;
-                        });
-                    this.sinResultadosBusqueda = false;
-                    // Actualizar la lista paginada después de filtrar
-                    this.registrosReporteSemanalSinPaginas = ordenesFiltradas;
-                    this.ordenesProduccion = this.chunkArray(
-                        ordenesFiltradas,
-                        this.limit
-                    );
-                    this.totalPaginas = this.ordenesProduccion.length;
-                    this.cantidarOrdenesProduccion = ordenesFiltradas.length;
-                    this.paginaActual = 0;
+                    // El criterio (órdenes sin finalizar) lo aplica el servidor:
+                    // la grilla ya no tiene el listado completo para filtrarlo.
+                    this.soloPendientes = true;
+                    this.reiniciarBusqueda();
                     break;
                 default:
                     break;
@@ -2807,7 +2816,8 @@ var vue_base_ordenes_produccion = new Vue({
                 (respuesta) => {
                     if (respuesta.Tipo === "success") {
                         this.ordenesProduccion = respuesta.base_ordenes_produccion || [];
-                        
+                        this.paginacionEnServidor = false;
+
                         // Calcular la cantidad total de órdenes
                         this.cantidarOrdenesProduccion = this.ordenesProduccion.length;
                         
@@ -3612,14 +3622,30 @@ var vue_base_ordenes_produccion = new Vue({
             const actividadesPermitidas = ["1", "2", "8", "10", "11", "12", "14", "15"];
             return permitidoPorRol && actividadesPermitidas.includes(String(orden.actividad));
         },
+        // Páginas que están cargadas en memoria.
+        //
+        // ordenesProduccion está indexado por número de página y ahora solo tiene
+        // llena la que se ve, así que recorrerlo por índice se topa con huecos.
+        paginasCargadas() {
+            return this.ordenesProduccion.filter((pagina) =>
+                Array.isArray(pagina)
+            );
+        },
+
         obtenerOrdenPorId(id_orden) {
-            for (let i = 0; i < this.ordenesProduccion.length; i++) {
-                let orden = this.ordenesProduccion[i].find(
-                    (o) => o.id == id_orden || o.id_orden == id_orden
-                );
+            const coincide = (o) =>
+                o.id == id_orden || o.id_orden == id_orden;
+
+            const paginas = this.paginasCargadas();
+            for (let i = 0; i < paginas.length; i++) {
+                const orden = paginas[i].find(coincide);
                 if (orden) return orden;
             }
-            return null;
+
+            // La orden puede haberse seleccionado en otra página: las acciones
+            // masivas se lanzan desde cualquiera, y la selección guarda la orden
+            // completa, no solo su id.
+            return this.multiplesOrdenesSeleccionadas.find(coincide) || null;
         },
         normalizarOrdenParaEdicion(orden) {
             return {
@@ -4070,8 +4096,14 @@ var vue_base_ordenes_produccion = new Vue({
             );
             const nombreSistema = sistemaEncontrado?.descripcion ?? op.sistema_produccion;
 
-            for (let i = 0; i < this.ordenesProduccion.length; i++) {
-                this.ordenesProduccion[i].forEach((orden) => {
+            // Se refresca también la selección: una orden editada desde otra
+            // página no está en la grilla, pero sí en el conjunto seleccionado.
+            const listas = this.paginasCargadas().concat([
+                this.multiplesOrdenesSeleccionadas,
+            ]);
+
+            listas.forEach((lista) => {
+                lista.forEach((orden) => {
                     if (orden.id == op.id || orden.id_orden == op.id) {
                         orden.actividad = op.actividad;
                         orden.id_radicado = op.id_radicado;
@@ -4089,7 +4121,7 @@ var vue_base_ordenes_produccion = new Vue({
                         orden.sistema_produccion = nombreSistema;
                     }
                 });
-            }
+            });
         },
         ejecutarEdicionOrdenesLote(ordenes) {
             return new Promise((resolve) => {
