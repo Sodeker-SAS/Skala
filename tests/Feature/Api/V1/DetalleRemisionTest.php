@@ -9,7 +9,7 @@ class DetalleRemisionTest extends ApiV1TestCase
 {
     private function ruta(string $consecutivo): string
     {
-        return '/api/v1/remisiones/'.$consecutivo;
+        return '/api/v1/remision/'.$consecutivo;
     }
 
     public function test_exige_autenticacion(): void

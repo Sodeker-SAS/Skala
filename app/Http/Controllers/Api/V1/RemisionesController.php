@@ -71,7 +71,7 @@ class RemisionesController extends Controller {
     ) {}
 
     /**
-     * POST /api/v1/remisiones/{consecutivo}/firmas
+     * POST /api/v1/remision/{consecutivo}/firmas
      *
      * Registra una de las dos firmas del despacho y mueve el estado de la
      * remision: la del transportador la deja En Transito y la de quien recibe
@@ -231,7 +231,7 @@ class RemisionesController extends Controller {
     }
 
     /**
-     * GET /api/v1/remisiones/{consecutivo}
+     * GET /api/v1/remision/{consecutivo}
      *
      * Encabezado y detalles de una remision, identificada por el mismo
      * consecutivo que publica el listado.

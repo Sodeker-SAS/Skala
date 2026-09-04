@@ -12,7 +12,7 @@ class FirmasRemisionTest extends ApiV1TestCase
 
     private function ruta(string $consecutivo): string
     {
-        return '/api/v1/remisiones/'.$consecutivo.'/firmas';
+        return '/api/v1/remision/'.$consecutivo.'/firmas';
     }
 
     public function test_exige_autenticacion(): void
