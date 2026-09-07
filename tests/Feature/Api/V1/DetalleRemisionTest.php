@@ -39,6 +39,7 @@ class DetalleRemisionTest extends ApiV1TestCase
         $this->getJson($this->ruta('001'))
             ->assertOk()
             ->assertJson(['success' => true])
+            ->assertJsonPath('data.encabezado.consecutivo', '001')
             ->assertJsonPath('data.encabezado.transportadora', 'Transportes del Café')
             ->assertJsonPath('data.encabezado.conductor', 'Juan Pérez')
             ->assertJsonPath('data.encabezado.placa_vehiculo', 'WGX-123')
@@ -47,7 +48,7 @@ class DetalleRemisionTest extends ApiV1TestCase
             ->assertJsonPath('data.encabezado.observacion', 'Entregar en portería')
             ->assertJsonStructure(['data' => [
                 'encabezado' => [
-                    'transportadora', 'conductor', 'placa_vehiculo',
+                    'consecutivo', 'transportadora', 'conductor', 'placa_vehiculo',
                     'sello_seguridad', 'valor', 'observacion',
                 ],
                 'detalles',

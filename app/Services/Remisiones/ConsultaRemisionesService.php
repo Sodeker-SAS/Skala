@@ -176,6 +176,7 @@ class ConsultaRemisionesService
             ->where('R.codigo', $consecutivo)
             ->select([
                 'R.id',
+                'R.codigo AS consecutivo',
                 'T.descripcion AS transportadora',
                 'C.name AS conductor_nombre',
                 // En vehiculos la placa se guarda en `descripcion`: VehiculosController
@@ -197,6 +198,9 @@ class ConsultaRemisionesService
 
         return [
             'encabezado' => [
+                // Se repite el consecutivo de la ruta para que la respuesta se
+                // pueda guardar o pasar suelta sin arrastrar de dónde salió.
+                'consecutivo' => $remision->consecutivo,
                 'transportadora' => $remision->transportadora,
                 // Sin conductor la unión queda vacía; se publica null, que es lo
                 // que significa.
