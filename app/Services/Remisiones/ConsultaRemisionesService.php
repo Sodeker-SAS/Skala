@@ -203,7 +203,10 @@ class ConsultaRemisionesService
                 'conductor' => $conductor === '' ? null : $conductor,
                 'placa_vehiculo' => $remision->placa_vehiculo,
                 'sello_seguridad' => $remision->sello_seguridad,
-                'valor' => $remision->valor,
+                // decimal(10,2): el driver lo entrega como texto («1500000.00»).
+                // Se publica como número para que se pueda sumar y comparar sin
+                // convertirlo primero.
+                'valor' => $remision->valor === null ? null : (float) $remision->valor,
                 'observacion' => $remision->observacion,
             ],
             'detalles' => $this->detallesDeLaRemision((int) $remision->id),
@@ -252,11 +255,15 @@ class ConsultaRemisionesService
 
         return $lineas
             ->map(fn ($linea) => [
-                'pieza' => $linea->pieza,
+                // pieza y cantidad son enteros en la base. Sin el cast, el tipo
+                // publicado depende del driver —MySQL devuelve int y SQLite el
+                // texto que se insertó— y quien consume no puede fiarse de
+                // ninguno de los dos.
+                'pieza' => $linea->pieza === null ? null : (int) $linea->pieza,
                 'codigo_producto' => $linea->codigo_producto,
                 'orden_produccion' => $linea->orden_produccion,
                 'tipo_etiqueta' => $linea->tipo_etiqueta,
-                'cantidad' => $linea->cantidad,
+                'cantidad' => $linea->cantidad === null ? null : (int) $linea->cantidad,
                 // Sin reportar equivale a no haber instalado nada: 0, no null.
                 'porcentaje_instalacion' => (float) ($linea->porcentaje_instalacion ?? 0),
                 'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null

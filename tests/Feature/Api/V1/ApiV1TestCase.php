@@ -147,7 +147,7 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->increments('id');
             $tabla->integer('id_orden_produccion')->nullable();
             $tabla->integer('id_tipo_etiqueta')->nullable();
-            $tabla->string('pieza')->nullable();
+            $tabla->integer('pieza')->nullable();
             $tabla->string('codigo_producto')->nullable();
             $tabla->string('codigo_producto_temp')->nullable();
             $tabla->decimal('porcentaje_instalacion', 5, 2)->nullable();
@@ -304,7 +304,7 @@ abstract class ApiV1TestCase extends TestCase
         $idDetalle = DB::table('ordenes_produccion_detalles')->insertGetId([
             'id_orden_produccion' => $idOrden,
             'id_tipo_etiqueta' => $idTipoEtiqueta,
-            'pieza' => $atributos['pieza'] ?? 'P-01',
+            'pieza' => $atributos['pieza'] ?? 1,
             'codigo_producto' => $atributos['codigo_producto'] ?? 'PRD-001',
             'codigo_producto_temp' => $atributos['codigo_producto_temp'] ?? null,
             'consecutivo_etiqueta' => $atributos['consecutivo_etiqueta'] ?? 1,

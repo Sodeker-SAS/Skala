@@ -25,11 +25,11 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
         ]);
 
         $this->agregarLineaRemision($idRemision, [
-            'pieza' => 'P-01',
+            'pieza' => 1,
             'codigo_producto' => '600020100003PZA1MAR1',
             'orden_produccion' => 'OP-1001',
             'tipo_etiqueta' => 'MARCO',
-            'cantidad' => '4',
+            'cantidad' => 4,
             'consecutivo_etiqueta' => 6,
         ]);
 
@@ -39,10 +39,10 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
             ->assertOk()
             ->assertJson(['success' => true])
             ->assertJsonPath('data.codigo_producto', '600020100003PZA1MAR1')
-            ->assertJsonPath('data.pieza', 'P-01')
+            ->assertJsonPath('data.pieza', 1)
             ->assertJsonPath('data.orden_produccion', 'OP-1001')
             ->assertJsonPath('data.tipo_etiqueta', 'MARCO')
-            ->assertJsonPath('data.cantidad', '4')
+            ->assertJsonPath('data.cantidad', 4)
             ->assertJsonPath('data.consecutivo_etiqueta', 6)
             ->assertJsonStructure(['data' => [
                 'codigo_producto', 'pieza', 'orden_produccion', 'tipo_etiqueta', 'cantidad',
@@ -91,18 +91,18 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
         // «PZA1» + «11» y «PZA11» + «1» producen el mismo texto. Se devuelve la
         // mas antigua, para que la respuesta no cambie entre dos consultas
         // iguales.
-        $this->crearEtiqueta(['codigo_producto' => '508531PZA111', 'pieza' => '1', 'consecutivo_etiqueta' => 11]);
-        $this->crearEtiqueta(['codigo_producto' => '508531PZA111', 'pieza' => '11', 'consecutivo_etiqueta' => 1]);
+        $this->crearEtiqueta(['codigo_producto' => '508531PZA111', 'pieza' => 1, 'consecutivo_etiqueta' => 11]);
+        $this->crearEtiqueta(['codigo_producto' => '508531PZA111', 'pieza' => 11, 'consecutivo_etiqueta' => 1]);
 
         Sanctum::actingAs($this->crearUsuario());
 
         $this->getJson($this->ruta('508531PZA111'))
             ->assertOk()
-            ->assertJsonPath('data.pieza', '1');
+            ->assertJsonPath('data.pieza', 1);
 
         $this->getJson($this->ruta('508531PZA111'))
             ->assertOk()
-            ->assertJsonPath('data.pieza', '1');
+            ->assertJsonPath('data.pieza', 1);
     }
 
     public function test_encuentra_la_etiqueta_por_su_codigo_temporal(): void
@@ -130,8 +130,8 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
 
     public function test_incluye_el_total_del_juego_de_etiquetas(): void
     {
-        $this->crearEtiqueta(['codigo_producto' => 'COD-6', 'pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
-        $this->crearEtiqueta(['codigo_producto' => 'COD-13', 'pieza' => 'P-01', 'consecutivo_etiqueta' => 13]);
+        $this->crearEtiqueta(['codigo_producto' => 'COD-6', 'pieza' => 1, 'consecutivo_etiqueta' => 6]);
+        $this->crearEtiqueta(['codigo_producto' => 'COD-13', 'pieza' => 1, 'consecutivo_etiqueta' => 13]);
 
         Sanctum::actingAs($this->crearUsuario());
 
@@ -170,6 +170,20 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
         $this->getJson($this->ruta('COD-LIBRE').'?estado=1')
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['query']]);
+    }
+
+    public function test_la_cantidad_llega_como_numero_no_como_texto(): void
+    {
+        // Mismo criterio que en el detalle de la remisión: el tipo publicado no
+        // puede depender del driver.
+        $this->crearEtiqueta(['codigo_producto' => 'COD-1', 'pieza' => 7, 'cantidad' => '4']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $data = $this->getJson($this->ruta('COD-1'))->assertOk()->json('data');
+
+        $this->assertIsInt($data['pieza']);
+        $this->assertIsInt($data['cantidad']);
     }
 
     public function test_una_etiqueta_sin_contar_devuelve_la_recepcion_nula(): void

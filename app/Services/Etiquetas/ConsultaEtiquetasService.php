@@ -151,10 +151,12 @@ class ConsultaEtiquetasService
     {
         return [
             'codigo_producto' => $etiqueta->codigo_producto,
-            'pieza' => $etiqueta->pieza,
+            // Enteros en la base: se castean para que el tipo publicado no
+            // dependa del driver. Igual que en el detalle de la remisión.
+            'pieza' => $etiqueta->pieza === null ? null : (int) $etiqueta->pieza,
             'orden_produccion' => $etiqueta->orden_produccion,
             'tipo_etiqueta' => $etiqueta->tipo_etiqueta,
-            'cantidad' => $etiqueta->cantidad,
+            'cantidad' => $etiqueta->cantidad === null ? null : (int) $etiqueta->cantidad,
             // Sin reportar equivale a no haber instalado nada: se publica 0 y no
             // null, para que quien lo consuma pueda sumar y comparar sin tener
             // que contemplar el caso vacío.

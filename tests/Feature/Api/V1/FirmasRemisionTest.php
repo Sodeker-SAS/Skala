@@ -81,8 +81,8 @@ class FirmasRemisionTest extends ApiV1TestCase
     {
         $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
 
-        $this->agregarLineaRemision($id, ['pieza' => 'P-01']);
-        $this->agregarLineaRemision($id, ['pieza' => 'P-02']);
+        $this->agregarLineaRemision($id, ['pieza' => 1]);
+        $this->agregarLineaRemision($id, ['pieza' => 2]);
 
         Sanctum::actingAs($this->crearUsuario());
 
@@ -106,8 +106,8 @@ class FirmasRemisionTest extends ApiV1TestCase
         $primera = $this->crearRemision(['consecutivo' => '001']);
         $segunda = $this->crearRemision(['consecutivo' => '002']);
 
-        $this->agregarLineaRemision($primera, ['pieza' => 'P-01']);
-        $this->agregarLineaRemision($segunda, ['pieza' => 'P-02']);
+        $this->agregarLineaRemision($primera, ['pieza' => 1]);
+        $this->agregarLineaRemision($segunda, ['pieza' => 2]);
 
         Sanctum::actingAs($this->crearUsuario());
 
@@ -120,7 +120,7 @@ class FirmasRemisionTest extends ApiV1TestCase
     public function test_una_firma_rechazada_no_mueve_las_lineas(): void
     {
         $id = $this->crearRemision(['consecutivo' => '001']);
-        $this->agregarLineaRemision($id, ['pieza' => 'P-01']);
+        $this->agregarLineaRemision($id, ['pieza' => 1]);
 
         Sanctum::actingAs($this->crearUsuario());
 

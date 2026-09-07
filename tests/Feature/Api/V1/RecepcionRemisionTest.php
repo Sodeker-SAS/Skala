@@ -33,7 +33,7 @@ class RecepcionRemisionTest extends ApiV1TestCase
         ]);
 
         $this->crearEtiqueta(['codigo_producto' => 'COD-1', 'cantidad' => 10], $idRemision);
-        $this->crearEtiqueta(['codigo_producto' => 'COD-2', 'cantidad' => 4, 'pieza' => 'P-02'], $idRemision);
+        $this->crearEtiqueta(['codigo_producto' => 'COD-2', 'cantidad' => 4, 'pieza' => 2], $idRemision);
 
         return $idRemision;
     }
