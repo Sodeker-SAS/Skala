@@ -14,9 +14,12 @@ use Illuminate\Support\Facades\Validator;
  * Autenticación de la API v1.
  *
  * Convive con POST /api/get-token (Api\LoginController), que siguen usando las
- * integraciones existentes y no se toca. Este endpoint corrige tres cosas de
- * aquel: valida que el usuario esté activo —como ya hace el login web—, devuelve
- * la identidad del usuario y no solo el token, y emite un token con caducidad.
+ * integraciones existentes y no se toca. Este endpoint corrige dos cosas de
+ * aquel: valida que el usuario esté activo —como ya hace el login web— y emite
+ * un token con caducidad.
+ *
+ * El login entrega el token y nada más; quién es el usuario se consulta aparte,
+ * en GET /api/v1/auth/usuario.
  */
 class AutenticacionController extends Controller
 {
@@ -75,15 +78,43 @@ class AutenticacionController extends Controller
 
         $expiraEn = now()->addMinutes(self::MINUTOS_VIGENCIA_TOKEN);
 
+        // Solo lo que tiene que ver con el token. Quién es el usuario se pide a
+        // usuario(), y así el login no vuelve a crecer cada vez que la app
+        // necesita un dato más del perfil.
         return $this->ok([
-            'nombre' => $usuario->name,
-            'rol' => $usuario->roles->first()?->name,
-            'identificacion' => $usuario->identificacion,
             'token' => $usuario->createToken(self::NOMBRE_TOKEN, ['*'], $expiraEn)->plainTextToken,
             // El consumidor necesita saber cuándo renovar sin tener que
             // codificar los 15 minutos por su cuenta.
             'expira_en' => $expiraEn->toIso8601String(),
             'vigencia_minutos' => self::MINUTOS_VIGENCIA_TOKEN,
+        ]);
+    }
+
+    /**
+     * GET /api/v1/auth/usuario
+     *
+     * Quién es el dueño del token. No recibe parámetros: siempre responde por el
+     * usuario autenticado, para que un token no pueda consultar el perfil de
+     * otro.
+     */
+    public function usuario(Request $request): JsonResponse
+    {
+        // Mismo criterio que el resto de la API v1: un parámetro mal escrito se
+        // rechaza en vez de ignorarse en silencio.
+        if ($request->query() !== []) {
+            return $this->fail('Error de validación.', 422, [
+                'query' => ['Este endpoint no acepta parámetros de consulta.'],
+            ]);
+        }
+
+        $usuario = $request->user();
+
+        return $this->ok([
+            'identificacion' => $usuario->identificacion,
+            'nombre' => $usuario->name,
+            // Un usuario puede tener varios roles; se publica el primero, igual
+            // que hace la aplicación web al decidir qué menú mostrar.
+            'rol' => $usuario->roles->first()?->name,
         ]);
     }
 }

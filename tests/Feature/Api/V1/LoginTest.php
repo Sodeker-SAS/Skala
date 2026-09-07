@@ -9,7 +9,7 @@ class LoginTest extends ApiV1TestCase
 {
     private const RUTA = '/api/v1/auth/login';
 
-    public function test_devuelve_nombre_rol_identificacion_y_token_con_credenciales_validas(): void
+    public function test_devuelve_el_token_con_credenciales_validas(): void
     {
         $this->crearUsuario([
             'name' => 'Keyner Ortiz',
@@ -25,17 +25,31 @@ class LoginTest extends ApiV1TestCase
         ]);
 
         $respuesta->assertOk()
-            ->assertJson([
-                'success' => true,
-                'data' => [
-                    'nombre' => 'Keyner Ortiz',
-                    'rol' => 'asesor',
-                    'identificacion' => '123456789',
-                ],
-            ])
-            ->assertJsonStructure(['success', 'data' => ['nombre', 'rol', 'identificacion', 'token', 'expira_en', 'vigencia_minutos']]);
+            ->assertJson(['success' => true])
+            ->assertJsonStructure(['success', 'data' => ['token', 'expira_en', 'vigencia_minutos']]);
 
         $this->assertNotEmpty($respuesta->json('data.token'));
+    }
+
+    public function test_no_devuelve_la_identidad_del_usuario(): void
+    {
+        // Quién es el usuario se pide a GET /api/v1/auth/usuario. El login se
+        // queda con lo del token para no crecer con cada dato de perfil que la
+        // app necesite.
+        $this->crearUsuario([
+            'name' => 'Keyner Ortiz',
+            'email' => 'keyner@skala.test',
+            'password' => Hash::make('secreto123'),
+            'identificacion' => '123456789',
+            'rol' => 'asesor',
+        ]);
+
+        $datos = $this->postJson(self::RUTA, [
+            'email' => 'keyner@skala.test',
+            'password' => 'secreto123',
+        ])->assertOk()->json('data');
+
+        $this->assertSame(['token', 'expira_en', 'vigencia_minutos'], array_keys($datos));
     }
 
     public function test_el_token_caduca_a_los_quince_minutos(): void
@@ -115,15 +129,6 @@ class LoginTest extends ApiV1TestCase
         $this->assertStringNotContainsString('$2y$', $respuesta->getContent());
     }
 
-    public function test_devuelve_rol_nulo_cuando_el_usuario_no_tiene_rol(): void
-    {
-        $this->crearUsuario(['email' => 'sinrol@skala.test', 'password' => Hash::make('secreto123')]);
-
-        $this->postJson(self::RUTA, ['email' => 'sinrol@skala.test', 'password' => 'secreto123'])
-            ->assertOk()
-            ->assertJson(['success' => true, 'data' => ['rol' => null]]);
-    }
-
     public function test_rechaza_una_contrasena_incorrecta_con_401(): void
     {
         $this->crearUsuario(['email' => 'keyner@skala.test', 'password' => Hash::make('secreto123')]);
@@ -173,13 +178,11 @@ class LoginTest extends ApiV1TestCase
             'rol' => 'conductor',
         ]);
 
-        $this->postJson(self::RUTA, ['email' => '91498533', 'password' => '91498533'])
+        $respuesta = $this->postJson(self::RUTA, ['email' => '91498533', 'password' => '91498533'])
             ->assertOk()
-            ->assertJson(['success' => true, 'data' => [
-                'nombre' => 'ANGEL CHINCHILLA',
-                'rol' => 'conductor',
-                'identificacion' => '91498533',
-            ]]);
+            ->assertJson(['success' => true]);
+
+        $this->assertNotEmpty($respuesta->json('data.token'));
     }
 
     public function test_un_identificador_sin_formato_de_correo_no_es_error_de_validacion(): void
