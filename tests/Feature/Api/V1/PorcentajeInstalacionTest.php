@@ -146,7 +146,7 @@ class PorcentajeInstalacionTest extends ApiV1TestCase
     public function test_el_porcentaje_se_consulta_desde_el_detalle_de_la_remision(): void
     {
         $idRemision = $this->crearRemision(['consecutivo' => '001']);
-        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'pieza' => 'P-01']);
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'pieza' => 1]);
 
         Sanctum::actingAs($this->crearUsuario());
 

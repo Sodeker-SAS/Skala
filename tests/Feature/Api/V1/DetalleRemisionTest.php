@@ -30,7 +30,7 @@ class DetalleRemisionTest extends ApiV1TestCase
             'id_conductor' => $idConductor,
             'id_vehiculo' => $idVehiculo,
             'sello_seguridad' => 'SS-9087',
-            'valor' => '1500000',
+            'valor' => '1500000.50',
             'observaciones' => 'Entregar en portería',
         ]);
 
@@ -39,15 +39,16 @@ class DetalleRemisionTest extends ApiV1TestCase
         $this->getJson($this->ruta('001'))
             ->assertOk()
             ->assertJson(['success' => true])
+            ->assertJsonPath('data.encabezado.consecutivo', '001')
             ->assertJsonPath('data.encabezado.transportadora', 'Transportes del Café')
             ->assertJsonPath('data.encabezado.conductor', 'Juan Pérez')
             ->assertJsonPath('data.encabezado.placa_vehiculo', 'WGX-123')
             ->assertJsonPath('data.encabezado.sello_seguridad', 'SS-9087')
-            ->assertJsonPath('data.encabezado.valor', '1500000')
+            ->assertJsonPath('data.encabezado.valor', 1500000.50)
             ->assertJsonPath('data.encabezado.observacion', 'Entregar en portería')
             ->assertJsonStructure(['data' => [
                 'encabezado' => [
-                    'transportadora', 'conductor', 'placa_vehiculo',
+                    'consecutivo', 'transportadora', 'conductor', 'placa_vehiculo',
                     'sello_seguridad', 'valor', 'observacion',
                 ],
                 'detalles',
@@ -59,11 +60,11 @@ class DetalleRemisionTest extends ApiV1TestCase
         $idRemision = $this->crearRemision(['consecutivo' => '001']);
 
         $this->agregarLineaRemision($idRemision, [
-            'pieza' => 'P-01',
+            'pieza' => 1,
             'codigo_producto' => 'PRD-4471',
             'orden_produccion' => 'OP-1001',
             'tipo_etiqueta' => 'Marco',
-            'cantidad' => '4',
+            'cantidad' => 4,
             'consecutivo_etiqueta' => 6,
         ]);
 
@@ -72,11 +73,11 @@ class DetalleRemisionTest extends ApiV1TestCase
         $this->getJson($this->ruta('001'))
             ->assertOk()
             ->assertJsonCount(1, 'data.detalles')
-            ->assertJsonPath('data.detalles.0.pieza', 'P-01')
+            ->assertJsonPath('data.detalles.0.pieza', 1)
             ->assertJsonPath('data.detalles.0.codigo_producto', 'PRD-4471')
             ->assertJsonPath('data.detalles.0.orden_produccion', 'OP-1001')
             ->assertJsonPath('data.detalles.0.tipo_etiqueta', 'Marco')
-            ->assertJsonPath('data.detalles.0.cantidad', '4')
+            ->assertJsonPath('data.detalles.0.cantidad', 4)
             ->assertJsonPath('data.detalles.0.consecutivo_etiqueta', 6)
             ->assertJsonStructure(['data' => ['detalles' => [[
                 'pieza', 'codigo_producto', 'orden_produccion', 'tipo_etiqueta', 'cantidad',
@@ -88,17 +89,17 @@ class DetalleRemisionTest extends ApiV1TestCase
     {
         $idRemision = $this->crearRemision(['consecutivo' => '001']);
 
-        // El juego de la pieza P-01 va del 1 al 13; en la remision se despacho
+        // El juego de la pieza 1 va del 1 al 13; en la remision se despacho
         // solo la numero 6.
         foreach (range(1, 13) as $numero) {
             if ($numero === 6) {
                 continue;
             }
 
-            $this->crearEtiqueta(['pieza' => 'P-01', 'consecutivo_etiqueta' => $numero]);
+            $this->crearEtiqueta(['pieza' => 1, 'consecutivo_etiqueta' => $numero]);
         }
 
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 1, 'consecutivo_etiqueta' => 6]);
 
         Sanctum::actingAs($this->crearUsuario());
 
@@ -115,8 +116,8 @@ class DetalleRemisionTest extends ApiV1TestCase
         // si se anula una etiqueta intermedia el juego sigue numerado hasta 13.
         $idRemision = $this->crearRemision(['consecutivo' => '001']);
 
-        $this->crearEtiqueta(['pieza' => 'P-01', 'consecutivo_etiqueta' => 13]);
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
+        $this->crearEtiqueta(['pieza' => 1, 'consecutivo_etiqueta' => 13]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 1, 'consecutivo_etiqueta' => 6]);
 
         Sanctum::actingAs($this->crearUsuario());
 
@@ -129,18 +130,18 @@ class DetalleRemisionTest extends ApiV1TestCase
     {
         $idRemision = $this->crearRemision(['consecutivo' => '001']);
 
-        $this->crearEtiqueta(['pieza' => 'P-01', 'consecutivo_etiqueta' => 13]);
-        $this->crearEtiqueta(['pieza' => 'P-02', 'consecutivo_etiqueta' => 4]);
+        $this->crearEtiqueta(['pieza' => 1, 'consecutivo_etiqueta' => 13]);
+        $this->crearEtiqueta(['pieza' => 2, 'consecutivo_etiqueta' => 4]);
 
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01', 'consecutivo_etiqueta' => 6]);
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-02', 'consecutivo_etiqueta' => 2]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 1, 'consecutivo_etiqueta' => 6]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 2, 'consecutivo_etiqueta' => 2]);
 
         Sanctum::actingAs($this->crearUsuario());
 
         $respuesta = $this->getJson($this->ruta('001'))->assertOk();
 
         $this->assertSame(
-            [['P-01', 6, 13], ['P-02', 2, 4]],
+            [[1, 6, 13], [2, 2, 4]],
             array_map(
                 fn ($d) => [$d['pieza'], $d['consecutivo_etiqueta'], $d['consecutivo_etiqueta_total']],
                 $respuesta->json('data.detalles')
@@ -152,16 +153,16 @@ class DetalleRemisionTest extends ApiV1TestCase
     {
         $idRemision = $this->crearRemision(['consecutivo' => '001']);
 
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-01']);
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-02']);
-        $this->agregarLineaRemision($idRemision, ['pieza' => 'P-03']);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 1]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 2]);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 3]);
 
         Sanctum::actingAs($this->crearUsuario());
 
         $respuesta = $this->getJson($this->ruta('001'))->assertOk();
 
         $this->assertSame(
-            ['P-01', 'P-02', 'P-03'],
+            [1, 2, 3],
             array_column($respuesta->json('data.detalles'), 'pieza')
         );
     }
@@ -171,15 +172,15 @@ class DetalleRemisionTest extends ApiV1TestCase
         $primera = $this->crearRemision(['consecutivo' => '001']);
         $segunda = $this->crearRemision(['consecutivo' => '002']);
 
-        $this->agregarLineaRemision($primera, ['pieza' => 'DE-LA-001']);
-        $this->agregarLineaRemision($segunda, ['pieza' => 'DE-LA-002']);
+        $this->agregarLineaRemision($primera, ['pieza' => 1]);
+        $this->agregarLineaRemision($segunda, ['pieza' => 2]);
 
         Sanctum::actingAs($this->crearUsuario());
 
         $this->getJson($this->ruta('001'))
             ->assertOk()
             ->assertJsonCount(1, 'data.detalles')
-            ->assertJsonPath('data.detalles.0.pieza', 'DE-LA-001');
+            ->assertJsonPath('data.detalles.0.pieza', 1);
     }
 
     public function test_una_remision_sin_lineas_devuelve_detalles_vacios(): void
@@ -242,5 +243,99 @@ class DetalleRemisionTest extends ApiV1TestCase
         $this->getJson($this->ruta('001').'?estado=2')
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['query']]);
+    }
+
+    public function test_las_cantidades_llegan_como_numeros_no_como_texto(): void
+    {
+        // pieza, cantidad y valor son numéricos en la base. Sin un cast
+        // explícito el tipo publicado dependía del driver —MySQL devolvía
+        // enteros y SQLite el texto insertado— y quien consume no podía fiarse
+        // de ninguno de los dos.
+        $idRemision = $this->crearRemision(['consecutivo' => '001', 'valor' => '1500000.50']);
+        $this->agregarLineaRemision($idRemision, ['pieza' => 7, 'cantidad' => '4']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $data = $this->getJson($this->ruta('001'))->assertOk()->json('data');
+
+        $this->assertIsInt($data['detalles'][0]['pieza']);
+        $this->assertIsInt($data['detalles'][0]['cantidad']);
+        $this->assertIsFloat($data['encabezado']['valor']);
+    }
+
+    /**
+     * Remisión ya firmada por bodega, que es cuando se puede contar.
+     */
+    private function remisionRecibida(): int
+    {
+        return $this->crearRemision(['consecutivo' => '001', 'estado' => 5]);
+    }
+
+    public function test_sin_contar_la_cantidad_recibida_es_nula(): void
+    {
+        $idRemision = $this->remisionRecibida();
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            // Nula, no cero: nadie la ha revisado todavía.
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', null)
+            ->assertJsonPath('data.detalles.0.faltante', null)
+            ->assertJsonPath('data.detalles.0.fecha_recepcion', null)
+            ->assertJsonPath('data.detalles.0.recibido_por', null);
+    }
+
+    public function test_devuelve_lo_ya_contado_para_poder_retomar_el_conteo(): void
+    {
+        $idRemision = $this->remisionRecibida();
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+        $this->agregarLineaRemision($idRemision, [
+            'codigo_producto' => 'COD-2',
+            'cantidad' => 4,
+            'pieza' => 2,
+        ]);
+
+        Sanctum::actingAs($this->crearUsuario(['name' => 'Ana Bodega']));
+
+        $this->postJson('/api/v1/remision/001/recepcion', [
+            'etiquetas' => [['codigo_producto' => 'COD-1', 'cantidad_recibida' => 8]],
+        ])->assertOk();
+
+        $respuesta = $this->getJson($this->ruta('001'))->assertOk();
+
+        $respuesta
+            ->assertJsonPath('data.detalles.0.codigo_producto', 'COD-1')
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', 8)
+            ->assertJsonPath('data.detalles.0.faltante', 2)
+            // Quién y cuándo: es lo que se necesita para reclamar un faltante.
+            ->assertJsonPath('data.detalles.0.recibido_por', 'Ana Bodega')
+            // La segunda sigue sin contar, y así se distingue de la contada.
+            ->assertJsonPath('data.detalles.1.codigo_producto', 'COD-2')
+            ->assertJsonPath('data.detalles.1.cantidad_recibida', null)
+            ->assertJsonStructure(['data' => ['detalles' => [[
+                'cantidad_recibida', 'faltante', 'fecha_recepcion', 'recibido_por',
+            ]]]]);
+
+        $this->assertNotNull($respuesta->json('data.detalles.0.fecha_recepcion'));
+    }
+
+    public function test_contado_en_cero_se_distingue_de_sin_contar(): void
+    {
+        $idRemision = $this->remisionRecibida();
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson('/api/v1/remision/001/recepcion', [
+            'etiquetas' => [['codigo_producto' => 'COD-1', 'cantidad_recibida' => 0]],
+        ])->assertOk();
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            // Se revisó y no llegó nada: cero, y el faltante es la remesa entera.
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', 0)
+            ->assertJsonPath('data.detalles.0.faltante', 10);
     }
 }

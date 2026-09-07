@@ -2,6 +2,7 @@
 
 namespace App\Services\Remisiones;
 
+use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -175,6 +176,7 @@ class ConsultaRemisionesService
             ->where('R.codigo', $consecutivo)
             ->select([
                 'R.id',
+                'R.codigo AS consecutivo',
                 'T.descripcion AS transportadora',
                 'C.name AS conductor_nombre',
                 // En vehiculos la placa se guarda en `descripcion`: VehiculosController
@@ -196,13 +198,19 @@ class ConsultaRemisionesService
 
         return [
             'encabezado' => [
+                // Se repite el consecutivo de la ruta para que la respuesta se
+                // pueda guardar o pasar suelta sin arrastrar de dónde salió.
+                'consecutivo' => $remision->consecutivo,
                 'transportadora' => $remision->transportadora,
                 // Sin conductor la unión queda vacía; se publica null, que es lo
                 // que significa.
                 'conductor' => $conductor === '' ? null : $conductor,
                 'placa_vehiculo' => $remision->placa_vehiculo,
                 'sello_seguridad' => $remision->sello_seguridad,
-                'valor' => $remision->valor,
+                // decimal(10,2): el driver lo entrega como texto («1500000.00»).
+                // Se publica como número para que se pueda sumar y comparar sin
+                // convertirlo primero.
+                'valor' => $remision->valor === null ? null : (float) $remision->valor,
                 'observacion' => $remision->observacion,
             ],
             'detalles' => $this->detallesDeLaRemision((int) $remision->id),
@@ -216,6 +224,9 @@ class ConsultaRemisionesService
      * ahí salen la pieza, su tipo de etiqueta y la cantidad. La orden de
      * producción se alcanza a través de ese mismo detalle.
      *
+     * El conteo de lo recibido vive en la línea y no en el detalle, porque es de
+     * *esta* remisión; por eso sale de RL y no de OPD.
+     *
      * @return array<int,array<string,mixed>>
      */
     private function detallesDeLaRemision(int $idRemision): array
@@ -224,6 +235,7 @@ class ConsultaRemisionesService
             ->leftJoin('ordenes_produccion_detalles AS OPD', 'OPD.id', '=', 'RL.id_orden_produccion_detalle')
             ->leftJoin('ordenes_produccion_radicados AS OPR', 'OPR.id', '=', 'OPD.id_orden_produccion')
             ->leftJoin('tipos_etiquetas AS TE', 'TE.id', '=', 'OPD.id_tipo_etiqueta')
+            ->leftJoin('users AS UR', 'UR.id', '=', 'RL.id_usuario_recibe')
             ->where('RL.id_remision', $idRemision)
             ->select([
                 'OPD.pieza',
@@ -235,6 +247,9 @@ class ConsultaRemisionesService
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
                 'OPD.id_tipo_etiqueta',
+                'RL.cantidad_recibida',
+                'RL.fecha_recepcion',
+                'UR.name AS recibido_por',
             ])
             ->orderByRaw('OPD.pieza IS NULL, OPD.pieza')
             ->orderBy('RL.id')
@@ -244,19 +259,47 @@ class ConsultaRemisionesService
 
         return $lineas
             ->map(fn ($linea) => [
-                'pieza' => $linea->pieza,
+                // pieza y cantidad son enteros en la base. Sin el cast, el tipo
+                // publicado depende del driver —MySQL devuelve int y SQLite el
+                // texto que se insertó— y quien consume no puede fiarse de
+                // ninguno de los dos.
+                'pieza' => $linea->pieza === null ? null : (int) $linea->pieza,
                 'codigo_producto' => $linea->codigo_producto,
                 'orden_produccion' => $linea->orden_produccion,
                 'tipo_etiqueta' => $linea->tipo_etiqueta,
-                'cantidad' => $linea->cantidad,
+                'cantidad' => $linea->cantidad === null ? null : (int) $linea->cantidad,
                 // Sin reportar equivale a no haber instalado nada: 0, no null.
                 'porcentaje_instalacion' => (float) ($linea->porcentaje_instalacion ?? 0),
                 'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null
                     ? null
                     : (int) $linea->consecutivo_etiqueta,
                 'consecutivo_etiqueta_total' => $totales[$this->claveDeEtiqueta($linea)] ?? null,
+                // Aquí null no se rellena con 0, al reves que el porcentaje: sin
+                // contar y contado en cero son cosas distintas —«nadie la ha
+                // revisado» y «se revisó y no llegó»— y la app tiene que poder
+                // distinguirlas para saber por dónde iba el conteo.
+                'cantidad_recibida' => $linea->cantidad_recibida === null
+                    ? null
+                    : (int) $linea->cantidad_recibida,
+                // Ya restado, para que el faltante no dependa de que cada
+                // consumidor haga la cuenta. En positivo, como se dice en obra:
+                // «faltaron 2». Recibir de más se rechaza al contar, así que no
+                // llega a ser negativo.
+                'faltante' => $linea->cantidad_recibida === null
+                    ? null
+                    : (int) $linea->cantidad - (int) $linea->cantidad_recibida,
+                'fecha_recepcion' => $this->comoIso8601($linea->fecha_recepcion),
+                'recibido_por' => $linea->recibido_por,
             ])
             ->all();
+    }
+
+    /**
+     * Las fechas se publican en ISO 8601, igual que las de las firmas.
+     */
+    private function comoIso8601(?string $fecha): ?string
+    {
+        return $fecha === null ? null : Carbon::parse($fecha)->toIso8601String();
     }
 
     /**

@@ -67,12 +67,14 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
 // Limite bajo de intentos: es el unico endpoint publico y protege contra fuerza bruta.
 Route::post('v1/auth/login', [AutenticacionController::class, 'login'])->middleware('throttle:5,1');
+Route::get('v1/auth/usuario', [AutenticacionController::class, 'usuario'])->middleware('auth:sanctum');
 
 Route::get('v1/contratos', [ContratosController::class, 'index'])->middleware('auth:sanctum');
 
 Route::get('v1/remisiones', [RemisionesController::class, 'index'])->middleware('auth:sanctum');
 Route::get('v1/remision/{consecutivo}', [RemisionesController::class, 'show'])->middleware('auth:sanctum');
 Route::post('v1/remision/{consecutivo}/firmas', [RemisionesController::class, 'firmar'])->middleware('auth:sanctum');
+Route::post('v1/remision/{consecutivo}/recepcion', [RemisionesController::class, 'recibir'])->middleware('auth:sanctum');
 
 Route::get('v1/etiqueta/{codigo}', [EtiquetasController::class, 'show'])->middleware('auth:sanctum');
 Route::post('v1/etiqueta/{codigo}/porcentaje-instalacion', [EtiquetasController::class, 'registrarPorcentaje'])->middleware('auth:sanctum');

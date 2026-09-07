@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Concerns\RespondeJson;
 use App\Http\Controllers\Controller;
 use App\Services\Remisiones\ConsultaRemisionesService;
 use App\Services\Remisiones\FirmaRemisionService;
+use App\Services\Remisiones\RecepcionRemisionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +59,18 @@ class RemisionesController extends Controller {
      */
     private const MAXIMO_VALORES_POR_FILTRO = 50;
 
+    /** Tope de etiquetas por conteo: una remisión no despacha tantas. */
+    private const MAXIMO_ETIQUETAS_POR_RECEPCION = 500;
+
+    /**
+     * Nombres de los campos del conteo, para que el error no hable de
+     * «etiquetas.3.cantidad_recibida», que no le dice nada a quien consume.
+     */
+    private const NOMBRES_RECEPCION = [
+        'etiquetas.*.codigo_producto' => 'código de producto',
+        'etiquetas.*.cantidad_recibida' => 'cantidad recibida',
+    ];
+
     /**
      * Tope de la firma en base64. Una firma manuscrita ronda las decenas de
      * kilobytes; un megabyte deja margen de sobra y evita que una imagen a
@@ -68,7 +81,54 @@ class RemisionesController extends Controller {
     public function __construct(
         private readonly ConsultaRemisionesService $consultaRemisiones,
         private readonly FirmaRemisionService $firmaRemision,
+        private readonly RecepcionRemisionService $recepcionRemision,
     ) {}
+
+    /**
+     * POST /api/v1/remision/{consecutivo}/recepcion
+     *
+     * Confirma cuánto llegó de cada etiqueta, una vez que bodega ya firmó el
+     * recibido. Recibe siempre una lista: la lectura de un QR manda una sola
+     * etiqueta y el conteo manual manda las que se hayan revisado, pero el
+     * contrato es el mismo para las dos.
+     */
+    public function recibir(Request $request, string $consecutivo): JsonResponse
+    {
+        $validador = Validator::make($request->all(), [
+            'etiquetas' => ['required', 'array', 'min:1', 'max:'.self::MAXIMO_ETIQUETAS_POR_RECEPCION],
+            'etiquetas.*.codigo_producto' => ['required', 'string', 'max:255'],
+            'etiquetas.*.cantidad_recibida' => ['required', 'integer', 'min:0'],
+        ], [], self::NOMBRES_RECEPCION);
+
+        if ($validador->fails()) {
+            return $this->fail('Error de validación.', 422, $validador->errors()->toArray());
+        }
+
+        $resultado = $this->recepcionRemision->registrar(
+            $consecutivo,
+            $validador->validated()['etiquetas'],
+            $request->user()?->id
+        );
+
+        if ($resultado === RecepcionRemisionService::ERROR_NO_EXISTE) {
+            return $this->fail('No existe una remisión con ese consecutivo.', 404);
+        }
+
+        if ($resultado === RecepcionRemisionService::ERROR_SIN_RECIBIR) {
+            return $this->fail('La remisión todavía no tiene la firma de quien la recibe en obra.', 409);
+        }
+
+        if ($resultado['errores'] !== []) {
+            return $this->fail('Error de validación.', 422, $resultado['errores']);
+        }
+
+        return $this->ok([
+            'consecutivo' => $resultado['consecutivo'],
+            'estado' => $resultado['estado'],
+            'nombre_estado' => ConsultaRemisionesService::NOMBRES_ESTADO[$resultado['estado']],
+            'etiquetas' => $resultado['etiquetas'],
+        ]);
+    }
 
     /**
      * POST /api/v1/remision/{consecutivo}/firmas
