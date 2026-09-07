@@ -171,4 +171,41 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['query']]);
     }
+
+    public function test_una_etiqueta_sin_contar_devuelve_la_recepcion_nula(): void
+    {
+        $idRemision = $this->crearRemision(['consecutivo' => '001', 'estado' => 5]);
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('COD-1'))
+            ->assertOk()
+            ->assertJsonPath('data.cantidad_recibida', null)
+            ->assertJsonPath('data.faltante', null)
+            ->assertJsonPath('data.fecha_recepcion', null);
+    }
+
+    public function test_al_releer_el_qr_dice_cuanto_se_habia_contado(): void
+    {
+        $idRemision = $this->crearRemision(['consecutivo' => '001', 'estado' => 5]);
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson('/api/v1/remision/001/recepcion', [
+            'etiquetas' => [['codigo_producto' => 'COD-1', 'cantidad_recibida' => 8]],
+        ])->assertOk();
+
+        $respuesta = $this->getJson($this->ruta('COD-1'))->assertOk();
+
+        // Volver a leer el QR de una etiqueta ya revisada tiene que poder decir
+        // «ya la contaste, pusiste 8», en vez de arrancar de cero.
+        $respuesta
+            ->assertJsonPath('data.cantidad_recibida', 8)
+            ->assertJsonPath('data.faltante', 2)
+            ->assertJsonStructure(['data' => ['cantidad_recibida', 'faltante', 'fecha_recepcion']]);
+
+        $this->assertNotNull($respuesta->json('data.fecha_recepcion'));
+    }
 }

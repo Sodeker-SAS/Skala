@@ -2,6 +2,7 @@
 
 namespace App\Services\Etiquetas;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -88,6 +89,10 @@ class ConsultaEtiquetasService
                 'RD.consecutivo AS consecutivo_radicado',
                 'O.nombre AS nombre_obra',
                 'R.codigo AS consecutivo_remision',
+                // El conteo es de la línea, así que corresponde a esa misma
+                // remisión y no a la etiqueta en abstracto.
+                'RL.cantidad_recibida',
+                'RL.fecha_recepcion',
             ]);
     }
 
@@ -163,6 +168,19 @@ class ConsultaEtiquetasService
             'nombre_obra' => $etiqueta->nombre_obra,
             // Nula si la etiqueta todavía no ha salido en ninguna remisión.
             'consecutivo_remision' => $etiqueta->consecutivo_remision,
+            // Al contrario que el porcentaje, aquí null no se rellena con 0: sin
+            // contar y contado en cero son cosas distintas, y al leer el QR de una
+            // etiqueta ya revisada hay que poder decir «ya la contaste, pusiste 8».
+            'cantidad_recibida' => $etiqueta->cantidad_recibida === null
+                ? null
+                : (int) $etiqueta->cantidad_recibida,
+            // Lo que faltó, en positivo: 0 si llegó completa.
+            'faltante' => $etiqueta->cantidad_recibida === null
+                ? null
+                : (int) $etiqueta->cantidad - (int) $etiqueta->cantidad_recibida,
+            'fecha_recepcion' => $etiqueta->fecha_recepcion === null
+                ? null
+                : Carbon::parse($etiqueta->fecha_recepcion)->toIso8601String(),
         ];
     }
 }

@@ -165,6 +165,10 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('id_remision')->nullable();
             $tabla->integer('id_orden_produccion_detalle')->nullable();
             $tabla->integer('estado')->nullable();
+            $tabla->integer('cantidad_recibida')->nullable();
+            $tabla->dateTime('fecha_recepcion')->nullable();
+            $tabla->integer('id_usuario_recibe')->nullable();
+            $tabla->integer('id_usuario_modifica')->nullable();
             $tabla->timestamps();
         });
 

@@ -243,4 +243,80 @@ class DetalleRemisionTest extends ApiV1TestCase
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['query']]);
     }
+
+    /**
+     * Remisión ya firmada por bodega, que es cuando se puede contar.
+     */
+    private function remisionRecibida(): int
+    {
+        return $this->crearRemision(['consecutivo' => '001', 'estado' => 5]);
+    }
+
+    public function test_sin_contar_la_cantidad_recibida_es_nula(): void
+    {
+        $idRemision = $this->remisionRecibida();
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            // Nula, no cero: nadie la ha revisado todavía.
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', null)
+            ->assertJsonPath('data.detalles.0.faltante', null)
+            ->assertJsonPath('data.detalles.0.fecha_recepcion', null)
+            ->assertJsonPath('data.detalles.0.recibido_por', null);
+    }
+
+    public function test_devuelve_lo_ya_contado_para_poder_retomar_el_conteo(): void
+    {
+        $idRemision = $this->remisionRecibida();
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+        $this->agregarLineaRemision($idRemision, [
+            'codigo_producto' => 'COD-2',
+            'cantidad' => '4',
+            'pieza' => 'P-02',
+        ]);
+
+        Sanctum::actingAs($this->crearUsuario(['name' => 'Ana Bodega']));
+
+        $this->postJson('/api/v1/remision/001/recepcion', [
+            'etiquetas' => [['codigo_producto' => 'COD-1', 'cantidad_recibida' => 8]],
+        ])->assertOk();
+
+        $respuesta = $this->getJson($this->ruta('001'))->assertOk();
+
+        $respuesta
+            ->assertJsonPath('data.detalles.0.codigo_producto', 'COD-1')
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', 8)
+            ->assertJsonPath('data.detalles.0.faltante', 2)
+            // Quién y cuándo: es lo que se necesita para reclamar un faltante.
+            ->assertJsonPath('data.detalles.0.recibido_por', 'Ana Bodega')
+            // La segunda sigue sin contar, y así se distingue de la contada.
+            ->assertJsonPath('data.detalles.1.codigo_producto', 'COD-2')
+            ->assertJsonPath('data.detalles.1.cantidad_recibida', null)
+            ->assertJsonStructure(['data' => ['detalles' => [[
+                'cantidad_recibida', 'faltante', 'fecha_recepcion', 'recibido_por',
+            ]]]]);
+
+        $this->assertNotNull($respuesta->json('data.detalles.0.fecha_recepcion'));
+    }
+
+    public function test_contado_en_cero_se_distingue_de_sin_contar(): void
+    {
+        $idRemision = $this->remisionRecibida();
+        $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson('/api/v1/remision/001/recepcion', [
+            'etiquetas' => [['codigo_producto' => 'COD-1', 'cantidad_recibida' => 0]],
+        ])->assertOk();
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            // Se revisó y no llegó nada: cero, y el faltante es la remesa entera.
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', 0)
+            ->assertJsonPath('data.detalles.0.faltante', 10);
+    }
 }

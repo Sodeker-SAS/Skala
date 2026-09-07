@@ -2,6 +2,7 @@
 
 namespace App\Services\Remisiones;
 
+use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -216,6 +217,9 @@ class ConsultaRemisionesService
      * ahí salen la pieza, su tipo de etiqueta y la cantidad. La orden de
      * producción se alcanza a través de ese mismo detalle.
      *
+     * El conteo de lo recibido vive en la línea y no en el detalle, porque es de
+     * *esta* remisión; por eso sale de RL y no de OPD.
+     *
      * @return array<int,array<string,mixed>>
      */
     private function detallesDeLaRemision(int $idRemision): array
@@ -224,6 +228,7 @@ class ConsultaRemisionesService
             ->leftJoin('ordenes_produccion_detalles AS OPD', 'OPD.id', '=', 'RL.id_orden_produccion_detalle')
             ->leftJoin('ordenes_produccion_radicados AS OPR', 'OPR.id', '=', 'OPD.id_orden_produccion')
             ->leftJoin('tipos_etiquetas AS TE', 'TE.id', '=', 'OPD.id_tipo_etiqueta')
+            ->leftJoin('users AS UR', 'UR.id', '=', 'RL.id_usuario_recibe')
             ->where('RL.id_remision', $idRemision)
             ->select([
                 'OPD.pieza',
@@ -235,6 +240,9 @@ class ConsultaRemisionesService
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
                 'OPD.id_tipo_etiqueta',
+                'RL.cantidad_recibida',
+                'RL.fecha_recepcion',
+                'UR.name AS recibido_por',
             ])
             ->orderByRaw('OPD.pieza IS NULL, OPD.pieza')
             ->orderBy('RL.id')
@@ -255,8 +263,32 @@ class ConsultaRemisionesService
                     ? null
                     : (int) $linea->consecutivo_etiqueta,
                 'consecutivo_etiqueta_total' => $totales[$this->claveDeEtiqueta($linea)] ?? null,
+                // Aquí null no se rellena con 0, al reves que el porcentaje: sin
+                // contar y contado en cero son cosas distintas —«nadie la ha
+                // revisado» y «se revisó y no llegó»— y la app tiene que poder
+                // distinguirlas para saber por dónde iba el conteo.
+                'cantidad_recibida' => $linea->cantidad_recibida === null
+                    ? null
+                    : (int) $linea->cantidad_recibida,
+                // Ya restado, para que el faltante no dependa de que cada
+                // consumidor haga la cuenta. En positivo, como se dice en obra:
+                // «faltaron 2». Recibir de más se rechaza al contar, así que no
+                // llega a ser negativo.
+                'faltante' => $linea->cantidad_recibida === null
+                    ? null
+                    : (int) $linea->cantidad - (int) $linea->cantidad_recibida,
+                'fecha_recepcion' => $this->comoIso8601($linea->fecha_recepcion),
+                'recibido_por' => $linea->recibido_por,
             ])
             ->all();
+    }
+
+    /**
+     * Las fechas se publican en ISO 8601, igual que las de las firmas.
+     */
+    private function comoIso8601(?string $fecha): ?string
+    {
+        return $fecha === null ? null : Carbon::parse($fecha)->toIso8601String();
     }
 
     /**
