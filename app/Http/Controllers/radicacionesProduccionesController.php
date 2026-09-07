@@ -160,6 +160,8 @@ class radicacionesProduccionesController extends Controller
                                 left JOIN radicaciones_items on radicaciones_items.id=radicaciones_items_detalles.idItemRadicacion
                                 left JOIN radicaciones as r1 on r1.id=radicaciones_items.idRadicacion
                                 WHERE r1.id = radicaciones.id
+                                  AND radicaciones_items.estadoItem = 1
+                                  AND radicaciones_items_detalles.estado = 1
                             ) as sum_of_area,tipos_radicados.descripcion as tiporadicado')
                 ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                 ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
@@ -425,7 +427,9 @@ class radicacionesProduccionesController extends Controller
                          FROM radicaciones_items_detalles
                          LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
                          LEFT JOIN radicaciones as r1 ON r1.id = radicaciones_items.idRadicacion
-                         WHERE r1.id = radicaciones.id) as sum_of_area,
+                         WHERE r1.id = radicaciones.id
+                           AND radicaciones_items.estadoItem = 1
+                           AND radicaciones_items_detalles.estado = 1) as sum_of_area,
                         tipos_radicados.descripcion as tiporadicado')
                     ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
@@ -582,6 +586,8 @@ class radicacionesProduccionesController extends Controller
                                     LEFT JOIN radicaciones_items on radicaciones_items.id=radicaciones_items_detalles.idItemRadicacion
                                     LEFT JOIN radicaciones as r1 on r1.id=radicaciones_items.idRadicacion
                                     WHERE r1.id = radicaciones.id
+                                      AND radicaciones_items.estadoItem = 1
+                                      AND radicaciones_items_detalles.estado = 1
                                 ) as sum_of_area,tipos_radicados.descripcion as tiporadicado'
                             )
                             ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')

@@ -181,6 +181,8 @@ class IngenieriasController extends Controller
 
                 $subTotales = DB::table('radicaciones_items_detalles as rid')
                     ->join('radicaciones_items as ri', 'ri.id', '=', 'rid.idItemRadicacion')
+                    ->where('ri.estadoItem', 1)
+                    ->where('rid.estado', 1)
                     ->selectRaw('ri.idRadicacion, SUM(rid.area) as suma_valor')
                     ->groupBy('ri.idRadicacion');
                 //subtotales de area por radicacion // ================= BASE QUERY =================
@@ -250,6 +252,8 @@ class IngenieriasController extends Controller
 
                 $subTotales = DB::table('radicaciones_items_detalles as rid')
                     ->join('radicaciones_items as ri', 'ri.id', '=', 'rid.idItemRadicacion')
+                    ->where('ri.estadoItem', 1)
+                    ->where('rid.estado', 1)
                     ->selectRaw('ri.idRadicacion, SUM(rid.area) as suma_valor')
                     ->groupBy('ri.idRadicacion');
             
