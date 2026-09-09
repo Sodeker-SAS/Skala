@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\DB;
  * Reemplaza vw_m2_pendientes_programar_ingenieria.
  * Grano: una fila por línea de ingeniería (la vista solo cubre las líneas 1 y 2).
  *
+ * Se excluyen las líneas comerciales ARKETIPO y EXPORTACIÓN ARKETIPO
+ * (radicaciones.idLinea 2 y 6): no pasan por el módulo de ingeniería, así que
+ * nunca se programan y no deben contarse como pendientes. Es el mismo filtro
+ * que aplica IngenieriasController::ListarRadicadosIngenieria().
+ *
  * El resultado tiene como máximo 2 filas, así que ante cualquier cambio en
  * radicaciones se recalcula el reporte completo: es más barato y elimina el
  * riesgo de agregaciones parciales.
@@ -16,6 +21,9 @@ use Illuminate\Support\Facades\DB;
 class ReporteM2PendientesProgramarIngenieria extends ReporteSincronizador
 {
     private const LINEAS_INGENIERIA = [1, 2];
+
+    /** radicaciones.idLinea fuera del flujo de ingeniería (ARKETIPO y su exportación). */
+    private const LINEAS_COMERCIALES_EXCLUIDAS = [2, 6];
 
     public function clave(): string
     {
@@ -57,7 +65,8 @@ class ReporteM2PendientesProgramarIngenieria extends ReporteSincronizador
 
     protected function calcular(array $alcance): array
     {
-        $in = $this->listaIn($alcance);
+        $in        = $this->listaIn($alcance);
+        $excluidas = $this->listaIn(self::LINEAS_COMERCIALES_EXCLUIDAS);
 
         return DB::select("
             SELECT
@@ -72,6 +81,7 @@ class ReporteM2PendientesProgramarIngenieria extends ReporteSincronizador
               AND r.enviado = 1
               AND r.fecha_hora_programacion IS NULL
               AND r.idLineaIng IN ({$in})
+              AND r.idLinea NOT IN ({$excluidas})
             GROUP BY li.id, li.codigo, li.descripcion
         ");
     }

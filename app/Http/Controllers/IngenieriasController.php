@@ -72,6 +72,10 @@ class IngenieriasController extends Controller
         $contadorTotal=0;
         $contadorPendiente=0;
         $usuariosIngenieria="";
+        $areaPendientes=0;
+        $valorPendientes=0;
+        $areaProgramados=0;
+        $valorProgramados=0;
         try {
             $usuarios=DB::table('users')
                     ->selectRaw('id,name')
@@ -222,25 +226,43 @@ class IngenieriasController extends Controller
                     ->get();
 
                 // ================= TOTALES (MYSQL, no PHP) =================
+                // Criterios de los indicadores de la cabecera.
+                //   Pendientes  : creados, todavía sin programar.
+                //   Programados : en estado programado o con responsables ya
+                //                 asignados (tener responsable implica que el
+                //                 radicado ya se programó).
+                // Se usa EXISTS y no un JOIN a ingenierias_responsables para
+                // que un radicado con dos responsables no se cuente dos veces.
+                $tieneResponsables = 'EXISTS (SELECT 1 FROM ingenierias_responsables ir WHERE ir.idRadicado = r.id)';
+                $pendientes        = 'r.estado = 1';
+                $programados       = "r.estado = 2 OR {$tieneResponsables}";
+
+                // Un solo agregado resuelve los totales generales y el desglose
+                // que alimenta los indicadores de la vista.
                 $totales = (clone $baseQuery)
                     ->whereNotIn('r.estado', [4,6,9])
-                    ->selectRaw('
+                    ->selectRaw("
                         SUM(IFNULL(tot.suma_valor,0)) as totalSumaArea,
-                        SUM(r.valor_radicado_total) as totalSumaValor
-                    ')
+                        SUM(r.valor_radicado_total) as totalSumaValor,
+                        SUM(CASE WHEN ({$pendientes}) THEN IFNULL(tot.suma_valor,0) ELSE 0 END) as areaPendientes,
+                        SUM(CASE WHEN ({$pendientes}) THEN IFNULL(r.valor_radicado_total,0) ELSE 0 END) as valorPendientes,
+                        SUM(CASE WHEN ({$pendientes}) THEN 1 ELSE 0 END) as cantidadPendientes,
+                        SUM(CASE WHEN ({$programados}) THEN IFNULL(tot.suma_valor,0) ELSE 0 END) as areaProgramados,
+                        SUM(CASE WHEN ({$programados}) THEN IFNULL(r.valor_radicado_total,0) ELSE 0 END) as valorProgramados,
+                        SUM(CASE WHEN ({$programados}) THEN 1 ELSE 0 END) as cantidadProgramados
+                    ")
                     ->first();
 
                 $totalSumaArea  = (float) $totales->totalSumaArea;
                 $totalSumaValor = (float) $totales->totalSumaValor;
 
-                // ================= CONTEOS OPTIMIZADOS =================
-                $totalPendientes = (clone $baseQuery)
-                    ->where('r.estado', 1)
-                    ->count();
+                $areaPendientes   = round((float) $totales->areaPendientes, 2);
+                $valorPendientes  = (float) $totales->valorPendientes;
+                $totalPendientes  = (int) $totales->cantidadPendientes;
 
-                $totalProgramados = (clone $baseQuery)
-                    ->where('r.estado', 2)
-                    ->count();
+                $areaProgramados  = round((float) $totales->areaProgramados, 2);
+                $valorProgramados = (float) $totales->valorProgramados;
+                $totalProgramados = (int) $totales->cantidadProgramados;
 
                 $now = Carbon::now();
 
@@ -291,6 +313,7 @@ class IngenieriasController extends Controller
                         r.valorRadicado as valorBase,
                         r.valor_radicado_total as valorRadicado,
                         ROUND(IFNULL(tot.suma_valor,0),2) as suma_valor,
+                        EXISTS (SELECT 1 FROM ingenierias_responsables ir2 WHERE ir2.idRadicado = r.id) as tiene_responsables,
                         li.descripcion as descripcionLineaIng
                     ')
                     ->get();
@@ -301,13 +324,22 @@ class IngenieriasController extends Controller
                 $totalSumaArea  = $filtrados->sum('suma_valor');
                 $totalSumaValor = $filtrados->sum('valorRadicado');
             
-                // ================= CONTEO PROGRAMADOS =================
-                $totalProgramados = (clone $baseQuery)
-                    ->where('r.estado', 2)
-                    ->distinct('r.id')
-                    ->count('r.id');
+                // ================= DESGLOSE POR ESTADO =================
+                // Mismos criterios que la rama admin. $radicados ya viene con
+                // SELECT DISTINCT, así que un radicado con dos responsables
+                // aparece una sola vez.
+                $pendientes  = $filtrados->where('estado', 1);
+                $programados = $filtrados->filter(function ($radicado) {
+                    return $radicado->estado == 2 || $radicado->tiene_responsables;
+                });
             
-                $totalPendientes = 0;
+                $areaPendientes   = round($pendientes->sum('suma_valor'), 2);
+                $valorPendientes  = (float) $pendientes->sum('valorRadicado');
+                $totalPendientes  = $pendientes->count();
+            
+                $areaProgramados  = round($programados->sum('suma_valor'), 2);
+                $valorProgramados = (float) $programados->sum('valorRadicado');
+                $totalProgramados = $programados->count();
             
                 // ================= CONTEO MENSUAL =================
                 $now = Carbon::now();
@@ -410,6 +442,8 @@ class IngenieriasController extends Controller
             "usuariosIngenieria"=>$usuariosIngenieria,"idUsuario"=>$idUsuario,
             "suma_area" => $totalSumaArea,"suma_valor" => $totalSumaValor,
             "totalPendientes" => $totalPendientes,"totalProgramados" => $totalProgramados,
+            "areaPendientes" => $areaPendientes,"valorPendientes" => $valorPendientes,
+            "areaProgramados" => $areaProgramados,"valorProgramados" => $valorProgramados,
             "totalMensual" => $totalmensual];
         } catch (\Throwable $th) {
             dd($th);
@@ -420,6 +454,8 @@ class IngenieriasController extends Controller
             "usuariosIngenieria"=>$usuariosIngenieria,"idUsuario"=>$idUsuario,
             "suma_area" => $totalSumaArea,"suma_valor" => $totalSumaValor,
             "totalPendientes" => $totalPendientes,"totalProgramados" => $totalProgramados,
+            "areaPendientes" => $areaPendientes,"valorPendientes" => $valorPendientes,
+            "areaProgramados" => $areaProgramados,"valorProgramados" => $valorProgramados,
             "totalMensual" => $totalmensual];
         }
         return json_encode($mensaje);

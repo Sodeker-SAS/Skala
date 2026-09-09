@@ -357,7 +357,10 @@
 
         <div id="div_main">
             <div class="row">
-                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
+                {{-- ============================================================
+                     INDICADORES ANTERIORES (reemplazados por las tarjetas de
+                     abajo). Se dejan comentados como referencia.
+                                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
                     <div class="card crm-widget" style="margin-bottom: 10px !important;">
                         <div class="card-body p-0">
                             <div class="row row-cols-xxl-5 row-cols-md-5 row-cols-1 g-0">
@@ -429,6 +432,140 @@
                             </div><!-- end row -->
                         </div><!-- end card body -->
                     </div><!-- end card -->
+                </div><!-- end col -->
+                     ============================================================ --}}
+
+                {{-- Indicadores de ingeniería: pendientes por programar (estado 1),
+                     programados (estado 2) y el total de ambos. --}}
+                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
+                    <div class="row g-2">
+
+                        {{-- M² pendientes por programar --}}
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate" style="margin-bottom: 10px !important;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">M² Pendientes</p>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <h5 class="text-warning fs-14 mb-0"><span v-text="porcentajeM2Pendientes.toFixed(1)">0</span> %</h5>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-3">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-2">
+                                                <span v-text="FormatearNumeros(contadores.m2_pendientes)">0,00</span>
+                                                <small class="text-muted fs-13">m²</small>
+                                            </h4>
+                                            <p class="mb-0">
+                                                <span class="badge bg-soft-warning text-warning me-1"><span v-text="contadores.suma_pendientes">0</span> rad.</span>
+                                                <span class="text-muted fs-12">$<span v-text="FormatearNumeros(contadores.valor_pendientes)">0,00</span></span>
+                                            </p>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-soft-warning rounded fs-3">
+                                                <i class="ri-time-line text-warning"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div><!-- end card body -->
+                            </div><!-- end card -->
+                        </div><!-- end col -->
+
+                        {{-- M² programados --}}
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate" style="margin-bottom: 10px !important;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">M² Programados</p>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <h5 class="text-info fs-14 mb-0"><span v-text="porcentajeM2Programados.toFixed(1)">0</span> %</h5>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-3">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-2">
+                                                <span v-text="FormatearNumeros(contadores.m2_programados)">0,00</span>
+                                                <small class="text-muted fs-13">m²</small>
+                                            </h4>
+                                            <p class="mb-0">
+                                                <span class="badge bg-soft-info text-info me-1"><span v-text="contadores.suma_programados">0</span> rad.</span>
+                                                <span class="text-muted fs-12">$<span v-text="FormatearNumeros(contadores.valor_programados)">0,00</span></span>
+                                            </p>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-soft-info rounded fs-3">
+                                                <i class="bx bx-timer text-info"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div><!-- end card body -->
+                            </div><!-- end card -->
+                        </div><!-- end col -->
+
+                        {{-- Total en ingeniería = pendientes + programados --}}
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate" style="margin-bottom: 10px !important;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Total en Ingeniería</p>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <h5 class="text-primary fs-14 mb-0">100 %</h5>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-3">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-2">
+                                                <span v-text="FormatearNumeros(m2TotalIngenieria)">0,00</span>
+                                                <small class="text-muted fs-13">m²</small>
+                                            </h4>
+                                            <p class="mb-0">
+                                                <span class="badge bg-soft-primary text-primary me-1"><span v-text="cantidadTotalIngenieria">0</span> rad.</span>
+                                                <span class="text-muted fs-12">$<span v-text="FormatearNumeros(valorTotalIngenieria)">0,00</span></span>
+                                            </p>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-soft-primary rounded fs-3">
+                                                <i class="mdi mdi-diameter-outline text-primary"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div><!-- end card body -->
+                            </div><!-- end card -->
+                        </div><!-- end col -->
+
+                        {{-- Radicados que entraron a ingeniería en el mes en curso --}}
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate" style="margin-bottom: 10px !important;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Cant. Mensual</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-3">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-2" v-text="contadores.suma_mensual">0</h4>
+                                            <p class="mb-0">
+                                                <span class="text-muted fs-12">radicados del mes en curso</span>
+                                            </p>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-soft-success rounded fs-3">
+                                                <i class="mdi mdi-file-table-box-multiple-outline text-success"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div><!-- end card body -->
+                            </div><!-- end card -->
+                        </div><!-- end col -->
+
+                    </div><!-- end row -->
                 </div><!-- end col -->
             </div>
 
