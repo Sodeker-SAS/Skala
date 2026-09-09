@@ -43,6 +43,11 @@ var vue_ingenierias = new Vue({
             suma_pendientes: "",
             suma_programados: "",
             suma_mensual: "",
+            // Desglose por estado que alimenta los indicadores de la cabecera.
+            m2_pendientes: 0,
+            valor_pendientes: 0,
+            m2_programados: 0,
+            valor_programados: 0,
         },
 
         detalleRadicadoPendiente: {
@@ -171,6 +176,47 @@ var vue_ingenierias = new Vue({
         //Listado Vidrio
         listadoVidrioNuevo: [],
         listadoVidrio: [],
+    },
+    computed: {
+        // Indicadores de cabecera: pendientes por programar (estado 1) +
+        // programados (estado 2). Todo se deriva de contadores para que un solo
+        // ListarRadicadosIngenieria mantenga las tarjetas sincronizadas.
+        m2TotalIngenieria() {
+            return (
+                Number(this.contadores.m2_pendientes || 0) +
+                Number(this.contadores.m2_programados || 0)
+            );
+        },
+        valorTotalIngenieria() {
+            return (
+                Number(this.contadores.valor_pendientes || 0) +
+                Number(this.contadores.valor_programados || 0)
+            );
+        },
+        cantidadTotalIngenieria() {
+            return (
+                Number(this.contadores.suma_pendientes || 0) +
+                Number(this.contadores.suma_programados || 0)
+            );
+        },
+        porcentajeM2Pendientes() {
+            if (!this.m2TotalIngenieria) {
+                return 0;
+            }
+            return (
+                (Number(this.contadores.m2_pendientes || 0) * 100) /
+                this.m2TotalIngenieria
+            );
+        },
+        porcentajeM2Programados() {
+            if (!this.m2TotalIngenieria) {
+                return 0;
+            }
+            return (
+                (Number(this.contadores.m2_programados || 0) * 100) /
+                this.m2TotalIngenieria
+            );
+        },
     },
     methods: {
         milesNumerosConDecimales(numero) {
@@ -2742,6 +2788,10 @@ var vue_ingenierias = new Vue({
                         respuesta.totalProgramados;
                     this.contadores.suma_pendientes = respuesta.totalPendientes;
                     this.contadores.suma_mensual = respuesta.totalMensual;
+                    this.contadores.m2_pendientes = respuesta.areaPendientes;
+                    this.contadores.valor_pendientes = respuesta.valorPendientes;
+                    this.contadores.m2_programados = respuesta.areaProgramados;
+                    this.contadores.valor_programados = respuesta.valorProgramados;
 
                     if (this.Tipouser == "auxiliaringenieria") {
                         this.FiltrarRadicadosIngenieriaPorEstado(4);
