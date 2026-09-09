@@ -266,6 +266,7 @@ Vue.component("comp-mostrar-cotizacion", {
           const costos_totales = this.formatoPDF.costos_totales || [];
           let valor_total = this.formatoPDF.costos_totales.valor_total
           const parametros = this.formatoPDF.parametros || [];
+          const acabadoAluminio = this.formatoPDF.acabadoAluminio || "N/A";
           let altoItem = 0; 
           let id_tipo_iva = parametros.id_tipo_iva;
           let totalGlobal = parseFloat(valor_total) + adicionales.reduce((acc, item) => acc + parseFloat(item.total_adicional), 0);
@@ -507,7 +508,7 @@ Vue.component("comp-mostrar-cotizacion", {
 
               <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
                 <div style="text-align: center;  width: 95%;">
-                  <p style="margin: 0; font-size: 9px; padding:5px; font-weight:bold;">CONSOLIDADO DE CARPINTERÍA EN ALUMINIO CON ACABADO: ${parametros.color_aluminio}</p>
+                  <p style="margin: 0; font-size: 9px; padding:5px; font-weight:bold;">CONSOLIDADO DE CARPINTERÍA EN ALUMINIO CON ACABADO: ${acabadoAluminio}</p>
                 </div>
               </div>
               <hr style="width: 95%; margin-left:0px">
