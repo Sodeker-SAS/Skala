@@ -4200,7 +4200,7 @@ class CotizacionesController extends Controller {
             ->whereIn('cotizaciones_adicionales.id', $ids_adicionales)
         ->get();
 
-        $acabado_aluminio = DB::table('acabados')->where('id', $parametros->id_acabado_aluminio)->first()->tratamiento_fppro;
+        $acabado_aluminio = DB::table('acabados')->where('id', $parametros->id_acabado_aluminio ?? 0)->first()->tratamiento_fppro ?? 'N/A';
 
         //EJEMPLO DE ARREGLO ESPERADO:
         $total_global_adicionales =0;
@@ -7196,7 +7196,7 @@ class CotizacionesController extends Controller {
                 ->where('id',$versionCotizacion->parametro)
             ->first();
 
-            $acabado_aluminio = DB::table('acabados')->where('id', $parametros->id_acabado_aluminio)->first()->tratamiento_fppro;
+            $acabado_aluminio = DB::table('acabados')->where('id', $parametros->id_acabado_aluminio ?? 0)->first()->tratamiento_fppro ?? 'N/A';
 
             $costos_totales =DB::table('cotizaciones_totales as ct')
                 ->select(        
