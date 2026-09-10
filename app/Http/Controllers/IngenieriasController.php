@@ -230,12 +230,17 @@ class IngenieriasController extends Controller
                 //   Pendientes  : creados, todavía sin programar.
                 //   Programados : en estado programado o con responsables ya
                 //                 asignados (tener responsable implica que el
-                //                 radicado ya se programó).
+                //                 radicado ya se programó), siempre que
+                //                 ingeniería no lo haya cerrado todavía. Los
+                //                 responsables no se borran al cerrar, así que
+                //                 sin mirar fecha_hora_fin_ingenieria un
+                //                 radicado finalizado seguiría contando.
                 // Se usa EXISTS y no un JOIN a ingenierias_responsables para
                 // que un radicado con dos responsables no se cuente dos veces.
                 $tieneResponsables = 'EXISTS (SELECT 1 FROM ingenierias_responsables ir WHERE ir.idRadicado = r.id)';
                 $pendientes        = 'r.estado = 1';
-                $programados       = "r.estado = 2 OR {$tieneResponsables}";
+                $programados       = "(r.estado = 2 OR {$tieneResponsables})"
+                                   . ' AND r.fecha_hora_fin_ingenieria IS NULL';
 
                 // Un solo agregado resuelve los totales generales y el desglose
                 // que alimenta los indicadores de la vista.
@@ -314,6 +319,7 @@ class IngenieriasController extends Controller
                         r.valor_radicado_total as valorRadicado,
                         ROUND(IFNULL(tot.suma_valor,0),2) as suma_valor,
                         EXISTS (SELECT 1 FROM ingenierias_responsables ir2 WHERE ir2.idRadicado = r.id) as tiene_responsables,
+                        r.fecha_hora_fin_ingenieria,
                         li.descripcion as descripcionLineaIng
                     ')
                     ->get();
@@ -330,7 +336,8 @@ class IngenieriasController extends Controller
                 // aparece una sola vez.
                 $pendientes  = $filtrados->where('estado', 1);
                 $programados = $filtrados->filter(function ($radicado) {
-                    return $radicado->estado == 2 || $radicado->tiene_responsables;
+                    return ($radicado->estado == 2 || $radicado->tiene_responsables)
+                        && $radicado->fecha_hora_fin_ingenieria === null;
                 });
             
                 $areaPendientes   = round($pendientes->sum('suma_valor'), 2);

@@ -7,6 +7,9 @@ use Laravel\Sanctum\Sanctum;
 
 class DetalleRemisionTest extends ApiV1TestCase
 {
+    /** Una firma real en base64: un PNG de 1x1. */
+    private const FIRMA = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
     private function ruta(string $consecutivo): string
     {
         return '/api/v1/remision/'.$consecutivo;
@@ -50,6 +53,8 @@ class DetalleRemisionTest extends ApiV1TestCase
                 'encabezado' => [
                     'consecutivo', 'transportadora', 'conductor', 'placa_vehiculo',
                     'sello_seguridad', 'valor', 'observacion',
+                    'firma_transportador', 'fecha_firma_transportador',
+                    'firma_recibe_obra', 'fecha_firma_recibe_obra',
                 ],
                 'detalles',
             ]]);
@@ -206,6 +211,73 @@ class DetalleRemisionTest extends ApiV1TestCase
             ->assertJsonPath('data.encabezado.conductor', null)
             ->assertJsonPath('data.encabezado.placa_vehiculo', null)
             ->assertJsonPath('data.encabezado.sello_seguridad', null);
+    }
+
+    public function test_el_encabezado_trae_las_dos_firmas_del_despacho(): void
+    {
+        $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        // Se firma por el endpoint de firmas, que es como llegan en la
+        // aplicación: así se comprueba que se publica lo mismo que se guardó.
+        $this->postJson('/api/v1/remision/001/firmas', ['firma_transportador' => self::FIRMA])->assertOk();
+        $this->postJson('/api/v1/remision/001/firmas', ['firma_recibe_obra' => self::FIRMA])->assertOk();
+
+        $respuesta = $this->getJson($this->ruta('001'))->assertOk();
+
+        $respuesta
+            ->assertJsonPath('data.encabezado.firma_transportador', self::FIRMA)
+            ->assertJsonPath('data.encabezado.firma_recibe_obra', self::FIRMA);
+
+        $this->assertNotNull($respuesta->json('data.encabezado.fecha_firma_transportador'));
+        $this->assertNotNull($respuesta->json('data.encabezado.fecha_firma_recibe_obra'));
+    }
+
+    public function test_la_firma_se_publica_tal_como_llego_con_su_prefijo(): void
+    {
+        // Los lienzos del navegador mandan el prefijo data:image y quien pinta
+        // la firma espera recuperarlo para poder usarla en un <img> directo.
+        $firma = 'data:image/png;base64,'.self::FIRMA;
+
+        $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson('/api/v1/remision/001/firmas', ['firma_transportador' => $firma])->assertOk();
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.encabezado.firma_transportador', $firma);
+    }
+
+    public function test_una_remision_sin_firmar_las_publica_nulas(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.encabezado.firma_transportador', null)
+            ->assertJsonPath('data.encabezado.fecha_firma_transportador', null)
+            ->assertJsonPath('data.encabezado.firma_recibe_obra', null)
+            ->assertJsonPath('data.encabezado.fecha_firma_recibe_obra', null);
+    }
+
+    public function test_una_firma_guardada_en_blanco_se_publica_nula(): void
+    {
+        // Firmar por la API nunca deja una cadena vacía, pero las remisiones
+        // heredadas sí la traen: es una remisión sin firmar, y así se publica.
+        $this->crearRemision(['consecutivo' => '001']);
+
+        DB::table('remisiones')->where('codigo', '001')->update(['firma_transportador' => '   ']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.encabezado.firma_transportador', null);
     }
 
     public function test_devuelve_404_cuando_el_consecutivo_no_existe(): void

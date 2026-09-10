@@ -297,8 +297,8 @@ class RemisionesController extends Controller {
      * consecutivo que publica el listado.
      *
      * El encabezado trae los datos del despacho —transportadora, conductor,
-     * placa, sello, valor y observacion—; los detalles, una linea por etiqueta
-     * despachada.
+     * placa, sello, valor y observacion— y las dos firmas con su fecha; los
+     * detalles, una linea por etiqueta despachada.
      */
     public function show(Request $request, string $consecutivo): JsonResponse
     {
