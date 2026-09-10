@@ -160,6 +160,9 @@ class ConsultaRemisionesService
     /**
      * Encabezado y detalles de una remisión, buscada por su consecutivo.
      *
+     * El encabezado incluye las firmas del transportador y de quien recibe en
+     * obra, tal como las guardó FirmaRemisionService, con la fecha de cada una.
+     *
      * Devuelve null si no existe, para que el controlador responda 404 sin tener
      * que interpretar un arreglo vacío.
      *
@@ -186,6 +189,10 @@ class ConsultaRemisionesService
                 'R.sello_seguridad',
                 'R.valor',
                 'R.observaciones AS observacion',
+                'R.firma_transportador',
+                'R.fecha_firma_transportador',
+                'R.firma_recibe_obra',
+                'R.fecha_firma_recibe_obra',
             ])
             ->orderByDesc('R.id')
             ->first();
@@ -212,6 +219,13 @@ class ConsultaRemisionesService
                 // convertirlo primero.
                 'valor' => $remision->valor === null ? null : (float) $remision->valor,
                 'observacion' => $remision->observacion,
+                // Las firmas se publican tal como se guardaron, en base64 y con
+                // el prefijo data:image si venia: quien las pinta las recibe
+                // listas para un <img> sin tener que recomponerlas.
+                'firma_transportador' => $this->firmaONulo($remision->firma_transportador),
+                'fecha_firma_transportador' => $this->comoIso8601($remision->fecha_firma_transportador),
+                'firma_recibe_obra' => $this->firmaONulo($remision->firma_recibe_obra),
+                'fecha_firma_recibe_obra' => $this->comoIso8601($remision->fecha_firma_recibe_obra),
             ],
             'detalles' => $this->detallesDeLaRemision((int) $remision->id),
         ];
@@ -292,6 +306,16 @@ class ConsultaRemisionesService
                 'recibido_por' => $linea->recibido_por,
             ])
             ->all();
+    }
+
+    /**
+     * Una firma guardada como cadena vacia no es una firma: se publica null,
+     * que es lo que significa, igual que hace FirmaRemisionService al decidir
+     * si ya esta firmada.
+     */
+    private function firmaONulo(?string $firma): ?string
+    {
+        return $firma === null || trim($firma) === '' ? null : $firma;
     }
 
     /**
