@@ -7,10 +7,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * Conteo de lo que realmente llegó a obra, etiqueta por etiqueta.
  *
- * Es el paso siguiente a las firmas: una vez que bodega firmó el recibido, se
- * confirma cuánto llegó de cada etiqueta. La app lo hace de dos formas —leyendo
+ * Se cuenta cuánto llegó de cada etiqueta. La app lo hace de dos formas —leyendo
  * el QR de una etiqueta o recorriendo el listado de la remisión— y ambas usan
  * esta misma entrada: siempre una lista, aunque traiga un solo elemento.
+ *
+ * No exige que la remisión esté firmada: en obra se cuenta cuando llega el
+ * camión y la firma puede registrarse después, o desde otro dispositivo. El
+ * conteo tampoco mueve el estado, que sigue dependiendo de las firmas.
  *
  * Va aparte de FirmaRemisionService porque es otro momento del flujo, con sus
  * propias reglas.
@@ -19,12 +22,6 @@ class RecepcionRemisionService
 {
     /** La remisión no existe. */
     public const ERROR_NO_EXISTE = 'no_existe';
-
-    /** Todavía no la ha firmado quien la recibe en obra. */
-    public const ERROR_SIN_RECIBIR = 'sin_recibir';
-
-    /** Estado en el que la remisión admite conteo: ya firmada por bodega. */
-    private const ESTADO_RECIBIDO_OBRA = 5;
 
     /**
      * Guarda la cantidad recibida de una o varias etiquetas de la remisión.
@@ -50,10 +47,6 @@ class RecepcionRemisionService
 
             if ($remision === null) {
                 return self::ERROR_NO_EXISTE;
-            }
-
-            if ((int) $remision->estado !== self::ESTADO_RECIBIDO_OBRA) {
-                return self::ERROR_SIN_RECIBIR;
             }
 
             $lineas = $this->lineasPorCodigo((int) $remision->id);

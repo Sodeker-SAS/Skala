@@ -87,10 +87,12 @@ class RemisionesController extends Controller {
     /**
      * POST /api/v1/remision/{consecutivo}/recepcion
      *
-     * Confirma cuánto llegó de cada etiqueta, una vez que bodega ya firmó el
-     * recibido. Recibe siempre una lista: la lectura de un QR manda una sola
-     * etiqueta y el conteo manual manda las que se hayan revisado, pero el
-     * contrato es el mismo para las dos.
+     * Confirma cuánto llegó de cada etiqueta. Recibe siempre una lista: la
+     * lectura de un QR manda una sola etiqueta y el conteo manual manda las que
+     * se hayan revisado, pero el contrato es el mismo para las dos.
+     *
+     * No exige que la remisión esté firmada: se cuenta cuando llega el camión y
+     * la firma puede quedar registrada después.
      */
     public function recibir(Request $request, string $consecutivo): JsonResponse
     {
@@ -112,10 +114,6 @@ class RemisionesController extends Controller {
 
         if ($resultado === RecepcionRemisionService::ERROR_NO_EXISTE) {
             return $this->fail('No existe una remisión con ese consecutivo.', 404);
-        }
-
-        if ($resultado === RecepcionRemisionService::ERROR_SIN_RECIBIR) {
-            return $this->fail('La remisión todavía no tiene la firma de quien la recibe en obra.', 409);
         }
 
         if ($resultado['errores'] !== []) {
