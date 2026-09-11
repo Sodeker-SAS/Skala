@@ -53,8 +53,8 @@ class DetalleRemisionTest extends ApiV1TestCase
                 'encabezado' => [
                     'consecutivo', 'transportadora', 'conductor', 'placa_vehiculo',
                     'sello_seguridad', 'valor', 'observacion',
-                    'firma_transportador', 'fecha_firma_transportador',
-                    'firma_recibe_obra', 'fecha_firma_recibe_obra',
+                    'firma_transportador', 'fecha_firma_transportador', 'observacion_transportador',
+                    'firma_recibe_obra', 'fecha_firma_recibe_obra', 'observacion_recibe_obra',
                 ],
                 'detalles',
             ]]);

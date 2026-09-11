@@ -191,8 +191,10 @@ class ConsultaRemisionesService
                 'R.observaciones AS observacion',
                 'R.firma_transportador',
                 'R.fecha_firma_transportador',
+                'R.observacion_transportador',
                 'R.firma_recibe_obra',
                 'R.fecha_firma_recibe_obra',
+                'R.observacion_recibe_obra',
             ])
             ->orderByDesc('R.id')
             ->first();
@@ -225,8 +227,12 @@ class ConsultaRemisionesService
                 // listas para un <img> sin tener que recomponerlas.
                 'firma_transportador' => $this->firmaONulo($remision->firma_transportador),
                 'fecha_firma_transportador' => $this->comoIso8601($remision->fecha_firma_transportador),
+                // Lo que anotó quien firma, si anotó algo. Va junto a su firma y
+                // no se confunde con `observacion`, que es la de la remisión.
+                'observacion_transportador' => $this->textoONulo($remision->observacion_transportador),
                 'firma_recibe_obra' => $this->firmaONulo($remision->firma_recibe_obra),
                 'fecha_firma_recibe_obra' => $this->comoIso8601($remision->fecha_firma_recibe_obra),
+                'observacion_recibe_obra' => $this->textoONulo($remision->observacion_recibe_obra),
             ],
             'detalles' => $this->detallesDeLaRemision((int) $remision->id),
         ];
@@ -315,6 +321,15 @@ class ConsultaRemisionesService
     private function firmaONulo(?string $firma): ?string
     {
         return $firma === null || trim($firma) === '' ? null : $firma;
+    }
+
+    /**
+     * Mismo criterio para las observaciones: en blanco es no haber anotado
+     * nada, y así se publica.
+     */
+    private function textoONulo(?string $texto): ?string
+    {
+        return $texto === null || trim($texto) === '' ? null : trim($texto);
     }
 
     /**

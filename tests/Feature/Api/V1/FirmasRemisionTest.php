@@ -53,7 +53,7 @@ class FirmasRemisionTest extends ApiV1TestCase
             ->assertOk();
 
         $this->assertSame(
-            ['consecutivo', 'firma', 'fecha_firma', 'estado', 'nombre_estado'],
+            ['consecutivo', 'firma', 'fecha_firma', 'observacion_transportador', 'estado', 'nombre_estado'],
             array_keys($respuesta->json('data'))
         );
     }
@@ -243,6 +243,120 @@ class FirmasRemisionTest extends ApiV1TestCase
         $this->postJson($this->ruta('999'), ['firma_transportador' => self::FIRMA])
             ->assertStatus(404)
             ->assertJson(['success' => false]);
+    }
+
+    public function test_guarda_la_observacion_de_quien_firma(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), [
+            'firma_transportador' => self::FIRMA,
+            'observacion_transportador' => 'Sale con el sello 9087 intacto.',
+        ])
+            ->assertOk()
+            // Con su propio nombre: «observacion» a secas es la de la remisión.
+            ->assertJsonPath('data.observacion_transportador', 'Sale con el sello 9087 intacto.')
+            ->assertJsonMissingPath('data.observacion');
+
+        $this->postJson($this->ruta('001'), [
+            'firma_recibe_obra' => self::FIRMA,
+            'observacion_recibe_obra' => 'Llegó con un vidrio partido.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.observacion_recibe_obra', 'Llegó con un vidrio partido.')
+            ->assertJsonMissingPath('data.observacion_transportador');
+
+        $remision = DB::table('remisiones')->find($id);
+
+        // Cada observación queda junto a su firma: ni se pisan ni se mezclan con
+        // `observaciones`, que es la de la remisión.
+        $this->assertSame('Sale con el sello 9087 intacto.', $remision->observacion_transportador);
+        $this->assertSame('Llegó con un vidrio partido.', $remision->observacion_recibe_obra);
+    }
+
+    public function test_la_observacion_es_opcional(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), ['firma_transportador' => self::FIRMA])
+            ->assertOk()
+            // Firmar sin anotar nada es lo normal: null, no cadena vacía.
+            ->assertJsonPath('data.observacion_transportador', null);
+
+        $this->assertNull(DB::table('remisiones')->find($id)->observacion_transportador);
+    }
+
+    public function test_una_observacion_en_blanco_se_guarda_nula(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), [
+            'firma_transportador' => self::FIRMA,
+            'observacion_transportador' => '   ',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.observacion_transportador', null);
+
+        $this->assertNull(DB::table('remisiones')->find($id)->observacion_transportador);
+    }
+
+    public function test_rechaza_la_observacion_de_la_otra_firma(): void
+    {
+        $id = $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        // La observación es de quien firma: la de obra no puede viajar con la
+        // firma del transportador, que es otro momento del despacho.
+        $this->postJson($this->ruta('001'), [
+            'firma_transportador' => self::FIRMA,
+            'observacion_recibe_obra' => 'Llegó completa.',
+        ])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['observacion_recibe_obra']]);
+
+        $remision = DB::table('remisiones')->find($id);
+
+        $this->assertNull($remision->firma_transportador);
+        $this->assertSame(2, (int) $remision->estado);
+    }
+
+    public function test_rechaza_una_observacion_demasiado_larga(): void
+    {
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), [
+            'firma_transportador' => self::FIRMA,
+            'observacion_transportador' => str_repeat('a', 1001),
+        ])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['observacion_transportador']]);
+    }
+
+    public function test_la_observacion_se_lee_en_el_detalle_de_la_remision(): void
+    {
+        $this->crearRemision(['consecutivo' => '001', 'estado' => 2]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('001'), [
+            'firma_transportador' => self::FIRMA,
+            'observacion_transportador' => 'Sale con el sello 9087 intacto.',
+        ])->assertOk();
+
+        $this->getJson('/api/v1/remision/001')
+            ->assertOk()
+            ->assertJsonPath('data.encabezado.observacion_transportador', 'Sale con el sello 9087 intacto.')
+            // La de obra sigue nula: esa firma todavía no se ha registrado.
+            ->assertJsonPath('data.encabezado.observacion_recibe_obra', null);
     }
 
     public function test_los_estados_nuevos_se_pueden_consultar_en_el_listado(): void
