@@ -78,6 +78,24 @@ class RemisionesController extends Controller {
      */
     private const MAXIMO_BASE64 = 1048576;
 
+    /**
+     * Tope de la observación de una firma. Es una nota de quien firma —«llegó
+     * con el sello roto»—, no un informe: mil caracteres sobran y evitan que se
+     * use la columna como bitácora.
+     */
+    private const MAXIMO_OBSERVACION = 1000;
+
+    /**
+     * Nombres de los campos de las firmas, para que el error hable de «la
+     * observación del transportador» y no de «observacion_transportador».
+     */
+    private const NOMBRES_FIRMAS = [
+        'firma_transportador' => 'firma del transportador',
+        'firma_recibe_obra' => 'firma de quien recibe en obra',
+        'observacion_transportador' => 'observación del transportador',
+        'observacion_recibe_obra' => 'observación de quien recibe en obra',
+    ];
+
     public function __construct(
         private readonly ConsultaRemisionesService $consultaRemisiones,
         private readonly FirmaRemisionService $firmaRemision,
@@ -136,20 +154,32 @@ class RemisionesController extends Controller {
      * en obra, Recibido Obra.
      *
      * Se envia una sola firma por llamada, porque ocurren en momentos
-     * distintos, y la del transportador va primero.
+     * distintos, y la del transportador va primero. Con ella puede viajar la
+     * observacion de quien firma, que es opcional y se guarda junto a su firma.
      */
     public function firmar(Request $request, string $consecutivo): JsonResponse
     {
+        $observacion = ['sometimes', 'nullable', 'string', 'max:'.self::MAXIMO_OBSERVACION];
+
         $validador = Validator::make($request->all(), [
             FirmaRemisionService::TRANSPORTADOR => ['sometimes', 'string', 'max:'.self::MAXIMO_BASE64],
             FirmaRemisionService::RECIBE_OBRA => ['sometimes', 'string', 'max:'.self::MAXIMO_BASE64],
-        ]);
+            FirmaRemisionService::observacionDe(FirmaRemisionService::TRANSPORTADOR) => $observacion,
+            FirmaRemisionService::observacionDe(FirmaRemisionService::RECIBE_OBRA) => $observacion,
+        ], [], self::NOMBRES_FIRMAS);
 
         if ($validador->fails()) {
             return $this->fail('Error de validación.', 422, $validador->errors()->toArray());
         }
 
-        $firmas = array_keys($validador->validated());
+        $datos = $validador->validated();
+
+        // Las observaciones se apartan antes de contar: la regla de «una sola
+        // por petición» es de las firmas, y sumarlas aquí la rompería.
+        $firmas = array_values(array_intersect(
+            array_keys($datos),
+            [FirmaRemisionService::TRANSPORTADOR, FirmaRemisionService::RECIBE_OBRA]
+        ));
 
         if (count($firmas) !== 1) {
             return $this->fail('Error de validación.', 422, [
@@ -162,7 +192,7 @@ class RemisionesController extends Controller {
         }
 
         $firma = $firmas[0];
-        $contenido = $this->contenidoBase64($validador->validated()[$firma]);
+        $contenido = $this->contenidoBase64($datos[$firma]);
 
         if ($contenido === null) {
             return $this->fail('Error de validación.', 422, [
@@ -170,22 +200,86 @@ class RemisionesController extends Controller {
             ]);
         }
 
-        $resultado = $this->firmaRemision->registrar($consecutivo, $firma, $contenido);
+        if ($error = $this->errorDeObservacionAjena($datos, $firma)) {
+            return $this->fail('Error de validación.', 422, $error);
+        }
+
+        $resultado = $this->firmaRemision->registrar(
+            $consecutivo,
+            $firma,
+            $contenido,
+            $this->observacionONula($datos[FirmaRemisionService::observacionDe($firma)] ?? null)
+        );
 
         return match ($resultado) {
             FirmaRemisionService::ERROR_NO_EXISTE => $this->fail('No existe una remisión con ese consecutivo.', 404),
             FirmaRemisionService::ERROR_YA_FIRMADA => $this->fail('Esa firma ya está registrada y no se puede reemplazar.', 409),
             FirmaRemisionService::ERROR_FUERA_DE_ORDEN => $this->fail('Falta la firma del transportador, que se registra primero.', 422),
-            // Se compone campo a campo en vez de unir arreglos: asi el orden de la
-            // respuesta esta a la vista y no depende de como se armo el resultado.
-            default => $this->ok([
-                'consecutivo' => $resultado['consecutivo'],
-                'firma' => $resultado['firma'],
-                'fecha_firma' => $resultado['fecha_firma'],
-                'estado' => $resultado['estado'],
-                'nombre_estado' => ConsultaRemisionesService::NOMBRES_ESTADO[$resultado['estado']],
-            ]),
+            default => $this->ok($this->respuestaDeLaFirma($resultado)),
         };
+    }
+
+    /**
+     * Cuerpo del 200 de firmar.
+     *
+     * Se compone campo a campo en vez de unir arreglos: asi el orden de la
+     * respuesta esta a la vista y no depende de como se armo el resultado.
+     *
+     * La observacion viaja con su propio nombre —observacion_transportador u
+     * observacion_recibe_obra— y no como «observacion» a secas: esa es la de la
+     * remision, y una clave igual para dos cosas distintas se confunde.
+     *
+     * @param  array<string,mixed>  $resultado
+     * @return array<string,mixed>
+     */
+    private function respuestaDeLaFirma(array $resultado): array
+    {
+        return [
+            'consecutivo' => $resultado['consecutivo'],
+            'firma' => $resultado['firma'],
+            'fecha_firma' => $resultado['fecha_firma'],
+            FirmaRemisionService::observacionDe($resultado['firma']) => $resultado['observacion'],
+            'estado' => $resultado['estado'],
+            'nombre_estado' => ConsultaRemisionesService::NOMBRES_ESTADO[$resultado['estado']],
+        ];
+    }
+
+    /**
+     * La observación es de quien firma: mandar la del otro en la misma petición
+     * describiría dos momentos del despacho a la vez, y esa otra firma todavía
+     * no se ha registrado.
+     *
+     * @param  array<string,mixed>  $datos
+     * @return array<string,array<string>>|null
+     */
+    private function errorDeObservacionAjena(array $datos, string $firma): ?array
+    {
+        $ajena = FirmaRemisionService::observacionDe(
+            $firma === FirmaRemisionService::TRANSPORTADOR
+                ? FirmaRemisionService::RECIBE_OBRA
+                : FirmaRemisionService::TRANSPORTADOR
+        );
+
+        if (! array_key_exists($ajena, $datos)) {
+            return null;
+        }
+
+        return [$ajena => [sprintf(
+            'La observación tiene que ser la de la firma que se envía: con %s va %s.',
+            $firma,
+            FirmaRemisionService::observacionDe($firma)
+        )]];
+    }
+
+    /**
+     * Una observación en blanco no es una observación: se guarda null, igual
+     * que hace el detalle al publicarla.
+     */
+    private function observacionONula(?string $observacion): ?string
+    {
+        $observacion = trim((string) $observacion);
+
+        return $observacion === '' ? null : $observacion;
     }
 
     /**
@@ -465,13 +559,14 @@ class RemisionesController extends Controller {
         return $errores;
     }
 
-    public function getRemisiones(Request $request) {
+    public function getRemisiones(Request $request)
+    {
         $estado = $request->query('estado');
 
         if ($estado === null) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'El parámetro estado es obligatorio.'
+                'message' => 'El parámetro estado es obligatorio.',
             ], 400);
         }
 
@@ -495,11 +590,12 @@ class RemisionesController extends Controller {
 
         return response()->json([
             'status' => 'success',
-            'data' => $remisiones
+            'data' => $remisiones,
         ]);
     }
 
-    public function getDetallesRemision($id) {
+    public function getDetallesRemision($id)
+    {
 
         $remision = DB::table('remisiones as r')
             ->join('users as c', 'r.id_conductor', '=', 'c.id')
@@ -540,12 +636,11 @@ class RemisionesController extends Controller {
                 'cl.campo6 as referenciaItem'
             )
             ->get();
-    
+
         return response()->json([
             'status' => 'success',
             'remision' => $remision,
-            'detalles' => $detalles
+            'detalles' => $detalles,
         ]);
     }
-    
 }
