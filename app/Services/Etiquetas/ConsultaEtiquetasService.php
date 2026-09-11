@@ -156,7 +156,9 @@ class ConsultaEtiquetasService
             'pieza' => $etiqueta->pieza === null ? null : (int) $etiqueta->pieza,
             'orden_produccion' => $etiqueta->orden_produccion,
             'tipo_etiqueta' => $etiqueta->tipo_etiqueta,
-            'cantidad' => $etiqueta->cantidad === null ? null : (int) $etiqueta->cantidad,
+            // Una cantidad que falta en la base es cero, no un vacío: quien
+            // consume suma y compara sin contemplar el caso nulo.
+            'cantidad' => (int) ($etiqueta->cantidad ?? 0),
             // Sin reportar equivale a no haber instalado nada: se publica 0 y no
             // null, para que quien lo consuma pueda sumar y comparar sin tener
             // que contemplar el caso vacío.
@@ -170,16 +172,12 @@ class ConsultaEtiquetasService
             'nombre_obra' => $etiqueta->nombre_obra,
             // Nula si la etiqueta todavía no ha salido en ninguna remisión.
             'consecutivo_remision' => $etiqueta->consecutivo_remision,
-            // Al contrario que el porcentaje, aquí null no se rellena con 0: sin
-            // contar y contado en cero son cosas distintas, y al leer el QR de una
-            // etiqueta ya revisada hay que poder decir «ya la contaste, pusiste 8».
-            'cantidad_recibida' => $etiqueta->cantidad_recibida === null
-                ? null
-                : (int) $etiqueta->cantidad_recibida,
+            // Sin contar se publica 0, igual que el porcentaje: ninguna cantidad
+            // llega en null. Para saber si la etiqueta ya se revisó está
+            // fecha_recepcion, que sigue siendo nula mientras no se cuente.
+            'cantidad_recibida' => (int) ($etiqueta->cantidad_recibida ?? 0),
             // Lo que faltó, en positivo: 0 si llegó completa.
-            'faltante' => $etiqueta->cantidad_recibida === null
-                ? null
-                : (int) $etiqueta->cantidad - (int) $etiqueta->cantidad_recibida,
+            'faltante' => (int) ($etiqueta->cantidad ?? 0) - (int) ($etiqueta->cantidad_recibida ?? 0),
             'fecha_recepcion' => $etiqueta->fecha_recepcion === null
                 ? null
                 : Carbon::parse($etiqueta->fecha_recepcion)->toIso8601String(),

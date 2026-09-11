@@ -343,7 +343,7 @@ class DetalleRemisionTest extends ApiV1TestCase
         return $this->crearRemision(['consecutivo' => '001', 'estado' => 5]);
     }
 
-    public function test_sin_contar_la_cantidad_recibida_es_nula(): void
+    public function test_sin_contar_la_cantidad_recibida_es_cero(): void
     {
         $idRemision = $this->remisionRecibida();
         $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
@@ -352,9 +352,11 @@ class DetalleRemisionTest extends ApiV1TestCase
 
         $this->getJson($this->ruta('001'))
             ->assertOk()
-            // Nula, no cero: nadie la ha revisado todavía.
-            ->assertJsonPath('data.detalles.0.cantidad_recibida', null)
-            ->assertJsonPath('data.detalles.0.faltante', null)
+            // Cero, no null: ninguna cantidad se publica vacía.
+            ->assertJsonPath('data.detalles.0.cantidad_recibida', 0)
+            // Nada contado es toda la remesa faltante.
+            ->assertJsonPath('data.detalles.0.faltante', 10)
+            // Que nadie la haya revisado se ve aquí, no en la cantidad.
             ->assertJsonPath('data.detalles.0.fecha_recepcion', null)
             ->assertJsonPath('data.detalles.0.recibido_por', null);
     }
@@ -383,9 +385,10 @@ class DetalleRemisionTest extends ApiV1TestCase
             ->assertJsonPath('data.detalles.0.faltante', 2)
             // Quién y cuándo: es lo que se necesita para reclamar un faltante.
             ->assertJsonPath('data.detalles.0.recibido_por', 'Ana Bodega')
-            // La segunda sigue sin contar, y así se distingue de la contada.
+            // La segunda sigue sin contar: su cantidad es 0 y la fecha, nula.
             ->assertJsonPath('data.detalles.1.codigo_producto', 'COD-2')
-            ->assertJsonPath('data.detalles.1.cantidad_recibida', null)
+            ->assertJsonPath('data.detalles.1.cantidad_recibida', 0)
+            ->assertJsonPath('data.detalles.1.fecha_recepcion', null)
             ->assertJsonStructure(['data' => ['detalles' => [[
                 'cantidad_recibida', 'faltante', 'fecha_recepcion', 'recibido_por',
             ]]]]);
@@ -393,7 +396,7 @@ class DetalleRemisionTest extends ApiV1TestCase
         $this->assertNotNull($respuesta->json('data.detalles.0.fecha_recepcion'));
     }
 
-    public function test_contado_en_cero_se_distingue_de_sin_contar(): void
+    public function test_contado_en_cero_se_distingue_por_la_fecha_de_recepcion(): void
     {
         $idRemision = $this->remisionRecibida();
         $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
@@ -404,10 +407,14 @@ class DetalleRemisionTest extends ApiV1TestCase
             'etiquetas' => [['codigo_producto' => 'COD-1', 'cantidad_recibida' => 0]],
         ])->assertOk();
 
-        $this->getJson($this->ruta('001'))
+        $respuesta = $this->getJson($this->ruta('001'))
             ->assertOk()
             // Se revisó y no llegó nada: cero, y el faltante es la remesa entera.
             ->assertJsonPath('data.detalles.0.cantidad_recibida', 0)
             ->assertJsonPath('data.detalles.0.faltante', 10);
+
+        // Las cantidades son las mismas que sin contar; lo que cambia es que
+        // ya hay fecha de recepción.
+        $this->assertNotNull($respuesta->json('data.detalles.0.fecha_recepcion'));
     }
 }

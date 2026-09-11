@@ -186,7 +186,7 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
         $this->assertIsInt($data['cantidad']);
     }
 
-    public function test_una_etiqueta_sin_contar_devuelve_la_recepcion_nula(): void
+    public function test_una_etiqueta_sin_contar_devuelve_la_recepcion_en_cero(): void
     {
         $idRemision = $this->crearRemision(['consecutivo' => '001', 'estado' => 5]);
         $this->agregarLineaRemision($idRemision, ['codigo_producto' => 'COD-1', 'cantidad' => '10']);
@@ -195,8 +195,10 @@ class ConsultaEtiquetaTest extends ApiV1TestCase
 
         $this->getJson($this->ruta('COD-1'))
             ->assertOk()
-            ->assertJsonPath('data.cantidad_recibida', null)
-            ->assertJsonPath('data.faltante', null)
+            // Cero, no null: ninguna cantidad se publica vacía.
+            ->assertJsonPath('data.cantidad_recibida', 0)
+            ->assertJsonPath('data.faltante', 10)
+            // Que nadie la haya contado se ve en la fecha, no en la cantidad.
             ->assertJsonPath('data.fecha_recepcion', null);
     }
 
