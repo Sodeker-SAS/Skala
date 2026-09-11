@@ -201,17 +201,37 @@ class RecepcionRemisionTest extends ApiV1TestCase
         $this->assertNull($this->cantidadRecibida('COD-1'));
     }
 
-    public function test_rechaza_si_la_remision_no_la_ha_firmado_bodega(): void
+    public function test_se_puede_contar_una_remision_que_nadie_ha_firmado(): void
     {
+        // En obra se cuenta cuando llega el camión: la firma puede registrarse
+        // después, o desde otro dispositivo.
+        $idRemision = $this->crearRemision(['consecutivo' => 'REM-2', 'estado' => 2]);
+        $this->crearEtiqueta(['codigo_producto' => 'COD-9', 'cantidad' => 3], $idRemision);
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta('REM-2'), [
+            'etiquetas' => [['codigo_producto' => 'COD-9', 'cantidad_recibida' => 2]],
+        ])->assertOk()
+            ->assertJsonPath('data.etiquetas.0.cantidad_recibida', 2)
+            ->assertJsonPath('data.etiquetas.0.faltante', 1);
+
+        $this->assertSame(2, $this->cantidadRecibida('COD-9'));
+    }
+
+    public function test_contar_no_mueve_el_estado_de_la_remision(): void
+    {
+        // El estado lo mueven las firmas; el conteo solo informa cuál es.
         $idRemision = $this->crearRemision(['consecutivo' => 'REM-2', 'estado' => 4]);
         $this->crearEtiqueta(['codigo_producto' => 'COD-9', 'cantidad' => 3], $idRemision);
         Sanctum::actingAs($this->crearUsuario());
 
         $this->postJson($this->ruta('REM-2'), [
             'etiquetas' => [['codigo_producto' => 'COD-9', 'cantidad_recibida' => 3]],
-        ])->assertStatus(409);
+        ])->assertOk()
+            ->assertJsonPath('data.estado', 4)
+            ->assertJsonPath('data.nombre_estado', 'En Tránsito');
 
-        $this->assertNull($this->cantidadRecibida('COD-9'));
+        $this->assertSame(4, (int) DB::table('remisiones')->where('id', $idRemision)->value('estado'));
     }
 
     public function test_responde_404_si_la_remision_no_existe(): void

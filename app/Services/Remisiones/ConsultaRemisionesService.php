@@ -216,8 +216,9 @@ class ConsultaRemisionesService
                 'sello_seguridad' => $remision->sello_seguridad,
                 // decimal(10,2): el driver lo entrega como texto («1500000.00»).
                 // Se publica como número para que se pueda sumar y comparar sin
-                // convertirlo primero.
-                'valor' => $remision->valor === null ? null : (float) $remision->valor,
+                // convertirlo primero, y sin valor se publica 0: ninguna cifra
+                // de la respuesta llega en null.
+                'valor' => (float) ($remision->valor ?? 0),
                 'observacion' => $remision->observacion,
                 // Las firmas se publican tal como se guardaron, en base64 y con
                 // el prefijo data:image si venia: quien las pinta las recibe
@@ -281,27 +282,25 @@ class ConsultaRemisionesService
                 'codigo_producto' => $linea->codigo_producto,
                 'orden_produccion' => $linea->orden_produccion,
                 'tipo_etiqueta' => $linea->tipo_etiqueta,
-                'cantidad' => $linea->cantidad === null ? null : (int) $linea->cantidad,
+                // Una cantidad que falta en la base es cero, no un vacío: quien
+                // consume suma y compara sin contemplar el caso nulo.
+                'cantidad' => (int) ($linea->cantidad ?? 0),
                 // Sin reportar equivale a no haber instalado nada: 0, no null.
                 'porcentaje_instalacion' => (float) ($linea->porcentaje_instalacion ?? 0),
                 'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null
                     ? null
                     : (int) $linea->consecutivo_etiqueta,
                 'consecutivo_etiqueta_total' => $totales[$this->claveDeEtiqueta($linea)] ?? null,
-                // Aquí null no se rellena con 0, al reves que el porcentaje: sin
-                // contar y contado en cero son cosas distintas —«nadie la ha
-                // revisado» y «se revisó y no llegó»— y la app tiene que poder
-                // distinguirlas para saber por dónde iba el conteo.
-                'cantidad_recibida' => $linea->cantidad_recibida === null
-                    ? null
-                    : (int) $linea->cantidad_recibida,
+                // Sin contar se publica 0, igual que el porcentaje: ninguna
+                // cantidad llega en null. Para distinguir «nadie la ha revisado»
+                // de «se revisó y no llegó nada» están fecha_recepcion y
+                // recibido_por, que siguen siendo nulos mientras no se cuente.
+                'cantidad_recibida' => (int) ($linea->cantidad_recibida ?? 0),
                 // Ya restado, para que el faltante no dependa de que cada
                 // consumidor haga la cuenta. En positivo, como se dice en obra:
                 // «faltaron 2». Recibir de más se rechaza al contar, así que no
                 // llega a ser negativo.
-                'faltante' => $linea->cantidad_recibida === null
-                    ? null
-                    : (int) $linea->cantidad - (int) $linea->cantidad_recibida,
+                'faltante' => (int) ($linea->cantidad ?? 0) - (int) ($linea->cantidad_recibida ?? 0),
                 'fecha_recepcion' => $this->comoIso8601($linea->fecha_recepcion),
                 'recibido_por' => $linea->recibido_por,
             ])
