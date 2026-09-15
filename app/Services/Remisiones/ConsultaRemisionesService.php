@@ -56,6 +56,10 @@ class ConsultaRemisionesService
         'consecutivo_obra' => 'CT.consecutivo',
         'nombre_obra' => 'O.nombre',
         'consecutivo_radicado' => 'RD.consecutivo',
+        'transportadora' => 'T.descripcion',
+        'conductor' => 'C.name',
+        'identificacion_conductor' => 'C.identificacion',
+        'placa_vehiculo' => 'V.descripcion',
     ];
 
     /**
@@ -78,12 +82,14 @@ class ConsultaRemisionesService
      */
     private const EXPRESIONES_PARCIALES = [
         'nombre_obra' => 'O.nombre',
+        'transportadora' => 'T.descripcion',
+        'conductor' => 'C.name',
     ];
 
     /**
      * Filtro de código → columna con la que se compara por igualdad.
      *
-     * Los tres son identificadores, no textos donde buscar: si coincidieran por
+     * Todos son identificadores, no textos donde buscar: si coincidieran por
      * fragmento, pedir la obra «1234» traería también la «123456» y no habría
      * forma de pedir solo una. Al comparar por columna directa el motor puede
      * además usar su índice.
@@ -92,6 +98,8 @@ class ConsultaRemisionesService
         'consecutivo' => 'R.codigo',
         'consecutivo_obra' => 'CT.consecutivo',
         'consecutivo_radicado' => 'RD.consecutivo',
+        'identificacion_conductor' => 'C.identificacion',
+        'placa_vehiculo' => 'V.descripcion',
     ];
 
     /**
@@ -409,6 +417,11 @@ class ConsultaRemisionesService
             ->leftJoin('radicaciones AS RD', 'RD.id', '=', 'R.id_radicado')
             ->leftJoin('contratos AS CT', 'CT.id', '=', 'RD.idContrato')
             ->leftJoin('obras AS O', 'O.id', '=', 'CT.idObra')
+            ->leftJoin('transportadoras AS T', 'T.id', '=', 'R.id_transportadora')
+            // El conductor es un usuario con rol conductor desde la migracion
+            // 2026_09_03_110000: users guarda el nombre completo en `name`.
+            ->leftJoin('users AS C', 'C.id', '=', 'R.id_conductor')
+            ->leftJoin('vehiculos AS V', 'V.id', '=', 'R.id_vehiculo')
             ->select([
                 'R.codigo AS consecutivo',
                 DB::raw(self::EXPRESION_FECHA.' AS fecha'),
@@ -416,13 +429,22 @@ class ConsultaRemisionesService
                 'CT.consecutivo AS consecutivo_obra',
                 'O.nombre AS nombre_obra',
                 'RD.consecutivo AS consecutivo_radicado',
+                'T.descripcion AS transportadora',
+                'C.name AS conductor',
+                'C.identificacion AS identificacion_conductor',
+                // En vehiculos la placa se guarda en `descripcion`: es lo que
+                // VehiculosController valida como duplicado con el mensaje «ya
+                // existe un vehiculo con la misma placa».
+                'V.descripcion AS placa_vehiculo',
             ]);
     }
 
     /**
      * Cada campo publicado se puede filtrar por su propio nombre. El nombre de
-     * la obra busca por coincidencia parcial; los consecutivos y el estado, por
-     * valor exacto; la fecha, por día exacto o por rango.
+     * la obra, la transportadora y el nombre del conductor buscan por
+     * coincidencia parcial; los consecutivos, la identificación del conductor,
+     * la placa y el estado, por valor exacto; la fecha, por día exacto o por
+     * rango.
      *
      * Varios valores del mismo filtro se combinan con OR; filtros distintos, con
      * AND.
@@ -556,6 +578,13 @@ class ConsultaRemisionesService
             'consecutivo_obra' => $remision->consecutivo_obra,
             'nombre_obra' => $remision->nombre_obra,
             'consecutivo_radicado' => $remision->consecutivo_radicado,
+            // Los datos del despacho pueden faltar mientras la remisión está en
+            // borrador: sin la unión el campo llega vacío, y en blanco significa
+            // lo mismo que ausente, así que se publica null.
+            'transportadora' => $this->textoONulo($remision->transportadora),
+            'conductor' => $this->textoONulo($remision->conductor),
+            'identificacion_conductor' => $this->textoONulo($remision->identificacion_conductor),
+            'placa_vehiculo' => $this->textoONulo($remision->placa_vehiculo),
         ];
     }
 }

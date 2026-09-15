@@ -32,6 +32,10 @@ class RemisionesController extends Controller {
         'consecutivo_obra',
         'nombre_obra',
         'consecutivo_radicado',
+        'transportadora',
+        'conductor',
+        'identificacion_conductor',
+        'placa_vehiculo',
         'ordenar_por',
         'orden',
         'pagina',
@@ -51,6 +55,10 @@ class RemisionesController extends Controller {
         'consecutivo_obra',
         'nombre_obra',
         'consecutivo_radicado',
+        'transportadora',
+        'conductor',
+        'identificacion_conductor',
+        'placa_vehiculo',
     ];
 
     /**
@@ -313,8 +321,9 @@ class RemisionesController extends Controller {
      *
      * Consulta de remisiones con filtros opcionales en la query string. No se
      * acota por rol: basta un token valido. Cada campo publicado se puede
-     * filtrar por su propio nombre, incluida la obra a la que pertenece la
-     * remision (consecutivo_obra / nombre_obra).
+     * filtrar por su propio nombre, incluidas la obra a la que pertenece la
+     * remision (consecutivo_obra / nombre_obra) y quien la lleva
+     * (transportadora, conductor, identificacion_conductor, placa_vehiculo).
      *
      * El estado se puede pedir por numero (estado) o por nombre
      * (nombre_estado), nunca de las dos formas a la vez. La fecha admite dia
@@ -361,6 +370,14 @@ class RemisionesController extends Controller {
             'nombre_obra.*' => ['required', 'string', 'max:255'],
             'consecutivo_radicado' => $multivalor,
             'consecutivo_radicado.*' => ['required', 'string', 'max:50'],
+            'transportadora' => $multivalor,
+            'transportadora.*' => ['required', 'string', 'max:255'],
+            'conductor' => $multivalor,
+            'conductor.*' => ['required', 'string', 'max:255'],
+            'identificacion_conductor' => $multivalor,
+            'identificacion_conductor.*' => ['required', 'string', 'max:50'],
+            'placa_vehiculo' => $multivalor,
+            'placa_vehiculo.*' => ['required', 'string', 'max:50'],
             'ordenar_por' => ['sometimes', 'string', Rule::in(array_keys(ConsultaRemisionesService::COLUMNAS_ORDENABLES))],
             'orden' => ['sometimes', 'string', Rule::in(ConsultaRemisionesService::ORDENES)],
             'pagina' => ['sometimes', 'integer', 'min:1'],
