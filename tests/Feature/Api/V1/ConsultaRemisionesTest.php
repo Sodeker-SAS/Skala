@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\V1;
 
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
 class ConsultaRemisionesTest extends ApiV1TestCase
@@ -15,14 +16,14 @@ class ConsultaRemisionesTest extends ApiV1TestCase
 
     public function test_devuelve_los_campos_acordados(): void
     {
-        $this->crearRemision([
+        $this->crearRemision($this->despacho([
             'consecutivo' => '001',
             'fecha' => '2026-08-11',
             'estado' => 2,
             'consecutivo_obra' => '1245235',
             'obra' => 'Universidad de Caldas',
             'consecutivo_radicado' => 'RAD-0012',
-        ]);
+        ]));
 
         Sanctum::actingAs($this->crearUsuario());
 
@@ -36,10 +37,44 @@ class ConsultaRemisionesTest extends ApiV1TestCase
             ->assertJsonPath('data.0.consecutivo_obra', '1245235')
             ->assertJsonPath('data.0.nombre_obra', 'Universidad de Caldas')
             ->assertJsonPath('data.0.consecutivo_radicado', 'RAD-0012')
+            ->assertJsonPath('data.0.transportadora', 'Transportes del Café')
+            ->assertJsonPath('data.0.conductor', 'Pedro Pérez')
+            ->assertJsonPath('data.0.identificacion_conductor', '1098765432')
+            ->assertJsonPath('data.0.placa_vehiculo', 'WGX-123')
             ->assertJsonStructure(['data' => [[
                 'consecutivo', 'fecha', 'estado', 'nombre_estado',
                 'consecutivo_obra', 'nombre_obra', 'consecutivo_radicado',
+                'transportadora', 'conductor', 'identificacion_conductor',
+                'placa_vehiculo',
             ]]]);
+    }
+
+    /**
+     * Completa los atributos de crearRemision() con el despacho: transportadora,
+     * conductor —un usuario con rol conductor— y vehículo, cada uno con su fila
+     * en su tabla, que es de donde los lee el listado.
+     */
+    private function despacho(array $atributos = []): array
+    {
+        $conductor = $this->crearUsuario([
+            'name' => $atributos['conductor'] ?? 'Pedro Pérez',
+            'identificacion' => $atributos['identificacion_conductor'] ?? '1098765432',
+            'rol' => 'conductor',
+        ]);
+
+        unset($atributos['conductor'], $atributos['identificacion_conductor']);
+
+        return array_merge($atributos, [
+            'id_transportadora' => DB::table('transportadoras')->insertGetId([
+                'descripcion' => $atributos['transportadora'] ?? 'Transportes del Café',
+            ]),
+            'id_conductor' => $conductor->id,
+            // En vehiculos la placa se guarda en `descripcion`, igual que en
+            // produccion.
+            'id_vehiculo' => DB::table('vehiculos')->insertGetId([
+                'descripcion' => $atributos['placa_vehiculo'] ?? 'WGX-123',
+            ]),
+        ]);
     }
 
     public function test_filtra_por_el_codigo_de_la_obra(): void
@@ -439,6 +474,206 @@ class ConsultaRemisionesTest extends ApiV1TestCase
         $this->getJson(self::RUTA.'?fecha_desde=2026-08-31&fecha_hasta=2026-08-01')
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['fecha_hasta']]);
+    }
+
+    public function test_filtra_por_la_identificacion_del_conductor(): void
+    {
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '001',
+            'identificacion_conductor' => '1098765432',
+        ]));
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '002',
+            'identificacion_conductor' => '1055555555',
+        ]));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_conductor=1098765432')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '001')
+            ->assertJsonPath('meta.total', 1);
+    }
+
+    public function test_trae_todas_las_remisiones_de_un_conductor(): void
+    {
+        $this->crearRemision($this->despacho(['consecutivo' => '001', 'identificacion_conductor' => '1098765432']));
+        $this->crearRemision($this->despacho(['consecutivo' => '002', 'identificacion_conductor' => '1098765432']));
+        $this->crearRemision($this->despacho(['consecutivo' => '003', 'identificacion_conductor' => '1055555555']));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_conductor=1098765432')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.total', 2);
+    }
+
+    public function test_filtra_por_varios_conductores_a_la_vez(): void
+    {
+        $this->crearRemision($this->despacho(['consecutivo' => '001', 'identificacion_conductor' => '1098765432']));
+        $this->crearRemision($this->despacho(['consecutivo' => '002', 'identificacion_conductor' => '1055555555']));
+        $this->crearRemision($this->despacho(['consecutivo' => '003', 'identificacion_conductor' => '1011111111']));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_conductor=1098765432&identificacion_conductor=1055555555')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.total', 2);
+    }
+
+    public function test_la_identificacion_del_conductor_no_coincide_por_fragmento(): void
+    {
+        // Es un identificador: con coincidencia parcial, pedir la 1055 traeria
+        // tambien la 10555555 y no habria forma de pedir solo una.
+        $this->crearRemision($this->despacho(['consecutivo' => '001', 'identificacion_conductor' => '1055']));
+        $this->crearRemision($this->despacho(['consecutivo' => '002', 'identificacion_conductor' => '1055555555']));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_conductor=1055')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '001');
+    }
+
+    public function test_el_nombre_del_conductor_busca_por_fragmento(): void
+    {
+        // Al nombre se le aplica el mismo criterio que al de la obra: nadie
+        // escribe el nombre completo de una persona.
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '001',
+            'conductor' => 'Pedro Pérez',
+            'identificacion_conductor' => '1098765432',
+        ]));
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '002',
+            'conductor' => 'Ana Gómez',
+            'identificacion_conductor' => '1055555555',
+        ]));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?conductor=pedro')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.conductor', 'Pedro Pérez');
+    }
+
+    public function test_filtra_por_la_transportadora(): void
+    {
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '001',
+            'transportadora' => 'Transportes del Café',
+            'identificacion_conductor' => '1098765432',
+        ]));
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '002',
+            'transportadora' => 'Envíos del Norte',
+            'identificacion_conductor' => '1055555555',
+        ]));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?transportadora=café')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.transportadora', 'Transportes del Café');
+    }
+
+    public function test_filtra_por_la_placa_del_vehiculo(): void
+    {
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '001',
+            'placa_vehiculo' => 'WGX-123',
+            'identificacion_conductor' => '1098765432',
+        ]));
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '002',
+            'placa_vehiculo' => 'TQR-987',
+            'identificacion_conductor' => '1055555555',
+        ]));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?placa_vehiculo=WGX-123')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.placa_vehiculo', 'WGX-123');
+    }
+
+    public function test_el_conductor_se_combina_con_los_demas_filtros(): void
+    {
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '001',
+            'identificacion_conductor' => '1098765432',
+            'estado' => 2,
+        ]));
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '002',
+            'identificacion_conductor' => '1098765432',
+            'estado' => 3,
+        ]));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_conductor=1098765432&estado=2')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '001');
+    }
+
+    public function test_una_remision_sin_despacho_llega_con_esos_campos_en_nulo(): void
+    {
+        // Una remisión en borrador todavía no tiene a quién la lleva: los cuatro
+        // campos llegan en null en vez de desaparecer del listado.
+        $this->crearRemision(['consecutivo' => '001']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.transportadora', null)
+            ->assertJsonPath('data.0.conductor', null)
+            ->assertJsonPath('data.0.identificacion_conductor', null)
+            ->assertJsonPath('data.0.placa_vehiculo', null);
+    }
+
+    public function test_una_remision_sin_conductor_no_aparece_al_filtrar_por_conductor(): void
+    {
+        $this->crearRemision($this->despacho(['consecutivo' => '001', 'identificacion_conductor' => '1098765432']));
+        $this->crearRemision(['consecutivo' => '002', 'id_conductor' => null]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?identificacion_conductor=1098765432')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '001');
+    }
+
+    public function test_ordena_por_los_datos_del_despacho(): void
+    {
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '001',
+            'conductor' => 'Pedro Pérez',
+            'identificacion_conductor' => '1098765432',
+        ]));
+        $this->crearRemision($this->despacho([
+            'consecutivo' => '002',
+            'conductor' => 'Ana Gómez',
+            'identificacion_conductor' => '1055555555',
+        ]));
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA.'?ordenar_por=conductor&orden=asc')
+            ->assertOk()
+            ->assertJsonPath('data.0.conductor', 'Ana Gómez')
+            ->assertJsonPath('data.1.conductor', 'Pedro Pérez');
     }
 
     public function test_rechaza_ordenar_por_un_campo_no_publicado(): void
