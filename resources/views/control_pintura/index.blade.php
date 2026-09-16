@@ -630,11 +630,7 @@
                                     <button class="btn btn-sm btn-success" @click="AbrirModalRadicados()"
                                         v-show="btnMostrar != 'Ver'"><i class="fas fa-plus"></i>&nbsp;Agregar</button>
                                     <button class="btn btn-sm btn-success d-flex align-items-center"
-                                        v-if="btnMostrar == 'Ver' &&
-                                            (tipoUser == 'supervisor_pintura' || tipoUser == 'almacen_aluminio') &&
-                                            ((tipoUser == 'supervisor_pintura' && navDetallesOrden == 'recibe_pintura' && control_pintura_lines.some(item => item.estado_recibe_pintura === null)) ||
-                                            (tipoUser == 'supervisor_pintura' && navDetallesOrden == 'en_pintura' && control_pintura_lines.some(item => item.estado_pintura === null) && control_pintura_lines.some(item => item.estado_recibe_pintura != null) ) ||
-                                            (tipoUser == 'almacen_aluminio' && control_pintura_lines.some(item => item.estado_almacen === null) && control_pintura_lines.some(item => item.estado_pintura === 1 || item.estado_pintura === 2)))"
+                                        v-if="btnMostrar == 'Ver' && lineasPendientesLote.length > 0"
                                         @click="RecibirTodaLaOrden()">
                                         <i :class="(navDetallesOrden == 'en_pintura' && tipoUser == 'supervisor_pintura') ?
                                         'ri-send-plane-fill' : 'ri-check-fill'"

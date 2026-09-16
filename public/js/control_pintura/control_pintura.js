@@ -2151,6 +2151,21 @@ var vue_control_pintura = new Vue({
                 ]
             );
         },
+        /**
+         * Numero a partir de lo que hay en el item, que puede venir ya formateado para
+         * mostrar (punto de miles y coma decimal) o crudo desde el servidor.
+         */
+        aNumero(valor) {
+            if (typeof valor == "string") {
+                // El punto solo es separador de miles cuando agrupa de a tres o cuando
+                // hay una coma decimal; asi un "14.5" crudo del servidor sigue siendo 14,5
+                // y un "1.234" ya formateado para mostrar sigue siendo 1234.
+                if (valor.includes(",") || /^-?\d{1,3}(\.\d{3})+$/.test(valor)) {
+                    valor = valor.replace(/\./g, "").replace(",", ".");
+                }
+            }
+            return parseFloat(valor) || 0;
+        },
         FormatearNumeroConDecimalesMostrar(numero) {
             if (!numero) return "";
             // Convertimos el número a un string y verificamos si tiene decimales
@@ -3590,6 +3605,59 @@ var vue_control_pintura = new Vue({
             return this.control_pintura_lines.reduce((total, item) => {
                 return item.seleccionado ? total + 1 : total;
             }, 0);
+        },
+        /**
+         * Proceso sobre el que trabaja el boton masivo segun el rol y la pestaña
+         * abierta. 0 = el rol no opera en esta pantalla.
+         */
+        procesoLoteActual() {
+            if (this.tipoUser == "supervisor_pintura") {
+                if (this.navDetallesOrden == "recibe_pintura") return 1;
+                if (this.navDetallesOrden == "en_pintura") return 2;
+                return 0;
+            }
+            if (this.tipoUser == "almacen_aluminio") return 3;
+            return 0;
+        },
+        /**
+         * Lineas que el boton masivo puede firmar ahora mismo: sin iniciar y con
+         * cantidad pendiente del proceso anterior.
+         *
+         * Las dos condiciones van sobre la MISMA linea a proposito. Antes el v-if del
+         * boton preguntaba por separado "hay alguna sin almacen" y "hay alguna pintada",
+         * y bastaba con que fueran lineas distintas para que el boton apareciera sin
+         * nada que firmar: el servidor las omitia todas y respondia "Sin cambios".
+         *
+         * La base de cada proceso es la misma cascada que aplica el servidor: el 1
+         * recibe contra lo alistado, el 2 contra lo que recibio el 1 y el 3 contra lo
+         * que entrego el 2.
+         */
+        lineasPendientesLote() {
+            const proceso = this.procesoLoteActual;
+            if (proceso == 0) return [];
+
+            const campoEstado = {
+                1: "estado_recibe_pintura",
+                2: "estado_pintura",
+                3: "estado_almacen",
+            }[proceso];
+
+            return (this.control_pintura_lines || []).filter((item) => {
+                if (item[campoEstado] != null) return false;
+                const base =
+                    proceso == 1
+                        ? this.aNumero(item.cantidad_alistada)
+                        : proceso == 2
+                        ? this.aNumero(item.total_recibe_pintura)
+                        : this.aNumero(item.total_entregado_pintura);
+                const firmado =
+                    proceso == 1
+                        ? this.aNumero(item.total_recibe_pintura)
+                        : proceso == 2
+                        ? this.aNumero(item.total_entregado_pintura)
+                        : this.aNumero(item.total_entregado_almacen);
+                return base - firmado > 0.0001;
+            });
         },
     },
     mounted() {
