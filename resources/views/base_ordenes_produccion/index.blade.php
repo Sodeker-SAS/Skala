@@ -337,6 +337,14 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
+                                    <label class="form-label">Perfiles unit.</label>
+                                    <input type="number" class="form-control" v-model.number="ordenEdicionActiva.cantidad_perfiles_unit" @input="EvaluarDirtyOrdenEdicionActiva()">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Perfiles total</label>
+                                    <input type="number" class="form-control" v-model.number="ordenEdicionActiva.cantidad_perfiles_total" @input="EvaluarDirtyOrdenEdicionActiva()">
+                                </div>
+                                <div class="col-md-4">
                                     <label class="form-label">Actividad</label>
                                     <select id="sel_edicion_actividad" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.actividad ?? '0')">
                                         <option value="1" v-if="ordenEdicionActiva.actividad != 3 && ordenEdicionActiva.actividad != 4">Pintura</option>

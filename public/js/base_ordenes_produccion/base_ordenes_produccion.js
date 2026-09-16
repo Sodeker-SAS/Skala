@@ -3656,6 +3656,9 @@ var vue_base_ordenes_produccion = new Vue({
                 id_sistema_produccion: orden.id_sistema_produccion ?? "",
                 id_linea_produccion: orden.id_linea_produccion ?? "0",
                 color_aluminio: orden.color_aluminio ?? "",
+                cantidad_perfiles_unit: orden.cantidad_perfiles_unit ?? "",
+                cantidad_perfiles_total:
+                    orden.cantidad_perfiles_total ?? orden.cantidad_perfiles ?? "",
             };
         },
         InicializarEstadoTabsModalEdicion() {
@@ -3698,6 +3701,8 @@ var vue_base_ordenes_produccion = new Vue({
                 numero_estructura: str(orden.numero_estructura),
                 orden_produccion: str(orden.orden_produccion),
                 cantidad_estructuras: numStr(orden.cantidad_estructuras),
+                cantidad_perfiles_unit: numStr(orden.cantidad_perfiles_unit),
+                cantidad_perfiles_total: numStr(orden.cantidad_perfiles_total),
                 largo: numStr(orden.largo),
                 alto: numStr(orden.alto),
                 descripcion: str(orden.descripcion),
@@ -4084,6 +4089,8 @@ var vue_base_ordenes_produccion = new Vue({
                 numero_estructura: orden.numero_estructura,
                 orden_produccion: orden.orden_produccion,
                 cantidad_estructuras: orden.cantidad_estructuras,
+                cantidad_perfiles_unit: orden.cantidad_perfiles_unit,
+                cantidad_perfiles_total: orden.cantidad_perfiles_total,
                 largo: orden.largo,
                 alto: orden.alto,
                 area: orden.area,
@@ -4114,6 +4121,9 @@ var vue_base_ordenes_produccion = new Vue({
                         orden.numero_estructura = op.numero_estructura;
                         orden.orden_produccion = op.orden_produccion;
                         orden.cantidad_estructuras = op.cantidad_estructuras;
+                        orden.cantidad_perfiles_unit = op.cantidad_perfiles_unit;
+                        orden.cantidad_perfiles_total = op.cantidad_perfiles_total;
+                        orden.cantidad_perfiles = op.cantidad_perfiles_total;
                         orden.largo = op.largo;
                         orden.alto = op.alto;
                         orden.area = op.area;
