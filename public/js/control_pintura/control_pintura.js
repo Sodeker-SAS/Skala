@@ -1508,6 +1508,15 @@ var vue_control_pintura = new Vue({
                     }
                 });
         },
+        /**
+         * Confirma de una sola vez todas las lineas pendientes de la orden.
+         *
+         * Antes se mandaba una peticion por linea. En ordenes de decenas de perfiles eso
+         * eran decenas de POST en paralelo, cada uno recargando ademas los dos listados y
+         * abriendo su propia alerta; con conexiones lentas se caia alguna sin que la vista
+         * se enterara, y el encabezado se quedaba en 2 porque ninguna peticion alcanzaba a
+         * ver las lineas que cerraban las otras. Ahora va todo en un solo envio.
+         */
         RecibirTodaLaOrden() {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -1530,6 +1539,24 @@ var vue_control_pintura = new Vue({
                     "¿Está seguro de realizar el envío de todas las piezas pintadas?";
                 confirmButtonText = "Sí, enviar";
             }
+
+            // Mismo criterio que muestra el boton: solo las lineas sin iniciar que de
+            // verdad tienen algo pendiente del proceso anterior.
+            const idProceso = this.procesoLoteActual;
+            if (idProceso == 0) return;
+
+            const lineas = this.lineasPendientesLote.map((item) => item.id);
+
+            if (lineas.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Sin pendientes",
+                    text: "No hay líneas pendientes por confirmar.",
+                    timer: 2000,
+                });
+                return;
+            }
+
             swalWithBootstrapButtons
                 .fire({
                     title: "¡Alerta!",
@@ -1542,89 +1569,46 @@ var vue_control_pintura = new Vue({
                     reverseButtons: true,
                 })
                 .then((result) => {
-                    if (result.isConfirmed) {
-                        this.guardando = true;
-                        // Iterar sobre todas las líneas de control de pintura
-                        this.control_pintura_lines.forEach((item) => {
-                            let cantidad_recibida = 0;
-                            let idProceso = 0;
-                            let id_control_pintura_line = item.id;
+                    if (!result.isConfirmed) return;
 
-                            // Asegurarse de que los valores sean numéricos
-                            const cantidadAlistada =
-                                parseFloat(item.cantidad_alistada) || 0;
-                            const totalRecibePintura =
-                                parseFloat(item.total_recibe_pintura) || 0;
-                            const totalEntregadoAlmacen =
-                                parseFloat(item.total_entregado_almacen) || 0;
-                            const totalEntregadoPintura =
-                                parseFloat(item.total_entregado_pintura) || 0;
+                    this.guardando = true;
+                    // La cantidad de cada linea la calcula el servidor: es lo que quede
+                    // pendiente, que es justo lo que significa el boton.
+                    let registro = {
+                        id_control_pintura: this.registro.id_control_pintura,
+                        id_proceso: idProceso,
+                        lineas: lineas,
+                        observacion: "",
+                    };
+                    vue_global.ajax_peticion(
+                        "GuardarEntregasPerfilesLote",
+                        registro,
+                        [
+                            (respuesta) => {
+                                this.guardando = false;
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text:
+                                        respuesta.Tipo == "success"
+                                            ? "La cantidad de piezas se confirmó correctamente."
+                                            : respuesta.Respuesta,
+                                    timer: 2000,
+                                });
+                                if (respuesta.Tipo != "success") return;
 
-                            if (
-                                this.tipoUser == "supervisor_pintura" &&
-                                this.navDetallesOrden == "recibe_pintura" &&
-                                item.estado_recibe_pintura == null
-                            ) {
-                                cantidad_recibida =
-                                    cantidadAlistada - totalRecibePintura;
-                                idProceso = 1;
-                            } else if (
-                                this.tipoUser == "supervisor_pintura" &&
-                                this.navDetallesOrden == "en_pintura" &&
-                                item.estado_pintura == null
-                            ) {
-                                cantidad_recibida =
-                                    totalRecibePintura - totalEntregadoPintura;
-                                idProceso = 2;
-                            } else if (
-                                this.tipoUser == "almacen_aluminio" &&
-                                item.estado_almacen == null
-                            ) {
-                                cantidad_recibida =
-                                    totalEntregadoPintura -
-                                    totalEntregadoAlmacen;
-                                idProceso = 3;
-                            }
-
-                            // Solo guardar registro si la cantidad recibida es mayor que 0
-                            if (cantidad_recibida > 0) {
-                                let registro = {
-                                    id_control_pintura_line:
-                                        id_control_pintura_line,
-                                    cantidad_recibida: cantidad_recibida,
-                                    observacion: "", // Puede agregar observaciones si es necesario
-                                    id_proceso: idProceso,
-                                };
-
-                                // Llamada Ajax para guardar el registro
-                                vue_global.ajax_peticion(
-                                    "GuardarEntregaPerfil",
-                                    registro,
-                                    [
-                                        (respuesta) => {
-                                            Swal.fire({
-                                                icon: respuesta.Tipo,
-                                                title: respuesta.Titulo,
-                                                text:
-                                                    respuesta.Tipo == "success"
-                                                        ? "La cantidad de piezas se confirmó correctamente."
-                                                        : "Algo salió mal, por favor contase con el administrador del sistema.",
-                                                timer: 2000,
-                                            });
-
-                                            this.guardando = false;
-                                            if (respuesta.Tipo == "success") {
-                                                this.ListarControlPinturaAgrupado();
-                                                this.ListarControlPinturaDetallado();
-
-                                                this.AplicarEstadosLinea(respuesta.estados);
-                                            }
-                                        },
-                                    ]
+                                (respuesta.estados || []).forEach((estados) =>
+                                    this.AplicarEstadosLinea(estados)
                                 );
-                            }
-                        });
-                    }
+                                if (respuesta.estado_control_pintura != null) {
+                                    this.registro.estado =
+                                        respuesta.estado_control_pintura;
+                                }
+                                this.ListarControlPinturaAgrupado();
+                                this.ListarControlPinturaDetallado();
+                            },
+                        ]
+                    );
                 });
         },
         CalcularTotal(campo, nombreArray) {

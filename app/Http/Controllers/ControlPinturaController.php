@@ -576,6 +576,148 @@ class ControlPinturaController extends Controller
     }
 
     /**
+     * Guardado masivo del botón "Recibir todo" / "Enviar todo": todas las líneas
+     * pendientes de un control en una sola petición y una sola transacción.
+     *
+     * Antes la vista mandaba un POST por línea. Con órdenes de decenas de perfiles
+     * eso son decenas de peticiones en paralelo, cada una con su transacción, y como
+     * MySQL trabaja en REPEATABLE READ el conteo de líneas pendientes de
+     * sincronizarEstadoControlPintura lee el snapshot del inicio de su transacción:
+     * ninguna alcanza a ver las líneas que las otras acaban de cerrar, así que todas
+     * concluyen que aún hay pendientes y el encabezado se queda en 2 aunque las líneas
+     * terminen todas en 2. Resolviéndolo en una transacción el encabezado se sincroniza
+     * una sola vez, al final, con todas las líneas ya escritas.
+     *
+     * La cantidad la calcula el servidor (lo que quede pendiente en cada línea), que es
+     * justo lo que significa el botón, y así una pantalla desactualizada no puede mandar
+     * cantidades que ya no corresponden.
+     */
+    public function GuardarEntregasPerfilesLote(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $id_proceso = (int) ($datos->id_proceso ?? 0);
+            if (!in_array($id_proceso, [1, 2, 3], true)) {
+                return json_encode(["Titulo"=>"Error","Respuesta"=>"Proceso no válido","Tipo"=>"error"]);
+            }
+
+            $id_control_pintura = (int) ($datos->id_control_pintura ?? 0);
+            $ids_lineas = array_values(array_unique(array_filter(
+                array_map('intval', (array) ($datos->lineas ?? []))
+            )));
+            if ($id_control_pintura <= 0 || count($ids_lineas) == 0) {
+                return json_encode(["Titulo"=>"Error","Respuesta"=>"No se recibieron líneas para guardar","Tipo"=>"error"]);
+            }
+
+            $observacion = $datos->observacion ?? '';
+            $userId = auth()->user()->id;
+            $now = date('Y-m-d H:i:s');
+            $estados = [];
+            $guardadas = 0;
+            $omitidas = 0;
+            $estado_control_pintura = null;
+
+            DB::transaction(function () use (
+                $id_control_pintura, $ids_lineas, $id_proceso, $observacion, $userId, $now,
+                &$estados, &$guardadas, &$omitidas, &$estado_control_pintura
+            ) {
+                $control_pintura = $this->bloquearControlPintura($id_control_pintura);
+
+                // Ordenadas por id: si dos lotes del mismo control coinciden, toman los
+                // bloqueos en la misma secuencia y el segundo espera en vez de trabarse.
+                $lineas = control_pintura_lines::where('id_control_pintura', $id_control_pintura)
+                    ->whereIn('id', $ids_lineas)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
+                if ($lineas->isEmpty()) {
+                    throw new \DomainException('Las líneas del control ya no existen, actualice la página');
+                }
+
+                $totalesPorLinea = $this->totalesFirmasLineas($lineas->pluck('id')->all());
+                $firmas = [];
+
+                foreach ($lineas as $linea) {
+                    $totales = $totalesPorLinea[$linea->id];
+                    $base = $this->baseProcesoPintura($linea, $totales, $id_proceso);
+                    $pendiente = $base - $totales[$id_proceso];
+
+                    // Sin pendiente no hay nada que firmar: la línea ya la cerró otro
+                    // usuario o el proceso anterior todavía no le ha entregado nada.
+                    if ($pendiente <= 0.0001) {
+                        $omitidas++;
+                        continue;
+                    }
+
+                    $firmas[] = [
+                        'id_control_pintura_line' => $linea->id,
+                        'fecha' => date('Y-m-d'),
+                        'id_proceso' => $id_proceso,
+                        'cantidad_recibida' => $pendiente,
+                        'observacion' => $observacion,
+                        'id_usuario_crea' => $userId,
+                        'id_usuario_modifica' => $userId,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+
+                    $totales[$id_proceso] += $pendiente;
+                    $this->aplicarEstadosLinea($linea, $totales, $id_proceso);
+                    $linea->id_usuario_modifica = $userId;
+                    $linea->updated_at = $now;
+                    $linea->save();
+                    $guardadas++;
+
+                    $estados[] = [
+                        'id_control_pintura_line' => $linea->id,
+                        'estado_recibe_pintura' => $linea->estado_recibe_pintura,
+                        'estado_pintura' => $linea->estado_pintura,
+                        'estado_almacen' => $linea->estado_almacen,
+                        'total_recibe_pintura' => $totales[1],
+                        'total_entregado_pintura' => $totales[2],
+                        'total_entregado_almacen' => $totales[3],
+                    ];
+                }
+
+                // Un solo insert para todas las firmas del lote.
+                if (count($firmas) > 0) {
+                    DB::table('control_pinturas_lines_firmas')->insert($firmas);
+                }
+
+                $this->sincronizarEstadoControlPintura($control_pintura, $userId, $now);
+                $estado_control_pintura = (int) $control_pintura->estado;
+            });
+
+            if ($guardadas == 0) {
+                $mensaje = [
+                    "Titulo"=>"Sin cambios",
+                    "Respuesta"=>"Las líneas seleccionadas ya no tenían cantidades pendientes",
+                    "Tipo"=>"warning",
+                    "estados"=>$estados,
+                    "estado_control_pintura"=>$estado_control_pintura,
+                    "guardadas"=>$guardadas,
+                    "omitidas"=>$omitidas,
+                ];
+            } else {
+                $mensaje = [
+                    "Titulo"=>"Éxito",
+                    "Respuesta"=>"Se guardaron {$guardadas} líneas correctamente",
+                    "Tipo"=>"success",
+                    "estados"=>$estados,
+                    "estado_control_pintura"=>$estado_control_pintura,
+                    "guardadas"=>$guardadas,
+                    "omitidas"=>$omitidas,
+                ];
+            }
+        } catch (\DomainException $e) {
+            // Reglas del flujo: el mensaje se muestra tal cual al usuario.
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>$e->getMessage(),"Tipo"=>"error"];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"No guardo de manera correcta","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+
+    /**
      * Bloquea el encabezado del control. Todos los guardados —el individual y el del
      * lote— lo toman antes que los de las líneas: ese orden serializa las peticiones
      * que tocan el mismo control y evita que puedan trabarse entre sí.
@@ -608,6 +750,36 @@ class ControlPinturaController extends Controller
                 $control_pintura_line->{$campo} = $nuevos[$proceso];
             }
         }
+    }
+
+    /**
+     * Totales de firmas por proceso para varias líneas, en una sola consulta.
+     * Devuelve [id_linea => [1 => float, 2 => float, 3 => float]], con ceros para las
+     * líneas que todavía no tienen ninguna firma.
+     */
+    private function totalesFirmasLineas(array $ids_lineas)
+    {
+        $filas = DB::table('control_pinturas_lines_firmas')
+            ->whereIn('id_control_pintura_line', $ids_lineas)
+            ->groupBy('id_control_pintura_line')
+            ->select('id_control_pintura_line')
+            ->selectRaw('SUM(CASE WHEN id_proceso = 1 THEN cantidad_recibida ELSE 0 END) as p1')
+            ->selectRaw('SUM(CASE WHEN id_proceso = 2 THEN cantidad_recibida ELSE 0 END) as p2')
+            ->selectRaw('SUM(CASE WHEN id_proceso = 3 THEN cantidad_recibida ELSE 0 END) as p3')
+            ->get()
+            ->keyBy('id_control_pintura_line');
+
+        $totales = [];
+        foreach ($ids_lineas as $id) {
+            $fila = $filas->get($id);
+            $totales[$id] = [
+                1 => (float) ($fila->p1 ?? 0),
+                2 => (float) ($fila->p2 ?? 0),
+                3 => (float) ($fila->p3 ?? 0),
+            ];
+        }
+
+        return $totales;
     }
 
     /**

@@ -925,6 +925,7 @@ Route::post('ListarControlPinturaDetallado', [ControlPinturaController::class, '
 Route::post('ListarControlPinturaAgrupado', [ControlPinturaController::class, 'ListarControlPinturaAgrupado'])->middleware('auth');
 Route::post('ListarControlesPinturasLinesFirmas', [ControlPinturaController::class, 'ListarControlesPinturasLinesFirmas'])->middleware('auth');
 Route::post('GuardarEntregaPerfil', [ControlPinturaController::class, 'GuardarEntregaPerfil'])->middleware('auth');
+Route::post('GuardarEntregasPerfilesLote', [ControlPinturaController::class, 'GuardarEntregasPerfilesLote'])->middleware('auth');
 Route::post('MostrarControlPintura', [ControlPinturaController::class, 'MostrarControlPintura'])->middleware('auth');
 Route::post('EliminarControlPintura', [ControlPinturaController::class, 'EliminarControlPintura'])->middleware('auth');
 Route::post('ImportarRequerimientoAluminio', [ControlPinturaController::class, 'ImportarRequerimientoAluminio'])->middleware('auth');
