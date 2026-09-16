@@ -5447,7 +5447,6 @@ class BaseOrdenesProduccionController extends Controller {
                 : "Se actualizaron {$actualizadas} órdenes correctamente.";
             $mensaje = ["Titulo" => $titulo, "Respuesta" => $mensajeTexto, "Tipo" => $tipo];
         } catch (\Throwable $th) {
-            dd($th);
             DB::rollBack();
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal, conctatese con el administrador del sitema.","Tipo"=>"error"];
         }
