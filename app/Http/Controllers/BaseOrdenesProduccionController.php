@@ -5364,6 +5364,8 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->color_aluminio = $orden->color_aluminio ?? null;
                 $ordenProduccion->orden_produccion = $orden->orden_produccion ?? null;
                 $ordenProduccion->cantidad_estructuras = $orden->cantidad_estructuras ?? null;
+                $ordenProduccion->cantidad_perfiles_unit = $orden->cantidad_perfiles_unit ?? null;
+                $ordenProduccion->cantidad_perfiles_total = $orden->cantidad_perfiles_total ?? null;
                 $ordenProduccion->largo = $orden->largo ?? null;
                 $ordenProduccion->alto = $orden->alto ?? null;
                 $ordenProduccion->area = $orden->area ?? null;
@@ -5799,6 +5801,8 @@ class BaseOrdenesProduccionController extends Controller {
             'opr.color_aluminio as color_aluminio_import',
             'opr.ubicacion',
             'opr.cantidad_perfiles_total as cantidad_perfiles',
+            'opr.cantidad_perfiles_unit',
+            'opr.cantidad_perfiles_total',
             'opr.cantidad_estructuras',
             'opr.descripcion',
             'opr.id_sistema_produccion',
