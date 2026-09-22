@@ -176,6 +176,23 @@ var vue_ingenierias = new Vue({
         //Listado Vidrio
         listadoVidrioNuevo: [],
         listadoVidrio: [],
+
+        //Suspensiones del radicado
+        idRadicadoSuspension: "",
+        suspensiones: [],
+        suspensionActiva: null,
+        responsablesSuspension: [],
+        archivosSuspension: [],
+        registroSuspension: {
+            idRadicado: "",
+            motivoSuspension: "",
+            idResponsable: "",
+        },
+        registroFinalizarSuspension: {
+            idSuspension: "",
+            decision: "",
+            decisionTomada: "",
+        },
     },
     computed: {
         // Indicadores de cabecera: pendientes por programar (estado 1) +
@@ -1019,6 +1036,7 @@ var vue_ingenierias = new Vue({
                     self.ListarPerfilesRadicado();
                     self.ListarVidriosPanelesRadicado();
                     self.listarSeguimientos();
+                    self.ListarSuspensionesRadicado(self.registroRadicado.id);
                     self.ListarAdjuntosOrdenProduccionGeneral();
                     self.TraerInformacionFactura(
                         this.registroRadicado.idContrato
@@ -1505,6 +1523,184 @@ var vue_ingenierias = new Vue({
                 }
             });
         },
+        // ===================== Suspensiones del radicado =====================
+        // Trae el historial de suspensiones, la suspension activa (si la hay) y
+        // los usuarios que pueden quedar como responsables.
+        ListarSuspensionesRadicado(idRadicado = null, callback = null) {
+            idRadicado = idRadicado || this.registroRadicado.id;
+            if (!idRadicado) {
+                return false;
+            }
+            vue_global.ajax_peticion(
+                "ListarSuspensionesRadicado",
+                { idRadicado: idRadicado },
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo != "success") {
+                            this.MensajeSuspension(respuesta);
+                            return false;
+                        }
+                        this.suspensiones = respuesta.suspensiones || [];
+                        this.suspensionActiva = respuesta.suspensionActiva || null;
+                        this.responsablesSuspension =
+                            respuesta.responsablesSuspension || [];
+                        if (typeof callback == "function") {
+                            callback();
+                        }
+                    },
+                ]
+            );
+        },
+        AbrirModalSuspender(idRadicado) {
+            this.registroSuspension = {
+                idRadicado: idRadicado,
+                motivoSuspension: "",
+                idResponsable: "",
+            };
+            // El modal necesita la lista de responsables, que llega con el historial.
+            this.ListarSuspensionesRadicado(idRadicado, () => {
+                this.$nextTick(() => {
+                    $("#usuario-responsable-suspension")
+                        .val("")
+                        .trigger("change");
+                    $("#modal_suspender_radicado").modal("show");
+                });
+            });
+        },
+        SuspenderRadicado() {
+            this.registroSuspension.idResponsable = $(
+                "#usuario-responsable-suspension"
+            ).val();
+            if (!this.registroSuspension.motivoSuspension.trim()) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor ingrese el motivo de la suspensión",
+                });
+                return false;
+            }
+            if (!this.registroSuspension.idResponsable) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor seleccione el responsable de la suspensión",
+                });
+                return false;
+            }
+            vue_global.ajax_peticion("SuspenderRadicado", this.registroSuspension, [
+                (respuesta) => {
+                    this.MensajeSuspension(respuesta);
+                    if (respuesta.Tipo != "success") {
+                        return false;
+                    }
+                    $("#modal_suspender_radicado").modal("hide");
+                    this.suspensiones = respuesta.suspensiones || [];
+                    this.ActualizarEstadoRadicado(
+                        this.registroSuspension.idRadicado,
+                        respuesta.estadoRadicado
+                    );
+                },
+            ]);
+        },
+        AbrirModalFinalizarSuspension(idRadicado) {
+            this.idRadicadoSuspension = idRadicado;
+            this.archivosSuspension = [];
+            $("#file_adjuntos_suspension").val("");
+            this.registroFinalizarSuspension = {
+                idSuspension: "",
+                decision: "",
+                decisionTomada: "",
+            };
+            this.ListarSuspensionesRadicado(idRadicado, () => {
+                if (!this.suspensionActiva) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Alerta",
+                        text: "El radicado no tiene una suspensión activa",
+                    });
+                    return false;
+                }
+                this.registroFinalizarSuspension.idSuspension =
+                    this.suspensionActiva.id;
+                $("#modal_finalizar_suspension").modal("show");
+            });
+        },
+        SeleccionarArchivosSuspension(evento) {
+            this.archivosSuspension = Array.from(evento.target.files || []);
+        },
+        // decision: 'habilitar' devuelve el radicado a su estado anterior,
+        // 'anular' lo anula con la anulación que ya existe en el sistema.
+        FinalizarSuspensionRadicado(decision) {
+            if (!this.registroFinalizarSuspension.decisionTomada.trim()) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor ingrese la decisión tomada",
+                });
+                return false;
+            }
+            this.registroFinalizarSuspension.decision = decision;
+            vue_global.ajax_peticion_con_archivos(
+                "FinalizarSuspensionRadicado",
+                this.registroFinalizarSuspension,
+                this.archivosSuspension,
+                "archivos",
+                [
+                    (respuesta) => {
+                        this.MensajeSuspension(respuesta);
+                        if (respuesta.Tipo != "success") {
+                            return false;
+                        }
+                        $("#modal_finalizar_suspension").modal("hide");
+                        this.archivosSuspension = [];
+                        $("#file_adjuntos_suspension").val("");
+                        this.suspensiones = respuesta.suspensiones || [];
+                        this.suspensionActiva = null;
+                        this.ActualizarEstadoRadicado(
+                            this.idRadicadoSuspension,
+                            respuesta.estadoRadicado
+                        );
+                    },
+                ]
+            );
+        },
+        // Refleja el nuevo estado sin recargar la pagina: el detalle cambia de
+        // badge y el listado se vuelve a pedir, igual que en los demas cambios
+        // de estado del modulo.
+        ActualizarEstadoRadicado(idRadicado, estado) {
+            if (this.registroRadicado.id == idRadicado) {
+                this.registroRadicado.estado = estado;
+            }
+            this.ListarRadicadosIngenieria();
+        },
+        MensajeSuspension(respuesta) {
+            Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: respuesta.Tipo == "success" ? 1500 : undefined,
+            });
+        },
+        formatoFechaSuspension(timestamp) {
+            return vue_global.formatoFechaTimestamp(timestamp, true);
+        },
+        textoEstadoSuspension(estado) {
+            var estados = {
+                1: "Activa",
+                2: "Habilitada",
+                3: "Anulada",
+            };
+            return estados[estado] || "";
+        },
+        claseEstadoSuspension(estado) {
+            var clases = {
+                1: "bg-warning",
+                2: "bg-success",
+                3: "bg-danger",
+            };
+            return clases[estado] || "bg-secondary";
+        },
+        // ===================== Fin suspensiones =====================
         AnularRadicado(id) {
             var registro = {
                 id: id,
@@ -2989,6 +3185,10 @@ var vue_ingenierias = new Vue({
 
         $(".select2Participantes").select2({
             dropdownParent: $("#modal-participantes"),
+        });
+
+        $(".select2Responsables").select2({
+            dropdownParent: $("#modal_suspender_radicado"),
         });
 
         $(".dropify").dropify({

@@ -355,6 +355,74 @@
             </div>
         </div>
 
+        <div class="modal fade" id="modal_suspender_radicado" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalgridLabel">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Suspender radicado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="javascript:void(0);">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Motivo de suspensión <span class="text-danger">*</span></label>
+                                    <textarea rows="5" class="form-control" style="height: auto" v-model="registroSuspension.motivoSuspension"></textarea>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Responsable <span class="text-danger">*</span></label>
+                                    <select class="form-select select2Responsables" id="usuario-responsable-suspension" aria-label="Responsable de la suspensión">
+                                        <option value="">Seleccione...</option>
+                                        <option v-for="item in responsablesSuspension" :value="item.id">@{{ item.name }} - @{{ item.nombre_rol }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-top-dashed" style="text-align: right">
+                        <button class="btn btn-sm btn-success" @click="SuspenderRadicado()"><i class="fas fa-save"></i>&nbsp;Suspender</button>
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_finalizar_suspension" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalgridLabel">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Finalizar suspensión</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-light border mb-3" v-if="suspensionActiva">
+                            <div><span class="fw-medium">Motivo:</span> @{{ suspensionActiva.motivo_suspension }}</div>
+                            <div><span class="fw-medium">Responsable:</span> @{{ suspensionActiva.nombre_responsable || 'Sin definir' }}</div>
+                            <div><span class="fw-medium">Suspendido desde:</span> @{{ formatoFechaSuspension(suspensionActiva.fecha_inicio) }}</div>
+                        </div>
+                        <form action="javascript:void(0);">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Decisión tomada <span class="text-danger">*</span></label>
+                                    <textarea rows="5" class="form-control" style="height: auto" v-model="registroFinalizarSuspension.decisionTomada"></textarea>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Adjuntos (opcional)</label>
+                                    <input type="file" class="form-control" id="file_adjuntos_suspension" multiple @change="SeleccionarArchivosSuspension($event)">
+                                    <small class="text-muted" v-show="archivosSuspension.length > 0">@{{ archivosSuspension.length }} archivo(s) seleccionado(s)</small>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-top-dashed" style="text-align: right">
+                        <button class="btn btn-sm btn-success" @click="FinalizarSuspensionRadicado('habilitar')"><i class="ri-play-circle-line align-bottom"></i>&nbsp;Habilitar</button>
+                        <button class="btn btn-sm btn-danger" @click="FinalizarSuspensionRadicado('anular')"><i class="ri-close-circle-line align-bottom"></i>&nbsp;Anular</button>
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="div_main">
             <div class="row">
                 {{-- ============================================================
@@ -652,6 +720,12 @@
                                     &nbsp;No Aprobado&nbsp;
                             </a>
                         </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(10)" v-if="Tipouser != 'auxiliaringenieria'">
+                            <a class="nav-link All py-3 nav_opcion" data-bs-toggle="tab" id="suspendidos_a" href="#home8suspendidos" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-pause-circle-line me-1 align-bottom"></i>
+                                    &nbsp;Suspendidos&nbsp;
+                            </a>
+                        </li>
                     </ul>
                     <div class="" style="">
                         <table class="table dataTable table-hover mb-0 table-sm wrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; padding-top: 0%" id="table_ingenierias">
@@ -689,6 +763,7 @@
                                         <div class="badge text-success  bg-soft-success fs-12" v-else-if="item.estado=='8'" >FINALIZADO</div>
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='6'" >NO APROBADO</div>
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='9'" >EN PLANTA</div>
+                                        <div class="badge text-secondary bg-soft-secondary fs-12" v-else-if="item.estado=='10'" >SUSPENDIDO</div>
                                         <div class="badge text-infO bg-soft-info fs-12" v-else >CREADO</div>
                                     </td>
                                     <td>
@@ -699,6 +774,8 @@
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                                                 <a class="dropdown-item" @click="Mostrar(item.id,'editar')" v-show="item.estado=='2' &&  (Tipouser=='admin' || Tipouser=='lideringenieria') " >Editar</a>
                                                 <a class="dropdown-item" @click="ColocarEnProcesoIngenieria(item.id)"  v-if="item.estado=='2' && Tipouser != 'asistenteproduccion' && Tipouser != 'liderproduccion' ">Iniciar Actividad</a>
+                                                <a class="dropdown-item" @click="AbrirModalSuspender(item.id)" v-if="item.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')">Suspender</a>
+                                                <a class="dropdown-item" @click="AbrirModalFinalizarSuspension(item.id)" v-if="item.estado=='10' && Tipouser=='admin'">Finalizar Suspensión</a>
                                                 <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin' || Tipouser=='lideringenieria'"  >Programar</a>
                                             </div>
                                         </div>
@@ -750,6 +827,7 @@
                                                 <div class="badge bg-warning fs-12" v-else-if="registroRadicado.estado=='7'">EN PROCESO</div>
                                                 <div class="badge bg-success fs-12" v-else-if="registroRadicado.estado=='8'" >FINALIZADO</div>
                                                 <div class="badge bg-danger fs-12" v-else-if="registroRadicado.estado=='6'" >NO APROBADO</div>
+                                                <div class="badge bg-secondary fs-12" v-else-if="registroRadicado.estado=='10'" >SUSPENDIDO</div>
                                                 <div class="badge bg-info fs-12" v-else >CREADO</div>
                                             </div>
                                         </div>
@@ -774,6 +852,13 @@
                                         Adjuntos
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-suspensiones"
+                                        role="tab" aria-selected="false" tabindex="-1">
+                                        Suspensiones
+                                        <span class="badge bg-secondary align-middle rounded-pill ms-1" v-show="suspensiones.length > 0" v-text="suspensiones.length"></span>
+                                    </a>
+                                </li>
                             </ul>
                         </div>
                         <!-- end card body -->
@@ -795,6 +880,8 @@
                                             </div>
                                             <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align:right;">
                                                 <button v-show="registroRadicado.estado=='2' || Tipouser == 'admin'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
+                                                <button v-if="registroRadicado.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')" type="button" class="btn btn-soft-secondary btn-sm waves-effect waves-light" @click="AbrirModalSuspender(registroRadicado.id)" title="Suspender">Suspender</button>
+                                                <button v-if="registroRadicado.estado=='10' && Tipouser=='admin'" type="button" class="btn btn-soft-warning btn-sm waves-effect waves-light" @click="AbrirModalFinalizarSuspension(registroRadicado.id)" title="Finalizar suspensión">Finalizar Suspensión</button>
                                                 <button v-show="registroRadicado.estado==8 && registroRadicado.id_responsable_revisa_ingenieria!=null && (registroRadicado.id_responsable_revisa_ingenieria==idUsuarioDB || Tipouser == 'admin') " id="btn_no_aprobar" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="NoAprobar(registroRadicado.id)" title="Anular">No Aprobar</button>
                                                 <button v-show="(registroRadicado.estado=='7' && Tipouser=='ingenieria' ) || Tipouser == 'admin'" type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
                                                 <button v-show="registroRadicado.estado=='8' && (registroRadicado.id_responsable_revisa_ingenieria==idUser || Tipouser == 'admin' || Tipouser == 'lideringenieria')" id="btn_ok_ingenieria" type="button" class="btn btn-soft-success btn-sm waves-effect waves-light" @click="ColocarOkingenieria(registroRadicado.id)" title="Ok Ingeniria">OK Ingenieria</button>
@@ -1155,6 +1242,50 @@
                                 <card-v-main-chats v-if="registroRadicado.id != '' " v-bind:key = "registroRadicado.id" v-bind:idui="registroRadicado.id" v-bind:titulo="'Radicado'"   v-bind:modulo="'radicado'">
                                 </card-v-main-chats>
                             </div> --}}
+                        </div>
+                        <div class="tab-pane fade" id="project-suspensiones" role="tabpanel">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Historial de suspensiones</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="text-muted text-center py-4" v-if="suspensiones.length == 0">
+                                        Este radicado no tiene suspensiones registradas.
+                                    </div>
+                                    <div class="table-responsive" v-else>
+                                        <table class="table table-sm align-middle mb-0">
+                                            <thead class="table-light text-muted">
+                                                <th>Inicio</th>
+                                                <th>Fin</th>
+                                                <th>Motivo</th>
+                                                <th>Responsable</th>
+                                                <th>Estado</th>
+                                                <th>Decisión tomada</th>
+                                                <th>Adjuntos</th>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="suspension in suspensiones">
+                                                    <td v-text="formatoFechaSuspension(suspension.fecha_inicio)"></td>
+                                                    <td v-text="suspension.fecha_fin ? formatoFechaSuspension(suspension.fecha_fin) : '-'"></td>
+                                                    <td style="max-width: 300px; white-space: normal" v-text="suspension.motivo_suspension"></td>
+                                                    <td v-text="suspension.nombre_responsable || 'Sin definir'"></td>
+                                                    <td>
+                                                        <span class="badge" :class="claseEstadoSuspension(suspension.estado)" v-text="textoEstadoSuspension(suspension.estado)"></span>
+                                                    </td>
+                                                    <td style="max-width: 300px; white-space: normal" v-text="suspension.decision_tomada || '-'"></td>
+                                                    <td>
+                                                        <span class="text-muted" v-if="suspension.adjuntos.length == 0">-</span>
+                                                        <a v-for="adjunto in suspension.adjuntos" :href="adjunto.url" target="_blank" rel="noopener noreferrer"
+                                                            class="d-block text-truncate" style="max-width: 200px" :title="adjunto.nombre">
+                                                            <i class="ri-attachment-2 align-middle me-1"></i>@{{ adjunto.nombre }}
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="tab-pane fade" id="project-documents" role="tabpanel">
                             <div class="col-md-3" style="height: 800px; padding-inline: 4px;float:left" >
