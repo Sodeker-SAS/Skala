@@ -1045,11 +1045,7 @@ var vue_ingenierias = new Vue({
 
                     $("#div_main").css("display", "none");
 
-                    setTimeout(() => {
-                        $(document).ready(function () {
-                            $("#li_a_detalle a").click();
-                        });
-                    }, 1500);
+                    self.AbrirTabDetalles();
 
                     if (accion == "ver") {
                         $(".accion").prop("disabled", true);
@@ -1060,6 +1056,21 @@ var vue_ingenierias = new Vue({
                     }
                 },
             ]);
+        },
+        // Los tabs del detalle guardan el que quedo activo la ultima vez, asi
+        // que al abrir un radicado siempre se vuelve a Detalles. Se cambian las
+        // clases a mano en vez de simular el click del tab: es inmediato y no
+        // depende de que bootstrap alcance a atender el evento.
+        AbrirTabDetalles() {
+            var enlace = $("#txt_a_detalle");
+            var panel = $("#project-overview");
+            if (enlace.length == 0 || panel.length == 0) {
+                return false;
+            }
+            enlace.closest("ul").find("> li > .nav-link").removeClass("active show");
+            enlace.addClass("active show");
+            panel.parent().children(".tab-pane").removeClass("active show");
+            panel.addClass("active show");
         },
         ListarArchivosRadicacion() {
             var idRadicado = this.registroRadicado.id;
