@@ -85,6 +85,7 @@ class ContratosController extends Controller
                 $Tipouser == 'contratacion' ||
                 $Tipouser == 'juridica' ||
                 $Tipouser == 'presupuestos' ||
+                $Tipouser == 'jefe_desarrollo' ||
                 $Tipouser == 'asistentecomercial' ||
                 $Tipouser == 'compras' ||
                 $Tipouser == 'contabilidad' ||

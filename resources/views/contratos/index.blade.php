@@ -1398,7 +1398,7 @@
                     <div class="card-header border-bottom-dashed">
                         <div class="d-flex align-items-center">
                             <h3 class="card-title mb-0 flex-grow-1">Contratos</h3>
-                            <div class="flex-shrink-0" v-if="Tipouser != 'presupuestos'">
+                            <div class="flex-shrink-0" v-if="Tipouser != 'presupuestos' && Tipouser != 'jefe_desarrollo'">
                                 <div class="d-flex gap-2 flex-wrap">
                                     <button class="btn btn-sm btn-success" @click="Nuevo()"
                                         v-show="Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser != 'asistenteproduccion'">
@@ -1616,7 +1616,7 @@
                                             </td>
                                             <td v-if="Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'">
                                                 <div class="d-flex flex-shrink-0"
-                                                    v-if="Tipouser != 'presupuestos' && Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser!='direccionCalidad'">
+                                                    v-if="Tipouser != 'presupuestos' && Tipouser != 'jefe_desarrollo' && Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser!='direccionCalidad'">
                                                     <a class="link-primary" @click="NoAccion('editar')" href="#!"
                                                         title="Editar" style="margin-inline: 5px"
                                                         v-if="reg.solo_lectura == 1 || ((reg.estado=='RADICADO' || reg.estado == 'ANULADO' || reg.ok_contratacion == 1 || reg.ok_juridica == 1) && Tipouser != 'admin' && Tipouser != 'contratacion' && Tipouser != 'asistentecomercial')">
@@ -4318,7 +4318,7 @@
                                                                                                         <a href="#"
                                                                                                             @click="EliminarAdjuntoContrato(item.id)"><i
                                                                                                                 class="ri-delete-bin-6-line align-bottom me-2 text-muted"
-                                                                                                                v-if="Tipouser == 'presupuestos' || Tipouser == 'admin'"></i></a>
+                                                                                                                v-if="Tipouser == 'presupuestos' || Tipouser == 'jefe_desarrollo' || Tipouser == 'admin'"></i></a>
                                                                                                     </div>
                                                                                                 </td>
                                                                                             </tr>

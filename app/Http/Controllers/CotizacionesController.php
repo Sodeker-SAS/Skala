@@ -10030,7 +10030,7 @@ class CotizacionesController extends Controller {
                     'r.description as nombre_rol'
                 ])
                 ->where('u.estado', 1)
-                ->whereIn('r.name', ['presupuestos', 'asesor'])
+                ->whereIn('r.name', ['presupuestos', 'jefe_desarrollo', 'asesor'])
                 ->get();
 
             $participantes_seleccionados = DB::table('cotizaciones_participantes as cp')
