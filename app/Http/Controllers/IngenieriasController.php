@@ -63,6 +63,9 @@ class IngenieriasController extends Controller
         $usuarios="";
         $idUser="";
         $Tipouser = Auth::user()->roles->first()->name;
+        // Estado del tab que se esta viendo. Solo se traen los radicados de ese
+        // tab; los contadores de la cabecera siguen siendo de todo el universo.
+        $estadoLista = $this->EstadoListaPedido($Tipouser);
         $idUsuario = Auth::user()->id;
         $contadorProgamados=0;
         $contadorEnproceso=0;
@@ -202,7 +205,7 @@ class IngenieriasController extends Controller
                     ->whereNotIn('r.idLinea', [2,6]);
 
                 // ================= RADICADOS =================
-                $radicados = (clone $baseQuery)
+                $radicados = $this->FiltrarPorEstadoLista(clone $baseQuery, $estadoLista)
                     ->selectRaw('
                         r.id,
                         r.consecutivo as codigo,
@@ -299,7 +302,7 @@ class IngenieriasController extends Controller
                     ->where('r.enviado', 1);
             
                 // ================= RADICADOS =================
-                $radicados = (clone $baseQuery)
+                $radicados = $this->FiltrarPorEstadoLista(clone $baseQuery, $estadoLista)
                     ->selectRaw('
                         DISTINCT r.id,
                         r.consecutivo as codigo,
@@ -445,6 +448,7 @@ class IngenieriasController extends Controller
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"la informaci&oacuten satisfatoria","Tipo"=>"success",
             "radicadosIngenieria" => $radicados,"usuarios"=>$usuarios,"idUser"=>$idUser,
             "Tipouser"=>$Tipouser,
+            "estadoLista"=>$estadoLista,
             "contadorPendiente"=>$contadorPendiente,
             "usuariosIngenieria"=>$usuariosIngenieria,"idUsuario"=>$idUsuario,
             "suma_area" => $totalSumaArea,"suma_valor" => $totalSumaValor,
@@ -457,6 +461,7 @@ class IngenieriasController extends Controller
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error",
             "radicadosIngenieria" => $radicados,"usuarios"=>$usuarios,"idUser"=>$idUser,
             "Tipouser"=>$Tipouser,
+            "estadoLista"=>$estadoLista,
             "contadorPendiente"=>$contadorPendiente,
             "usuariosIngenieria"=>$usuariosIngenieria,"idUsuario"=>$idUsuario,
             "suma_area" => $totalSumaArea,"suma_valor" => $totalSumaValor,
@@ -467,6 +472,35 @@ class IngenieriasController extends Controller
         }
         return json_encode($mensaje);
     }
+    /**
+     * Tab del listado que pidio el frontend. La primera carga llega sin dato:
+     * ahi manda el tab que ve cada rol por defecto —auxiliar de ingenieria
+     * entra en Aprobado y el resto en Programado—.
+     */
+    private function EstadoListaPedido($Tipouser)
+    {
+        $datos = isset($_POST['data']) ? json_decode($_POST['data']) : null;
+        $estadoLista = $datos->estado ?? null;
+
+        if ($estadoLista === null || $estadoLista === '') {
+            return $Tipouser == 'auxiliaringenieria' ? 4 : 2;
+        }
+
+        return $estadoLista === 'todos' ? 'todos' : (int) $estadoLista;
+    }
+
+    /**
+     * Deja el listado en el estado del tab. 'todos' no filtra nada.
+     */
+    private function FiltrarPorEstadoLista($query, $estadoLista)
+    {
+        if ($estadoLista === 'todos') {
+            return $query;
+        }
+
+        return $query->where('r.estado', $estadoLista);
+    }
+
     public function calcularDias($fechaOkTecnico,$fecha)
     {
         //calcular los dias en ingenieria donde es la diferecnia en tre fecha_ok_tecnico y fecha_ok_ingenieria

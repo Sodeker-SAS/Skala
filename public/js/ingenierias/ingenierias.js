@@ -304,7 +304,6 @@ var vue_ingenierias = new Vue({
                                         );
                                         this.volverMain();
 
-                                        this.ListarRadicadosIngenieria();
                                         // this.listar(8);
                                         setTimeout(() => {
                                             $("#All").removeClass(
@@ -584,7 +583,6 @@ var vue_ingenierias = new Vue({
                     if (respuesta.Tipo == "success") {
                         this.radicadosSeleccionados = [];
                         this.listarRadicadosPendientes();
-                        this.ListarRadicadosIngenieria();
                         // this.listar(2);
                         $("#examplemodal").modal("hide");
                         setTimeout(() => {
@@ -636,7 +634,6 @@ var vue_ingenierias = new Vue({
                     });
                     if (respuesta.Tipo == "success") {
                         this.listarRadicadosPendientes();
-                        this.ListarRadicadosIngenieria();
 
                         // this.listar(2);
                         $("#examplemodal").modal("hide");
@@ -765,7 +762,6 @@ var vue_ingenierias = new Vue({
                                     });
                                     if (respuesta.Tipo == "success") {
                                         $("#myModal").modal("hide");
-                                        this.ListarRadicadosIngenieria();
                                         this.$nextTick(() => {
                                             this.FiltrarRadicadosIngenieriaPorEstado(
                                                 2
@@ -891,7 +887,6 @@ var vue_ingenierias = new Vue({
                                     if (respuesta.Tipo == "success") {
                                         // this.enviarMailUsuariosCompras(id);
                                         this.volverMain();
-                                        this.ListarRadicadosIngenieria();
                                         // this.listar(4);
                                         setTimeout(() => {
                                             $(
@@ -927,7 +922,6 @@ var vue_ingenierias = new Vue({
                                         });
                                     } else if (respuesta.Tipo == "warning") {
                                         this.volverMain();
-                                        this.ListarRadicadosIngenieria();
                                         this.$nextTick(() => {
                                             this.FiltrarRadicadosIngenieriaPorEstado(
                                                 8
@@ -3065,11 +3059,18 @@ var vue_ingenierias = new Vue({
 
             return dia + " " + mes + ", " + anio;
         },
+        // Trae unicamente los radicados del tab que se esta viendo. En la
+        // primera carga EstadoLista va vacio y el backend decide el tab por
+        // defecto segun el rol, por eso se sincroniza con lo que responde.
         ListarRadicadosIngenieria() {
-            vue_global.ajax_peticion("ListarRadicadosIngenieria", null, [
+            var registro = { estado: this.EstadoLista };
+            vue_global.ajax_peticion("ListarRadicadosIngenieria", registro, [
                 (respuesta) => {
                     this.radicadosIngenieria = respuesta.radicadosIngenieria;
                     this.radicadosIngenieriaOld = respuesta.radicadosIngenieria;
+                    this.radicadosIngenieriaEstadoOld =
+                        respuesta.radicadosIngenieria;
+                    this.EstadoLista = respuesta.estadoLista;
                     this.usuarios = respuesta.usuariosIngenieria;
                     this.idUser = respuesta.idUser;
                     this.Tipouser = respuesta.Tipouser;
@@ -3088,33 +3089,38 @@ var vue_ingenierias = new Vue({
                     this.contadores.m2_programados = respuesta.areaProgramados;
                     this.contadores.valor_programados = respuesta.valorProgramados;
 
-                    if (this.Tipouser == "auxiliaringenieria") {
-                        this.FiltrarRadicadosIngenieriaPorEstado(4);
-                    } else {
-                        this.FiltrarRadicadosIngenieriaPorEstado(2);
-                    }
+                    this.ResaltarTabEstado(this.EstadoLista);
+                    $("#txt_busqueda_datatable").val("");
+                    vue_global.ajax_datatable_peticion("table_ingenierias");
                 },
             ]);
         },
+        // Mueve el resaltado del tab al estado que se esta listando, para que
+        // lo que se ve marcado y lo que trae el backend no se desfasen.
+        ResaltarTabEstado(estado) {
+            var tabs = {
+                todos: "#todos",
+                1: "#pendientes_a",
+                2: "#All",
+                7: "#home2",
+                10: "#suspendidos_a",
+                8: "#home3",
+                4: "#Delivered",
+                9: "#planta",
+                6: "#no_aprobados_a",
+            };
+            if (!tabs[estado]) {
+                return false;
+            }
+            for (var clave in tabs) {
+                $(tabs[clave]).removeClass("active show");
+            }
+            $(tabs[estado]).addClass("active show");
+        },
         FiltrarRadicadosIngenieriaPorEstado(estado) {
-            $("#txt_busqueda_datatable").val("");
             this.EstadoLista = estado;
             this.fechas = "";
-            vue_global.ajax_datatable_peticion("table_ingenierias");
-            this.radicadosIngenieria = this.radicadosIngenieriaOld;
-            if (estado == "todos") {
-                this.radicadosIngenieria = this.radicadosIngenieriaOld;
-                this.radicadosIngenieriaEstadoOld = this.radicadosIngenieriaOld;
-            }
-            if (estado != null && estado != undefined && estado != "todos") {
-                this.radicadosIngenieria = this.radicadosIngenieria.filter(
-                    (item) => item.estado == estado
-                );
-                this.radicadosIngenieriaEstadoOld =
-                    this.radicadosIngenieria.filter(
-                        (item) => item.estado == estado
-                    );
-            }
+            this.ListarRadicadosIngenieria();
         },
         FormatearNumeros(number) {
             if (number > 999999.99) {
