@@ -366,58 +366,108 @@
                         <form action="javascript:void(0);">
                             <div class="row g-3">
                                 <div class="col-md-12">
-                                    <label class="form-label">Motivo de suspensión <span class="text-danger">*</span></label>
-                                    <textarea rows="5" class="form-control" style="height: auto" v-model="registroSuspension.motivoSuspension"></textarea>
-                                </div>
-                                <div class="col-md-12">
                                     <label class="form-label">Responsable <span class="text-danger">*</span></label>
                                     <select class="form-select select2Responsables" id="usuario-responsable-suspension" aria-label="Responsable de la suspensión">
                                         <option value="">Seleccione...</option>
-                                        <option v-for="item in responsablesSuspension" :value="item.id">@{{ item.name }} - @{{ item.nombre_rol }}</option>
+                                        <option v-for="item in responsablesSuspension" :value="item.id">@{{ item.name }}</option>
                                     </select>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Motivo suspensión <span class="text-danger">*</span></label>
+                                    <textarea rows="3" class="form-control" style="height: auto" placeholder="Ingrese motivo suspensión" v-model="registroSuspension.motivoSuspension"></textarea>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer border-top-dashed" style="text-align: right">
-                        <button class="btn btn-sm btn-success" @click="SuspenderRadicado()"><i class="fas fa-save"></i>&nbsp;Suspender</button>
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button class="btn btn-sm btn-success" @click="SuspenderRadicado()"><i class="fas fa-save"></i>&nbsp;Suspender</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="modal fade" id="modal_finalizar_suspension" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold">Finalizar suspensión</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="alert alert-light border mb-3" v-if="suspensionActiva">
-                            <div><span class="fw-medium">Motivo:</span> @{{ suspensionActiva.motivo_suspension }}</div>
-                            <div><span class="fw-medium">Responsable:</span> @{{ suspensionActiva.nombre_responsable || 'Sin definir' }}</div>
-                            <div><span class="fw-medium">Suspendido desde:</span> @{{ formatoFechaSuspension(suspensionActiva.fecha_inicio) }}</div>
+                        <div class="border border-dashed rounded-3 p-3 mb-4" v-if="suspensionActiva">
+                            <div class="d-flex align-items-center flex-wrap gap-2 pb-3 mb-3 border-bottom border-bottom-dashed">
+                                <div class="flex-shrink-0 avatar-xs">
+                                    <div class="avatar-title bg-soft-warning text-warning rounded-circle fs-16">
+                                        <i class="ri-pause-circle-line"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-2 min-w-0">
+                                    <h6 class="mb-0 fs-14">Suspendido @{{ DiasSuspendido(suspensionActiva.fecha_inicio) }}</h6>
+                                    <small class="text-muted">Desde el @{{ formatoFechaSuspension(suspensionActiva.fecha_inicio) }}</small>
+                                </div>
+                                <div class="text-end min-w-0">
+                                    <h6 class="mb-0 fs-14">Responsable</h6>
+                                    <p class="text-muted">@{{ suspensionActiva.nombre_responsable || 'Sin definir' }}</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fs-14 ">Motivo</h6>
+                                <p class="mb-0 text-muted" v-text="suspensionActiva.motivo_suspension"></p>
+                            </div>
                         </div>
                         <form action="javascript:void(0);">
                             <div class="row g-3">
                                 <div class="col-md-12">
                                     <label class="form-label">Decisión tomada <span class="text-danger">*</span></label>
-                                    <textarea rows="5" class="form-control" style="height: auto" v-model="registroFinalizarSuspension.decisionTomada"></textarea>
+                                    <textarea rows="3" placeholder="Ingrese decisión tomada" class="form-control" style="height: auto" v-model="registroFinalizarSuspension.decisionTomada"></textarea>
                                 </div>
                                 <div class="col-md-12">
-                                    <label class="form-label">Adjuntos (opcional)</label>
-                                    <input type="file" class="form-control" id="file_adjuntos_suspension" multiple @change="SeleccionarArchivosSuspension($event)">
-                                    <small class="text-muted" v-show="archivosSuspension.length > 0">@{{ archivosSuspension.length }} archivo(s) seleccionado(s)</small>
+                                    <label class="form-label">Adjuntos <span class="text-muted">(opcional)</span></label>
+                                    <div class="dropzoneAdjuntosSuspension border-dashed py-2" style="border-color:rgb(236, 236, 236) !important;border-width: 2px !important;text-align: center; border-radius: 8px !important;">
+                                        <div class="fallback">
+                                            <input name="file" type="file" multiple="multiple">
+                                        </div>
+                                        <div class="dz-message needsclick my-1">
+                                            <div class="mb-1">
+                                                <i class="text-muted ri-upload-cloud-2-fill" style="font-size: 30px; color: rgb(223, 223, 223)!important;"></i>
+                                            </div>
+                                            <h5 class="text-muted mb-0" style="font-size: 14px;">Arrastre y suelte los archivos aquí o haga clic</h5>
+                                        </div>
+                                    </div>
+                                    <div class="vstack gap-2 mt-2" v-show="archivosSuspension.length > 0">
+                                        <div class="border rounded border-dashed p-2"  v-for="archivo in archivosSuspension">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0 me-2">
+                                                    <i class="ri-attachment-2 fs-17 text-muted"></i>
+                                                </div>
+                                                <div class="flex-grow-1 min-w-0">
+                                                    <h6 class="mb-0 text-truncate fs-13" :title="archivo.nombre" v-text="archivo.nombre"></h6>
+                                                    <small class="text-muted">@{{ archivo.extension }} &middot; @{{ archivo.tamanomb }} MB</small>
+                                                </div>
+                                                <div class="flex-shrink-0 ms-2">
+                                                    <a href="javascript: void(0);" class="link-danger" title="Quitar" @click="QuitarArchivoSuspension(archivo)">
+                                                        <i class="ri-delete-bin-6-line fs-16"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">@{{ archivosSuspension.length }} archivo(s) &mdash; se guardan al habilitar o anular</small>
+                                    </div>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer border-top-dashed" style="text-align: right">
-                        <button class="btn btn-sm btn-success" @click="FinalizarSuspensionRadicado('habilitar')"><i class="ri-play-circle-line align-bottom"></i>&nbsp;Habilitar</button>
-                        <button class="btn btn-sm btn-danger" @click="FinalizarSuspensionRadicado('anular')"><i class="ri-close-circle-line align-bottom"></i>&nbsp;Anular</button>
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button class="btn btn-sm btn-danger" @click="FinalizarSuspensionRadicado('anular')">
+                            <i class="ri-close-circle-line align-bottom"></i>&nbsp;Anular
+                            <span class="opacity-75">&rarr; No Aprobado</span>
+                        </button>
+                        <button class="btn btn-sm btn-success" @click="FinalizarSuspensionRadicado('habilitar')">
+                            <i class="ri-play-circle-line align-bottom"></i>&nbsp;Habilitar
+                            <span class="opacity-75" v-if="suspensionActiva">&rarr; @{{ NombreEstadoRadicado(suspensionActiva.estado_anterior) }}</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -699,6 +749,12 @@
                                     &nbsp;En proceso&nbsp;
                             </a>
                         </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(10)" v-if="Tipouser != 'auxiliaringenieria'">
+                            <a class="nav-link All py-3 nav_opcion" data-bs-toggle="tab" id="suspendidos_a" href="#home8suspendidos" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-pause-circle-line me-1 align-bottom"></i>
+                                    &nbsp;Suspendidos&nbsp;
+                            </a>
+                        </li>
                         <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(8)" v-if="Tipouser != 'auxiliaringenieria'">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="home3" href="#home5home3" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom" ></i>&nbsp;Finalizado&nbsp;
@@ -718,12 +774,6 @@
                             <a class="nav-link py-3 Delivered nav_opcion" data-bs-toggle="tab" id="no_aprobados_a" href="#home7noaprobados" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-thumb-down-line me-1 align-bottom"></i>
                                     &nbsp;No Aprobado&nbsp;
-                            </a>
-                        </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(10)" v-if="Tipouser != 'auxiliaringenieria'">
-                            <a class="nav-link All py-3 nav_opcion" data-bs-toggle="tab" id="suspendidos_a" href="#home8suspendidos" role="tab" aria-selected="false" tabindex="-1">
-                                <i class="ri-pause-circle-line me-1 align-bottom"></i>
-                                    &nbsp;Suspendidos&nbsp;
                             </a>
                         </li>
                     </ul>
@@ -880,8 +930,8 @@
                                             </div>
                                             <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align:right;">
                                                 <button v-show="registroRadicado.estado=='2'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
-                                                <button v-if="registroRadicado.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')" type="button" class="btn btn-soft-secondary btn-sm waves-effect waves-light" @click="AbrirModalSuspender(registroRadicado.id)" title="Suspender">Suspender</button>
-                                                <button v-if="registroRadicado.estado=='10' && Tipouser=='admin'" type="button" class="btn btn-soft-warning btn-sm waves-effect waves-light" @click="AbrirModalFinalizarSuspension(registroRadicado.id)" title="Finalizar suspensión">Finalizar Suspensión</button>
+                                                <button v-if="registroRadicado.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="AbrirModalSuspender(registroRadicado.id)" title="Suspender"><i class="ri-pause-circle-line align-bottom me-1"></i>Suspender</button>
+                                                <button v-if="registroRadicado.estado=='10' && Tipouser=='admin'" type="button" class="btn btn-soft-secondary btn-sm waves-effect waves-light" @click="AbrirModalFinalizarSuspension(registroRadicado.id)" title="Finalizar suspensión"><i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión</button>
                                                 <button v-show="registroRadicado.estado==8 && registroRadicado.id_responsable_revisa_ingenieria!=null && (registroRadicado.id_responsable_revisa_ingenieria==idUsuarioDB || Tipouser == 'admin') " id="btn_no_aprobar" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="NoAprobar(registroRadicado.id)" title="Anular">No Aprobar</button>
                                                 <button v-show="(registroRadicado.estado=='7' && (Tipouser=='ingenieria' || Tipouser == 'admin'))" type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
                                                 <button v-show="registroRadicado.estado=='8' && (registroRadicado.id_responsable_revisa_ingenieria==idUser || Tipouser == 'admin' || Tipouser == 'lideringenieria')" id="btn_ok_ingenieria" type="button" class="btn btn-soft-success btn-sm waves-effect waves-light" @click="ColocarOkingenieria(registroRadicado.id)" title="Ok Ingeniria">OK Ingenieria</button>
@@ -1252,37 +1302,94 @@
                                     <div class="text-muted text-center py-4" v-if="suspensiones.length == 0">
                                         Este radicado no tiene suspensiones registradas.
                                     </div>
-                                    <div class="table-responsive" v-else>
-                                        <table class="table table-sm align-middle mb-0">
-                                            <thead class="table-light text-muted">
-                                                <th>Inicio</th>
-                                                <th>Fin</th>
-                                                <th>Motivo</th>
-                                                <th>Responsable</th>
-                                                <th>Estado</th>
-                                                <th>Decisión tomada</th>
-                                                <th>Adjuntos</th>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="suspension in suspensiones">
-                                                    <td v-text="formatoFechaSuspension(suspension.fecha_inicio)"></td>
-                                                    <td v-text="suspension.fecha_fin ? formatoFechaSuspension(suspension.fecha_fin) : '-'"></td>
-                                                    <td style="max-width: 300px; white-space: normal" v-text="suspension.motivo_suspension"></td>
-                                                    <td v-text="suspension.nombre_responsable || 'Sin definir'"></td>
-                                                    <td>
-                                                        <span class="badge" :class="claseEstadoSuspension(suspension.estado)" v-text="textoEstadoSuspension(suspension.estado)"></span>
-                                                    </td>
-                                                    <td style="max-width: 300px; white-space: normal" v-text="suspension.decision_tomada || '-'"></td>
-                                                    <td>
-                                                        <span class="text-muted" v-if="suspension.adjuntos.length == 0">-</span>
-                                                        <a v-for="adjunto in suspension.adjuntos" :href="adjunto.url" target="_blank" rel="noopener noreferrer"
-                                                            class="d-block text-truncate" style="max-width: 200px" :title="adjunto.nombre">
-                                                            <i class="ri-attachment-2 align-middle me-1"></i>@{{ adjunto.nombre }}
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <div v-else>
+                                        <div>
+                                        <div class="mb-2" v-for="suspension in suspensiones">
+                                            <div class="d-flex align-items-center p-2">
+                                                <div class="flex-shrink-0 avatar-xs">
+                                                    <div class="avatar-title bg-soft-secondary text-secondary rounded-circle shadow fs-12"
+                                                        v-text="ObtenerPrimeraLetra(suspension.nombre_crea)"></div>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3 min-w-0">
+                                                    <h6 class="fs-14 text-break mb-0" v-text="suspension.nombre_crea"></h6>
+                                                    <small class="text-muted text-uppercase">Suspendido &mdash; @{{ formatoFechaSuspension(suspension.fecha_inicio) }}</small>
+                                                    <span class="badge align-middle ms-1" :class="claseEstadoSuspension(suspension.estado)" v-text="textoEstadoSuspension(suspension.estado)"></span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="ms-5 ps-2 mt-1">
+                                                    <p class="mb-0 fs-12">
+                                                        <i class="ri-user-3-line me-1 align-middle text-muted"></i>
+                                                        <span class="fw-semibold">Responsable:</span>
+                                                        @{{ suspension.nombre_responsable || 'Sin definir' }}
+                                                    </p>
+                                                    <p class="text-muted text-break mt-1 mb-0" v-text="suspension.motivo_suspension"></p>
+                                                </div>
+
+                                            <div class="mt-3 ms-5 ps-2 pb-3" v-if="suspension.estado == '1'">
+                                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                                    <button type="button" class="btn btn-sm btn-soft-secondary"
+                                                        v-if="Tipouser=='admin'"
+                                                        @click="AbrirModalFinalizarSuspension(suspension.id_radicacion)"
+                                                        title="Finalizar suspensión">
+                                                        <i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión
+                                                    </button>
+                                                    <span class="text-muted fst-italic fs-13">
+                                                        <i class="ri-time-line align-middle me-1"></i>Suspensión en curso
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-3 ms-5 ps-2 pb-3" v-else>
+                                                <div class="d-flex align-items-start">
+                                                    <div class="flex-shrink-0 avatar-xs">
+                                                        <div class="avatar-title rounded-circle shadow fs-12"
+                                                            :class="suspension.estado == '3' ? 'bg-soft-danger text-danger' : 'bg-soft-success text-success'"
+                                                            v-text="ObtenerPrimeraLetra(suspension.nombre_modifica)"></div>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-3 min-w-0">
+                                                        <h6 class="fs-14 text-break mb-0" v-text="suspension.nombre_modifica"></h6>
+                                                        <small class="text-muted text-uppercase">
+                                                            @{{ suspension.estado == '3' ? 'Anuló el radicado' : 'Habilitó el radicado' }} &mdash; @{{ formatoFechaSuspension(suspension.fecha_fin) }}
+                                                        </small>
+                                                        <p class="text-muted text-break mt-2 mb-0" v-text="suspension.decision_tomada || 'Sin decisión registrada'"></p>
+                                                        <div class="row g-2 mt-1" v-if="suspension.adjuntos.length > 0">
+                                                            <div class="col-md-4" v-for="adjunto in suspension.adjuntos">
+                                                                <div class="border rounded border-dashed p-2 h-100">
+                                                                    <div class="d-flex align-items-center">
+                                                                        <div class="flex-shrink-0 me-2">
+                                                                            <div class="avatar-xs">
+                                                                                <div class="avatar-title bg-light text-secondary rounded fs-18">
+                                                                                    <i class="ri-file-pdf-fill" v-if="adjunto.extension === 'pdf'" style="color: red;"></i>
+                                                                                    <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlsx' || adjunto.extension === 'xls' || adjunto.extension === 'xlsm'" style="color: green;"></i>
+                                                                                    <i class="ri-file-word-fill" v-else-if="adjunto.extension === 'doc' || adjunto.extension === 'docx'" style="color: blue;"></i>
+                                                                                    <i class="ri-image-2-fill" v-else-if="EsImagenAdjunto(adjunto.extension)" style="color: blue;"></i>
+                                                                                    <i class="ri-folder-zip-line" v-else-if="adjunto.extension === 'zip'" style="color: blue;"></i>
+                                                                                    <i class="ri-file-ppt-fill" v-else-if="adjunto.extension === 'ppt' || adjunto.extension === 'pptx'" style="color: orange;"></i>
+                                                                                    <i class="ri-file-unknown-fill" v-else></i>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="flex-grow-1 min-w-0" style="cursor: pointer" @click="VerAdjuntoSuspension(adjunto)">
+                                                                            <h6 class="fs-13 mb-0 text-truncate" :title="adjunto.nombre">@{{ adjunto.nombre }}</h6>
+                                                                            <small class="text-muted">@{{ adjunto.extension }} &middot; @{{ adjunto.tamanomb }} MB</small>
+                                                                        </div>
+                                                                        <div class="flex-shrink-0 ms-2">
+                                                                            <a :href="adjunto.url" :download="adjunto.nombre" target="_blank" rel="noopener noreferrer"
+                                                                                class="btn btn-sm btn-icon btn-soft-secondary" title="Descargar">
+                                                                                <i class="ri-download-2-line"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            </div>
+                                        </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -2075,6 +2182,7 @@
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css" integrity="sha512-EZSUkJWTjzDlspOoPSpUFR0o0Xy7jdzW//6qhUkoZ9c4StFkVsp9fbbd0O06p9ELS3H486m4wmrCELjza4JEog==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.css" />
 
     <style>
         .modal-header{
@@ -2104,6 +2212,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> --}}

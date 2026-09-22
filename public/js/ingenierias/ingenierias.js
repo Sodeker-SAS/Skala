@@ -1615,8 +1615,7 @@ var vue_ingenierias = new Vue({
         },
         AbrirModalFinalizarSuspension(idRadicado) {
             this.idRadicadoSuspension = idRadicado;
-            this.archivosSuspension = [];
-            $("#file_adjuntos_suspension").val("");
+            this.VaciarArchivosSuspension();
             this.registroFinalizarSuspension = {
                 idSuspension: "",
                 decision: "",
@@ -1636,8 +1635,43 @@ var vue_ingenierias = new Vue({
                 $("#modal_finalizar_suspension").modal("show");
             });
         },
-        SeleccionarArchivosSuspension(evento) {
-            this.archivosSuspension = Array.from(evento.target.files || []);
+        // Adjuntos que el usuario suelta en el dropzone y que todavia no se
+        // guardan: se envian junto con la decision para que el backend los
+        // guarde en la misma transaccion. Los eventos los dispara tools.js.
+        AgregarArchivoSuspension(file) {
+            var partes = file.name.split(".");
+            var extension = partes.length > 1 ? partes.pop().toLowerCase() : "";
+            this.archivosSuspension.push({
+                nombre: partes.join("."),
+                extension: extension,
+                tamanomb: (file.size / 1048576).toFixed(2),
+                file: file,
+            });
+        },
+        RemoverArchivoSuspension(file) {
+            var indice = this.archivosSuspension.findIndex(
+                (item) => item.file === file
+            );
+            if (indice != -1) {
+                this.archivosSuspension.splice(indice, 1);
+            }
+        },
+        QuitarArchivoSuspension(item) {
+            if (window.dropzoneAdjuntosSuspension) {
+                // El evento removedfile lo saca de archivosSuspension.
+                window.dropzoneAdjuntosSuspension.removeFile(item.file);
+                return false;
+            }
+            this.RemoverArchivoSuspension(item.file);
+        },
+        ObtenerArchivosSuspension() {
+            return this.archivosSuspension.map((item) => item.file);
+        },
+        VaciarArchivosSuspension() {
+            if (window.dropzoneAdjuntosSuspension) {
+                window.dropzoneAdjuntosSuspension.removeAllFiles(true);
+            }
+            this.archivosSuspension = [];
         },
         // decision: 'habilitar' devuelve el radicado a su estado anterior,
         // 'anular' lo anula con la anulación que ya existe en el sistema.
@@ -1654,7 +1688,7 @@ var vue_ingenierias = new Vue({
             vue_global.ajax_peticion_con_archivos(
                 "FinalizarSuspensionRadicado",
                 this.registroFinalizarSuspension,
-                this.archivosSuspension,
+                this.ObtenerArchivosSuspension(),
                 "archivos",
                 [
                     (respuesta) => {
@@ -1663,8 +1697,7 @@ var vue_ingenierias = new Vue({
                             return false;
                         }
                         $("#modal_finalizar_suspension").modal("hide");
-                        this.archivosSuspension = [];
-                        $("#file_adjuntos_suspension").val("");
+                        this.VaciarArchivosSuspension();
                         this.suspensiones = respuesta.suspensiones || [];
                         this.suspensionActiva = null;
                         this.ActualizarEstadoRadicado(
@@ -1695,21 +1728,76 @@ var vue_ingenierias = new Vue({
         formatoFechaSuspension(timestamp) {
             return vue_global.formatoFechaTimestamp(timestamp, true);
         },
+        // "hace 12 dias" / "hoy": cuanto lleva suspendido el radicado.
+        DiasSuspendido(timestamp) {
+            if (!timestamp) {
+                return "";
+            }
+            var inicio = new Date(timestamp);
+            var dias = Math.floor(
+                (Date.now() - inicio.getTime()) / (1000 * 60 * 60 * 24)
+            );
+            if (dias <= 0) {
+                return "hoy";
+            }
+            if (dias == 1) {
+                return "hace 1 día";
+            }
+            return "hace " + dias + " días";
+        },
+        // Nombre del estado del radicado, igual que los badges del listado. Se
+        // usa para decir a donde vuelve el radicado si se habilita.
+        NombreEstadoRadicado(estado) {
+            var estados = {
+                1: "Creado",
+                2: "Programado",
+                3: "Pendiente",
+                4: "OK Ingeniería",
+                6: "No Aprobado",
+                7: "En proceso",
+                8: "Finalizado",
+                9: "En planta",
+                10: "Suspendido",
+            };
+            return estados[estado] || "su estado anterior";
+        },
+        EsImagenAdjunto(extension) {
+            var imagenes = ["png", "jpg", "jpeg", "gif", "webp", "bmp"];
+            return imagenes.indexOf(String(extension).toLowerCase()) != -1;
+        },
+        // Las imagenes se abren con Fancybox (el visor que ya usa Cotizaciones) y
+        // el resto de archivos con el modal a pantalla completa del modulo, que
+        // es el mismo que usan contratos, items y adjuntos del radicado.
+        VerAdjuntoSuspension(adjunto) {
+            if (this.EsImagenAdjunto(adjunto.extension) && window.Fancybox) {
+                Fancybox.show([
+                    {
+                        src: adjunto.url,
+                        type: "image",
+                        caption: adjunto.nombre,
+                    },
+                ]);
+                return false;
+            }
+            this.MostrarArchivoContrato(adjunto.url, adjunto.extension);
+        },
+        // El badge solo dice si la suspension sigue abierta o ya se cerro; si se
+        // cerro habilitando o anulando el radicado se ve en el bloque de cierre.
         textoEstadoSuspension(estado) {
             var estados = {
-                1: "Activa",
-                2: "Habilitada",
-                3: "Anulada",
+                1: "Pendiente",
+                2: "Finalizado",
+                3: "Finalizado",
             };
             return estados[estado] || "";
         },
         claseEstadoSuspension(estado) {
             var clases = {
-                1: "bg-warning",
-                2: "bg-success",
-                3: "bg-danger",
+                1: "bg-soft-secondary text-secondary",
+                2: "bg-soft-success text-success",
+                3: "bg-soft-success text-success",
             };
-            return clases[estado] || "bg-secondary";
+            return clases[estado] || "bg-soft-secondary text-secondary";
         },
         // ===================== Fin suspensiones =====================
         AnularRadicado(id) {
