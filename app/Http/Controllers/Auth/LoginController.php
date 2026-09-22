@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -46,5 +48,23 @@ class LoginController extends Controller
             'password' => $request->password,
             'estado' => 1,  // Solo usuarios con estado igual a 1
         ];
+    }
+
+    protected function attemptLogin(Request $request)
+    {
+        // El attempt por defecto solo compara la contraseña del primer usuario con
+        // ese correo; como el correo no es único, se prueba contra todos.
+        $usuario = User::where('email', $request->email)
+            ->where('estado', 1)
+            ->get()
+            ->first(fn ($usuario) => Hash::check($request->password, $usuario->password));
+
+        if (! $usuario) {
+            return false;
+        }
+
+        $this->guard()->login($usuario, $request->boolean('remember'));
+
+        return true;
     }
 }
