@@ -45,6 +45,19 @@ class radicacionesProduccionesController extends Controller
     public function mapah() {
         return view('pruebah.index'); 
     }
+    /**
+     * Suma de M2 por radicado. Se resuelve de una sola pasada sobre los detalles
+     * y se une como tabla derivada: como subconsulta correlacionada MySQL recorría
+     * radicaciones_items_detalles completa por cada radicado del listado.
+     */
+    private function subconsultaAreasPorRadicado() {
+        return DB::table('radicaciones_items_detalles as rid')
+                ->selectRaw('ri.idRadicacion as idRadicacion, SUM(rid.area) as sum_of_area')
+                ->join('radicaciones_items as ri', 'ri.id', '=', 'rid.idItemRadicacion')
+                ->where('ri.estadoItem', 1)
+                ->where('rid.estado', 1)
+                ->groupBy('ri.idRadicacion');
+    }
     public function guardarIdsParaExportarOps( Request $request)  {
         $datos = json_decode($_POST['data']);
         try {
@@ -156,13 +169,8 @@ class radicacionesProduccionesController extends Controller
                                 LEFT JOIN contratos_lines ON contratos_lines.id = radicaciones_items.idItemContrato
                                 WHERE radicaciones_items.idRadicacion = radicaciones.id
                             ) as campo4_concatenado,
-                            (SELECT SUM(radicaciones_items_detalles.area) from radicaciones_items_detalles
-                                left JOIN radicaciones_items on radicaciones_items.id=radicaciones_items_detalles.idItemRadicacion
-                                left JOIN radicaciones as r1 on r1.id=radicaciones_items.idRadicacion
-                                WHERE r1.id = radicaciones.id
-                                  AND radicaciones_items.estadoItem = 1
-                                  AND radicaciones_items_detalles.estado = 1
-                            ) as sum_of_area,tipos_radicados.descripcion as tiporadicado')
+                            areas.sum_of_area,tipos_radicados.descripcion as tiporadicado')
+                ->leftJoinSub($this->subconsultaAreasPorRadicado(), 'areas', 'areas.idRadicacion', '=', 'radicaciones.id')
                 ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                 ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
                 ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
@@ -423,14 +431,9 @@ class radicacionesProduccionesController extends Controller
                          FROM radicaciones_items
                          LEFT JOIN contratos_lines ON contratos_lines.id = radicaciones_items.idItemContrato
                          WHERE radicaciones_items.idRadicacion = radicaciones.id) as campo4_concatenado,
-                        (SELECT SUM(radicaciones_items_detalles.area) 
-                         FROM radicaciones_items_detalles
-                         LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
-                         LEFT JOIN radicaciones as r1 ON r1.id = radicaciones_items.idRadicacion
-                         WHERE r1.id = radicaciones.id
-                           AND radicaciones_items.estadoItem = 1
-                           AND radicaciones_items_detalles.estado = 1) as sum_of_area,
+                        areas.sum_of_area,
                         tipos_radicados.descripcion as tiporadicado')
+                    ->leftJoinSub($this->subconsultaAreasPorRadicado(), 'areas', 'areas.idRadicacion', '=', 'radicaciones.id')
                     ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
                     ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
@@ -582,14 +585,9 @@ class radicacionesProduccionesController extends Controller
                                     LEFT JOIN contratos_lines ON contratos_lines.id = radicaciones_items.idItemContrato
                                     WHERE radicaciones_items.idRadicacion = radicaciones.id
                                 ) as campo4_concatenado,
-                                (SELECT SUM(radicaciones_items_detalles.area) from radicaciones_items_detalles
-                                    LEFT JOIN radicaciones_items on radicaciones_items.id=radicaciones_items_detalles.idItemRadicacion
-                                    LEFT JOIN radicaciones as r1 on r1.id=radicaciones_items.idRadicacion
-                                    WHERE r1.id = radicaciones.id
-                                      AND radicaciones_items.estadoItem = 1
-                                      AND radicaciones_items_detalles.estado = 1
-                                ) as sum_of_area,tipos_radicados.descripcion as tiporadicado'
+                                areas.sum_of_area,tipos_radicados.descripcion as tiporadicado'
                             )
+                            ->leftJoinSub($this->subconsultaAreasPorRadicado(), 'areas', 'areas.idRadicacion', '=', 'radicaciones.id')
                             ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                             ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
                             ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
