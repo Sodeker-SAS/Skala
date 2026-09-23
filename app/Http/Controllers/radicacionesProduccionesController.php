@@ -80,9 +80,12 @@ class radicacionesProduccionesController extends Controller
             $ids=json_decode($ids);
             // dd($ids);
             $registrosops=DB::table('radicaciones_items_detalles')   
-                        ->selectRaw('radicaciones.consecutivo,radicaciones_items_detalles.orden_produccion,radicaciones.fecha_ok_ingenieria,obras.nombre as nombreObra,municipios.municipio,contratos_lines.campo4 as serie')    
+                        ->selectRaw('radicaciones.consecutivo,radicaciones.fechaCrea,radicaciones.fecha_ok_ingenieria,obras.nombre as nombreObra,municipios.municipio,contratos_lines.campo4 as serie,
+                            radicaciones.valor_radicado_total as valorRadicado,
+                            areas.sum_of_area')
                         ->leftJoin('radicaciones_items', 'radicaciones_items.id', '=', 'radicaciones_items_detalles.idItemRadicacion')
                         ->leftJoin('radicaciones', 'radicaciones.id', '=', 'radicaciones_items.idRadicacion')
+                        ->leftJoinSub($this->subconsultaAreasPorRadicado(), 'areas', 'areas.idRadicacion', '=', 'radicaciones.id')
                         ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                         ->leftJoin('contratos_lines', 'contratos_lines.id', '=', 'radicaciones_items.idItemContrato')                
                         ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
@@ -93,40 +96,8 @@ class radicacionesProduccionesController extends Controller
                         ->whereIn('radicaciones.id',$ids)
                         ->groupBy('radicaciones_items_detalles.id')
                         ->get()->toArray();
-                        $registrosopsnuevos=[];
-            $contadorU=0;
-            $longitudRegistros = count($registrosops);
-            foreach ($registrosops as $key ) {
-                // dd($key);
-                if ($key->orden_produccion!="" && $key->orden_produccion!=null ) {
-                    $orden=trim($key->orden_produccion);
-                    $arrayOrden=explode(',',$orden);
-                    $tamano=count($arrayOrden);
-                    if ($tamano> 1) {
-                        for ($i=0; $i < $tamano ; $i++) { 
-                            // $key->orden_produccion=$arrayOrden[$i];
-                            $objeto = new stdClass();
-                            $objeto->consecutivo = $key->consecutivo;
-                            $objeto->orden_produccion = $arrayOrden[$i];
-                            $objeto->fecha_ok_ingenieria = $key->fecha_ok_ingenieria;
-                            $objeto->nombreObra = $key->nombreObra;
-                            $objeto->municipio = $key->municipio;
-                            $objeto->serie = $key->serie;
-                            array_push($registrosopsnuevos,$objeto);
-                        }
-                        array_splice($registrosops, $contadorU, 1);
-                        $contadorU--;
-                        $longitudRegistros--; 
-                    }
-                }
-                $contadorU++;
-            }
-            // Convertir a colecciones
+            // Convertir a colección y ordenarla por el consecutivo en orden ascendente
             $registrosops = Collection::make($registrosops);
-            $registrosopsnuevos = Collection::make($registrosopsnuevos);
-            // Unir las colecciones
-            $registrosops = $registrosops->merge($registrosopsnuevos);
-            // Ordenar las colecciones combinadas por el consecutivo en orden ascendente
             $registrosops = $registrosops->sortBy('consecutivo');
             $request->session()->forget('idsRadicaciones');
             $export = new radicacionesOpsExport($registrosops);
@@ -143,7 +114,7 @@ class radicacionesProduccionesController extends Controller
                 200,
                 [
                     'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                    'Content-Disposition' => 'attachment; filename=Reporte_.xlsx',
+                    'Content-Disposition' => "attachment; filename=\"radicados_produccion.xlsx\"; filename*=UTF-8''radicados_producci%C3%B3n.xlsx",
                 ]
             );
         }else{
