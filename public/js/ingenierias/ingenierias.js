@@ -178,6 +178,8 @@ var vue_ingenierias = new Vue({
         listadoVidrio: [],
 
         //Suspensiones del radicado
+        // Radicado que pide la url (?id=), pendiente de abrir cuando llegue el listado
+        idRadicadoUrl: "",
         idRadicadoSuspension: "",
         suspensiones: [],
         suspensionActiva: null,
@@ -1608,6 +1610,9 @@ var vue_ingenierias = new Vue({
                         return false;
                     }
                     $("#modal_suspender_radicado").modal("hide");
+                    this.AvisarSuspensionAlResponsable(
+                        respuesta.correoSuspension
+                    );
                     this.suspensiones = respuesta.suspensiones || [];
                     this.ActualizarEstadoRadicado(
                         this.registroSuspension.idRadicado,
@@ -1615,6 +1620,79 @@ var vue_ingenierias = new Vue({
                     );
                 },
             ]);
+        },
+        // Avisa por correo y por la campana al responsable de la suspension.
+        // Los datos llegan del backend porque es el que conoce el correo del
+        // usuario y el consecutivo del radicado.
+        AvisarSuspensionAlResponsable(datos) {
+            if (!datos || !datos.destinatariosArray || datos.destinatariosArray.length == 0) {
+                return false;
+            }
+
+            vue_global.enviar_correo_estandar(
+                datos.destinatariosArray,
+                "Radicado suspendido " + datos.consecutivo,
+                this.CuerpoCorreoSuspension(datos)
+            );
+
+            vue_global.nueva_notificacion(
+                "alerta",
+                "Radicado suspendido",
+                `El radicado ${datos.consecutivo} fue suspendido y quedaste como responsable.`,
+                "ingenieria",
+                datos.destinatariosArray,
+                datos.idRadicado
+            );
+        },
+        // El motivo va de ultimo porque es el unico dato que puede crecer y asi
+        // no desalinea las filas cortas de arriba.
+        CuerpoCorreoSuspension(datos) {
+            var filas = [
+                ["Radicado", datos.consecutivo],
+                ["Obra", datos.obra],
+                ["Suspendido por", datos.quienSuspende],
+                ["Fecha", datos.fecha],
+                ["Motivo suspensión", datos.motivo],
+            ];
+
+            var celdas = filas
+                .map(
+                    (fila) =>
+                        `<tr>
+                            <td style="padding:10px 14px;border-bottom:1px solid #eff2f7;color:#878a99;font-size:13px;width:160px;vertical-align:top;">${fila[0]}</td>
+                            <td style="padding:10px 14px;border-bottom:1px solid #eff2f7;color:#495057;font-size:14px;font-weight:500;">${fila[1]}</td>
+                        </tr>`
+                )
+                .join("");
+
+            return `
+                <p style="font-size:15px;color:#495057;margin:0 0 6px;">Hola <strong>${datos.nombreResponsable}</strong>,</p>
+                <p style="font-size:15px;color:#495057;line-height:1.6;margin:0 0 18px;">
+                    El radicado <strong>${datos.consecutivo}</strong> fue <strong>suspendido</strong> y quedaste como responsable de su gestión.
+                </p>
+                <table style="width:100%;border-collapse:collapse;border:1px solid #eff2f7;border-radius:6px;margin-bottom:18px;">
+                    ${celdas}
+                </table>
+                <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 18px;">
+                    <tr>
+                        <td align="center">
+                            <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                <tr>
+                                    <td style="background-color:#405189;border-radius:4px;">
+                                        <a href="${window.location.origin}/ingenierias?id=${datos.idRadicado}"
+                                            style="display:inline-block;padding:11px 24px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;">
+                                            Gestionar suspensión
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+                <p style="font-size:12px;color:#878a99;line-height:1.6;margin:0;">
+                    El radicado permanecerá suspendido hasta que se defina si se habilita o se anula.
+                    Puedes consultar el detalle en el módulo de Ingeniería, en la pestaña Suspensiones del radicado.
+                </p>`;
         },
         AbrirModalFinalizarSuspension(idRadicado) {
             this.idRadicadoSuspension = idRadicado;
@@ -3098,11 +3176,48 @@ var vue_ingenierias = new Vue({
                     this.contadores.m2_programados = respuesta.areaProgramados;
                     this.contadores.valor_programados = respuesta.valorProgramados;
 
-                    this.ResaltarTabEstado(this.EstadoLista);
+                    // En nextTick: al conocerse el rol Vue rehace la barra de
+                    // tabs (los v-if de cada uno) y, como los <li> no tienen key,
+                    // reutiliza nodos y se llevaria por delante las clases que
+                    // marcan el tab activo si se aplicaran antes.
+                    this.$nextTick(() => {
+                        this.ResaltarTabEstado(this.EstadoLista);
+                    });
                     $("#txt_busqueda_datatable").val("");
                     vue_global.ajax_datatable_peticion("table_ingenierias");
+                    this.AbrirRadicadoDeLaUrl();
                 },
             ]);
+        },
+        // Enlace del correo de suspension: /ingenierias?id=123. Se entra por el
+        // tab de Suspendidos, no por el que tocaria por rol.
+        VerificarRuta() {
+            var params = new URLSearchParams(window.location.search);
+            var id = params.get("id");
+            if (!id || !/^\d+$/.test(id)) {
+                return false;
+            }
+            // Se limpia la url para que al recargar no vuelva a abrirse.
+            history.replaceState(null, "", window.location.pathname);
+            this.idRadicadoUrl = id;
+            this.EstadoLista = 10;
+        },
+        // Abre el radicado que venia en la url, pero solo si sigue suspendido:
+        // si ya lo resolvieron no esta en el listado y el usuario se queda en el
+        // de suspendidos.
+        AbrirRadicadoDeLaUrl() {
+            if (!this.idRadicadoUrl) {
+                return false;
+            }
+            var id = this.idRadicadoUrl;
+            this.idRadicadoUrl = "";
+            var radicado = this.radicadosIngenieria.find(
+                (item) => item.id == id
+            );
+            if (!radicado) {
+                return false;
+            }
+            this.MostrarRadicacion(radicado.id, "ver");
         },
         // Mueve el resaltado del tab al estado que se esta listando, para que
         // lo que se ve marcado y lo que trae el backend no se desfasen.
@@ -3277,6 +3392,7 @@ var vue_ingenierias = new Vue({
     },
     created() {
         // this.listarRadicadosPendientes();
+        this.VerificarRuta();
         this.ListarRadicadosIngenieria();
     },
     /**

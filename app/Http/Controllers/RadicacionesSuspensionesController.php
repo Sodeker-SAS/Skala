@@ -139,6 +139,7 @@ class RadicacionesSuspensionesController extends Controller
                 "Tipo" => "success",
                 "suspensiones" => $this->ObtenerSuspensiones($idRadicado),
                 "estadoRadicado" => radicaciones_suspensiones::ESTADO_RADICADO_SUSPENDIDO,
+                "correoSuspension" => $this->DatosAvisoSuspension($idRadicado, $idResponsable, $motivo),
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -237,6 +238,43 @@ class RadicacionesSuspensionesController extends Controller
             ];
         }
         return json_encode($mensaje);
+    }
+
+    /**
+     * Datos con los que el frontend arma el correo y la notificación para el
+     * responsable. Se devuelven desde aquí —y no se consultan en el navegador—
+     * para no exponer un endpoint extra solo por el correo del usuario.
+     */
+    private function DatosAvisoSuspension($idRadicado, $idResponsable, $motivo): array
+    {
+        $radicado = DB::table('radicaciones as r')
+            ->leftJoin('contratos as c', 'r.idContrato', '=', 'c.id')
+            ->leftJoin('obras as o', 'c.idObra', '=', 'o.id')
+            ->select('r.consecutivo', 'o.nombre as obra')
+            ->where('r.id', $idRadicado)
+            ->first();
+
+        $responsable = DB::table('users')
+            ->select('name', 'email')
+            ->where('id', $idResponsable)
+            ->first();
+
+        // Sin correo no hay a quién avisar; el frontend simplemente no envía.
+        $destinatarios = [];
+        if ($responsable && !empty($responsable->email) && filter_var($responsable->email, FILTER_VALIDATE_EMAIL)) {
+            $destinatarios[] = $responsable->email;
+        }
+
+        return [
+            "destinatariosArray" => $destinatarios,
+            "nombreResponsable" => $responsable->name ?? '',
+            "consecutivo" => $radicado->consecutivo ?? '',
+            "obra" => $radicado->obra ?? 'Sin obra',
+            "motivo" => $motivo,
+            "quienSuspende" => Auth::user()->name,
+            "fecha" => date('d/m/Y h:i A'),
+            "idRadicado" => $idRadicado,
+        ];
     }
 
     /**
