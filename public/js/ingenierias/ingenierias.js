@@ -195,6 +195,15 @@ var vue_ingenierias = new Vue({
         },
     },
     computed: {
+        // Roles que entran al modulo solo a resolver las suspensiones de las que
+        // son responsables: ven el radicado suspendido y su informacion, y la
+        // unica accion que tienen es finalizar la suspension.
+        soloSuspensiones() {
+            return (
+                this.Tipouser == "jefe_desarrollo" ||
+                this.Tipouser == "asistentecomercial"
+            );
+        },
         // Indicadores de cabecera: pendientes por programar (estado 1) +
         // programados (estado 2). Todo se deriva de contadores para que un solo
         // ListarRadicadosIngenieria mantenga las tarjetas sincronizadas.

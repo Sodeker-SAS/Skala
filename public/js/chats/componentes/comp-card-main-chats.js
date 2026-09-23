@@ -348,6 +348,10 @@ Vue.component("card-main-chats", {
         "tipoUser",
         "consecutivo",
         "nombreObra",
+        // Solo la manda ingenieria para los roles que entran unicamente a
+        // finalizar suspensiones; en los demas modulos llega undefined y el
+        // componente se comporta como siempre.
+        "sololectura",
     ],
     mounted() {
         var self = this;
@@ -396,7 +400,7 @@ Vue.component("card-main-chats", {
                         <h4 class="card-title mb-0 flex-grow-1">Seguimientos</h4>
                     </div>
                     <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64  text-end">
-                        <button class="btn btn-sm btn-success" @click="Nuevo()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
+                        <button class="btn btn-sm btn-success" @click="Nuevo()" v-if="!sololectura"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                     </div>
                 </div>
                 <div class="row ">
@@ -546,6 +550,7 @@ Vue.component("card-main-chats", {
                     @ListarSeguimientosChats="ListarSeguimientosChats"
                     :consecutivo ="consecutivo"
                     :nombreObra ="nombreObra"
+                    :sololectura ="sololectura"
                     :key="post.id"
                 ></comp-seguimiento>
             </div>

@@ -18,6 +18,7 @@ use App\Models\ordenes_produccion_detalles;
 use App\Models\ordenes_produccion_radicados;
 use App\Models\produccion_sistemas;
 use App\Models\radicaciones_pintura;
+use App\Models\radicaciones_suspensiones;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -98,7 +99,60 @@ class IngenieriasController extends Controller
                             ->whereNotIn('radicaciones.idLinea', [2, 6])
                             ->count();
             
-            if ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'liderproduccion') {
+            if ($this->SoloVeSuspensionesPropias($Tipouser)) {
+                // Estos roles entran al módulo solo a resolver las suspensiones
+                // de las que quedaron como responsables: ven ese radicado y nada
+                // más, sin indicadores de cabecera.
+                $subTotales = DB::table('radicaciones_items_detalles as rid')
+                    ->join('radicaciones_items as ri', 'ri.id', '=', 'rid.idItemRadicacion')
+                    ->where('ri.estadoItem', 1)
+                    ->where('rid.estado', 1)
+                    ->selectRaw('ri.idRadicacion, SUM(rid.area) as suma_valor')
+                    ->groupBy('ri.idRadicacion');
+
+                $radicados = DB::table('radicaciones as r')
+                    ->join('radicaciones_suspensiones as s', function ($join) use ($idUsuario) {
+                        $join->on('s.id_radicacion', '=', 'r.id')
+                            ->where('s.id_responsable', '=', $idUsuario)
+                            ->where('s.estado', '=', radicaciones_suspensiones::ESTADO_ACTIVA);
+                    })
+                    ->leftJoinSub($subTotales, 'tot', function ($join) {
+                        $join->on('tot.idRadicacion', '=', 'r.id');
+                    })
+                    ->leftJoin('contratos as c', 'r.idContrato', '=', 'c.id')
+                    ->leftJoin('municipios as m', 'm.id_municipio', '=', 'c.idMunicipio')
+                    ->leftJoin('obras as o', 'c.idObra', '=', 'o.id')
+                    ->leftJoin('lineas_ingenieria as li', 'li.id', '=', 'r.idLineaIng')
+                    ->where('r.estado', radicaciones_suspensiones::ESTADO_RADICADO_SUSPENDIDO)
+                    ->selectRaw('
+                        r.id,
+                        r.consecutivo as codigo,
+                        r.fechaCrea as fechaRadicado,
+                        r.fecha_ok_tecnico as fechaOkTecnico,
+                        r.fecha_ok_ingenieria as fechaOkIngenieria,
+                        o.nombre as obra,
+                        r.nombresResponsables,
+                        r.fecha_inicio_ingenieria,
+                        r.dias_tecnico,
+                        r.dias_ingenieria,
+                        r.dias_totales_ingenieria,
+                        r.id_responsable_revisa_ingenieria,
+                        r.estado,
+                        m.municipio as nomMunicipio,
+                        r.valorRadicado as valorBase,
+                        r.valor_radicado_total as valorRadicado,
+                        ROUND(IFNULL(tot.suma_valor,0),2) as suma_valor,
+                        li.descripcion as descripcionLineaIng
+                    ')
+                    ->get();
+
+                $totalSumaArea = 0;
+                $totalSumaValor = 0;
+                $totalPendientes = 0;
+                $totalProgramados = 0;
+                $totalmensual = 0;
+                $contadorPendiente = 0;
+            } elseif ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'liderproduccion') {
                     // $query = DB::table('radicaciones')
                     //     ->select('radicaciones.id', 
                     //             'radicaciones.consecutivo as codigo',
@@ -479,6 +533,11 @@ class IngenieriasController extends Controller
      */
     private function EstadoListaPedido($Tipouser)
     {
+        // Los responsables de suspensiones no eligen tab: siempre Suspendidos.
+        if ($this->SoloVeSuspensionesPropias($Tipouser)) {
+            return radicaciones_suspensiones::ESTADO_RADICADO_SUSPENDIDO;
+        }
+
         $datos = isset($_POST['data']) ? json_decode($_POST['data']) : null;
         $estadoLista = $datos->estado ?? null;
 
@@ -487,6 +546,15 @@ class IngenieriasController extends Controller
         }
 
         return $estadoLista === 'todos' ? 'todos' : (int) $estadoLista;
+    }
+
+    /**
+     * Roles que solo entran a ingeniería a resolver las suspensiones de las que
+     * son responsables. No ven el resto de radicados ni pueden editar nada.
+     */
+    private function SoloVeSuspensionesPropias($Tipouser): bool
+    {
+        return in_array($Tipouser, ['jefe_desarrollo', 'asistentecomercial'], true);
     }
 
     /**

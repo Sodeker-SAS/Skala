@@ -478,7 +478,7 @@
                 {{-- ============================================================
                      INDICADORES ANTERIORES (reemplazados por las tarjetas de
                      abajo). Se dejan comentados como referencia.
-                                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
+                                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                     <div class="card crm-widget" style="margin-bottom: 10px !important;">
                         <div class="card-body p-0">
                             <div class="row row-cols-xxl-5 row-cols-md-5 row-cols-1 g-0">
@@ -555,7 +555,7 @@
 
                 {{-- Indicadores de ingeniería: pendientes por programar (estado 1),
                      programados (estado 2) y el total de ambos. --}}
-                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
+                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                     <div class="row g-2">
 
                         {{-- M² pendientes por programar --}}
@@ -687,7 +687,7 @@
                 </div><!-- end col -->
             </div>
 
-            <div class="col-md-12 mb-2" style="text-align: right;" >
+            <div class="col-md-12 mb-2" style="text-align: right;" v-if="!soloSuspensiones">
                 <button class="btn btn-soft-success" @click="ObtenerIdsExportarIngenieria()"><i class="fas fa-file-excel"></i>&nbsp;Exportar
                 </button>
             </div>
@@ -725,25 +725,25 @@
                 </div>
                 <div style="padding: 1%;">
                     <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado('todos')" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado('todos')" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="todos" href="#home1todos" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
                             </a>
                         </li>
                         {{-- @click="listar('pendientes')" --}}
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(1)" v-if="Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(1)" v-if="(Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion') && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion  " data-bs-toggle="tab" id="pendientes_a" href="#home2pendientes" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>&nbsp;Pendientes &nbsp;
                                 <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-show="contadorPendiente > 0 " v-text="contadorPendiente"></span>
                             </a>
                         </li>
                         {{-- @click="listar(null)" --}}
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(2)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(2)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3 nav_opcion active show" data-bs-toggle="tab" id="All" href="#home3all" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>&nbsp;Programados &nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(7)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(7)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3 nav_opcion " data-bs-toggle="tab" id="home2" href="#home4home2" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>
                                     &nbsp;En proceso&nbsp;
@@ -755,22 +755,22 @@
                                     &nbsp;Suspendidos&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(8)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(8)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="home3" href="#home5home3" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom" ></i>&nbsp;Finalizado&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(4)">
+                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(4)" v-if="!soloSuspensiones">
                             <a class="nav-link py-3 Delivered nav_opcion" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-thumb-up-line me-1 align-bottom"></i>&nbsp;Aprobado&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(9)">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(9)" v-if="!soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="planta" href="#home6planta" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="mdi mdi-hammer-screwdriver me-1 align-bottom"></i>&nbsp;Planta&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(6)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(6)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link py-3 Delivered nav_opcion" data-bs-toggle="tab" id="no_aprobados_a" href="#home7noaprobados" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-thumb-down-line me-1 align-bottom"></i>
                                     &nbsp;No Aprobado&nbsp;
@@ -825,7 +825,7 @@
                                                 <a class="dropdown-item" @click="Mostrar(item.id,'editar')" v-show="item.estado=='2' &&  (Tipouser=='admin' || Tipouser=='lideringenieria') " >Editar</a>
                                                 <a class="dropdown-item" @click="ColocarEnProcesoIngenieria(item.id)"  v-if="item.estado=='2' && Tipouser != 'asistenteproduccion' && Tipouser != 'liderproduccion' ">Iniciar Actividad</a>
                                                 <a class="dropdown-item" @click="AbrirModalSuspender(item.id)" v-if="item.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')">Suspender</a>
-                                                <a class="dropdown-item" @click="AbrirModalFinalizarSuspension(item.id)" v-if="item.estado=='10' && Tipouser=='admin'">Finalizar Suspensión</a>
+                                                <a class="dropdown-item" @click="AbrirModalFinalizarSuspension(item.id)" v-if="item.estado=='10' && (Tipouser=='admin' || soloSuspensiones)">Finalizar Suspensión</a>
                                                 <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin' || Tipouser=='lideringenieria'"  >Programar</a>
                                             </div>
                                         </div>
@@ -931,7 +931,7 @@
                                             <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align:right;">
                                                 <button v-show="registroRadicado.estado=='2'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
                                                 <button v-if="registroRadicado.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="AbrirModalSuspender(registroRadicado.id)" title="Suspender"><i class="ri-pause-circle-line align-bottom me-1"></i>Suspender</button>
-                                                <button v-if="registroRadicado.estado=='10' && Tipouser=='admin'" type="button" class="btn btn-soft-secondary btn-sm waves-effect waves-light" @click="AbrirModalFinalizarSuspension(registroRadicado.id)" title="Finalizar suspensión"><i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión</button>
+                                                <button v-if="registroRadicado.estado=='10' && (Tipouser=='admin' || soloSuspensiones)" type="button" class="btn btn-soft-secondary btn-sm waves-effect waves-light" @click="AbrirModalFinalizarSuspension(registroRadicado.id)" title="Finalizar suspensión"><i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión</button>
                                                 <button v-show="registroRadicado.estado==8 && registroRadicado.id_responsable_revisa_ingenieria!=null && (registroRadicado.id_responsable_revisa_ingenieria==idUsuarioDB || Tipouser == 'admin') " id="btn_no_aprobar" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="NoAprobar(registroRadicado.id)" title="Anular">No Aprobar</button>
                                                 <button v-show="(registroRadicado.estado=='7' && (Tipouser=='ingenieria' || Tipouser == 'admin'))" type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
                                                 <button v-show="registroRadicado.estado=='8' && (registroRadicado.id_responsable_revisa_ingenieria==idUser || Tipouser == 'admin' || Tipouser == 'lideringenieria')" id="btn_ok_ingenieria" type="button" class="btn btn-soft-success btn-sm waves-effect waves-light" @click="ColocarOkingenieria(registroRadicado.id)" title="Ok Ingeniria">OK Ingenieria</button>
@@ -1003,7 +1003,7 @@
                                     </div>
                                     <!-- end card -->
 
-                                    <div class="card mt-0 mb-2" v-show="Tipouser != 'admin' || Tipouser != 'auxiliaringenieria'">
+                                    <div class="card mt-0 mb-2" v-show="!soloSuspensiones">
                                         <div class="card-header d-flex align-items-center">
                                             <h4 class="fs-13 mb-0" style="width: 150px">Cantidad Barras:</h4>
                                             <input type="number" class="form-control"  v-model="registroPintura.cantidadBarras" :disabled="registroPintura.cantidadBarras > 0 && registroPintura.estadoModificar == false">
@@ -1040,6 +1040,7 @@
                                             v-bind:idui = "post.id"
                                             v-bind:adjuntosop = "ordenes_produccion_adjuntos"
                                             v-bind:estadoradicado = "registroRadicado.estado"
+                                            v-bind:sololectura = "soloSuspensiones"
                                             ref = "compItemsContratosRadicados"
                                         >
                                         </card-items-radicados>
@@ -1136,7 +1137,7 @@
                                                         <div class="col-auto">
                                                             <div class="avatar-sm p-1 py-2 h-auto bg-light rounded-3 shadow">
                                                                 <div class="text-center">
-                                                                    <h5 class="mb- fs-13" v-text="convertirADosDigitos(confirmaciones.diaOkTecnico)">25</h5>
+                                                                    <h5 class="mb-0 fs-13" v-text="convertirADosDigitos(confirmaciones.diaOkTecnico)">25</h5>
                                                                     <div class="text-muted" v-text="confirmaciones.mesOkTecnico"></div>
                                                                 </div>
                                                             </div>
@@ -1267,7 +1268,7 @@
                                                                             <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
                                                                         </li>
                                                                         <li>
-                                                                            <a style="cursor: pointer" class="dropdown-item" @click="EliminarAdjuntoIngenieria(role.id)" ><i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar</a>
+                                                                            <a style="cursor: pointer" class="dropdown-item" v-if="!soloSuspensiones" @click="EliminarAdjuntoIngenieria(role.id)" ><i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar</a>
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -1284,7 +1285,7 @@
                         </div>
                         <div class="tab-pane fade" id="project-activities" role="tabpanel">
                             <div class="row">
-                                <card-main-chats v-if="registroRadicado.id != '' " v-bind:key = "registroRadicado.id" v-bind:idui="registroRadicado.id"   v-bind:modulo="'ingenieria'" :consecutivo="registroRadicadoData.codigoRadicado">
+                                <card-main-chats v-if="registroRadicado.id != '' " v-bind:key = "registroRadicado.id" v-bind:idui="registroRadicado.id"   v-bind:modulo="'ingenieria'" :sololectura="soloSuspensiones" :consecutivo="registroRadicadoData.codigoRadicado">
                                 </card-main-chats>
                             </div>
 
@@ -1329,7 +1330,7 @@
                                             <div class="mt-3 ms-5 ps-2 pb-3" v-if="suspension.estado == '1'">
                                                 <div class="d-flex align-items-center flex-wrap gap-2">
                                                     <button type="button" class="btn btn-sm btn-soft-secondary"
-                                                        v-if="Tipouser=='admin'"
+                                                        v-if="Tipouser=='admin' || soloSuspensiones"
                                                         @click="AbrirModalFinalizarSuspension(suspension.id_radicacion)"
                                                         title="Finalizar suspensión">
                                                         <i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión
@@ -1519,7 +1520,7 @@
                                         <h4 class="card-title mb-0 flex-grow-1">Documentos</h4>
                                     </div>
                                     <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align: right;">
-                                        <button type="button" @click="listadoVidrioNuevo = []" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                                        <button type="button" @click="listadoVidrioNuevo = []" class="btn btn-sm btn-success" v-if="!soloSuspensiones" data-bs-toggle="modal"
                                             data-bs-target="#modal_nuevo_archivo" v-show="(registroRadicado.estado!='4' &&  registroRadicado.estado!='6' && isPlano==true ) || (Tipouser == 'lideringenieria' && isPlano == true)" >
                                             <i class="fas fa-upload" ></i>&nbsp;Subir
                                         </button>

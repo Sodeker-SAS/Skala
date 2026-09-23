@@ -271,7 +271,7 @@ Vue.component("comp-seguimiento", {
         },
     },
 
-    props: ["seguimiento", "consecutivo", "nombreObra"],
+    props: ["seguimiento", "consecutivo", "nombreObra", "sololectura"],
     mounted() {
         this.tareas_seguimiento = this.seguimiento.tareas_seguimiento;
         this.registroSeguimiento = this.seguimiento;
@@ -353,7 +353,7 @@ Vue.component("comp-seguimiento", {
                     <div class="my-3">
                         <small class="text-muted fs-12" v-if="seguimiento.responsable" v-text="'Para:'+' '+seguimiento.responsable">Responsable</small>
                         <div class="mb-3">
-                            <a href="javascript: void(0);" class="badge text-muted bg-light reply-link" @click="NuevaRespuestaSeguimiento()"><i class="mdi mdi-reply"></i>Responder</a>
+                            <a href="javascript: void(0);" class="badge text-muted bg-light reply-link" @click="NuevaRespuestaSeguimiento()" v-if="!sololectura"><i class="mdi mdi-reply"></i>Responder</a>
                         </div>
                     </div>
                 </div>

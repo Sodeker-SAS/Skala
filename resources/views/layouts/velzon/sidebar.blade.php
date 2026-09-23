@@ -137,7 +137,9 @@
                             Auth::user()->hasRole('ingenieria') ||
                             Auth::user()->hasRole('auxiliaringenieria') ||
                             Auth::user()->hasRole('liderproduccion') ||
-                            Auth::user()->hasRole('asistenteproduccion'))
+                            Auth::user()->hasRole('asistenteproduccion') ||
+                            Auth::user()->hasRole('jefe_desarrollo') ||
+                            Auth::user()->hasRole('asistentecomercial'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="ingenierias">
                                 <i class="las la-hard-hat fs-23"></i> <span>Ingeniería</span>

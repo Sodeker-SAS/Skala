@@ -860,7 +860,7 @@ Vue.component("card-items-radicados", {
             return vue_ingenierias.registroRadicadoData.idLinea;
         },
     },
-    props: ["item", "idui", "adjuntosop", "estadoradicado"],
+    props: ["item", "idui", "adjuntosop", "estadoradicado", "sololectura"],
     mounted() {
         this.mostrarTotales();
         this.MostrarOrdenRadicacion();
@@ -1146,7 +1146,7 @@ Vue.component("card-items-radicados", {
                             </div>
                             <div class="col-3 d-flex justify-content-between align-items-center mb-2" style="padding-right: 10px">
                                 <label>Área</label>
-                                <button @click="CrearDetalleItem()" class="btn btn-sm btn-soft-info" style="margin-right: 13px">
+                                <button @click="CrearDetalleItem()" v-if="!sololectura" class="btn btn-sm btn-soft-info" style="margin-right: 13px">
                                     Agregar<i class="bx bx-plus"></i>
                                 </button>
                             </div>
@@ -1530,7 +1530,7 @@ Vue.component("card-items-radicados", {
                                     <i class=" ri-checkbox-circle-line align-bottom me-1"></i> Finalizar
                                 </a>
                             </div>
-                            <div v-if="estado == true && item.finalizoTarea == 0 && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial')">
+                            <div v-if="estado == true && item.finalizoTarea == 0 && !sololectura && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial')">
                                 <a href="#" class="link-danger d-block p-1 px-2" @click="Anular()">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anular
                                 </a>
@@ -1581,7 +1581,7 @@ Vue.component("card-items-radicados", {
                             <span v-text="formatear_numeros(item.campo20)"></span>
                         </div>
                         <div class="col-1">
-                            <div v-if="(Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial')">
+                            <div v-if="!sololectura && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial')">
                                 <a href="#" class="link-danger d-block p-1 px-2" @click="Anular()">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anular
                                 </a>

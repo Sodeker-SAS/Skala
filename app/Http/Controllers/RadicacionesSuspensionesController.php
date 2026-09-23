@@ -48,16 +48,19 @@ class RadicacionesSuspensionesController extends Controller
         try {
             $idRadicado = $datos->idRadicado ?? null;
             $suspensiones = $this->ObtenerSuspensiones($idRadicado);
+            $suspensionActiva = $suspensiones->firstWhere('estado', radicaciones_suspensiones::ESTADO_ACTIVA);
 
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Suspensiones listadas correctamente",
                 "Tipo" => "success",
                 "suspensiones" => $suspensiones,
-                "suspensionActiva" => $suspensiones->firstWhere('estado', radicaciones_suspensiones::ESTADO_ACTIVA),
+                "suspensionActiva" => $suspensionActiva,
                 "responsablesSuspension" => $this->ObtenerResponsablesPosibles(),
                 "puedeSuspender" => $this->UsuarioTieneRol(self::ROLES_SUSPENDEN),
-                "puedeFinalizarSuspension" => $this->UsuarioTieneRol(self::ROLES_FINALIZAN),
+                "puedeFinalizarSuspension" => $suspensionActiva
+                    ? $this->PuedeFinalizarSuspension($suspensionActiva)
+                    : false,
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -159,14 +162,14 @@ class RadicacionesSuspensionesController extends Controller
     {
         $datos = json_decode($request->data);
         try {
-            if (!$this->UsuarioTieneRol(self::ROLES_FINALIZAN)) {
-                return $this->Alerta("No tiene permiso para finalizar suspensiones.");
-            }
-
             $suspension = radicaciones_suspensiones::find($datos->idSuspension ?? null);
 
             if (!$suspension) {
                 return $this->Alerta("La suspensión no existe.");
+            }
+
+            if (!$this->PuedeFinalizarSuspension($suspension)) {
+                return $this->Alerta("No tiene permiso para finalizar esta suspensión.");
             }
 
             if ((string) $suspension->estado !== radicaciones_suspensiones::ESTADO_ACTIVA) {
@@ -371,6 +374,28 @@ class RadicacionesSuspensionesController extends Controller
             ->where('u.id', $idResponsable)
             ->whereIn('r.name', self::ROLES_RESPONSABLE)
             ->exists();
+    }
+
+    /**
+     * Finalizan una suspensión el admin —cualquiera— y el usuario que quedó
+     * como responsable de esa suspensión en concreto, que entra al módulo solo
+     * para eso.
+     */
+    private function PuedeFinalizarSuspension($suspension): bool
+    {
+        $usuario = Auth::user();
+        if (!$usuario) {
+            return false;
+        }
+
+        $rol = $usuario->roles->first()->name ?? '';
+
+        if (in_array($rol, self::ROLES_FINALIZAN, true)) {
+            return true;
+        }
+
+        return in_array($rol, self::ROLES_RESPONSABLE, true)
+            && (int) $suspension->id_responsable === (int) $usuario->id;
     }
 
     private function UsuarioTieneRol(array $roles): bool
