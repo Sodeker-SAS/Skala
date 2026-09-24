@@ -5308,6 +5308,36 @@ class BaseOrdenesProduccionController extends Controller {
             }
         }
     }
+    /**
+     * Motivo por el que una orden anulada no puede volver a la actividad pedida, o null si puede.
+     *
+     * No se reactiva en un radicado anulado, ni se devuelve a un proceso que la orden ya
+     * finalizó (estado 2): con el corte terminado no vuelve a Pintura ni a Corte.
+     */
+    private function motivoNoReactivable($ordenProduccion, $actividadNueva, $idRadicado) {
+        if (!in_array((int) $actividadNueva, [1, 2, 8, 10, 11, 12, 14, 15])) {
+            return "no puede pasar de Anulado a esa actividad";
+        }
+        if ($idRadicado && DB::table('radicaciones')->where('id', $idRadicado)->value('estado') == 6) {
+            return "su radicado está anulado";
+        }
+        if ($ordenProduccion->estado_despacho == 2) {
+            return "ya fue despachada";
+        }
+
+        // Procesos que, finalizados, impiden volver a cada actividad
+        $procesosPosteriores = [
+            1 => ['pintura', 'corte', 'troquelado', 'ensamble', 'silicona', 'calidad'],
+            2 => ['corte', 'troquelado', 'ensamble', 'silicona', 'calidad'],
+            8 => ['vidrio'],
+        ];
+        foreach ($procesosPosteriores[(int) $actividadNueva] ?? [] as $proceso) {
+            if ($ordenProduccion->{"estado_$proceso"} == 2) {
+                return "ya finalizó $proceso";
+            }
+        }
+        return null;
+    }
     Public function GuardarEdicionOrdenesSeleccionadas(){
         $datos = json_decode($_POST['data']);
         $ordenesPayload = $datos->ordenes ?? [$datos];
@@ -5321,6 +5351,7 @@ class BaseOrdenesProduccionController extends Controller {
 
         $actualizadas = 0;
         $conErrores = 0;
+        $rechazadas = [];
         try {
             DB::beginTransaction();
             foreach ($ordenesPayload as $item) {
@@ -5329,6 +5360,15 @@ class BaseOrdenesProduccionController extends Controller {
                 if (!$ordenProduccion) {
                     $conErrores++;
                     continue;
+                }
+
+                if ($ordenProduccion->actividad == 0 && ($orden->actividad ?? 0) != 0) {
+                    $motivo = $this->motivoNoReactivable($ordenProduccion, $orden->actividad, $orden->id_radicado ?: $ordenProduccion->id_radicado);
+                    if ($motivo) {
+                        $rechazadas[] = "OP {$ordenProduccion->orden_produccion}: $motivo";
+                        $conErrores++;
+                        continue;
+                    }
                 }
 
                 if($orden->id_radicado && $orden->id_radicado != 0 && $orden->id_radicado != $ordenProduccion->id_radicado) {
@@ -5427,6 +5467,8 @@ class BaseOrdenesProduccionController extends Controller {
                             }
                         }
                     }
+                    // Anular o reactivar la orden también mueve el despacho del radicado (Despachado <-> En planta)
+                    EstadoDespachoRadicado::sincronizar($id_radicado);
                 }
             }
             DB::commit();
@@ -5435,6 +5477,9 @@ class BaseOrdenesProduccionController extends Controller {
             $mensajeTexto = $conErrores > 0
                 ? "Se actualizaron {$actualizadas} órdenes y {$conErrores} presentaron error."
                 : "Se actualizaron {$actualizadas} órdenes correctamente.";
+            if (count($rechazadas) > 0) {
+                $mensajeTexto .= " No se reactivaron: " . implode("; ", $rechazadas) . ".";
+            }
             $mensaje = ["Titulo" => $titulo, "Respuesta" => $mensajeTexto, "Tipo" => $tipo];
         } catch (\Throwable $th) {
             DB::rollBack();
