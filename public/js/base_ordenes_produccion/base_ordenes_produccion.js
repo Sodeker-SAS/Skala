@@ -3619,7 +3619,8 @@ var vue_base_ordenes_produccion = new Vue({
                 this.tipoUser == "admin" ||
                 this.tipoUser == "asistenteproduccion" ||
                 this.tipoUser == "liderproduccion";
-            const actividadesPermitidas = ["1", "2", "8", "10", "11", "12", "14", "15"];
+            // Anulado (0) se edita para reactivar la orden; el backend valida a qué actividad puede volver
+            const actividadesPermitidas = ["0", "1", "2", "8", "10", "11", "12", "14", "15"];
             return permitidoPorRol && actividadesPermitidas.includes(String(orden.actividad));
         },
         // Páginas que están cargadas en memoria.
@@ -4217,7 +4218,8 @@ var vue_base_ordenes_produccion = new Vue({
                     (resultado.ok
                         ? `Se actualizaron ${this.ordenesParaEdicionActividad.length} órdenes correctamente.`
                         : "Algunas órdenes presentaron error."),
-                timer: 2000,
+                // El aviso parcial dice qué órdenes no se reactivaron y por qué: no se cierra solo
+                timer: resultado.ok ? 2000 : undefined,
             });
 
             if (resultado.ok) {
