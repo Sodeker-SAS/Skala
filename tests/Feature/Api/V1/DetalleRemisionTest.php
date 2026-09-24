@@ -35,6 +35,8 @@ class DetalleRemisionTest extends ApiV1TestCase
             'sello_seguridad' => 'SS-9087',
             'valor' => '1500000.50',
             'observaciones' => 'Entregar en portería',
+            'direccion_obra' => 'Cra 23 # 58-65',
+            'idMunicipioObra' => $this->crearMunicipio('Manizales'),
         ]);
 
         Sanctum::actingAs($this->crearUsuario());
@@ -43,6 +45,8 @@ class DetalleRemisionTest extends ApiV1TestCase
             ->assertOk()
             ->assertJson(['success' => true])
             ->assertJsonPath('data.encabezado.consecutivo', '001')
+            ->assertJsonPath('data.encabezado.direccion_obra', 'Cra 23 # 58-65')
+            ->assertJsonPath('data.encabezado.ciudad_obra', 'Manizales')
             ->assertJsonPath('data.encabezado.transportadora', 'Transportes del Café')
             ->assertJsonPath('data.encabezado.conductor', 'Juan Pérez')
             ->assertJsonPath('data.encabezado.placa_vehiculo', 'WGX-123')
@@ -51,13 +55,25 @@ class DetalleRemisionTest extends ApiV1TestCase
             ->assertJsonPath('data.encabezado.observacion', 'Entregar en portería')
             ->assertJsonStructure(['data' => [
                 'encabezado' => [
-                    'consecutivo', 'transportadora', 'conductor', 'placa_vehiculo',
+                    'consecutivo', 'direccion_obra', 'ciudad_obra', 'transportadora', 'conductor', 'placa_vehiculo',
                     'sello_seguridad', 'valor', 'observacion',
                     'firma_transportador', 'fecha_firma_transportador', 'observacion_transportador',
                     'firma_recibe_obra', 'fecha_firma_recibe_obra', 'observacion_recibe_obra',
                 ],
                 'detalles',
             ]]);
+    }
+
+    public function test_una_remision_sin_radicado_llega_con_la_obra_en_nulo(): void
+    {
+        $this->crearRemision(['consecutivo' => '001', 'con_radicado' => false]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson($this->ruta('001'))
+            ->assertOk()
+            ->assertJsonPath('data.encabezado.direccion_obra', null)
+            ->assertJsonPath('data.encabezado.ciudad_obra', null);
     }
 
     public function test_devuelve_los_detalles_con_los_campos_acordados(): void

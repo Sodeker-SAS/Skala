@@ -55,6 +55,8 @@ class ConsultaRemisionesService
         'nombre_estado' => self::ORDEN_POR_NOMBRE_ESTADO,
         'consecutivo_obra' => 'CT.consecutivo',
         'nombre_obra' => 'O.nombre',
+        'direccion_obra' => 'O.direccion',
+        'ciudad_obra' => self::EXPRESION_CIUDAD_OBRA,
         'consecutivo_radicado' => 'RD.consecutivo',
         'transportadora' => 'T.descripcion',
         'conductor' => 'C.name',
@@ -71,6 +73,12 @@ class ConsultaRemisionesService
         "CASE R.estado WHEN 0 THEN 'Borrador' WHEN 1 THEN 'En Proceso' WHEN 2 THEN 'Despachado' ".
         "WHEN 3 THEN 'Anulado' WHEN 4 THEN 'En Tránsito' WHEN 5 THEN 'Recibido Obra' END";
 
+    /**
+     * Ciudad de la obra, con el mismo criterio que la API de contratos: el
+     * municipio de la obra y, si no lo tiene, la copia que guarda el contrato.
+     */
+    private const EXPRESION_CIUDAD_OBRA = 'COALESCE(MO.municipio, MC.municipio)';
+
     public const ORDENES = ['asc', 'desc'];
 
     private const ORDENAR_POR_POR_DEFECTO = 'fecha';
@@ -82,6 +90,8 @@ class ConsultaRemisionesService
      */
     private const EXPRESIONES_PARCIALES = [
         'nombre_obra' => 'O.nombre',
+        'direccion_obra' => 'O.direccion',
+        'ciudad_obra' => self::EXPRESION_CIUDAD_OBRA,
         'transportadora' => 'T.descripcion',
         'conductor' => 'C.name',
     ];
@@ -179,6 +189,12 @@ class ConsultaRemisionesService
     public function detalle(string $consecutivo): ?array
     {
         $remision = DB::table('remisiones AS R')
+            // La obra se alcanza por el radicado, igual que en el listado.
+            ->leftJoin('radicaciones AS RD', 'RD.id', '=', 'R.id_radicado')
+            ->leftJoin('contratos AS CT', 'CT.id', '=', 'RD.idContrato')
+            ->leftJoin('obras AS O', 'O.id', '=', 'CT.idObra')
+            ->leftJoin('municipios AS MO', 'MO.id_municipio', '=', 'O.idMunicipio')
+            ->leftJoin('municipios AS MC', 'MC.id_municipio', '=', 'CT.idMunicipio')
             ->leftJoin('transportadoras AS T', 'T.id', '=', 'R.id_transportadora')
             // El conductor es un usuario con rol conductor desde la migracion
             // 2026_09_03_110000: users guarda el nombre completo en `name`.
@@ -188,6 +204,8 @@ class ConsultaRemisionesService
             ->select([
                 'R.id',
                 'R.codigo AS consecutivo',
+                'O.direccion AS direccion_obra',
+                DB::raw(self::EXPRESION_CIUDAD_OBRA.' AS ciudad_obra'),
                 'T.descripcion AS transportadora',
                 'C.name AS conductor_nombre',
                 // En vehiculos la placa se guarda en `descripcion`: VehiculosController
@@ -218,6 +236,8 @@ class ConsultaRemisionesService
                 // Se repite el consecutivo de la ruta para que la respuesta se
                 // pueda guardar o pasar suelta sin arrastrar de dónde salió.
                 'consecutivo' => $remision->consecutivo,
+                'direccion_obra' => $remision->direccion_obra,
+                'ciudad_obra' => $remision->ciudad_obra,
                 'transportadora' => $remision->transportadora,
                 // Sin conductor la unión queda vacía; se publica null, que es lo
                 // que significa.
@@ -417,6 +437,8 @@ class ConsultaRemisionesService
             ->leftJoin('radicaciones AS RD', 'RD.id', '=', 'R.id_radicado')
             ->leftJoin('contratos AS CT', 'CT.id', '=', 'RD.idContrato')
             ->leftJoin('obras AS O', 'O.id', '=', 'CT.idObra')
+            ->leftJoin('municipios AS MO', 'MO.id_municipio', '=', 'O.idMunicipio')
+            ->leftJoin('municipios AS MC', 'MC.id_municipio', '=', 'CT.idMunicipio')
             ->leftJoin('transportadoras AS T', 'T.id', '=', 'R.id_transportadora')
             // El conductor es un usuario con rol conductor desde la migracion
             // 2026_09_03_110000: users guarda el nombre completo en `name`.
@@ -428,6 +450,8 @@ class ConsultaRemisionesService
                 'R.estado',
                 'CT.consecutivo AS consecutivo_obra',
                 'O.nombre AS nombre_obra',
+                'O.direccion AS direccion_obra',
+                DB::raw(self::EXPRESION_CIUDAD_OBRA.' AS ciudad_obra'),
                 'RD.consecutivo AS consecutivo_radicado',
                 'T.descripcion AS transportadora',
                 'C.name AS conductor',
@@ -577,6 +601,8 @@ class ConsultaRemisionesService
             'nombre_estado' => self::NOMBRES_ESTADO[$remision->estado] ?? null,
             'consecutivo_obra' => $remision->consecutivo_obra,
             'nombre_obra' => $remision->nombre_obra,
+            'direccion_obra' => $remision->direccion_obra,
+            'ciudad_obra' => $remision->ciudad_obra,
             'consecutivo_radicado' => $remision->consecutivo_radicado,
             // Los datos del despacho pueden faltar mientras la remisión está en
             // borrador: sin la unión el campo llega vacío, y en blanco significa
