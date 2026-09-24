@@ -467,7 +467,7 @@ class radicacionController extends Controller{
                     ->where(function ($query) use ($idUsuario) {
                         $query->where(function ($sub) {
                             $sub->whereNotNull('radicaciones.idCliente')
-                                ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8, 9, 5])
+                                ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8, 9, 5, 11])
                                 ->whereIn('radicaciones.idLinea', [2, 6])
                                 ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
                         })->orWhere(function ($sub) use ($idUsuario) {
@@ -482,7 +482,7 @@ class radicacionController extends Controller{
                     ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8])
                     ->where('radicaciones.enviado', 2)
                     ->orWhere(function ($query) {
-                        $query->whereIn('radicaciones.estado', [4, 9])
+                        $query->whereIn('radicaciones.estado', [4, 9, 11])
                             ->where('radicaciones.enviado', 1);
                     })
                     ->get();

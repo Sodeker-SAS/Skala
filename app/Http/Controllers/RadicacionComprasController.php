@@ -142,7 +142,7 @@ class RadicacionComprasController extends Controller
                         ->leftJoin('users as A', 'A.id', '=', 'R.idAsesor')
                         ->leftJoin('users as M', 'M.id', '=', 'R.idMedido')
                         ->whereNotNull('R.idCliente')
-                        ->whereIn('R.estado', [1, 2, 3, 4, 7, 8, 9, 10]);
+                        ->whereIn('R.estado', [1, 2, 3, 4, 7, 8, 9, 10, 11]);
 
                 if ($gestionCompras !== 'todos' && $gestionCompras !== '' && $gestionCompras !== null) {
                     $query->where('R.gestion_compras', (int) $gestionCompras);
@@ -586,7 +586,7 @@ class RadicacionComprasController extends Controller
                 // ->where('gestion_compras','=','1') // Gestionado
                 ->where('enviado','=','1') // Enviado ing
                 // ->where('enviado','=','2') // Enviado compras
-                ->whereIn('estado',[4,9,10]) // Ok ing
+                ->whereIn('estado',[4,9,10,11]) // Ok ing
                 ->where('idCliente','!=','241')
                 // ->where('id','=','2177')
                 ->pluck('id')

@@ -85,7 +85,7 @@ class ControlPinturaController extends Controller
                 ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
                 ->select('radicaciones.id as id_radicado','radicaciones.consecutivo', 'obras.nombre as nombre_obra')
-                ->where('radicaciones.estado', 9)
+                ->whereIn('radicaciones.estado', [9, 11])
                 ->whereIn('radicaciones.id', function ($query) {
                     $query->select('id_radicado')->from('requerimiento_aluminio');
                 })
@@ -1839,7 +1839,7 @@ class ControlPinturaController extends Controller
         return DB::table('radicaciones as r')
             ->join('contratos as ct', 'r.idContrato', '=', 'ct.id')
             ->join('obras as o', 'ct.idObra', '=', 'o.id')
-            ->whereIn('r.estado', [4, 9])
+            ->whereIn('r.estado', [4, 9, 11])
             ->whereExists(function ($query) {
                 $query->select(DB::raw(1))
                     ->from('ordenes_produccion_radicados as opr')

@@ -121,7 +121,7 @@
                                     <div class="flex-grow-1 ms-3">
                                         <h6 class="fs-14 mb-1">Código de cotización</h6>
                                         <p class="text-muted fs-12 mb-2">Se relaciona automáticamente al crear la cotización desde la solicitud. Puedes editarlo si lo necesitas.</p>
-                                        <div v-if="tipo_user == 'presupuestos' || tipo_user == 'asistentecomercial' || tipo_user == 'admin'" class="d-flex gap-2">
+                                        <div v-if="tipo_user == 'presupuestos' || tipo_user == 'jefe_desarrollo' || tipo_user == 'asistentecomercial' || tipo_user == 'admin'" class="d-flex gap-2">
                                             <input type="text" id="input_codigo_cotizacion" v-model="registroSolicitud.codigo_cotizacion" class="form-control" placeholder="Ingrese código de cotización"/>
                                             <button type="button" class="btn btn-success text-nowrap" @click="GuardarCodigoCotizacion()"><i class="ri-save-line me-1"></i>Guardar</button>
                                         </div>

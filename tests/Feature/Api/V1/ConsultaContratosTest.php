@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\V1;
 
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
 class ConsultaContratosTest extends ApiV1TestCase
@@ -48,7 +49,38 @@ class ConsultaContratosTest extends ApiV1TestCase
             ->assertJsonPath('data.0.ciudad', 'Medellín')
             ->assertJsonPath('data.0.fecha_creacion', '2026-03-14')
             ->assertJsonPath('data.0.estado', 'RADICADO')
-            ->assertJsonStructure(['data' => [['consecutivo', 'nombre_obra', 'direccion', 'ciudad', 'fecha_creacion', 'estado']]]);
+            ->assertJsonPath('data.0.total_remisiones', 0)
+            ->assertJsonStructure(['data' => [['consecutivo', 'nombre_obra', 'direccion', 'ciudad', 'fecha_creacion', 'estado', 'total_remisiones']]]);
+    }
+
+    public function test_cuenta_las_remisiones_de_la_obra(): void
+    {
+        $idConRemisiones = $this->crearContrato(['consecutivo' => 'CT-A', 'fechaCrea' => '2026-03-02 08:00:00']);
+        $this->crearContrato(['consecutivo' => 'CT-B', 'fechaCrea' => '2026-03-01 08:00:00']);
+
+        // Dos radicados del mismo contrato: se suman las remisiones de ambos.
+        foreach (['RAD-1' => ['001', '002'], 'RAD-2' => ['003']] as $radicado => $remisiones) {
+            $idRadicado = DB::table('radicaciones')->insertGetId(['idContrato' => $idConRemisiones, 'consecutivo' => $radicado]);
+
+            foreach ($remisiones as $codigo) {
+                // Todas cuentan, en cualquier estado.
+                DB::table('remisiones')->insert(['codigo' => $codigo, 'id_radicado' => $idRadicado, 'estado' => $codigo === '002' ? 3 : 2]);
+            }
+        }
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA)
+            ->assertOk()
+            ->assertJsonPath('data.0.consecutivo', 'CT-A')
+            ->assertJsonPath('data.0.total_remisiones', 3)
+            ->assertJsonPath('data.1.consecutivo', 'CT-B')
+            ->assertJsonPath('data.1.total_remisiones', 0);
+
+        $this->getJson(self::RUTA.'?ordenar_por=total_remisiones&orden=asc')
+            ->assertOk()
+            ->assertJsonPath('data.0.consecutivo', 'CT-B')
+            ->assertJsonPath('data.1.consecutivo', 'CT-A');
     }
 
     public function test_usa_la_ciudad_del_contrato_cuando_la_obra_no_lo_tiene(): void
@@ -615,7 +647,7 @@ class ConsultaContratosTest extends ApiV1TestCase
     {
         Sanctum::actingAs($this->crearUsuario());
 
-        foreach (['consecutivo', 'nombre_obra', 'direccion', 'ciudad', 'fecha_creacion', 'estado'] as $campo) {
+        foreach (['consecutivo', 'nombre_obra', 'direccion', 'ciudad', 'fecha_creacion', 'estado', 'total_remisiones'] as $campo) {
             $this->getJson(self::RUTA.'?ordenar_por='.$campo.'&orden=asc')
                 ->assertOk();
         }

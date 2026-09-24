@@ -4330,6 +4330,8 @@ var vue_radicacion = new Vue({
                         ? "EN INGENIERÍA"
                         : item.estado === 9
                         ? "EN PLANTA"
+                        : item.estado === 11
+                        ? "DESPACHADO"
                         : "";
 
                 const asesorNombre = (item.nombreAsesor || "").toUpperCase();

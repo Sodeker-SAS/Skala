@@ -35,6 +35,7 @@ class ConsultaContratosService
         'ciudad' => 'COALESCE(MO.municipio, MC.municipio)',
         'fecha_creacion' => 'COALESCE(C.fechaCrea, C.created_at)',
         'estado' => 'C.estado',
+        'total_remisiones' => 'COALESCE(RM.total_remisiones, 0)',
     ];
 
     public const ORDENES = ['asc', 'desc'];
@@ -185,6 +186,21 @@ class ConsultaContratosService
             // se toma al crear el contrato y queda vieja si luego editan la obra.
             ->leftJoin('municipios AS MO', 'MO.id_municipio', '=', 'O.idMunicipio')
             ->leftJoin('municipios AS MC', 'MC.id_municipio', '=', 'C.idMunicipio')
+            // Remisiones de la obra en cualquier estado, las mismas que trae el
+            // listado de remisiones filtrado por su consecutivo_obra. Se cuentan
+            // una vez, agrupadas, y se unen como tabla derivada: como
+            // subconsulta correlacionada se repetiría el conteo por contrato.
+            ->leftJoinSub(
+                DB::table('remisiones AS R')
+                    ->join('radicaciones AS RD', 'RD.id', '=', 'R.id_radicado')
+                    ->whereNotNull('RD.idContrato')
+                    ->groupBy('RD.idContrato')
+                    ->select(['RD.idContrato AS id_contrato', DB::raw('COUNT(*) AS total_remisiones')]),
+                'RM',
+                'RM.id_contrato',
+                '=',
+                'C.id'
+            )
             ->select([
                 'C.id',
                 'C.consecutivo',
@@ -193,6 +209,7 @@ class ConsultaContratosService
                 DB::raw('COALESCE(MO.municipio, MC.municipio) AS nombre_municipio'),
                 DB::raw(self::EXPRESION_FECHA_CREACION.' AS fecha_creacion'),
                 'C.estado',
+                DB::raw('COALESCE(RM.total_remisiones, 0) AS total_remisiones'),
             ])
             // Un contrato sin cliente es un borrador que la web depura a diario:
             // no es información publicable.
@@ -296,6 +313,9 @@ class ConsultaContratosService
             'ciudad' => $contrato->nombre_municipio,
             'fecha_creacion' => $contrato->fecha_creacion,
             'estado' => $contrato->estado,
+            // Entero siempre: MySQL devuelve el COUNT como número y SQLite
+            // según cómo lo arme el driver.
+            'total_remisiones' => (int) $contrato->total_remisiones,
         ];
     }
 }

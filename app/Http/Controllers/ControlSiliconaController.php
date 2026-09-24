@@ -700,8 +700,8 @@ class ControlSiliconaController extends Controller
                 $control_calidad->consecutivo = $consecutivo;
                 $control_calidad->estado = $estado_calidad;
                 $control_calidad->origen = 2;
-                $control_calidad->id_usuario_crea = $id_usuario;
-                $control_calidad->id_usuario_modifica = $id_usuario;
+                $control_calidad->id_usuario_crea = Auth::user()->id;
+                $control_calidad->id_usuario_modifica = Auth::user()->id;
                 $control_calidad->created_at = $date;
                 $control_calidad->updated_at = $date;
                 $control_calidad->save();

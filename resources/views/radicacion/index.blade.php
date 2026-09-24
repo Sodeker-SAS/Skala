@@ -986,7 +986,9 @@
                                     <a style="cursor: pointer" class="dropdown-item" @click="FiltrarPorEstado(1)">Ok técnico</a>
                                     <a style="cursor: pointer" class="dropdown-item" @click="FiltrarPorEstado(4)">Ok Ingeniería</a>
                                     <a style="cursor: pointer" class="dropdown-item" @click="FiltrarPorEstado(9)">En Planta</a>
+                                    <a style="cursor: pointer" class="dropdown-item" @click="FiltrarPorEstado(11)">Despachado</a>
                                     <a style="cursor: pointer" class="dropdown-item" @click="FiltrarPorEstado(6)">Anulado</a>
+                                    <a style="cursor: pointer" class="dropdown-item" @click="FiltrarPorEstado(10)">Suspendido</a>
                                     <div class="dropdown-divider"></div>
                                     <a style="cursor: pointer" class="dropdown-item"  @click="FiltrarPorEstado('todos')">Todos</a>
                                 </div>
@@ -1125,6 +1127,8 @@
                                                 <span class="badge bg-soft-danger text-danger" v-if="item.estado == 6 && (TipoUser != 'compras')">ANULADO</span>
                                                 <span class="badge bg-soft-info text-info" v-if="(item.estado == 2 || item.estado == 7 || item.estado == 8) && (TipoUser != 'compras')">EN INGENIERÍA</span>
                                                 <span class="badge bg-soft-primary text-primary" v-if="item.estado == 9 && (TipoUser != 'compras')">EN PLANTA</span>
+                                                <span class="badge bg-soft-success text-success" v-if="item.estado == 11 && (TipoUser != 'compras')">DESPACHADO</span>
+                                                <span class="badge bg-soft-secondary text-secondary" v-if="item.estado == 10 && (TipoUser != 'compras')">SUSPENDIDO</span>
 
                                                 {{-- ESTADOS COMPRAS --}}
                                                 <span class="badge bg-soft-warning text-warning" v-if="TipoUser == 'compras' && item.gestionCompras != 1">PENDIENTE</span>
@@ -1958,6 +1962,7 @@
                                                     <span class="badge bg-info" v-if="registroRadicadoData.estado == 5 && TipoUser != 'compras'">OK COMERCIAL</span>
                                                     <span class="badge bg-warning" v-if="registroRadicadoData.estado == 0 && TipoUser != 'compras'">PENDIENTE</span>
                                                     <span class="badge bg-danger" v-if="registroRadicadoData.estado == 6 && TipoUser != 'compras'">ANULADO</span>
+                                                    <span class="badge bg-secondary" v-if="registroRadicadoData.estado == 10 && TipoUser != 'compras'">SUSPENDIDO</span>
 
                                                     {{-- ESTADOS AREA COMPRAS --}}
                                                     <span class="badge bg-warning" v-if="registroRadicadoData.gestionCompras == 0 && TipoUser == 'compras'">PENDIENTE</span>

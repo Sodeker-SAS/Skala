@@ -53,6 +53,7 @@ use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
 use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\OrdenesProduccionRadicadosNovedadesController;
+use App\Http\Controllers\RadicacionesSuspensionesController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
@@ -493,6 +494,11 @@ Route::post('EliminarAdjuntoOrdenProduccion', [IngenieriasController::class, 'El
 Route::post('MostrarOrdenProduccion', [IngenieriasController::class, 'MostrarOrdenProduccion'])->middleware('auth');
 Route::post('FinalizarActividadIngenieria', [IngenieriasController::class, 'FinalizarActividadIngenieria'])->middleware('auth');
 Route::post('AnularDetalleItem', [IngenieriasController::class, 'AnularDetalleItem'])->middleware('auth');
+
+// Suspensiones de radicados (Ingeniería)
+Route::post('ListarSuspensionesRadicado', [RadicacionesSuspensionesController::class, 'ListarSuspensionesRadicado'])->middleware('auth');
+Route::post('SuspenderRadicado', [RadicacionesSuspensionesController::class, 'SuspenderRadicado'])->middleware('auth');
+Route::post('FinalizarSuspensionRadicado', [RadicacionesSuspensionesController::class, 'FinalizarSuspensionRadicado'])->middleware('auth');
 Route::post('EliminarAdjuntoIngenieria', [IngenieriasController::class, 'EliminarAdjuntoIngenieria'])->middleware('auth');
 Route::post('BajarRadicadoPlanta', [IngenieriasController::class, 'BajarRadicadoPlanta'])->middleware('auth');
 Route::post('GuardarRevisionIngenieria', [IngenieriasController::class, 'GuardarRevisionIngenieria'])->middleware('auth');

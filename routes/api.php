@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\TercerosController;
 use App\Http\Controllers\Api\V1\UsuariosController;
 use App\Http\Controllers\Api\V1\OrdenesProduccionController;
 use App\Http\Controllers\Api\V1\RemisionesController;
+use App\Http\Controllers\Api\V1\SeguimientosController;
 use App\Http\Controllers\Api\V1\SolicitudCotizacionController;
 
 
@@ -78,6 +79,10 @@ Route::post('v1/remision/{consecutivo}/recepcion', [RemisionesController::class,
 
 Route::get('v1/etiqueta/{codigo}', [EtiquetasController::class, 'show'])->middleware('auth:sanctum');
 Route::post('v1/etiqueta/{codigo}/porcentaje-instalacion', [EtiquetasController::class, 'registrarPorcentaje'])->middleware('auth:sanctum');
+
+Route::get('v1/seguimientos/instalacion', [SeguimientosController::class, 'listarInstalacion'])->middleware('auth:sanctum');
+Route::get('v1/seguimientos/instalacion/adjuntos', [SeguimientosController::class, 'listarAdjuntos'])->middleware('auth:sanctum');
+Route::post('v1/seguimientos/instalacion', [SeguimientosController::class, 'crearInstalacion'])->middleware('auth:sanctum');
 
 
 // INTEGRACIONES SKALA MOBILE - ALFERTH

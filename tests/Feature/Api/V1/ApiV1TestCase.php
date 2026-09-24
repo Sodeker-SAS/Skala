@@ -251,10 +251,13 @@ abstract class ApiV1TestCase extends TestCase
         $idRadicado = null;
 
         if (($atributos['con_radicado'] ?? true) === true) {
-            $idContrato = $this->crearContrato([
+            $idContrato = $this->crearContrato(array_filter([
                 'consecutivo' => $atributos['consecutivo_obra'] ?? '1245235',
                 'obra' => $atributos['obra'] ?? 'Universidad de Caldas',
-            ]);
+                'direccion' => $atributos['direccion_obra'] ?? null,
+                'idMunicipioObra' => $atributos['idMunicipioObra'] ?? null,
+                'idMunicipioContrato' => $atributos['idMunicipioContrato'] ?? null,
+            ], fn ($valor) => $valor !== null));
 
             $idRadicado = DB::table('radicaciones')->insertGetId([
                 'idContrato' => $idContrato,

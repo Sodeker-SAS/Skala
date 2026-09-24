@@ -21,6 +21,39 @@ $(document).ready(function () {
         },
     });
 
+    // Adjuntos de la suspension: a diferencia de los demas dropzones del
+    // modulo, estos NO se suben al soltarlos. Se quedan en cola y viajan con
+    // la decision tomada cuando se habilita o se anula el radicado, para que
+    // el backend los guarde en la misma transaccion.
+    window.dropzoneAdjuntosSuspension = new Dropzone(
+        ".dropzoneAdjuntosSuspension",
+        {
+            url: "#",
+            method: "post",
+            autoProcessQueue: false,
+            previewsContainer: false,
+            init: function () {
+                this.on("addedfile", function (file) {
+                    vue_ingenierias.AgregarArchivoSuspension(file);
+                });
+                this.on("removedfile", function (file) {
+                    vue_ingenierias.RemoverArchivoSuspension(file);
+                });
+                this.on("error", function (file, mensaje) {
+                    this.removeFile(file);
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Alerta",
+                        text:
+                            typeof mensaje == "string"
+                                ? mensaje
+                                : "No se pudo agregar el archivo",
+                    });
+                });
+            },
+        }
+    );
+
     // Guardar un adjunto por todas las OP
     var dropzone = new Dropzone(".dropzoneAdjuntoOrdenProduccionGeneral", {
         url: "GuardarAdjuntosOrdenProduccionGeneral",

@@ -142,9 +142,9 @@
                                     <div class="d-flex justify-content-between mb-3">
                                         <span class="text-muted">Factor precio pintura: @{{ factorPrecioPintura }}</span>
                                         <div>
-                                            <button type="button" class="btn btn-soft-warning me-2" @click="HabilitarEdicion()" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-edit-box-line align-middle me-1"></i>Editar</button>
-                                            <button type="button" class="btn btn-soft-danger" @click="CambiarEstadoPrecioTipologia(0, 'inactivar')" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-close-circle-line align-middle me-1"></i>Inactivar</button>
-                                            <button type="button" class="btn btn-soft-success" @click="CambiarEstadoPrecioTipologia(1, 'activar')" v-if="registro.estado == 0 && (tipoUser == 'admin' || tipoUser == 'presupuestos') && registro.existeOtraListaActiva == false"><i class="ri-checkbox-circle-line align-middle me-1"></i>Activar</button>
+                                            <button type="button" class="btn btn-soft-warning me-2" @click="HabilitarEdicion()" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos' || tipoUser == 'jefe_desarrollo')"><i class="ri-edit-box-line align-middle me-1"></i>Editar</button>
+                                            <button type="button" class="btn btn-soft-danger" @click="CambiarEstadoPrecioTipologia(0, 'inactivar')" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos' || tipoUser == 'jefe_desarrollo')"><i class="ri-close-circle-line align-middle me-1"></i>Inactivar</button>
+                                            <button type="button" class="btn btn-soft-success" @click="CambiarEstadoPrecioTipologia(1, 'activar')" v-if="registro.estado == 0 && (tipoUser == 'admin' || tipoUser == 'presupuestos' || tipoUser == 'jefe_desarrollo') && registro.existeOtraListaActiva == false"><i class="ri-checkbox-circle-line align-middle me-1"></i>Activar</button>
                                         </div>
                                     </div>
                                     <template>

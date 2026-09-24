@@ -471,6 +471,7 @@ Vue.component("comp-preliquidacion", {
                                             <span class="badge bg-soft-danger text-danger" v-if="item.estado == 6">ANULADO</span>
                                             <span class="badge bg-soft-info text-info" v-if="(item.estado == 2 || item.estado == 7 || item.estado == 8)">EN INGENIERÍA</span>
                                             <span class="badge bg-soft-primary text-primary" v-if="item.estado == 9">EN PLANTA</span>
+                                            <span class="badge bg-soft-success text-success" v-if="item.estado == 11">DESPACHADO</span>
                                         </td>
                                     </tr>
                                 </tbody>

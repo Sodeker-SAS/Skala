@@ -355,12 +355,130 @@
             </div>
         </div>
 
+        <div class="modal fade" id="modal_suspender_radicado" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalgridLabel">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Suspender radicado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="javascript:void(0);">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Responsable <span class="text-danger">*</span></label>
+                                    <select class="form-select select2Responsables" id="usuario-responsable-suspension" aria-label="Responsable de la suspensión">
+                                        <option value="">Seleccione...</option>
+                                        <option v-for="item in responsablesSuspension" :value="item.id">@{{ item.name }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Motivo suspensión <span class="text-danger">*</span></label>
+                                    <textarea rows="3" class="form-control" style="height: auto" placeholder="Ingrese motivo suspensión" v-model="registroSuspension.motivoSuspension"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-top-dashed" style="text-align: right">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button class="btn btn-sm btn-success" @click="SuspenderRadicado()"><i class="fas fa-save"></i>&nbsp;Suspender</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_finalizar_suspension" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalgridLabel">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Finalizar suspensión</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="border border-dashed rounded-3 p-3 mb-4" v-if="suspensionActiva">
+                            <div class="d-flex align-items-center flex-wrap gap-2 pb-3 mb-3 border-bottom border-bottom-dashed">
+                                <div class="flex-shrink-0 avatar-xs">
+                                    <div class="avatar-title bg-soft-warning text-warning rounded-circle fs-16">
+                                        <i class="ri-pause-circle-line"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-2 min-w-0">
+                                    <h6 class="mb-0 fs-14">Suspendido @{{ DiasSuspendido(suspensionActiva.fecha_inicio) }}</h6>
+                                    <small class="text-muted">Desde el @{{ formatoFechaSuspension(suspensionActiva.fecha_inicio) }}</small>
+                                </div>
+                                <div class="text-end min-w-0">
+                                    <h6 class="mb-0 fs-14">Responsable</h6>
+                                    <p class="text-muted">@{{ suspensionActiva.nombre_responsable || 'Sin definir' }}</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fs-14 ">Motivo</h6>
+                                <p class="mb-0 text-muted" v-text="suspensionActiva.motivo_suspension"></p>
+                            </div>
+                        </div>
+                        <form action="javascript:void(0);">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Decisión tomada <span class="text-danger">*</span></label>
+                                    <textarea rows="3" placeholder="Ingrese decisión tomada" class="form-control" style="height: auto" v-model="registroFinalizarSuspension.decisionTomada"></textarea>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Adjuntos <span class="text-muted">(opcional)</span></label>
+                                    <div class="dropzoneAdjuntosSuspension border-dashed py-2" style="border-color:rgb(236, 236, 236) !important;border-width: 2px !important;text-align: center; border-radius: 8px !important;">
+                                        <div class="fallback">
+                                            <input name="file" type="file" multiple="multiple">
+                                        </div>
+                                        <div class="dz-message needsclick my-1">
+                                            <div class="mb-1">
+                                                <i class="text-muted ri-upload-cloud-2-fill" style="font-size: 30px; color: rgb(223, 223, 223)!important;"></i>
+                                            </div>
+                                            <h5 class="text-muted mb-0" style="font-size: 14px;">Arrastre y suelte los archivos aquí o haga clic</h5>
+                                        </div>
+                                    </div>
+                                    <div class="vstack gap-2 mt-2" v-show="archivosSuspension.length > 0">
+                                        <div class="border rounded border-dashed p-2"  v-for="archivo in archivosSuspension">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0 me-2">
+                                                    <i class="ri-attachment-2 fs-17 text-muted"></i>
+                                                </div>
+                                                <div class="flex-grow-1 min-w-0">
+                                                    <h6 class="mb-0 text-truncate fs-13" :title="archivo.nombre" v-text="archivo.nombre"></h6>
+                                                    <small class="text-muted">@{{ archivo.extension }} &middot; @{{ archivo.tamanomb }} MB</small>
+                                                </div>
+                                                <div class="flex-shrink-0 ms-2">
+                                                    <a href="javascript: void(0);" class="link-danger" title="Quitar" @click="QuitarArchivoSuspension(archivo)">
+                                                        <i class="ri-delete-bin-6-line fs-16"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">@{{ archivosSuspension.length }} archivo(s) &mdash; se guardan al habilitar o anular</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-top-dashed" style="text-align: right">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button class="btn btn-sm btn-danger" @click="FinalizarSuspensionRadicado('anular')">
+                            <i class="ri-close-circle-line align-bottom"></i>&nbsp;Anular
+                            <span class="opacity-75">&rarr; No Aprobado</span>
+                        </button>
+                        <button class="btn btn-sm btn-success" @click="FinalizarSuspensionRadicado('habilitar')">
+                            <i class="ri-play-circle-line align-bottom"></i>&nbsp;Habilitar
+                            <span class="opacity-75" v-if="suspensionActiva">&rarr; @{{ NombreEstadoRadicado(suspensionActiva.estado_anterior) }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="div_main">
             <div class="row">
                 {{-- ============================================================
                      INDICADORES ANTERIORES (reemplazados por las tarjetas de
                      abajo). Se dejan comentados como referencia.
-                                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
+                                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                     <div class="card crm-widget" style="margin-bottom: 10px !important;">
                         <div class="card-body p-0">
                             <div class="row row-cols-xxl-5 row-cols-md-5 row-cols-1 g-0">
@@ -437,7 +555,7 @@
 
                 {{-- Indicadores de ingeniería: pendientes por programar (estado 1),
                      programados (estado 2) y el total de ambos. --}}
-                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
+                <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                     <div class="row g-2">
 
                         {{-- M² pendientes por programar --}}
@@ -569,7 +687,7 @@
                 </div><!-- end col -->
             </div>
 
-            <div class="col-md-12 mb-2" style="text-align: right;" >
+            <div class="col-md-12 mb-2" style="text-align: right;" v-if="!soloSuspensiones">
                 <button class="btn btn-soft-success" @click="ObtenerIdsExportarIngenieria()"><i class="fas fa-file-excel"></i>&nbsp;Exportar
                 </button>
             </div>
@@ -579,14 +697,14 @@
                 <div class="card-body border-bottom-dashed border-bottom">
                     <form>
                         <div class="row g-3">
-                            <div :class="EstadoLista === 9 || EstadoLista === 4 ? 'col-md-9' : 'col-md-12'">
+                            <div :class="EstadoLista === 9 || EstadoLista === 11 || EstadoLista === 4 ? 'col-md-9' : 'col-md-12'">
                                 <div class="search-box">
                                     <input type="text" class="form-control search" id="txt_busqueda_datatable"
                                         placeholder="Buscar" @keyup="busquedaTable()">
                                     <i class="ri-search-line search-icon"></i>
                                 </div>
                             </div>
-                            <div class="col-md-3" v-show="EstadoLista == 9 || EstadoLista == 4">
+                            <div class="col-md-3" v-show="EstadoLista == 9 || EstadoLista == 11 || EstadoLista == 4">
                                 <!-- <div class="input-group">
                                     <input type="text" id="text_rango_fechas" class="form-control border-0 dash-filter-picker shadow flatpickr-input active" data-provider="flatpickr" data-range-date="true" data-date-format="d M, Y" data-deafult-date="" readonly="readonly">
                                     <div class="input-group-text bg-primary border-primary text-white" @click="FiltrarRadicadosPorFecha()">
@@ -605,48 +723,59 @@
                         <!--end row-->
                     </form>
                 </div>
-                <div style="padding: 1%;">
+                <div style="padding: 0.5%;">
                     <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado('todos')" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado('todos')" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="todos" href="#home1todos" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
                             </a>
                         </li>
                         {{-- @click="listar('pendientes')" --}}
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(1)" v-if="Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(1)" v-if="(Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion') && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion  " data-bs-toggle="tab" id="pendientes_a" href="#home2pendientes" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>&nbsp;Pendientes &nbsp;
                                 <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-show="contadorPendiente > 0 " v-text="contadorPendiente"></span>
                             </a>
                         </li>
                         {{-- @click="listar(null)" --}}
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(2)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(2)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3 nav_opcion active show" data-bs-toggle="tab" id="All" href="#home3all" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>&nbsp;Programados &nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(7)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(7)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3 nav_opcion " data-bs-toggle="tab" id="home2" href="#home4home2" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>
                                     &nbsp;En proceso&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(8)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(10)" v-if="Tipouser != 'auxiliaringenieria'">
+                            <a class="nav-link All py-3 nav_opcion" data-bs-toggle="tab" id="suspendidos_a" href="#home8suspendidos" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-pause-circle-line me-1 align-bottom"></i>
+                                    &nbsp;Suspendidos&nbsp;
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(8)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="home3" href="#home5home3" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom" ></i>&nbsp;Finalizado&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(4)">
+                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(4)" v-if="!soloSuspensiones">
                             <a class="nav-link py-3 Delivered nav_opcion" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-thumb-up-line me-1 align-bottom"></i>&nbsp;Aprobado&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(9)">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(9)" v-if="!soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="planta" href="#home6planta" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="mdi mdi-hammer-screwdriver me-1 align-bottom"></i>&nbsp;Planta&nbsp;
                             </a>
                         </li>
-                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(6)" v-if="Tipouser != 'auxiliaringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(11)" v-if="!soloSuspensiones">
+                            <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="despachados_a" href="#home8despachados" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-truck-line me-1 align-bottom"></i>&nbsp;Despachado&nbsp;
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(6)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link py-3 Delivered nav_opcion" data-bs-toggle="tab" id="no_aprobados_a" href="#home7noaprobados" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-thumb-down-line me-1 align-bottom"></i>
                                     &nbsp;No Aprobado&nbsp;
@@ -658,12 +787,12 @@
                             <thead class="text-muted table-light">
                                 <th>Código</th>
                                 <th class="none">Fecha Rad.</th>
-                                <th class="all" v-show="EstadoLista == 4 || EstadoLista == 9">Fecha Ok.</th>
+                                <th class="all" v-show="EstadoLista == 4 || EstadoLista == 9 || EstadoLista == 11">Fecha Ok.</th>
                                 <th>Obra</th>
-                                <th v-show="EstadoLista != 4 && EstadoLista != 9">Total</th>
+                                <th v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11">Total</th>
                                 <th>Metros</th>
                                 <th >Responsable</th>
-                                <th v-show="EstadoLista != 4 && EstadoLista != 9">Línea</th>
+                                <th v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11">Línea</th>
                                 <th style="width: 95px">Valor</th>
                                 <th>Estado</th>
                                 <th class="all"></th>
@@ -672,13 +801,13 @@
                                 <tr v-for="item in  radicadosIngenieria" style="cursor: pointer">
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="text-uppercase text-info fw-semibold"  v-text="item.codigo">-</td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-text="formatoFecha(item.fechaRadicado)" style="width: 100px">-</td>
-                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="formatoFecha(item.fechaOkIngenieria)" v-show="EstadoLista == 4 || EstadoLista == 9" style="width: 100px">-</td>
+                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="formatoFecha(item.fechaOkIngenieria)" v-show="EstadoLista == 4 || EstadoLista == 9 || EstadoLista == 11" style="width: 100px">-</td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="text-truncate" style="max-width: 300px" v-text="item.obra">-</td>
-                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.dias_totales_ingenieria" v-show="EstadoLista != 4 && EstadoLista != 9">-</td>
+                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.dias_totales_ingenieria" v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11">-</td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-text="milesNumerosConDecimales(item.suma_valor)"></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-if="item.nombresResponsables"><span v-text="item.nombresResponsables"></span></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-if="!item.nombresResponsables"><span>Sin definir</span></td>
-                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.descripcionLineaIng" v-show="EstadoLista != 4 && EstadoLista != 9"></td>
+                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.descripcionLineaIng" v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11"></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="" style="max-width: 200px;"><strong class="d-flex justify-content-end" v-text="milesNumerosConDecimales(item.valorRadicado)">5.507.330.578,00</strong></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" >
                                         <div class="badge text-info bg-soft-info fs-12" v-if="item.estado=='1'">CREADO</div>
@@ -689,6 +818,8 @@
                                         <div class="badge text-success  bg-soft-success fs-12" v-else-if="item.estado=='8'" >FINALIZADO</div>
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='6'" >NO APROBADO</div>
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='9'" >EN PLANTA</div>
+                                        <div class="badge text-success  bg-soft-success fs-12" v-else-if="item.estado=='11'" >DESPACHADO</div>
+                                        <div class="badge text-secondary bg-soft-secondary fs-12" v-else-if="item.estado=='10'" >SUSPENDIDO</div>
                                         <div class="badge text-infO bg-soft-info fs-12" v-else >CREADO</div>
                                     </td>
                                     <td>
@@ -699,6 +830,8 @@
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                                                 <a class="dropdown-item" @click="Mostrar(item.id,'editar')" v-show="item.estado=='2' &&  (Tipouser=='admin' || Tipouser=='lideringenieria') " >Editar</a>
                                                 <a class="dropdown-item" @click="ColocarEnProcesoIngenieria(item.id)"  v-if="item.estado=='2' && Tipouser != 'asistenteproduccion' && Tipouser != 'liderproduccion' ">Iniciar Actividad</a>
+                                                <a class="dropdown-item" @click="AbrirModalSuspender(item.id)" v-if="item.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')">Suspender</a>
+                                                <a class="dropdown-item" @click="AbrirModalFinalizarSuspension(item.id)" v-if="item.estado=='10' && (Tipouser=='admin' || soloSuspensiones)">Finalizar Suspensión</a>
                                                 <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin' || Tipouser=='lideringenieria'"  >Programar</a>
                                             </div>
                                         </div>
@@ -750,6 +883,7 @@
                                                 <div class="badge bg-warning fs-12" v-else-if="registroRadicado.estado=='7'">EN PROCESO</div>
                                                 <div class="badge bg-success fs-12" v-else-if="registroRadicado.estado=='8'" >FINALIZADO</div>
                                                 <div class="badge bg-danger fs-12" v-else-if="registroRadicado.estado=='6'" >NO APROBADO</div>
+                                                <div class="badge bg-secondary fs-12" v-else-if="registroRadicado.estado=='10'" >SUSPENDIDO</div>
                                                 <div class="badge bg-info fs-12" v-else >CREADO</div>
                                             </div>
                                         </div>
@@ -774,6 +908,13 @@
                                         Adjuntos
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-suspensiones"
+                                        role="tab" aria-selected="false" tabindex="-1">
+                                        Suspensiones
+                                        <span class="badge bg-secondary align-middle rounded-pill ms-1" v-show="suspensiones.length > 0" v-text="suspensiones.length"></span>
+                                    </a>
+                                </li>
                             </ul>
                         </div>
                         <!-- end card body -->
@@ -794,9 +935,11 @@
                                                 <h4 class="card-title mb-0 flex-grow-1">Detalles</h4>
                                             </div>
                                             <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align:right;">
-                                                <button v-show="registroRadicado.estado=='2' || Tipouser == 'admin'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
+                                                <button v-show="registroRadicado.estado=='2'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
+                                                <button v-if="registroRadicado.estado=='7' && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="AbrirModalSuspender(registroRadicado.id)" title="Suspender"><i class="ri-pause-circle-line align-bottom me-1"></i>Suspender</button>
+                                                <button v-if="registroRadicado.estado=='10' && (Tipouser=='admin' || soloSuspensiones)" type="button" class="btn btn-soft-secondary btn-sm waves-effect waves-light" @click="AbrirModalFinalizarSuspension(registroRadicado.id)" title="Finalizar suspensión"><i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión</button>
                                                 <button v-show="registroRadicado.estado==8 && registroRadicado.id_responsable_revisa_ingenieria!=null && (registroRadicado.id_responsable_revisa_ingenieria==idUsuarioDB || Tipouser == 'admin') " id="btn_no_aprobar" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="NoAprobar(registroRadicado.id)" title="Anular">No Aprobar</button>
-                                                <button v-show="(registroRadicado.estado=='7' && Tipouser=='ingenieria' ) || Tipouser == 'admin'" type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
+                                                <button v-show="(registroRadicado.estado=='7' && (Tipouser=='ingenieria' || Tipouser == 'admin'))" type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
                                                 <button v-show="registroRadicado.estado=='8' && (registroRadicado.id_responsable_revisa_ingenieria==idUser || Tipouser == 'admin' || Tipouser == 'lideringenieria')" id="btn_ok_ingenieria" type="button" class="btn btn-soft-success btn-sm waves-effect waves-light" @click="ColocarOkingenieria(registroRadicado.id)" title="Ok Ingeniria">OK Ingenieria</button>
                                                 {{-- v-if="registroRadicado.estado == 8" --}}
                                                 <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="AbrirModalRevision()" title="Ok Ingenieria" v-if="registroRadicado.estado == 4 || registroRadicado.estado == 8">Revisión</button>
@@ -866,7 +1009,7 @@
                                     </div>
                                     <!-- end card -->
 
-                                    <div class="card mt-0 mb-2" v-show="Tipouser != 'admin' || Tipouser != 'auxiliaringenieria'">
+                                    <div class="card mt-0 mb-2" v-show="!soloSuspensiones">
                                         <div class="card-header d-flex align-items-center">
                                             <h4 class="fs-13 mb-0" style="width: 150px">Cantidad Barras:</h4>
                                             <input type="number" class="form-control"  v-model="registroPintura.cantidadBarras" :disabled="registroPintura.cantidadBarras > 0 && registroPintura.estadoModificar == false">
@@ -903,6 +1046,7 @@
                                             v-bind:idui = "post.id"
                                             v-bind:adjuntosop = "ordenes_produccion_adjuntos"
                                             v-bind:estadoradicado = "registroRadicado.estado"
+                                            v-bind:sololectura = "soloSuspensiones"
                                             ref = "compItemsContratosRadicados"
                                         >
                                         </card-items-radicados>
@@ -999,7 +1143,7 @@
                                                         <div class="col-auto">
                                                             <div class="avatar-sm p-1 py-2 h-auto bg-light rounded-3 shadow">
                                                                 <div class="text-center">
-                                                                    <h5 class="mb- fs-13" v-text="convertirADosDigitos(confirmaciones.diaOkTecnico)">25</h5>
+                                                                    <h5 class="mb-0 fs-13" v-text="convertirADosDigitos(confirmaciones.diaOkTecnico)">25</h5>
                                                                     <div class="text-muted" v-text="confirmaciones.mesOkTecnico"></div>
                                                                 </div>
                                                             </div>
@@ -1130,7 +1274,7 @@
                                                                             <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
                                                                         </li>
                                                                         <li>
-                                                                            <a style="cursor: pointer" class="dropdown-item" @click="EliminarAdjuntoIngenieria(role.id)" ><i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar</a>
+                                                                            <a style="cursor: pointer" class="dropdown-item" v-if="!soloSuspensiones" @click="EliminarAdjuntoIngenieria(role.id)" ><i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar</a>
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -1147,7 +1291,7 @@
                         </div>
                         <div class="tab-pane fade" id="project-activities" role="tabpanel">
                             <div class="row">
-                                <card-main-chats v-if="registroRadicado.id != '' " v-bind:key = "registroRadicado.id" v-bind:idui="registroRadicado.id"   v-bind:modulo="'ingenieria'" :consecutivo="registroRadicadoData.codigoRadicado">
+                                <card-main-chats v-if="registroRadicado.id != '' " v-bind:key = "registroRadicado.id" v-bind:idui="registroRadicado.id"   v-bind:modulo="'ingenieria'" :sololectura="soloSuspensiones" :consecutivo="registroRadicadoData.codigoRadicado">
                                 </card-main-chats>
                             </div>
 
@@ -1155,6 +1299,107 @@
                                 <card-v-main-chats v-if="registroRadicado.id != '' " v-bind:key = "registroRadicado.id" v-bind:idui="registroRadicado.id" v-bind:titulo="'Radicado'"   v-bind:modulo="'radicado'">
                                 </card-v-main-chats>
                             </div> --}}
+                        </div>
+                        <div class="tab-pane fade" id="project-suspensiones" role="tabpanel">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Historial de suspensiones</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="text-muted text-center py-4" v-if="suspensiones.length == 0">
+                                        Este radicado no tiene suspensiones registradas.
+                                    </div>
+                                    <div v-else>
+                                        <div>
+                                        <div class="mb-2" v-for="suspension in suspensiones">
+                                            <div class="d-flex align-items-center p-2">
+                                                <div class="flex-shrink-0 avatar-xs">
+                                                    <div class="avatar-title bg-soft-secondary text-secondary rounded-circle shadow fs-12"
+                                                        v-text="ObtenerPrimeraLetra(suspension.nombre_crea)"></div>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3 min-w-0">
+                                                    <h6 class="fs-14 text-break mb-0" v-text="suspension.nombre_crea"></h6>
+                                                    <small class="text-muted text-uppercase">Suspendido &mdash; @{{ formatoFechaSuspension(suspension.fecha_inicio) }}</small>
+                                                    <span class="badge align-middle ms-1" :class="claseEstadoSuspension(suspension.estado)" v-text="textoEstadoSuspension(suspension.estado)"></span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="ms-5 ps-2 mt-1">
+                                                    <p class="mb-0 fs-12">
+                                                        <i class="ri-user-3-line me-1 align-middle text-muted"></i>
+                                                        <span class="fw-semibold">Responsable:</span>
+                                                        @{{ suspension.nombre_responsable || 'Sin definir' }}
+                                                    </p>
+                                                    <p class="text-muted text-break mt-1 mb-0" v-text="suspension.motivo_suspension"></p>
+                                                </div>
+
+                                            <div class="mt-3 ms-5 ps-2 pb-3" v-if="suspension.estado == '1'">
+                                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                                    <button type="button" class="btn btn-sm btn-soft-secondary"
+                                                        v-if="Tipouser=='admin' || soloSuspensiones"
+                                                        @click="AbrirModalFinalizarSuspension(suspension.id_radicacion)"
+                                                        title="Finalizar suspensión">
+                                                        <i class="ri-check-double-line align-bottom me-1"></i>Finalizar Suspensión
+                                                    </button>
+                                                    <span class="text-muted fst-italic fs-13">
+                                                        <i class="ri-time-line align-middle me-1"></i>Suspensión en curso
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-3 ms-5 ps-2 pb-3" v-else>
+                                                <div class="d-flex align-items-start">
+                                                    <div class="flex-shrink-0 avatar-xs">
+                                                        <div class="avatar-title rounded-circle shadow fs-12"
+                                                            :class="suspension.estado == '3' ? 'bg-soft-danger text-danger' : 'bg-soft-success text-success'"
+                                                            v-text="ObtenerPrimeraLetra(suspension.nombre_modifica)"></div>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-3 min-w-0">
+                                                        <h6 class="fs-14 text-break mb-0" v-text="suspension.nombre_modifica"></h6>
+                                                        <small class="text-muted text-uppercase">
+                                                            @{{ suspension.estado == '3' ? 'Anuló el radicado' : 'Habilitó el radicado' }} &mdash; @{{ formatoFechaSuspension(suspension.fecha_fin) }}
+                                                        </small>
+                                                        <p class="text-muted text-break mt-2 mb-0" v-text="suspension.decision_tomada || 'Sin decisión registrada'"></p>
+                                                        <div class="row g-2 mt-1" v-if="suspension.adjuntos.length > 0">
+                                                            <div class="col-md-4" v-for="adjunto in suspension.adjuntos">
+                                                                <div class="border rounded border-dashed p-2 h-100">
+                                                                    <div class="d-flex align-items-center">
+                                                                        <div class="flex-shrink-0 me-2">
+                                                                            <div class="avatar-xs">
+                                                                                <div class="avatar-title bg-light text-secondary rounded fs-18">
+                                                                                    <i class="ri-file-pdf-fill" v-if="adjunto.extension === 'pdf'" style="color: red;"></i>
+                                                                                    <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlsx' || adjunto.extension === 'xls' || adjunto.extension === 'xlsm'" style="color: green;"></i>
+                                                                                    <i class="ri-file-word-fill" v-else-if="adjunto.extension === 'doc' || adjunto.extension === 'docx'" style="color: blue;"></i>
+                                                                                    <i class="ri-image-2-fill" v-else-if="EsImagenAdjunto(adjunto.extension)" style="color: blue;"></i>
+                                                                                    <i class="ri-folder-zip-line" v-else-if="adjunto.extension === 'zip'" style="color: blue;"></i>
+                                                                                    <i class="ri-file-ppt-fill" v-else-if="adjunto.extension === 'ppt' || adjunto.extension === 'pptx'" style="color: orange;"></i>
+                                                                                    <i class="ri-file-unknown-fill" v-else></i>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="flex-grow-1 min-w-0" style="cursor: pointer" @click="VerAdjuntoSuspension(adjunto)">
+                                                                            <h6 class="fs-13 mb-0 text-truncate" :title="adjunto.nombre">@{{ adjunto.nombre }}</h6>
+                                                                            <small class="text-muted">@{{ adjunto.extension }} &middot; @{{ adjunto.tamanomb }} MB</small>
+                                                                        </div>
+                                                                        <div class="flex-shrink-0 ms-2">
+                                                                            <a :href="adjunto.url" :download="adjunto.nombre" target="_blank" rel="noopener noreferrer"
+                                                                                class="btn btn-sm btn-icon btn-soft-secondary" title="Descargar">
+                                                                                <i class="ri-download-2-line"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            </div>
+                                        </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="tab-pane fade" id="project-documents" role="tabpanel">
                             <div class="col-md-3" style="height: 800px; padding-inline: 4px;float:left" >
@@ -1281,7 +1526,7 @@
                                         <h4 class="card-title mb-0 flex-grow-1">Documentos</h4>
                                     </div>
                                     <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align: right;">
-                                        <button type="button" @click="listadoVidrioNuevo = []" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                                        <button type="button" @click="listadoVidrioNuevo = []" class="btn btn-sm btn-success" v-if="!soloSuspensiones" data-bs-toggle="modal"
                                             data-bs-target="#modal_nuevo_archivo" v-show="(registroRadicado.estado!='4' &&  registroRadicado.estado!='6' && isPlano==true ) || (Tipouser == 'lideringenieria' && isPlano == true)" >
                                             <i class="fas fa-upload" ></i>&nbsp;Subir
                                         </button>
@@ -1944,6 +2189,7 @@
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css" integrity="sha512-EZSUkJWTjzDlspOoPSpUFR0o0Xy7jdzW//6qhUkoZ9c4StFkVsp9fbbd0O06p9ELS3H486m4wmrCELjza4JEog==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.css" />
 
     <style>
         .modal-header{
@@ -1973,6 +2219,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> --}}

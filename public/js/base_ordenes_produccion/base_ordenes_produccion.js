@@ -4257,7 +4257,12 @@ var vue_base_ordenes_produccion = new Vue({
         this.obtenerDatosInicialesOrdenesProduccion();
         this.ListarOperariosProduccion();
         // this.ObtenerInformacionPorLineaProduccion();
-        $(".select2").select2();
+        $(".select2").not("#offcanvasFiltrosOrdenes .select2").select2();
+        // Dentro del offcanvas el dropdown debe colgar de él: si cuelga del body,
+        // el focus trap de Bootstrap le roba el foco al buscador y no deja escribir.
+        $("#offcanvasFiltrosOrdenes .select2").select2({
+            dropdownParent: $("#offcanvasFiltrosOrdenes"),
+        });
 
         window.addEventListener("keydown", this.comandosTeclado);
         // this.ObtenerInformacionRadicadosPorLineaProduccion();

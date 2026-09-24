@@ -22,6 +22,8 @@ class ConsultaRemisionesTest extends ApiV1TestCase
             'estado' => 2,
             'consecutivo_obra' => '1245235',
             'obra' => 'Universidad de Caldas',
+            'direccion_obra' => 'Cra 23 # 58-65',
+            'idMunicipioObra' => $this->crearMunicipio('Manizales'),
             'consecutivo_radicado' => 'RAD-0012',
         ]));
 
@@ -36,6 +38,8 @@ class ConsultaRemisionesTest extends ApiV1TestCase
             ->assertJsonPath('data.0.nombre_estado', 'Despachado')
             ->assertJsonPath('data.0.consecutivo_obra', '1245235')
             ->assertJsonPath('data.0.nombre_obra', 'Universidad de Caldas')
+            ->assertJsonPath('data.0.direccion_obra', 'Cra 23 # 58-65')
+            ->assertJsonPath('data.0.ciudad_obra', 'Manizales')
             ->assertJsonPath('data.0.consecutivo_radicado', 'RAD-0012')
             ->assertJsonPath('data.0.transportadora', 'Transportes del Café')
             ->assertJsonPath('data.0.conductor', 'Pedro Pérez')
@@ -43,7 +47,7 @@ class ConsultaRemisionesTest extends ApiV1TestCase
             ->assertJsonPath('data.0.placa_vehiculo', 'WGX-123')
             ->assertJsonStructure(['data' => [[
                 'consecutivo', 'fecha', 'estado', 'nombre_estado',
-                'consecutivo_obra', 'nombre_obra', 'consecutivo_radicado',
+                'consecutivo_obra', 'nombre_obra', 'direccion_obra', 'ciudad_obra', 'consecutivo_radicado',
                 'transportadora', 'conductor', 'identificacion_conductor',
                 'placa_vehiculo',
             ]]]);
@@ -115,6 +119,42 @@ class ConsultaRemisionesTest extends ApiV1TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.consecutivo', '001');
+    }
+
+    public function test_filtra_por_direccion_y_ciudad_de_la_obra(): void
+    {
+        $this->crearRemision([
+            'consecutivo' => '001', 'consecutivo_obra' => 'OBRA-1', 'consecutivo_radicado' => 'RAD-1',
+            'direccion_obra' => 'Cra 23 # 58-65', 'idMunicipioObra' => $this->crearMunicipio('Manizales'),
+        ]);
+        $this->crearRemision([
+            'consecutivo' => '002', 'consecutivo_obra' => 'OBRA-2', 'consecutivo_radicado' => 'RAD-2',
+            'direccion_obra' => 'Calle 10 # 5-20', 'idMunicipioObra' => $this->crearMunicipio('Pereira'),
+        ]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        // Por fragmento y sin distinguir mayúsculas, como el nombre de la obra.
+        $this->getJson(self::RUTA.'?direccion_obra=cra 23')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '001');
+
+        $this->getJson(self::RUTA.'?ciudad_obra=pere')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', '002');
+    }
+
+    public function test_la_ciudad_sale_del_contrato_si_la_obra_no_la_tiene(): void
+    {
+        $this->crearRemision(['idMunicipioContrato' => $this->crearMunicipio('Chinchiná')]);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->getJson(self::RUTA)
+            ->assertOk()
+            ->assertJsonPath('data.0.ciudad_obra', 'Chinchiná');
     }
 
     public function test_filtra_por_consecutivo_y_por_consecutivo_de_radicado(): void
@@ -294,7 +334,7 @@ class ConsultaRemisionesTest extends ApiV1TestCase
 
         $campos = [
             'consecutivo', 'fecha', 'estado', 'nombre_estado',
-            'consecutivo_obra', 'nombre_obra', 'consecutivo_radicado',
+            'consecutivo_obra', 'nombre_obra', 'direccion_obra', 'ciudad_obra', 'consecutivo_radicado',
         ];
 
         foreach ($campos as $campo) {
