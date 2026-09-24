@@ -913,6 +913,7 @@ class ControlCalidadController extends Controller
                         ->where('id_radicado', $id_radicado)
                         ->whereNotNull('orden_produccion')
                         ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                        ->where('origen', 2)
                         ->pluck('estado_silicona');
 
                     if ($estadosSilicona->isNotEmpty()) {
