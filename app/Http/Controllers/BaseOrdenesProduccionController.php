@@ -3043,6 +3043,8 @@ class BaseOrdenesProduccionController extends Controller {
             $consecutivoRadicado = $datos->codigoRadicado ?? null;
             $ordenProduccion = $datos->numeroOrden ?? null;
             $actividad = $datos->actividad ?? null;
+            // Anulado es la actividad "0": empty() y && la toman como vacía, se compara explícito
+            $filtraActividad = $actividad !== null && $actividad !== '' && $actividad !== 'todos';
             $fecha = $datos->fecha ?? null;
             $id_obra = $datos->id_obra ?? null;
             $sistema = $datos->sistema ?? null;
@@ -3058,7 +3060,7 @@ class BaseOrdenesProduccionController extends Controller {
                         empty($fecha) &&
                         (empty($id_obra) || $id_obra == 'todos') &&
                         (empty($sistema) || $sistema == '0') &&
-                        (empty($actividad) || $actividad == 'todos') &&
+                        !$filtraActividad &&
                         empty($fechaActividad);
 
             // Base de la consulta
@@ -3082,10 +3084,10 @@ class BaseOrdenesProduccionController extends Controller {
                 })
                 ->when($id_obra && $id_obra != 'todos', fn($q) => $q->where('o.id', $id_obra))
                 ->when($sistema && $sistema != '0', fn($q) => $q->where('sp.id', $sistema))
-                ->when($actividad && $actividad != 'todos' && empty($fechaActividad), fn($q) =>
+                ->when($filtraActividad && empty($fechaActividad), fn($q) =>
                     $q->where('opr.actividad', $actividad)
                 )
-                ->when($fechaActividad && (empty($actividad) || $actividad == 'todos'), function ($q) use ($fechaActividad) {
+                ->when($fechaActividad && !$filtraActividad, function ($q) use ($fechaActividad) {
                     // Actividad "todos" + fecha: órdenes finalizadas en CUALQUIERA de las actividades dentro del rango
                     if (strpos($fechaActividad, ' to ') !== false) {
                         [$desde, $hasta] = array_map('trim', explode(' to ', $fechaActividad));
@@ -3141,7 +3143,7 @@ class BaseOrdenesProduccionController extends Controller {
                     $idsOrden = $idsOrden->unique()->values();
                     $q->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
                 })
-                ->when($fechaActividad && $actividad && $actividad != 'todos' && in_array((string) $actividad, ['2', '3', '4', '6', '9']), function ($q) use ($fechaActividad, $actividad) {
+                ->when($fechaActividad && $filtraActividad && in_array((string) $actividad, ['2', '3', '4', '6', '9']), function ($q) use ($fechaActividad, $actividad) {
                     // Parsear rango de fechas (formato: "YYYY-MM-DD" o "YYYY-MM-DD to YYYY-MM-DD")
                     if (strpos($fechaActividad, ' to ') !== false) {
                         [$desde, $hasta] = array_map('trim', explode(' to ', $fechaActividad));
