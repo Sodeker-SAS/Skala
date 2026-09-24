@@ -11,6 +11,7 @@ use App\Models\ordenes_produccion_calidad;
 use App\Models\control_ensamble;
 use App\Models\control_silicona;
 use App\Models\control_despachos;
+use App\Services\Radicaciones\EstadoDespachoRadicado;
 use App\Models\User;
 use App\Services\NotificacionDevolucionService;
 date_default_timezone_set('America/Bogota');
@@ -958,19 +959,8 @@ class ControlCalidadController extends Controller
                     $consecutivo = control_despachos::orderBy('id', 'desc')->first();
                     $consecutivo = $consecutivo ? (int) $consecutivo->consecutivo + 1 : 1;
                     $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
-                    $radicadosDespacho = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $id_radicado)
-                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
-                    ->whereNotNull('orden_produccion')
-                    ->pluck('estado_despacho');
-
-                    $estado_despacho = 1; // Valor por defecto
-
-                    if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
-                        $estado_despacho = 2;
-                    }else{
-                        $estado_despacho = 1;
-                    }
+                    $estadosOrdenes = EstadoDespachoRadicado::estadosOrdenes($id_radicado);
+                    $estado_despacho = EstadoDespachoRadicado::estadoDespacho($estadosOrdenes);
                     control_despachos::create([
                         'id_control_calidad' => $id_control_calidad,
                         'id_radicado' => $id_radicado,
@@ -982,6 +972,7 @@ class ControlCalidadController extends Controller
                         'created_at' => date('Y-m-d H:i:s'),
                         'updated_at' => date('Y-m-d H:i:s'),
                     ]);
+                    EstadoDespachoRadicado::sincronizarRadicado($id_radicado, $estadosOrdenes);
                 }
             }
             DB::commit();
@@ -1175,7 +1166,7 @@ class ControlCalidadController extends Controller
                         $orden_produccion->id_usuario_modifica = Auth::id();
                         $orden_produccion->updated_at = date('Y-m-d H:i:s');
                         $orden_produccion->save();
-                        DB::table('control_despachos')->where('id_radicado', $orden_produccion->id_radicado)->update(['estado' => 1]);
+                        EstadoDespachoRadicado::sincronizar($orden_produccion->id_radicado);
                     }
 
                     // 👇 etiqueta final que vuelve al frontend

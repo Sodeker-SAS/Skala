@@ -9,6 +9,7 @@ use App\Models\remisiones_lines;
 use App\Models\ordenes_produccion_despachos;
 use App\Models\ordenes_produccion_detalles;
 use App\Models\ordenes_produccion_radicados;
+use App\Services\Radicaciones\EstadoDespachoRadicado;
 class remisionesController extends Controller
 {
     public function index()
@@ -344,6 +345,7 @@ class remisionesController extends Controller
             if ($estado == 1 && $estado_anterior == 0) {
                 // Actualizar todas las remisiones_lines asociadas a la remisión a estado 1
                 $remisionesLines = remisiones_lines::where('id_remision', $remision->id)->get();
+                $idsOrdenesEnDespacho = [];
                 foreach ($remisionesLines as $line) {
                     $line->estado = 1;
                     $line->save();
@@ -369,6 +371,7 @@ class remisionesController extends Controller
                                     'id_usuario_modifica' => $userId,
                                     'updated_at'          => date('Y-m-d H:i:s'),
                                 ]);
+                            $idsOrdenesEnDespacho[] = $detalle->id_orden_produccion;
 
                             $existeOrdenProduccionDespacho = DB::table('ordenes_produccion_despachos')
                                 ->where('id_orden_produccion', $detalle->id_orden_produccion)
@@ -389,6 +392,15 @@ class remisionesController extends Controller
                             }
                         }
                     }
+                }
+
+                // Las órdenes volvieron a pendiente de despacho: el radicado deja de estar despachado.
+                $idsRadicados = DB::table('ordenes_produccion_radicados')
+                    ->whereIn('id', array_unique($idsOrdenesEnDespacho))
+                    ->distinct()
+                    ->pluck('id_radicado');
+                foreach ($idsRadicados as $idRadicado) {
+                    EstadoDespachoRadicado::sincronizar($idRadicado);
                 }
             }
 
@@ -1016,20 +1028,8 @@ class remisionesController extends Controller
                         $orden_produccion->id_usuario_modifica = Auth()->id();
                         $orden_produccion->updated_at = date('Y-m-d H:i:s');
                         $orden_produccion->save();
-                                                                                                                              
-                         // Estado despacho a ingresar
-                         $radicadosDespacho = DB::table('ordenes_produccion_radicados')
-                         ->where('id_radicado', $orden_produccion->id_radicado)
-                         ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
-                         ->whereNotNull('orden_produccion')
-                         ->pluck('estado_despacho');
-                        $estado_despacho = 1;
-                        if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
-                            $estado_despacho = 2;
-                        } else {
-                            $estado_despacho = 1;
-                        }
-                        DB::table('control_despachos')->where('id_radicado', $orden_produccion->id_radicado)->update(['estado' => $estado_despacho]);
+
+                        EstadoDespachoRadicado::sincronizar($orden_produccion->id_radicado);
                     }
                 }
                 $item->estado = 2;
@@ -1230,18 +1230,7 @@ class remisionesController extends Controller
                     $orden_produccion->updated_at = date('Y-m-d H:i:s');
                     $orden_produccion->save();
 
-                    $radicadosDespacho = DB::table('ordenes_produccion_radicados')
-                        ->where('id_radicado', $orden_produccion->id_radicado)
-                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
-                        ->whereNotNull('orden_produccion')
-                        ->pluck('estado_despacho');
-                    $estado_despacho = 1;
-                    if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
-                        $estado_despacho = 2;
-                    } else {
-                        $estado_despacho = 1;
-                    }
-                    DB::table('control_despachos')->where('id_radicado', $orden_produccion->id_radicado)->update(['estado' => $estado_despacho]);
+                    EstadoDespachoRadicado::sincronizar($orden_produccion->id_radicado);
                 }
             }
 

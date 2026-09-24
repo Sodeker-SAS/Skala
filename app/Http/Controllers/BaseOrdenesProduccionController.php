@@ -23,7 +23,7 @@ use App\Models\control_ensamble;
 //modelo de control_corte
 use App\Models\control_corte;
 use App\Models\control_vidrio;
-use App\Models\control_despachos;
+use App\Services\Radicaciones\EstadoDespachoRadicado;
 use App\Models\control_silicona;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -1683,6 +1683,7 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
+                EstadoDespachoRadicado::sincronizar($ordenProduccion->id_radicado);
             }
 
             $mensaje = [
@@ -1783,8 +1784,10 @@ class BaseOrdenesProduccionController extends Controller {
     public function FinalizarActividadDespachoOpesSeleccionadas(){
         $datos = json_decode($_POST['data']);
         try {
+            $idsRadicados = [];
             foreach ($datos->idsOrdenes as $idOrden) {
                 $ordenProduccion = ordenes_produccion_radicados::where('id', $idOrden)->first();
+                $idsRadicados[] = $ordenProduccion->id_radicado;
                 $ordenProduccion->estado_despacho = 2;
                 $ordenProduccion->estado = 3;
                 if ($ordenProduccion->actividad == 1 || $ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 3 || $ordenProduccion->actividad == 4 || $ordenProduccion->actividad == 6 || $ordenProduccion->actividad == 9) {
@@ -1793,6 +1796,9 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
+            }
+            foreach (array_unique($idsRadicados) as $idRadicado) {
+                EstadoDespachoRadicado::sincronizar($idRadicado);
             }
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -2848,6 +2854,7 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $created_at;
             $ordenProduccion->save();
+            EstadoDespachoRadicado::sincronizar($ordenProduccion->id_radicado);
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success", "ordenProduccion"=>$ordenProduccion]; 
         }catch(\Exception $e){
@@ -2909,6 +2916,7 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $fechaCrea;
                 $ordenProduccion->save();
+                EstadoDespachoRadicado::sincronizar($ordenProduccion->id_radicado);
             }
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se eliminó el registro de manera correcta","Tipo"=>"success", "ordenProduccion"=>$ordenProduccion]; 
@@ -2954,25 +2962,7 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
 
-            $radicadosDespacho = DB::table('ordenes_produccion_radicados')
-                ->where('id_radicado', $ordenProduccion->id_radicado)
-                ->whereNotNull('orden_produccion')
-                ->pluck('estado_despacho');
-
-            $estado_despacho = 1; // Valor por defecto
-
-            if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
-                $estado_despacho = 2;
-            }else{
-                $estado_despacho = 1;
-            }
-            
-            control_despachos::where('id_radicado', $ordenProduccion->id_radicado)
-                ->update([
-                    'estado' => $estado_despacho,
-                    'id_usuario_modifica' => $idUsuarioCrea,
-                    'updated_at' => $fechaCrea
-                ]);
+            EstadoDespachoRadicado::sincronizar($ordenProduccion->id_radicado);
 
             $estado_despacho = $ordenProduccion->estado_despacho;
             $mensaje = [
