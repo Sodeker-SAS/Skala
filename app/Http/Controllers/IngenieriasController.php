@@ -302,7 +302,7 @@ class IngenieriasController extends Controller
                 // Un solo agregado resuelve los totales generales y el desglose
                 // que alimenta los indicadores de la vista.
                 $totales = (clone $baseQuery)
-                    ->whereNotIn('r.estado', [4,6,9])
+                    ->whereNotIn('r.estado', [4,6,9,11])
                     ->selectRaw("
                         SUM(IFNULL(tot.suma_valor,0)) as totalSumaArea,
                         SUM(r.valor_radicado_total) as totalSumaValor,
@@ -382,7 +382,7 @@ class IngenieriasController extends Controller
                     ->get();
             
                 // ================= TOTALES =================
-                $filtrados = $radicados->whereNotIn('estado', [4,6,9]);
+                $filtrados = $radicados->whereNotIn('estado', [4,6,9,11]);
             
                 $totalSumaArea  = $filtrados->sum('suma_valor');
                 $totalSumaValor = $filtrados->sum('valorRadicado');

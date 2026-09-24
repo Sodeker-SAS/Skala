@@ -157,6 +157,7 @@ class radicacionesProduccionesController extends Controller
             // <option value="8">Finalizado</option>
             // <option value="6">No Aprobado</option>
             // <option value="9">En planta</option>
+            // <option value="11">Despachado</option>
             switch ($datos->modulo) {
                 case 'contratacion':
                     $consultaDinamica->whereIn('radicaciones.estado',[0,1,2]);
@@ -169,6 +170,9 @@ class radicacionesProduccionesController extends Controller
                 break;
                 case 'enplanta':
                     $consultaDinamica->whereIn('radicaciones.estado',[9]);
+                break;
+                case 'despachado':
+                    $consultaDinamica->whereIn('radicaciones.estado',[11]);
                 break;
                 case 'noaprobado':
                     $consultaDinamica->whereIn('radicaciones.estado',[6]);
@@ -183,7 +187,7 @@ class radicacionesProduccionesController extends Controller
             $consultaDinamica->where('radicaciones.idCliente','<>',null);
             $consultaDinamica->where('radicaciones.idCliente','<>',241);
             if ($Tipouser == 'asistenteproduccion' || $Tipouser == 'supervisor_ensamble') {
-                $consultaDinamica->where('radicaciones.estado', '=', '9');
+                $consultaDinamica->whereIn('radicaciones.estado', [9, 11]);
             }
             $radicaciones=$consultaDinamica->get(); 
             // $sumaMetros=$radicaciones->sum('valorRadicadox');
@@ -568,7 +572,7 @@ class radicacionesProduccionesController extends Controller
                             ->where('radicaciones.idCliente', '<>', null)
                             ->where('radicaciones.idCliente','<>',241);
                 if ($Tipouser == 'asistenteproduccion' || $Tipouser == 'supervisor_ensamble' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad') {
-                    $query->where('radicaciones.estado', '=', '9');
+                    $query->whereIn('radicaciones.estado', [9, 11]);
                 }
                 if ($datos->idTipo != null) {
                     $query->where('radicaciones.idTipo','=',$datos->idTipo);
