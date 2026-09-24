@@ -4561,6 +4561,8 @@
                                                                     INGENIERÍA</span>
                                                                 <span class="badge bg-soft-primary text-primary"
                                                                     v-if="item.estado == 9">EN PLANTA</span>
+                                                                <span class="badge bg-soft-success text-success"
+                                                                    v-if="item.estado == 11">DESPACHADO</span>
                                                             </td>
                                                         </tr>
                                                     </tbody>

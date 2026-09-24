@@ -731,6 +731,7 @@
                                 <option value="5">Ok comercial</option>
                                 <option value="7">En proceso</option>
                                 <option value="9">En planta</option>
+                                <option value="11">Despachado</option>
                                 <option value="8">Finalizado</option>
                                 <option value="4">Aprobado</option>
                                 <option value="6">No Aprobado</option>
@@ -768,6 +769,11 @@
                                 <li  role="presentation" class="nav-item">
                                     <a data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1" class="nav-link py-3 Delivered nav_opcion" :class="moduloActivo == 'enplanta' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('enplanta')" >
                                         <i class="ri-thumb-up-line me-1 align-bottom"></i>&nbsp;En planta&nbsp;
+                                    </a>
+                                </li>
+                                <li  role="presentation" class="nav-item">
+                                    <a data-bs-toggle="tab" id="despachado" href="#despachado" role="tab" aria-selected="false" tabindex="-1" class="nav-link py-3 Delivered nav_opcion" :class="moduloActivo == 'despachado' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('despachado')" >
+                                        <i class="ri-truck-line me-1 align-bottom"></i>&nbsp;Despachado&nbsp;
                                     </a>
                                 </li>
                             </ul>
@@ -851,7 +857,8 @@
                                                 <span class="badge bg-soft-danger text-danger" v-if="item.estado == 6">ANULADO</span>
                                                 <span class="badge bg-soft-success text-success" v-if="item.estado == 7">ENPROCESO</span>
                                                 <span class="badge bg-soft-success text-success" v-if="item.estado == 8">FINALIZADO</span>
-                                                <span class="badge bg-soft-success text-success" v-if="item.estado == 9">EN PLANTA</span>
+                                                <span class="badge bg-soft-primary text-primary" v-if="item.estado == 9">EN PLANTA</span>
+                                                <span class="badge bg-soft-success text-success" v-if="item.estado == 11">DESPACHADO</span>
                                                 <br>
                                                 <span class="tex-muted" style="font-size: 8px;" v-if="item.estado == 0">RADICACIÓN
                                                 </span>
@@ -869,6 +876,8 @@
                                                 <span class="tex-muted" style="font-size: 8px;" v-if="item.estado == 8">INGENIERÍA
                                                 </span>
                                                 <span class="tex-muted" style="font-size: 8px;" v-if="item.estado == 9">PRODUCCIÓN
+                                                </span>
+                                                <span class="tex-muted" style="font-size: 8px;" v-if="item.estado == 11">DESPACHO
                                                 </span>
                                             </td>
                                         </tr>

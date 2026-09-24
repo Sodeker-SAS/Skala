@@ -5311,6 +5311,7 @@ var vue_contratos = new Vue({
                 if (e === 6) return "ANULADO";
                 if ([2,7,8].includes(e)) return "EN INGENIERÍA";
                 if (e === 9) return "EN PLANTA";
+                if (e === 11) return "DESPACHADO";
                 return "";
                 };
 

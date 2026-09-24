@@ -200,6 +200,7 @@ class RadicadosExport implements FromCollection {
                             case 7: $estado = 'EN INGENIERÍA'; break;
                             case 8: $estado = 'EN INGENIERÍA'; break;
                             case 9: $estado = 'EN PLANTA'; break;
+                            case 11: $estado = 'DESPACHADO'; break;
                             default: $estado = 'Desconocido'; break;
                         }
                         // Verificar el rol del usuario

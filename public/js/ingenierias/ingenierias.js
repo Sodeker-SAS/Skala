@@ -1839,6 +1839,7 @@ var vue_ingenierias = new Vue({
                 8: "Finalizado",
                 9: "En planta",
                 10: "Suspendido",
+                11: "Despachado",
             };
             return estados[estado] || "su estado anterior";
         },
@@ -3231,6 +3232,7 @@ var vue_ingenierias = new Vue({
                 8: "#home3",
                 4: "#Delivered",
                 9: "#planta",
+                11: "#despachados_a",
                 6: "#no_aprobados_a",
             };
             if (!tabs[estado]) {

@@ -697,14 +697,14 @@
                 <div class="card-body border-bottom-dashed border-bottom">
                     <form>
                         <div class="row g-3">
-                            <div :class="EstadoLista === 9 || EstadoLista === 4 ? 'col-md-9' : 'col-md-12'">
+                            <div :class="EstadoLista === 9 || EstadoLista === 11 || EstadoLista === 4 ? 'col-md-9' : 'col-md-12'">
                                 <div class="search-box">
                                     <input type="text" class="form-control search" id="txt_busqueda_datatable"
                                         placeholder="Buscar" @keyup="busquedaTable()">
                                     <i class="ri-search-line search-icon"></i>
                                 </div>
                             </div>
-                            <div class="col-md-3" v-show="EstadoLista == 9 || EstadoLista == 4">
+                            <div class="col-md-3" v-show="EstadoLista == 9 || EstadoLista == 11 || EstadoLista == 4">
                                 <!-- <div class="input-group">
                                     <input type="text" id="text_rango_fechas" class="form-control border-0 dash-filter-picker shadow flatpickr-input active" data-provider="flatpickr" data-range-date="true" data-date-format="d M, Y" data-deafult-date="" readonly="readonly">
                                     <div class="input-group-text bg-primary border-primary text-white" @click="FiltrarRadicadosPorFecha()">
@@ -723,7 +723,7 @@
                         <!--end row-->
                     </form>
                 </div>
-                <div style="padding: 1%;">
+                <div style="padding: 0.5%;">
                     <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
                         <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado('todos')" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="todos" href="#home1todos" role="tab" aria-selected="false" tabindex="-1">
@@ -770,6 +770,11 @@
                                 <i class="mdi mdi-hammer-screwdriver me-1 align-bottom"></i>&nbsp;Planta&nbsp;
                             </a>
                         </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(11)" v-if="!soloSuspensiones">
+                            <a class="nav-link All py-3  nav_opcion" data-bs-toggle="tab" id="despachados_a" href="#home8despachados" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-truck-line me-1 align-bottom"></i>&nbsp;Despachado&nbsp;
+                            </a>
+                        </li>
                         <li class="nav-item" role="presentation"  @click="FiltrarRadicadosIngenieriaPorEstado(6)" v-if="Tipouser != 'auxiliaringenieria' && !soloSuspensiones">
                             <a class="nav-link py-3 Delivered nav_opcion" data-bs-toggle="tab" id="no_aprobados_a" href="#home7noaprobados" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-thumb-down-line me-1 align-bottom"></i>
@@ -782,12 +787,12 @@
                             <thead class="text-muted table-light">
                                 <th>Código</th>
                                 <th class="none">Fecha Rad.</th>
-                                <th class="all" v-show="EstadoLista == 4 || EstadoLista == 9">Fecha Ok.</th>
+                                <th class="all" v-show="EstadoLista == 4 || EstadoLista == 9 || EstadoLista == 11">Fecha Ok.</th>
                                 <th>Obra</th>
-                                <th v-show="EstadoLista != 4 && EstadoLista != 9">Total</th>
+                                <th v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11">Total</th>
                                 <th>Metros</th>
                                 <th >Responsable</th>
-                                <th v-show="EstadoLista != 4 && EstadoLista != 9">Línea</th>
+                                <th v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11">Línea</th>
                                 <th style="width: 95px">Valor</th>
                                 <th>Estado</th>
                                 <th class="all"></th>
@@ -796,13 +801,13 @@
                                 <tr v-for="item in  radicadosIngenieria" style="cursor: pointer">
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="text-uppercase text-info fw-semibold"  v-text="item.codigo">-</td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-text="formatoFecha(item.fechaRadicado)" style="width: 100px">-</td>
-                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="formatoFecha(item.fechaOkIngenieria)" v-show="EstadoLista == 4 || EstadoLista == 9" style="width: 100px">-</td>
+                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="formatoFecha(item.fechaOkIngenieria)" v-show="EstadoLista == 4 || EstadoLista == 9 || EstadoLista == 11" style="width: 100px">-</td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="text-truncate" style="max-width: 300px" v-text="item.obra">-</td>
-                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.dias_totales_ingenieria" v-show="EstadoLista != 4 && EstadoLista != 9">-</td>
+                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.dias_totales_ingenieria" v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11">-</td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-text="milesNumerosConDecimales(item.suma_valor)"></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-if="item.nombresResponsables"><span v-text="item.nombresResponsables"></span></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" v-if="!item.nombresResponsables"><span>Sin definir</span></td>
-                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.descripcionLineaIng" v-show="EstadoLista != 4 && EstadoLista != 9"></td>
+                                    <td @click="MostrarRadicacion(item.id,'ver')" v-text="item.descripcionLineaIng" v-show="EstadoLista != 4 && EstadoLista != 9 && EstadoLista != 11"></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="" style="max-width: 200px;"><strong class="d-flex justify-content-end" v-text="milesNumerosConDecimales(item.valorRadicado)">5.507.330.578,00</strong></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" >
                                         <div class="badge text-info bg-soft-info fs-12" v-if="item.estado=='1'">CREADO</div>
@@ -813,6 +818,7 @@
                                         <div class="badge text-success  bg-soft-success fs-12" v-else-if="item.estado=='8'" >FINALIZADO</div>
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='6'" >NO APROBADO</div>
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='9'" >EN PLANTA</div>
+                                        <div class="badge text-success  bg-soft-success fs-12" v-else-if="item.estado=='11'" >DESPACHADO</div>
                                         <div class="badge text-secondary bg-soft-secondary fs-12" v-else-if="item.estado=='10'" >SUSPENDIDO</div>
                                         <div class="badge text-infO bg-soft-info fs-12" v-else >CREADO</div>
                                     </td>

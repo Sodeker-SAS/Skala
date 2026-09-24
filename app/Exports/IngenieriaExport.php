@@ -25,6 +25,7 @@ class IngenieriaExport implements FromCollection
         $registrosMapeados=collect($this->registros)->map(function ($registro) {
             // Cambiar el estado de "9" a "en planta"
             $registro->estado = ($registro->estado == '9') ? 'En planta' : $registro->estado;
+            $registro->estado = ($registro->estado == '11') ? 'Despachado' : $registro->estado;
             $registro->estado = ($registro->estado == '8') ? 'Finalizado' : $registro->estado;
             $registro->estado = ($registro->estado == '7') ? 'En proceso' : $registro->estado;
             $registro->estado = ($registro->estado == '6') ? 'No aprobado' : $registro->estado;
