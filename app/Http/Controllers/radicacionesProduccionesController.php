@@ -79,22 +79,23 @@ class radicacionesProduccionesController extends Controller
             $ids = $request->session()->get('idsRadicaciones');
             $ids=json_decode($ids);
             // dd($ids);
-            $registrosops=DB::table('radicaciones_items_detalles')   
-                        ->selectRaw('radicaciones.consecutivo,radicaciones.fechaCrea,radicaciones.fecha_ok_ingenieria,obras.nombre as nombreObra,municipios.municipio,contratos_lines.campo4 as serie,
+            // Sale de radicaciones como el listado: una fila por radicado, tenga o no items
+            $registrosops=DB::table('radicaciones')
+                        ->selectRaw('radicaciones.consecutivo,radicaciones.fechaCrea,radicaciones.fecha_ok_ingenieria,obras.nombre as nombreObra,municipios.municipio,
+                            (SELECT GROUP_CONCAT(DISTINCT contratos_lines.campo4 SEPARATOR \',\')
+                                FROM radicaciones_items
+                                LEFT JOIN contratos_lines ON contratos_lines.id = radicaciones_items.idItemContrato
+                                WHERE radicaciones_items.idRadicacion = radicaciones.id
+                            ) as serie,
                             radicaciones.valor_radicado_total as valorRadicado,
                             areas.sum_of_area')
-                        ->leftJoin('radicaciones_items', 'radicaciones_items.id', '=', 'radicaciones_items_detalles.idItemRadicacion')
-                        ->leftJoin('radicaciones', 'radicaciones.id', '=', 'radicaciones_items.idRadicacion')
                         ->leftJoinSub($this->subconsultaAreasPorRadicado(), 'areas', 'areas.idRadicacion', '=', 'radicaciones.id')
                         ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                        ->leftJoin('contratos_lines', 'contratos_lines.id', '=', 'radicaciones_items.idItemContrato')                
                         ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
                         ->leftjoin('municipios', 'contratos.idMunicipio', '=', 'municipios.id_municipio')
-                        ->leftjoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
                         ->where('radicaciones.idCliente','<>',null)
                         ->where('radicaciones.idCliente','<>',241)
                         ->whereIn('radicaciones.id',$ids)
-                        ->groupBy('radicaciones_items_detalles.id')
                         ->get()->toArray();
             // Convertir a colección y ordenarla por el consecutivo en orden ascendente
             $registrosops = Collection::make($registrosops);
