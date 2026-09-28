@@ -78,6 +78,8 @@ class ReporteOrdenesProduccionNovedades extends ReporteSincronizador
                     WHEN 4 THEN 'SILICONA'
                     WHEN 5 THEN 'CALIDAD'
                     WHEN 6 THEN 'REMISIONES'
+                    WHEN 7 THEN 'VIDRIO'
+                    WHEN 8 THEN 'INSTALACION'
                     ELSE 'SIN DEFINIR'
                 END AS proceso,
                 UCASE(n.descripcion) AS novedad,
@@ -95,6 +97,8 @@ class ReporteOrdenesProduccionNovedades extends ReporteSincronizador
                     WHEN 4 THEN 'SILICONA'
                     WHEN 5 THEN 'CALIDAD'
                     WHEN 6 THEN 'REMISIONES'
+                    WHEN 7 THEN 'VIDRIO'
+                    WHEN 8 THEN 'INSTALACION'
                     ELSE NULL
                 END AS proceso_finalizacion,
                 UCASE(n.observacion_cierre) AS observacion_finalizacion,
