@@ -71,6 +71,7 @@ var vue_remisiones = new Vue({
     esModoEdicion: 0,
     onChangeRadicado: false,
     guardarRemision: false,
+    buscandoEtiqueta: false,
     mostrarComponenteAdjuntos: false,
     buscarAdjuntos: false,
     todos_seleccionados_piezas: true,
@@ -944,6 +945,11 @@ var vue_remisiones = new Vue({
       }
     },
     BuscarEtiquetaOrdenProduccion(){
+      // El lector puede enviar el Enter dos veces: mientras una búsqueda está en curso se ignoran
+      // las demás, porque la línea se crea en el servidor y la segunda llegaba antes de conocer la primera.
+      if (this.buscandoEtiqueta) {
+        return false;
+      }
       let codigo_producto = $('#txt_buscar_pieza_orden_produccion').val();
       let id_radicado = this.registroFormulario.id_radicado;
       if (!id_radicado) {
@@ -976,8 +982,9 @@ var vue_remisiones = new Vue({
         id_radicado: id_radicado,
         id_remision: this.registroFormulario.id,
       };
-      vue_global.ajax_peticion('BuscarEtiquetaOrdenProduccion', registro, [
-        (respuesta) => {
+      this.buscandoEtiqueta = true;
+      vue_global.ajax_peticion_async('BuscarEtiquetaOrdenProduccion', registro)
+        .then((respuesta) => {
           if (respuesta.Tipo == "success") {
             let pieza = respuesta.pieza;
             console.log('pieza', pieza);
@@ -1137,8 +1144,11 @@ var vue_remisiones = new Vue({
               $tooltipElements.tooltip();
             }
           });
-        }
-      ]);
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.buscandoEtiqueta = false;
+        });
     },
     async GuardarRemision(){
       try {
