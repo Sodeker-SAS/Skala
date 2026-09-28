@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\RadicadosController;
 use App\Http\Controllers\Api\V1\TercerosController;
 use App\Http\Controllers\Api\V1\UsuariosController;
 use App\Http\Controllers\Api\V1\OrdenesProduccionController;
+use App\Http\Controllers\Api\V1\NovedadesController;
 use App\Http\Controllers\Api\V1\RemisionesController;
 use App\Http\Controllers\Api\V1\SeguimientosController;
 use App\Http\Controllers\Api\V1\SolicitudCotizacionController;
@@ -83,6 +84,11 @@ Route::post('v1/etiqueta/{codigo}/porcentaje-instalacion', [EtiquetasController:
 Route::get('v1/seguimientos/instalacion', [SeguimientosController::class, 'listarInstalacion'])->middleware('auth:sanctum');
 Route::get('v1/seguimientos/instalacion/adjuntos', [SeguimientosController::class, 'listarAdjuntos'])->middleware('auth:sanctum');
 Route::post('v1/seguimientos/instalacion', [SeguimientosController::class, 'crearInstalacion'])->middleware('auth:sanctum');
+
+Route::get('v1/novedades/instalacion', [NovedadesController::class, 'listarInstalacion'])->middleware('auth:sanctum');
+Route::get('v1/novedades/instalacion/adjuntos', [NovedadesController::class, 'listarAdjuntos'])->middleware('auth:sanctum');
+Route::post('v1/novedades/instalacion', [NovedadesController::class, 'crearInstalacion'])->middleware('auth:sanctum');
+Route::post('v1/novedades/instalacion/{codigo}/finalizar', [NovedadesController::class, 'finalizarInstalacion'])->middleware('auth:sanctum');
 
 
 // INTEGRACIONES SKALA MOBILE - ALFERTH
