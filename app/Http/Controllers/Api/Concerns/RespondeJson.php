@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Concerns;
 
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Sobre de respuesta compartido por los endpoints nuevos de la API v1.
@@ -42,5 +43,28 @@ trait RespondeJson
         }
 
         return response()->json($cuerpo, $codigo);
+    }
+
+    /**
+     * Mismo sobre que ok(), pero escrito elemento a elemento a medida que el
+     * iterable los produce. Es para respuestas con imágenes en base64: con un
+     * generador, en memoria solo hay un elemento a la vez por grande que sea
+     * la respuesta.
+     */
+    protected function okEnStreaming(iterable $data, array $meta): StreamedResponse
+    {
+        return response()->stream(function () use ($data, $meta) {
+            echo '{"success":true,"data":[';
+
+            $primero = true;
+
+            foreach ($data as $elemento) {
+                echo ($primero ? '' : ',').json_encode($elemento);
+                $primero = false;
+                flush();
+            }
+
+            echo '],"meta":'.json_encode($meta).'}';
+        }, 200, ['Content-Type' => 'application/json']);
     }
 }

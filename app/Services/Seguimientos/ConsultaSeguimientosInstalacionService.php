@@ -2,8 +2,8 @@
 
 namespace App\Services\Seguimientos;
 
+use App\Services\Adjuntos\AlmacenImagenes;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Consulta de los seguimientos de instalación para la API v1.
@@ -52,6 +52,8 @@ class ConsultaSeguimientosInstalacionService
      */
     private const EXPRESION_ID_CONTRATO =
         "CASE WHEN S.modulo = 'instalacion_remision' THEN RD.idContrato ELSE S.idRegistro END";
+
+    public function __construct(private readonly AlmacenImagenes $almacen) {}
 
     /**
      * @param  array<string,mixed>  $filtros
@@ -219,7 +221,7 @@ class ConsultaSeguimientosInstalacionService
         foreach ($adjuntos as $adjunto) {
             yield ['codigo_seguimiento' => (int) $adjunto->idSeguimiento]
                 + $this->transformarAdjunto($adjunto)
-                + $this->imagenDe($adjunto->url);
+                + $this->almacen->leer($adjunto->url);
         }
     }
 
@@ -230,28 +232,5 @@ class ConsultaSeguimientosInstalacionService
             ->join('chats_seguimientos as S', 'S.id', '=', 'A.idSeguimiento')
             ->whereIn('S.modulo', SeguimientoInstalacionService::MODULOS)
             ->whereIn('A.idSeguimiento', $idsSeguimiento);
-    }
-
-    /**
-     * Lee el archivo y lo devuelve en base64. Si ya no está en disco, tipo y
-     * contenido llegan en null en vez de fallar el lote completo.
-     *
-     * @return array{tipo_mime:?string,contenido:?string}
-     */
-    private function imagenDe(?string $url): array
-    {
-        // La url guarda el host de quien la creó; en disco la ruta es lo que
-        // va después de /storage/.
-        $posicion = strpos((string) $url, '/storage/');
-        $ruta = $posicion === false ? null : substr($url, $posicion + strlen('/storage/'));
-
-        if ($ruta === null || ! Storage::exists($ruta)) {
-            return ['tipo_mime' => null, 'contenido' => null];
-        }
-
-        $binario = Storage::get($ruta);
-        $tipoMime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($binario);
-
-        return ['tipo_mime' => $tipoMime, 'contenido' => ImagenBase64::comoDataUri($binario, $tipoMime)];
     }
 }

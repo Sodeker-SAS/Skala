@@ -4,9 +4,9 @@ namespace App\Services\Seguimientos;
 
 use App\Models\chats_seguimientos;
 use App\Models\chats_seguimientos_adjuntos;
+use App\Services\Adjuntos\AlmacenImagenes;
+use App\Services\Adjuntos\ImagenBase64;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /**
  * Registro de seguimientos de instalación de una obra o de una remisión.
@@ -53,6 +53,8 @@ class SeguimientoInstalacionService
 
     /** Carpeta de los adjuntos, la misma que usan los seguimientos de la web. */
     private const CARPETA_ADJUNTOS = 'documentos/seguimientos';
+
+    public function __construct(private readonly AlmacenImagenes $almacen) {}
 
     /**
      * @param  array{codigo_obra:?string,codigo_remision:?string,tipo_seguimiento:int,descripcion:string,identificacion_responsable:?string,tareas:string[]}  $datos
@@ -112,20 +114,14 @@ class SeguimientoInstalacionService
 
                 foreach ($adjuntos as $posicion => $adjuntoRecibido) {
                     $imagen = $adjuntoRecibido['imagen'];
-                    $nombre = $this->nombreLimpio($adjuntoRecibido['nombre'], $posicion);
-                    // La extensión sale del tipo real de la imagen, no del nombre enviado.
-                    $extension = $imagen->extension();
-                    $nombreGuardado = str_replace(' ', '_', $nombre).'-'.rand().'_'.time().'.'.$extension;
-                    $ruta = self::CARPETA_ADJUNTOS.'/'.$nombreGuardado;
-
-                    Storage::put($ruta, $imagen->binario);
-                    $rutasGuardadas[] = $ruta;
+                    $archivo = $this->almacen->guardar($imagen, $adjuntoRecibido['nombre'], $posicion, self::CARPETA_ADJUNTOS, $urlBase);
+                    $rutasGuardadas[] = $archivo['ruta'];
 
                     $adjunto = chats_seguimientos_adjuntos::create([
-                        'nombre' => $nombre,
-                        'url' => $urlBase.'/storage/'.$ruta,
-                        'extension' => $extension,
-                        'tamanomb' => round(strlen($imagen->binario) / 1048576, 2),
+                        'nombre' => $archivo['nombre'],
+                        'url' => $archivo['url'],
+                        'extension' => $archivo['extension'],
+                        'tamanomb' => $archivo['tamano_mb'],
                         'idSeguimiento' => $seguimiento->id,
                     ]);
 
@@ -158,9 +154,7 @@ class SeguimientoInstalacionService
             });
         } catch (\Throwable $error) {
             // La transacción deshace las filas pero no los archivos ya escritos.
-            foreach ($rutasGuardadas as $ruta) {
-                Storage::delete($ruta);
-            }
+            $this->almacen->borrar($rutasGuardadas);
 
             throw $error;
         }
@@ -226,16 +220,5 @@ class SeguimientoInstalacionService
             'codigo_obra' => $remision->codigo_obra,
             'codigo_remision' => $codigoRemision,
         ];
-    }
-
-    /**
-     * Nombre sin extensión y sin tildes, como lo deja quitarAcentos en la web.
-     * Si no se envía, se numera por su posición.
-     */
-    private function nombreLimpio(?string $nombre, int $posicion): string
-    {
-        $limpio = trim(Str::ascii(pathinfo((string) $nombre, PATHINFO_FILENAME)));
-
-        return $limpio !== '' ? $limpio : 'imagen-'.($posicion + 1);
     }
 }
