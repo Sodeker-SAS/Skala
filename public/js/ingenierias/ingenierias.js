@@ -2451,17 +2451,39 @@ var vue_ingenierias = new Vue({
                 });
         },
 
+        // Las filas del tab ya estan en el frontend; al backend solo se mandan
+        // los ids para traer lo que no viene en el listado (acabado, dias y
+        // descripcion). Mandar las filas completas se pasaba del limite del
+        // POST (413) en tabs grandes como Despachos.
         ObtenerIdsExportarIngenieria() {
+            const radicados = this.radicadosIngenieria;
             var registro = {
-                registros: JSON.stringify(this.radicadosIngenieria),
+                ids: radicados.map((radicado) => radicado.id),
             };
             vue_global.ajax_peticion("ObtenerIdsExportarIngenieria", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
-                        this.DescargarExcelIngenieria(respuesta.datosExportar);
-                        // const nuevaRuta = "/exportarRegistrosIngenieria"; // Reemplaza 'url' con el nombre real del campo que contiene la ruta
-                        // // Abrir una nueva pestaña con la URL especificada
-                        // window.open(nuevaRuta, "_blank");
+                        const extras = respuesta.datosExportar || {};
+                        const datosExportar = radicados.map((radicado) => {
+                            const extra = extras[radicado.id] || {};
+                            return {
+                                fecha_radicado: radicado.fechaRadicado,
+                                fecha_ok_ingenieria: radicado.fechaOkIngenieria,
+                                codigo: radicado.codigo,
+                                obra: radicado.obra,
+                                valor: radicado.valorRadicado,
+                                acabado: extra.acabado || "",
+                                dias_ok: extra.dias_ok ?? 0,
+                                dias_ingenieria: extra.dias_ingenieria ?? 0,
+                                dias_totales: extra.dias_totales ?? 0,
+                                linea_trabajo: radicado.descripcionLineaIng || "",
+                                responsable: radicado.nombresResponsables,
+                                metros: radicado.suma_valor,
+                                ciudad: radicado.nomMunicipio,
+                                descripcion: extra.descripcion || "",
+                            };
+                        });
+                        this.DescargarExcelIngenieria(datosExportar);
                     }
                 },
             ]);

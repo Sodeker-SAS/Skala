@@ -2489,84 +2489,65 @@ class IngenieriasController extends Controller
         }
         return json_encode($mensaje);
     }
+    // El frontend ya tiene las filas del tab y arma el Excel; aca solo se
+    // resuelve lo que no viene en el listado. Se reciben unicamente los ids
+    // (mandar las filas completas se pasaba del limite del POST en Despachos)
+    // y todo se consulta en bloque para no hacer una consulta por radicado.
     public function ObtenerIdsExportarIngenieria(Request $request) {
         $datos = json_decode($_POST['data']);
         try {
-            // $request->session()->put('Radicaciones',$datos->registros);
-            $registros = json_decode($datos->registros);
+            $ids = array_values(array_unique(array_map('intval', $datos->ids ?? [])));
             $resultadoExportacion = [];
 
-            if (count($registros) > 0) {
-                foreach ($registros as $registro) {
-                    $idRadicado = $registro->id;
-
-                    // Consultar solo los campos necesarios de la tabla radicaciones
-                    $item = DB::table('radicaciones')
+            if (count($ids) > 0) {
+                $items = collect();
+                foreach (array_chunk($ids, 1000) as $lote) {
+                    $items = $items->merge(DB::table('radicaciones')
                         ->select(
+                            'id',
                             'fecha_ok_tecnico',
                             'fecha_inicio_ingenieria',
                             'fecha_ok_comercial',
-                            'idLineaIng',
                             'idContrato',
                             'observaciones',
                         )
-                        ->where('id', $idRadicado)
-                        ->first();
+                        ->whereIn('id', $lote)
+                        ->get());
+                }
 
-                    // Validar que exista el item
-                    if (!$item) {
-                        continue;
-                    }
+                // Colores por contrato
+                $idsContratos = $items->pluck('idContrato')->filter()->unique()->values();
+                $coloresPorContrato = collect();
+                foreach ($idsContratos->chunk(1000) as $lote) {
+                    $coloresPorContrato = $coloresPorContrato->merge(DB::table('contratos_lines')
+                        ->join('radicaciones_items', 'radicaciones_items.idItemContrato', '=', 'contratos_lines.id')
+                        ->whereIn('contratos_lines.idContrato', $lote->all())
+                        ->select('contratos_lines.idContrato', 'contratos_lines.color')
+                        ->distinct()
+                        ->get());
+                }
+                $coloresPorContrato = $coloresPorContrato
+                    ->groupBy('idContrato')
+                    ->map(function ($colores) {
+                        return implode(', ', $colores->pluck('color')->filter()->unique()->all());
+                    });
 
-                    // Calcular días
+                foreach ($items as $item) {
                     $diasIngenieria = $this->calcularDias($item->fecha_ok_tecnico, $item->fecha_inicio_ingenieria);
                     $diasTecnico = $this->calcularDiasTecnico($item->fecha_ok_tecnico, $item->fecha_ok_comercial);
-                    $totalDias = $diasIngenieria + $diasTecnico;
 
-                    // Línea de ingeniería
-                    $lineaItem = '';
-                    if (!empty($item->idLineaIng)) {
-                        $lineaItem = DB::table('lineas_ingenieria')
-                            ->where('id', $item->idLineaIng)
-                            ->value('descripcion') ?? '';
-                    }
-
-                    // Colores por contrato
-                    $coloresConcatenados = '';
-                    if (!empty($item->idContrato)) {
-                        $colores = DB::table('contratos_lines')
-                            ->join('radicaciones_items', 'radicaciones_items.idItemContrato', '=', 'contratos_lines.id')
-                            ->where('contratos_lines.idContrato', $item->idContrato)
-                            ->pluck('contratos_lines.color')
-                            ->unique()
-                            ->filter(); // elimina vacíos
-
-                        $coloresConcatenados = implode(', ', $colores->toArray());
-                    }
-
-                    // Construir objeto para exportar
-                    $resultadoExportacion[] = [
-                        'fecha_radicado'        => $registro->fechaRadicado,
-                        'fecha_ok_ingenieria'   => $registro->fechaOkIngenieria,
-                        'codigo'                => $registro->codigo,
-                        'obra'                  => $registro->obra,
-                        'valor'                 => $registro->valorRadicado,
-                        'acabado'               => $coloresConcatenados,
-                        'dias_ok'               => $diasTecnico,
-                        'dias_ingenieria'       => $diasIngenieria,
-                        'dias_totales'          => $totalDias,
-                        'linea_trabajo'         => $lineaItem,
-                        'responsable'           => $registro->nombresResponsables,
-                        'metros'                => $registro->suma_valor,
-                        'ciudad'                => $registro->nomMunicipio,
-                        'descripcion'           => $item->observaciones ?? '',
+                    $resultadoExportacion[$item->id] = [
+                        'acabado'         => $coloresPorContrato->get($item->idContrato, ''),
+                        'dias_ok'         => $diasTecnico,
+                        'dias_ingenieria' => $diasIngenieria,
+                        'dias_totales'    => $diasIngenieria + $diasTecnico,
+                        'descripcion'     => $item->observaciones ?? '',
                     ];
                 }
             }
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta con éxito","Tipo"=>"success", "datosExportar" => $resultadoExportacion];
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta con éxito","Tipo"=>"success", "datosExportar" => (object) $resultadoExportacion];
         } catch (\Throwable $th) {
-            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
         }
         return json_encode($mensaje);
