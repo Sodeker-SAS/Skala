@@ -898,22 +898,30 @@ class remisionesController extends Controller
                 $pieza->cantidad_etiquetas_por_pieza = $cantidad_etiquetas_por_pieza;
 
                 //Guardar una remision line
-                //antes de crearla verificar si ya existe por el id_orden_produccion_detalle y id_remision
-                $remision_line = remisiones_lines::where('id_orden_produccion_detalle', $pieza->id_orden_produccion_detalle)->where('id_remision', $id_remision)->first();
-                if(!$remision_line){
-                    $remision_line = remisiones_lines::create([
-                        'id_remision' => $id_remision,
-                        'id_orden_produccion_detalle' => $pieza->id_orden_produccion_detalle,
-                        'estado' => 0,
-                        'id_usuario_crea' => Auth()->id(),
-                        'id_usuario_modifica' => Auth()->id(),
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                    ]);
-                    $pieza->id_remision_line = $remision_line->id;
-                }else{
-                    $pieza->id_remision_line = $remision_line->id;
-                }
+                //antes de crearla verificar si ya existe por el id_orden_produccion_detalle y id_remision.
+                //El lockForUpdate sobre la etiqueta serializa dos lecturas simultáneas del mismo código
+                //(doble Enter del lector): sin él ambas veían que no existía y la insertaban dos veces.
+                $remision_line = DB::transaction(function () use ($pieza, $id_remision) {
+                    DB::table('ordenes_produccion_detalles')
+                        ->where('id', $pieza->id_orden_produccion_detalle)
+                        ->lockForUpdate()
+                        ->first();
+
+                    $remision_line = remisiones_lines::where('id_orden_produccion_detalle', $pieza->id_orden_produccion_detalle)->where('id_remision', $id_remision)->first();
+                    if(!$remision_line){
+                        $remision_line = remisiones_lines::create([
+                            'id_remision' => $id_remision,
+                            'id_orden_produccion_detalle' => $pieza->id_orden_produccion_detalle,
+                            'estado' => 0,
+                            'id_usuario_crea' => Auth()->id(),
+                            'id_usuario_modifica' => Auth()->id(),
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'updated_at' => date('Y-m-d H:i:s'),
+                        ]);
+                    }
+                    return $remision_line;
+                });
+                $pieza->id_remision_line = $remision_line->id;
             }
 
             if ($pieza) {

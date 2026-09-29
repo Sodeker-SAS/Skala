@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Seguimientos;
+namespace App\Services\Adjuntos;
 
 /**
  * Imagen recibida en base64 por la API.

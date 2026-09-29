@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\Concerns\ManejaAdjuntosBase64;
 use App\Http\Controllers\Api\Concerns\RespondeJson;
 use App\Http\Controllers\Controller;
 use App\Services\Seguimientos\ConsultaSeguimientosInstalacionService;
-use App\Services\Seguimientos\ImagenBase64;
 use App\Services\Seguimientos\SeguimientoInstalacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,6 +22,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SeguimientosController extends Controller
 {
+    use ManejaAdjuntosBase64;
     use RespondeJson;
 
     private const PARAMETROS_LISTADO = ['codigo_obra', 'codigo_remision', 'origen', 'identificacion_responsable', 'pagina', 'por_pagina'];
@@ -125,11 +126,7 @@ class SeguimientosController extends Controller
             ],
             'tareas' => ['array', 'required_if:tipo_seguimiento,'.SeguimientoInstalacionService::TIPO_TAREAS],
             'tareas.*' => ['required', 'string', 'max:500'],
-            'adjuntos' => ['array', 'max:10'],
-            'adjuntos.*' => ['array'],
-            'adjuntos.*.nombre' => ['nullable', 'string', 'max:150'],
-            'adjuntos.*.contenido' => ['required', 'string'],
-        ], [
+        ] + $this->reglasAdjuntos(), [
             'codigo_obra.required_without' => 'Envía el código de obra o el código de remisión.',
             'codigo_obra.prohibits' => 'Envía el código de obra o el de remisión, no los dos.',
             'codigo_obra.string' => 'El código de obra debe ser texto.',
@@ -151,14 +148,7 @@ class SeguimientosController extends Controller
             'tareas.*.required' => 'Cada tarea debe tener una descripción.',
             'tareas.*.string' => 'Cada tarea debe ser texto.',
             'tareas.*.max' => 'Cada tarea puede tener como máximo 500 caracteres.',
-            'adjuntos.array' => 'Los adjuntos deben enviarse como lista.',
-            'adjuntos.max' => 'No se pueden enviar más de 10 adjuntos.',
-            'adjuntos.*.array' => 'Cada adjunto debe ser un objeto con nombre y contenido.',
-            'adjuntos.*.nombre.string' => 'El nombre del adjunto debe ser texto.',
-            'adjuntos.*.nombre.max' => 'El nombre del adjunto no puede superar los 150 caracteres.',
-            'adjuntos.*.contenido.required' => 'El contenido del adjunto es obligatorio.',
-            'adjuntos.*.contenido.string' => 'El contenido del adjunto debe ser la imagen en base64.',
-        ]);
+        ] + $this->mensajesAdjuntos());
 
         if ($validador->fails()) {
             return $this->fail('Error de validación.', 422, $validador->errors()->toArray());
@@ -167,27 +157,7 @@ class SeguimientosController extends Controller
         $validados = $validador->validated();
         $tipo = (int) $validados['tipo_seguimiento'];
 
-        // Se decodifican todas antes de guardar nada: una imagen mala rechaza
-        // el seguimiento completo.
-        $adjuntos = [];
-        $erroresAdjuntos = [];
-
-        // validated() reordena la lista (los que traen nombre quedan primero);
-        // se devuelve al orden en que llegaron.
-        $recibidos = $validados['adjuntos'] ?? [];
-        ksort($recibidos);
-
-        foreach ($recibidos as $posicion => $adjunto) {
-            $imagen = ImagenBase64::desde($adjunto['contenido']);
-
-            if (is_string($imagen)) {
-                $erroresAdjuntos['adjuntos.'.$posicion.'.contenido'] = [$imagen];
-
-                continue;
-            }
-
-            $adjuntos[] = ['nombre' => $adjunto['nombre'] ?? null, 'imagen' => $imagen];
-        }
+        [$adjuntos, $erroresAdjuntos] = $this->decodificarAdjuntos($validados['adjuntos'] ?? []);
 
         if ($erroresAdjuntos !== []) {
             return $this->fail('Error de validación.', 422, $erroresAdjuntos);
@@ -247,52 +217,17 @@ class SeguimientosController extends Controller
      */
     public function listarAdjuntos(Request $request): JsonResponse|StreamedResponse
     {
-        $desconocidos = array_diff(array_keys($request->query()), ['codigo_seguimiento']);
+        [$ids, $errores] = $this->codigosDeLaConsulta(
+            $request, 'codigo_seguimiento', self::MAXIMO_SEGUIMIENTOS_POR_LOTE, 'seguimiento', 'seguimientos'
+        );
 
-        if ($desconocidos !== []) {
-            return $this->fail('Error de validación.', 422, [
-                'query' => [sprintf('Parámetros no reconocidos: %s. Permitido: codigo_seguimiento.', implode(', ', $desconocidos))],
-            ]);
-        }
-
-        $crudo = $request->query('codigo_seguimiento');
-
-        if (! is_string($crudo) || trim($crudo) === '') {
-            return $this->fail('Error de validación.', 422, [
-                'codigo_seguimiento' => ['Envía uno o varios códigos de seguimiento separados por coma.'],
-            ]);
-        }
-
-        $ids = array_map('trim', explode(',', $crudo));
-        $invalidos = array_filter($ids, fn (string $id) => ! ctype_digit($id) || (int) $id < 1);
-
-        if ($invalidos !== []) {
-            return $this->fail('Error de validación.', 422, [
-                'codigo_seguimiento' => [sprintf('Códigos no válidos: %s. Deben ser números enteros separados por coma.', implode(', ', $invalidos))],
-            ]);
-        }
-
-        $ids = array_values(array_unique(array_map('intval', $ids)));
-
-        if (count($ids) > self::MAXIMO_SEGUIMIENTOS_POR_LOTE) {
-            return $this->fail('Error de validación.', 422, [
-                'codigo_seguimiento' => ['No se pueden pedir más de '.self::MAXIMO_SEGUIMIENTOS_POR_LOTE.' seguimientos por lote.'],
-            ]);
+        if ($errores !== null) {
+            return $this->fail('Error de validación.', 422, $errores);
         }
 
         $total = $this->consultaSeguimientos->contarAdjuntosDe($ids);
         $adjuntos = $this->consultaSeguimientos->adjuntosDe($ids);
 
-        // Mismo sobre {success, data, meta} que RespondeJson, escrito por partes.
-        return response()->stream(function () use ($adjuntos, $total) {
-            echo '{"success":true,"data":[';
-
-            foreach ($adjuntos as $posicion => $adjunto) {
-                echo ($posicion > 0 ? ',' : '').json_encode($adjunto);
-                flush();
-            }
-
-            echo '],"meta":'.json_encode(['total' => $total]).'}';
-        }, 200, ['Content-Type' => 'application/json']);
+        return $this->okEnStreaming($adjuntos, ['total' => $total]);
     }
 }

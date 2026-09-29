@@ -96,6 +96,7 @@ Vue.component("comp-novedades-ordenes", {
                 5: "Calidad",
                 6: "Remisiones",
                 7: "Vidrio",
+                8: "Instalación",
             },
         };
     },

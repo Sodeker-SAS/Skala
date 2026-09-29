@@ -36,4 +36,5 @@ class ordenes_produccion_radicados_novedades extends Model
     const PROCESO_CALIDAD = '5';
     const PROCESO_REMISIONES = '6';
     const PROCESO_VIDRIO = '7';
+    const PROCESO_INSTALACION = '8';
 }
