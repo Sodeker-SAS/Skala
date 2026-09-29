@@ -37,13 +37,6 @@ class NovedadInstalacionService
     /** La fecha de cierre es anterior a la de la novedad. */
     public const ERROR_CIERRE_ANTERIOR = 'cierre_anterior';
 
-    /**
-     * Estados de remisión que cuentan: 2 Despachado, 4 En Tránsito y 5 Recibido
-     * Obra. Borrador (0) y En Proceso (1) aún no salen de planta y Anulado (3)
-     * no sale nunca.
-     */
-    private const REMISION_DESPACHADA = [2, 4, 5];
-
     private const CARPETA_ADJUNTOS = 'documentos/novedades';
 
     public function __construct(
@@ -179,7 +172,7 @@ class NovedadInstalacionService
             ->join('remisiones_lines AS RL', 'RL.id_orden_produccion_detalle', '=', 'OPD.id')
             ->join('remisiones AS R', 'R.id', '=', 'RL.id_remision')
             ->where('OPD.id_orden_produccion', $idOrden)
-            ->whereIn('R.estado', self::REMISION_DESPACHADA)
+            ->whereIn('R.estado', ConsultaNovedadesInstalacionService::REMISIONES_DESPACHADAS)
             ->distinct()
             ->pluck('OPD.pieza')
             ->map(fn ($pieza) => (int) $pieza)

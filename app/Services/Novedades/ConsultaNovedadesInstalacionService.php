@@ -11,10 +11,17 @@ use Illuminate\Support\Facades\DB;
 /**
  * Consulta de las novedades de instalación (proceso 8) para la API v1.
  *
- * Se listan por orden de producción y, si se pide, por pieza. Una novedad sin
- * piezas es de toda la orden, así que también afecta a cualquier pieza: al
+ * Se listan por orden de producción, por remisión o por obra (al menos uno;
+ * si llegan varios se combinan con Y) y, si se pide, por pieza. Una novedad
+ * sin piezas es de toda la orden, así que también afecta a cualquier pieza: al
  * filtrar por pieza se incluyen, con el mismo criterio con el que Remisiones
  * avisa de novedades pendientes al escanear.
+ *
+ * Una orden puede repartirse en varias remisiones. Cada novedad dice en cuáles
+ * aplica (`remisiones`): las que llevan alguna de sus piezas, o todas las de la
+ * orden si es de toda la orden. El filtro por remisión usa la misma regla, así
+ * que una novedad sale con `codigo_remision=X` si y solo si X está en su
+ * arreglo. Solo cuentan las remisiones que ya salieron de planta.
  *
  * El listado no trae los adjuntos, solo cuántos tiene cada novedad: se piden
  * aparte, por el código de una o varias novedades, con adjuntosDe().
@@ -38,12 +45,25 @@ class ConsultaNovedadesInstalacionService
         2 => 'Finalizado',
     ];
 
+    /**
+     * Estados de remisión que cuentan: 2 Despachado, 4 En Tránsito y 5 Recibido
+     * Obra. Borrador (0) y En Proceso (1) aún no salen de planta y Anulado (3)
+     * no sale nunca. Los usan la creación, el filtro y el arreglo `remisiones`.
+     */
+    public const REMISIONES_DESPACHADAS = [2, 4, 5];
+
     public const POR_PAGINA_POR_DEFECTO = 25;
 
     public const POR_PAGINA_MAXIMO = 100;
 
     /** Ninguna orden de producción tiene ese código. */
     public const ERROR_ORDEN_NO_EXISTE = 'orden_no_existe';
+
+    /** Ninguna remisión tiene ese código. */
+    public const ERROR_REMISION_NO_EXISTE = 'remision_no_existe';
+
+    /** Ningún contrato tiene ese código de obra. */
+    public const ERROR_OBRA_NO_EXISTE = 'obra_no_existe';
 
     public function __construct(private readonly AlmacenImagenes $almacen) {}
 
@@ -60,17 +80,33 @@ class ConsultaNovedadesInstalacionService
      */
     public function consultar(array $filtros): array|string
     {
-        $idsOrden = DB::table('ordenes_produccion_radicados')
-            ->where('orden_produccion', $filtros['orden_produccion'])
-            ->pluck('id');
-
-        if ($idsOrden->isEmpty()) {
-            return self::ERROR_ORDEN_NO_EXISTE;
+        if (isset($filtros['codigo_remision'])
+            && ! DB::table('remisiones')->where('codigo', $filtros['codigo_remision'])->exists()) {
+            return self::ERROR_REMISION_NO_EXISTE;
         }
 
-        $novedades = $this->consultaBase()
-            ->whereIn('N.id_orden_produccion', $idsOrden)
-            ->get();
+        $piezasEnRemision = isset($filtros['codigo_remision'])
+            ? $this->piezasEnRemision($filtros['codigo_remision'])
+            : null;
+
+        $idsOrden = $this->ordenesDeLosFiltros($filtros, $piezasEnRemision);
+
+        if (is_string($idsOrden)) {
+            return $idsOrden;
+        }
+
+        $novedades = $idsOrden === []
+            ? collect()
+            : $this->consultaBase()->whereIn('N.id_orden_produccion', $idsOrden)->get();
+
+        if ($piezasEnRemision !== null) {
+            $novedades = $novedades->filter(function ($novedad) use ($piezasEnRemision) {
+                $piezas = $this->piezasDe($novedad->piezas);
+
+                return $piezas === []
+                    || array_intersect($piezas, $piezasEnRemision[$novedad->id_orden_produccion] ?? []) !== [];
+            })->values();
+        }
 
         if (isset($filtros['pieza'])) {
             $pieza = (int) $filtros['pieza'];
@@ -101,6 +137,79 @@ class ConsultaNovedadesInstalacionService
                 'ultima_pagina' => $total > 0 ? (int) ceil($total / $porPagina) : 1,
             ],
         ];
+    }
+
+    /**
+     * Órdenes que cumplen todos los filtros enviados: la del código, las que
+     * tienen etiquetas en la remisión y las de la obra (orden → radicado →
+     * contrato, el mismo camino de la API de remisiones). Un código que no
+     * existe devuelve su error; códigos que existen pero no coinciden entre sí
+     * dan una lista vacía.
+     *
+     * @param  array<string,mixed>  $filtros
+     * @param  array<int,int[]>|null  $piezasEnRemision  las de piezasEnRemision(), si se filtra por remisión
+     * @return int[]|string
+     */
+    private function ordenesDeLosFiltros(array $filtros, ?array $piezasEnRemision): array|string
+    {
+        $conjuntos = [];
+
+        if (isset($filtros['orden_produccion'])) {
+            $ids = DB::table('ordenes_produccion_radicados')
+                ->where('orden_produccion', $filtros['orden_produccion'])
+                ->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+            if ($ids === []) {
+                return self::ERROR_ORDEN_NO_EXISTE;
+            }
+
+            $conjuntos[] = $ids;
+        }
+
+        if ($piezasEnRemision !== null) {
+            $conjuntos[] = array_keys($piezasEnRemision);
+        }
+
+        if (isset($filtros['codigo_obra'])) {
+            $contratos = DB::table('contratos')->where('consecutivo', $filtros['codigo_obra'])->pluck('id');
+
+            if ($contratos->isEmpty()) {
+                return self::ERROR_OBRA_NO_EXISTE;
+            }
+
+            $conjuntos[] = DB::table('ordenes_produccion_radicados AS OPR')
+                ->join('radicaciones AS RD', 'RD.id', '=', 'OPR.id_radicado')
+                ->whereIn('RD.idContrato', $contratos)
+                ->pluck('OPR.id')->map(fn ($id) => (int) $id)->all();
+        }
+
+        return array_values(array_intersect(...$conjuntos));
+    }
+
+    /**
+     * Piezas que van en la remisión, agrupadas por orden: orden → [piezas].
+     * Una remisión que no salió de planta no lleva nada: el filtro devuelve una
+     * lista vacía, igual que su código no aparece en `remisiones`.
+     *
+     * @return array<int,int[]>
+     */
+    private function piezasEnRemision(string $codigoRemision): array
+    {
+        $filas = DB::table('remisiones AS R')
+            ->join('remisiones_lines AS RL', 'RL.id_remision', '=', 'R.id')
+            ->join('ordenes_produccion_detalles AS OPD', 'OPD.id', '=', 'RL.id_orden_produccion_detalle')
+            ->where('R.codigo', $codigoRemision)
+            ->whereIn('R.estado', self::REMISIONES_DESPACHADAS)
+            ->distinct()
+            ->get(['OPD.id_orden_produccion', 'OPD.pieza']);
+
+        $porOrden = [];
+
+        foreach ($filas as $fila) {
+            $porOrden[(int) $fila->id_orden_produccion][] = (int) $fila->pieza;
+        }
+
+        return $porOrden;
     }
 
     /** Una novedad de instalación por su id, o null si no existe o es de otro proceso. */
@@ -169,12 +278,19 @@ class ConsultaNovedadesInstalacionService
     {
         return DB::table('ordenes_produccion_radicados_novedades AS N')
             ->join('ordenes_produccion_radicados AS OPR', 'OPR.id', '=', 'N.id_orden_produccion')
+            // La obra, por el mismo camino que el filtro codigo_obra: orden → radicado → contrato.
+            ->leftJoin('radicaciones AS RD', 'RD.id', '=', 'OPR.id_radicado')
+            ->leftJoin('contratos AS CT', 'CT.id', '=', 'RD.idContrato')
+            ->leftJoin('obras AS O', 'O.id', '=', 'CT.idObra')
             ->leftJoin('users AS UC', 'UC.id', '=', 'N.id_usuario_crea')
             ->leftJoin('users AS UM', 'UM.id', '=', 'N.id_usuario_modifica')
             ->where('N.proceso', ordenes_produccion_radicados_novedades::PROCESO_INSTALACION)
             ->select([
                 'N.id',
+                'N.id_orden_produccion',
                 'OPR.orden_produccion',
+                'CT.consecutivo AS codigo_obra',
+                'O.nombre AS nombre_obra',
                 'N.proceso',
                 'N.fecha',
                 'N.descripcion',
@@ -205,7 +321,9 @@ class ConsultaNovedadesInstalacionService
             ->selectRaw('id_novedad, COUNT(*) as cantidad')
             ->pluck('cantidad', 'id_novedad');
 
-        return $novedades->map(function ($novedad) use ($cantidadesAdjuntos) {
+        $remisionesPorPieza = $this->remisionesPorPieza($novedades->pluck('id_orden_produccion')->unique()->all());
+
+        return $novedades->map(function ($novedad) use ($cantidadesAdjuntos, $remisionesPorPieza) {
             $piezas = $this->piezasDe($novedad->piezas);
             $procesoCierre = $novedad->proceso_cierre !== null ? (int) $novedad->proceso_cierre : null;
 
@@ -213,12 +331,15 @@ class ConsultaNovedadesInstalacionService
                 // El id de la novedad se publica como su código.
                 'codigo' => (int) $novedad->id,
                 'orden_produccion' => $novedad->orden_produccion,
+                'codigo_obra' => $novedad->codigo_obra,
+                'nombre_obra' => $novedad->nombre_obra,
                 'proceso' => (int) $novedad->proceso,
                 'nombre_proceso' => self::NOMBRES_PROCESO[(int) $novedad->proceso] ?? null,
                 'fecha' => $this->comoIso8601($novedad->fecha),
                 'descripcion' => $novedad->descripcion,
                 'piezas' => $piezas,
                 'toda_la_orden' => $piezas === [],
+                'remisiones' => $this->remisionesDe($piezas, $remisionesPorPieza[(int) $novedad->id_orden_produccion] ?? []),
                 'estado' => (int) $novedad->estado,
                 'nombre_estado' => self::NOMBRES_ESTADO[(int) $novedad->estado] ?? null,
                 'fecha_cierre' => $this->comoIso8601($novedad->fecha_cierre),
@@ -232,6 +353,57 @@ class ConsultaNovedadesInstalacionService
                 'cantidad_adjuntos' => (int) ($cantidadesAdjuntos[$novedad->id] ?? 0),
             ];
         })->all();
+    }
+
+    /**
+     * Remisiones despachadas de esas órdenes, por pieza: orden → pieza →
+     * [códigos]. Una sola consulta para toda la página.
+     *
+     * @param  int[]  $idsOrden
+     * @return array<int,array<int,string[]>>
+     */
+    private function remisionesPorPieza(array $idsOrden): array
+    {
+        if ($idsOrden === []) {
+            return [];
+        }
+
+        $filas = DB::table('ordenes_produccion_detalles AS OPD')
+            ->join('remisiones_lines AS RL', 'RL.id_orden_produccion_detalle', '=', 'OPD.id')
+            ->join('remisiones AS R', 'R.id', '=', 'RL.id_remision')
+            ->whereIn('OPD.id_orden_produccion', $idsOrden)
+            ->whereIn('R.estado', self::REMISIONES_DESPACHADAS)
+            ->distinct()
+            ->get(['OPD.id_orden_produccion', 'OPD.pieza', 'R.codigo']);
+
+        $mapa = [];
+
+        foreach ($filas as $fila) {
+            $mapa[(int) $fila->id_orden_produccion][(int) $fila->pieza][] = (string) $fila->codigo;
+        }
+
+        return $mapa;
+    }
+
+    /**
+     * Remisiones en las que aplica una novedad: las que llevan alguna de sus
+     * piezas, o todas las de la orden si es de toda la orden. Sin repetir y en
+     * orden natural («9» antes que «10»).
+     *
+     * @param  int[]  $piezas
+     * @param  array<int,string[]>  $remisionesDeLaOrden  pieza → [códigos]
+     * @return string[]
+     */
+    private function remisionesDe(array $piezas, array $remisionesDeLaOrden): array
+    {
+        $porPieza = $piezas === []
+            ? $remisionesDeLaOrden
+            : array_intersect_key($remisionesDeLaOrden, array_flip($piezas));
+
+        $codigos = array_values(array_unique(array_merge([], ...array_values($porPieza))));
+        sort($codigos, SORT_NATURAL);
+
+        return $codigos;
     }
 
     /** @param  int[]  $idsNovedad */
