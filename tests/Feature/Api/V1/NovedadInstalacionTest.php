@@ -55,6 +55,9 @@ class NovedadInstalacionTest extends ApiV1TestCase
             // Ordenadas y sin repetir, como las guarda la web.
             ->assertJsonPath('data.piezas', [1, 3])
             ->assertJsonPath('data.toda_la_orden', false)
+            // La pieza 1 y la 3 van en la remisión que arma crearOrdenConPiezas.
+            ->assertJsonPath('data.remisiones', ['REM-OP-100'])
+            ->assertJsonPath('data.codigo_obra', null)
             ->assertJsonPath('data.estado', 1)
             ->assertJsonPath('data.nombre_estado', 'Pendiente')
             ->assertJsonPath('data.fecha', '2026-09-20T14:30:00-05:00')

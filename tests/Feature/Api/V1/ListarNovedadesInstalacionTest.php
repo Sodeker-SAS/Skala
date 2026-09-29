@@ -70,6 +70,9 @@ class ListarNovedadesInstalacionTest extends ApiV1TestCase
             ->assertJson(['success' => true, 'meta' => ['total' => 2]])
             ->assertJsonPath('data.0.codigo', $nueva)
             ->assertJsonPath('data.0.orden_produccion', 'OP-100')
+            // La orden de prueba no tiene radicado: sin obra que mostrar.
+            ->assertJsonPath('data.0.codigo_obra', null)
+            ->assertJsonPath('data.0.nombre_obra', null)
             ->assertJsonPath('data.0.descripcion', 'Nueva')
             ->assertJsonPath('data.0.fecha', '2026-09-20T15:45:00-05:00')
             ->assertJsonPath('data.0.piezas', [])
@@ -125,9 +128,12 @@ class ListarNovedadesInstalacionTest extends ApiV1TestCase
     {
         Sanctum::actingAs($this->crearUsuario());
 
-        $this->getJson(self::RUTA)
-            ->assertStatus(422)
-            ->assertJsonStructure(['errors' => ['orden_produccion']]);
+        // Sin ningún filtro principal; la pieza sola no alcanza.
+        foreach ([self::RUTA, self::RUTA.'?pieza=3'] as $ruta) {
+            $this->getJson($ruta)
+                ->assertStatus(422)
+                ->assertJsonPath('errors.query.0', 'Envía al menos uno de estos filtros: orden_produccion, codigo_remision, codigo_obra.');
+        }
 
         $this->getJson(self::RUTA.'?orden_produccion=OP-100&pieza=abc&por_pagina=500')
             ->assertStatus(422)
@@ -140,6 +146,145 @@ class ListarNovedadesInstalacionTest extends ApiV1TestCase
         $this->getJson(self::RUTA.'?orden_produccion=NO-EXISTE')
             ->assertStatus(404)
             ->assertJsonPath('message', 'No existe una orden de producción con ese código.');
+
+        $this->getJson(self::RUTA.'?codigo_remision=NO-EXISTE')
+            ->assertStatus(404)
+            ->assertJsonPath('message', 'No existe una remisión con ese código.');
+
+        $this->getJson(self::RUTA.'?codigo_obra=NO-EXISTE')
+            ->assertStatus(404)
+            ->assertJsonPath('message', 'No existe un contrato con ese código de obra.');
+    }
+
+    /**
+     * La orden OP-100 tiene tres piezas repartidas en dos remisiones: la 1 y
+     * la 2 van en la 045 y la 3 en la 046.
+     */
+    private function ordenEnDosRemisiones(): int
+    {
+        $idOrden = $this->crearOrdenConPiezas('OP-100', [1, 2, 3]);
+        $remision045 = DB::table('remisiones')->insertGetId(['codigo' => '045', 'estado' => 2]);
+        $remision046 = DB::table('remisiones')->insertGetId(['codigo' => '046', 'estado' => 2]);
+
+        foreach (DB::table('ordenes_produccion_detalles')->where('id_orden_produccion', $idOrden)->get() as $etiqueta) {
+            DB::table('remisiones_lines')->insert([
+                'id_remision' => $etiqueta->pieza == 3 ? $remision046 : $remision045,
+                'id_orden_produccion_detalle' => $etiqueta->id,
+                'estado' => 2,
+            ]);
+        }
+
+        return $idOrden;
+    }
+
+    public function test_por_remision_solo_salen_las_novedades_de_sus_piezas(): void
+    {
+        $idOrden = $this->ordenEnDosRemisiones();
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->crearNovedad($idOrden, ['descripcion' => 'Pieza 1', 'piezas' => '[1]', 'fecha' => '2026-09-20 10:00:00']);
+        $this->crearNovedad($idOrden, ['descripcion' => 'Pieza 3', 'piezas' => '[3]', 'fecha' => '2026-09-20 11:00:00']);
+        $this->crearNovedad($idOrden, ['descripcion' => 'Piezas 2 y 3', 'piezas' => '[2,3]', 'fecha' => '2026-09-20 12:00:00']);
+        $this->crearNovedad($idOrden, ['descripcion' => 'Toda la orden', 'piezas' => '[]', 'fecha' => '2026-09-20 13:00:00']);
+
+        // En la 045 van las piezas 1 y 2.
+        $this->assertSame(
+            ['Toda la orden', 'Piezas 2 y 3', 'Pieza 1'],
+            array_column($this->getJson(self::RUTA.'?codigo_remision=045')->assertOk()->json('data'), 'descripcion')
+        );
+
+        // En la 046 va solo la 3.
+        $this->assertSame(
+            ['Toda la orden', 'Piezas 2 y 3', 'Pieza 3'],
+            array_column($this->getJson(self::RUTA.'?codigo_remision=046')->assertOk()->json('data'), 'descripcion')
+        );
+
+        // Combinado con la pieza: la 2 en la 045.
+        $this->assertSame(
+            ['Toda la orden', 'Piezas 2 y 3'],
+            array_column($this->getJson(self::RUTA.'?codigo_remision=045&pieza=2')->assertOk()->json('data'), 'descripcion')
+        );
+
+        // Cada novedad dice en qué remisiones aplica, con la misma regla.
+        $porDescripcion = array_column($this->getJson(self::RUTA.'?orden_produccion=OP-100')->json('data'), 'remisiones', 'descripcion');
+
+        $this->assertSame([
+            'Toda la orden' => ['045', '046'],
+            'Piezas 2 y 3' => ['045', '046'],
+            'Pieza 3' => ['046'],
+            'Pieza 1' => ['045'],
+        ], $porDescripcion);
+    }
+
+    public function test_solo_cuentan_las_remisiones_que_salieron_de_planta(): void
+    {
+        $idOrden = $this->ordenEnDosRemisiones();
+        Sanctum::actingAs($this->crearUsuario());
+
+        // La 046 (pieza 3) se anula; se abre la 047 en borrador con la pieza 1.
+        DB::table('remisiones')->where('codigo', '046')->update(['estado' => 3]);
+        $borrador = DB::table('remisiones')->insertGetId(['codigo' => '047', 'estado' => 0]);
+        DB::table('remisiones_lines')->insert([
+            'id_remision' => $borrador,
+            'id_orden_produccion_detalle' => DB::table('ordenes_produccion_detalles')->where('id_orden_produccion', $idOrden)->where('pieza', 1)->value('id'),
+            'estado' => 0,
+        ]);
+
+        $this->crearNovedad($idOrden, ['descripcion' => 'Pieza 3', 'piezas' => '[3]']);
+        $this->crearNovedad($idOrden, ['descripcion' => 'Pieza 1', 'piezas' => '[1]']);
+
+        $porDescripcion = array_column($this->getJson(self::RUTA.'?orden_produccion=OP-100')->json('data'), 'remisiones', 'descripcion');
+
+        // Misma fecha: la más reciente por código va primero.
+        $this->assertSame(['Pieza 1' => ['045'], 'Pieza 3' => []], $porDescripcion);
+
+        // La remisión existe, pero no salió de planta: lista vacía, no 404.
+        foreach (['046', '047'] as $codigo) {
+            $this->getJson(self::RUTA.'?codigo_remision='.$codigo)
+                ->assertOk()
+                ->assertJsonPath('data', []);
+        }
+    }
+
+    public function test_por_obra_trae_las_de_todas_sus_ordenes(): void
+    {
+        Sanctum::actingAs($this->crearUsuario());
+
+        $idContrato = $this->crearContrato(['consecutivo' => '1020334', 'obra' => 'Torre Verde']);
+        $idOtroContrato = $this->crearContrato(['consecutivo' => '9999999']);
+        $idRadicado = DB::table('radicaciones')->insertGetId(['idContrato' => $idContrato, 'consecutivo' => 'RAD-1']);
+        $idOtroRadicado = DB::table('radicaciones')->insertGetId(['idContrato' => $idOtroContrato, 'consecutivo' => 'RAD-2']);
+
+        $ordenA = $this->crearOrdenConPiezas('OP-A', [1]);
+        $ordenB = $this->crearOrdenConPiezas('OP-B', [1]);
+        $ordenOtra = $this->crearOrdenConPiezas('OP-OTRA', [1]);
+        DB::table('ordenes_produccion_radicados')->whereIn('id', [$ordenA, $ordenB])->update(['id_radicado' => $idRadicado]);
+        DB::table('ordenes_produccion_radicados')->where('id', $ordenOtra)->update(['id_radicado' => $idOtroRadicado]);
+
+        $this->crearNovedad($ordenA, ['descripcion' => 'De A', 'fecha' => '2026-09-20 10:00:00']);
+        $this->crearNovedad($ordenB, ['descripcion' => 'De B', 'piezas' => '[1]', 'fecha' => '2026-09-20 11:00:00']);
+        $this->crearNovedad($ordenOtra, ['descripcion' => 'De otra obra']);
+
+        $this->getJson(self::RUTA.'?codigo_obra=1020334')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.descripcion', 'De B')
+            ->assertJsonPath('data.0.orden_produccion', 'OP-B')
+            ->assertJsonPath('data.0.codigo_obra', '1020334')
+            ->assertJsonPath('data.0.nombre_obra', 'Torre Verde')
+            ->assertJsonPath('data.1.descripcion', 'De A');
+
+        // Obra y orden a la vez se combinan con Y.
+        $this->getJson(self::RUTA.'?codigo_obra=1020334&orden_produccion=OP-A')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.descripcion', 'De A');
+
+        // Una orden que no es de esa obra: ambos existen, pero no coinciden.
+        $this->getJson(self::RUTA.'?codigo_obra=1020334&orden_produccion=OP-OTRA')
+            ->assertOk()
+            ->assertJsonPath('data', [])
+            ->assertJsonPath('meta.total', 0);
     }
 
     public function test_devuelve_en_base64_los_adjuntos_de_varias_novedades(): void
