@@ -262,7 +262,12 @@ var vue_global = new Vue({
                 });
             });
         },
-        ajax_peticion_exportar(url, datos = null, callback = []) {
+        ajax_peticion_exportar(
+            url,
+            datos = null,
+            callback = [],
+            nombreArchivo = "preliquidacion.xlsx"
+        ) {
             this.mensaje_carga = "Cargando resultados por favor espere...";
             this.ajax_estado = 1;
             var formData = new FormData();
@@ -283,7 +288,7 @@ var vue_global = new Vue({
                     );
                     const link = document.createElement("a");
                     link.href = url;
-                    link.setAttribute("download", "preliquidacion.xlsx");
+                    link.setAttribute("download", nombreArchivo);
                     document.body.appendChild(link);
                     link.click();
                     link.parentNode.removeChild(link);
