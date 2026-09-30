@@ -114,6 +114,7 @@ class ListarPiezasTest extends ApiV1TestCase
             'porcentaje_instalacion' => 0,
             'estado_instalacion' => 0,
             'fecha_instalacion' => null,
+            'proceso_instalacion' => [],
         ], $respuesta->json('data.0'));
     }
 
@@ -156,6 +157,26 @@ class ListarPiezasTest extends ApiV1TestCase
         $pieza = $this->getJson(self::RUTA.'?orden_produccion=OP-001&pieza=1')->json('data.0');
         $this->assertNotNull($pieza['fecha_recibe_obra']);
         $this->assertNotNull($pieza['fecha_instalacion']);
+    }
+
+    public function test_trae_los_procesos_de_cada_pieza(): void
+    {
+        $this->escenario();
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson('/api/v1/orden-produccion/OP-001/pieza/1/porcentaje-instalacion', [
+            'porcentaje_instalacion' => 60,
+            'estado_instalacion' => 1,
+            'proceso_instalacion' => ['anclaje', 'aluminio'],
+        ])->assertOk();
+
+        $piezas = $this->getJson(self::RUTA.'?orden_produccion=OP-001&incluir_planta=1')->json('data');
+
+        $this->assertSame(['anclaje', 'aluminio'], $piezas[0]['proceso_instalacion']);
+        // Sin reporte, o reportada sin procesos: lista vacía, nunca null.
+        $this->assertSame([], $piezas[1]['proceso_instalacion']);
+        $this->assertSame([], $piezas[2]['proceso_instalacion']);
     }
 
     public function test_una_pieza_en_varias_remisiones_las_lista_todas(): void

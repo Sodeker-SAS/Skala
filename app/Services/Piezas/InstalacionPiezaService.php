@@ -59,13 +59,25 @@ class InstalacionPiezaService
     private array $nombresUsuario = [];
 
     /**
-     * Guarda el porcentaje y el estado de instalación de una pieza.
+     * Guarda el porcentaje y el estado de instalación de una pieza y, si llegan,
+     * sus procesos.
      *
+     * Los procesos se reemplazan completos: la lista enviada es la que queda,
+     * así un proceso marcado por error se quita reenviándola sin él. Con null
+     * —la app no los envió— no se tocan.
+     *
+     * @param  string[]|null  $procesos
      * @return array<string,mixed>|string  lo guardado, o una constante ERROR_*
      */
-    public function registrarInstalacion(string $ordenProduccion, int $numeroPieza, float $porcentaje, int $estado, ?int $idUsuario): array|string
-    {
-        return DB::transaction(function () use ($ordenProduccion, $numeroPieza, $porcentaje, $estado, $idUsuario) {
+    public function registrarInstalacion(
+        string $ordenProduccion,
+        int $numeroPieza,
+        float $porcentaje,
+        int $estado,
+        ?array $procesos,
+        ?int $idUsuario,
+    ): array|string {
+        return DB::transaction(function () use ($ordenProduccion, $numeroPieza, $porcentaje, $estado, $procesos, $idUsuario) {
             $idOrden = $this->buscarOrden($ordenProduccion);
 
             if (is_string($idOrden)) {
@@ -79,7 +91,7 @@ class InstalacionPiezaService
             $pieza = $this->escribir($idOrden, $numeroPieza, 'instalacion', [
                 'porcentaje_instalacion' => $porcentaje,
                 'estado_instalacion' => $estado,
-            ], 'fecha_instalacion', 'id_usuario_instalacion', $idUsuario, now());
+            ], 'fecha_instalacion', 'id_usuario_instalacion', $idUsuario, now(), $procesos);
 
             return [
                 'orden_produccion' => $ordenProduccion,
@@ -87,6 +99,7 @@ class InstalacionPiezaService
                 'porcentaje_instalacion' => (float) $pieza->porcentaje_instalacion,
                 'estado_instalacion' => (int) $pieza->estado_instalacion,
                 'fecha_instalacion' => $this->comoIso8601($pieza->fecha_instalacion),
+                'proceso_instalacion' => self::procesosDe($pieza->proceso_instalacion),
             ];
         });
     }
@@ -227,7 +240,8 @@ class InstalacionPiezaService
      * Escribe en la pieza solo lo que cambió y lo anota en el historial.
      * Devuelve la fila como quedó.
      *
-     * @param  array<string,int|float>  $valores
+     * @param  array<string,int|float|string>  $valores
+     * @param  string[]|null  $procesos  la lista que reemplaza a la guardada; null no la toca
      */
     private function escribir(
         int $idOrden,
@@ -238,9 +252,21 @@ class InstalacionPiezaService
         string $columnaUsuario,
         ?int $idUsuario,
         Carbon $fecha,
+        ?array $procesos = null,
     ): object {
         $pieza = $this->piezaBloqueada($idOrden, $numeroPieza, $idUsuario, $fecha);
         $cambios = $this->cambios($pieza, $valores);
+
+        if ($procesos !== null) {
+            $anteriores = self::procesosDe($pieza->proceso_instalacion);
+
+            // Se comparan como conjunto: la misma lista en otro orden no es un
+            // cambio y no ensucia el historial.
+            if (! self::mismosProcesos($anteriores, $procesos)) {
+                $cambios['proceso_instalacion'] = ['anterior' => $anteriores, 'nuevo' => $procesos];
+                $valores['proceso_instalacion'] = json_encode($procesos, JSON_UNESCAPED_UNICODE);
+            }
+        }
 
         // Reenviar lo mismo no toca la fila: ni fecha ni historial, que así
         // solo registra cambios reales.
@@ -317,6 +343,30 @@ class InstalacionPiezaService
         }
 
         return $cambios;
+    }
+
+    /**
+     * La lista de procesos guardada en la pieza. Nula o ilegible es vacía.
+     *
+     * @return string[]
+     */
+    public static function procesosDe(?string $json): array
+    {
+        $procesos = json_decode((string) $json, true);
+
+        return is_array($procesos) ? array_values($procesos) : [];
+    }
+
+    /**
+     * @param  string[]  $a
+     * @param  string[]  $b
+     */
+    private static function mismosProcesos(array $a, array $b): bool
+    {
+        sort($a);
+        sort($b);
+
+        return $a === $b;
     }
 
     /** Se busca una vez por usuario aunque un lote escriba muchas piezas. */

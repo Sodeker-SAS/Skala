@@ -321,6 +321,7 @@ class ConsultaPiezasService
             'porcentaje_instalacion' => (float) ($reporte->porcentaje_instalacion ?? 0),
             'estado_instalacion' => (int) ($reporte->estado_instalacion ?? 0),
             'fecha_instalacion' => $this->comoIso8601($reporte->fecha_instalacion ?? null),
+            'proceso_instalacion' => InstalacionPiezaService::procesosDe($reporte->proceso_instalacion ?? null),
         ];
     }
 
