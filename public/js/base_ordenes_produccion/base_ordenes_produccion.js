@@ -80,6 +80,10 @@ var vue_base_ordenes_produccion = new Vue({
         // casos: con paginación en servidor pide la página, sin ella solo mueve
         // el índice como antes.
         paginacionEnServidor: true,
+        // Criterios con los que se pidió la página visible. El exportar los
+        // reutiliza para traer todo el resultado y no lo que haya en el
+        // formulario de filtros sin aplicar.
+        criteriosBusqueda: {},
         paginaActual: 0,
         totalPaginas: 0,
         totalPaginasAgrupado: 0,
@@ -2035,6 +2039,7 @@ var vue_base_ordenes_produccion = new Vue({
             vue_global.ajax_peticion("FiltrarOrdenesProduccion", criterios, [
                 (respuesta) => {
                     if (respuesta.Tipo != "success") return;
+                    this.criteriosBusqueda = criterios;
                     this.recibirPagina(respuesta, destino, {
                         ordenes: respuesta.ordenesProduccion,
                         total: respuesta.total,
@@ -2835,12 +2840,27 @@ var vue_base_ordenes_produccion = new Vue({
                 },
             ]);
         },
+        // Con paginación en servidor la grilla solo tiene la página visible: el
+        // Excel lo arma el servidor en una sola consulta con los mismos criterios
+        // de la búsqueda. El reporte semanal ya trae todo y se exporta de memoria.
         ExportarOrdenesProduccion() {
-            const fileName = `Reporte_base_ordenes.xlsx`;
-            const data = this.ordenesProduccion;
+            if (!this.paginacionEnServidor) {
+                this.generarExcelOrdenesProduccion(
+                    this.ordenesProduccion.flat()
+                );
+                return;
+            }
 
-            // Aplanar los subarreglos de `ordenesProduccion` en un único arreglo
-            const todasLasOrdenes = data.flat();
+            vue_global.ajax_peticion_exportar(
+                "ExportarOrdenesProduccion",
+                this.criteriosBusqueda,
+                [() => {}],
+                "Reporte_base_ordenes.xlsx"
+            );
+        },
+
+        generarExcelOrdenesProduccion(todasLasOrdenes) {
+            const fileName = `Reporte_base_ordenes.xlsx`;
 
             // Crear un libro de trabajo y una hoja de cálculo
             const workbook = new ExcelJS.Workbook();
@@ -3072,21 +3092,17 @@ var vue_base_ordenes_produccion = new Vue({
             });
         },
 
+        // La misma actividad que muestra la grilla. Antes se deducía de los
+        // estados de producción y las órdenes de Material, Vidrio, Inox,
+        // Despachado, etc. salían como "Sin definir" o en otra etapa.
         determinarActividad(orden) {
-            if (orden.estado_silicona >= 1) {
-                return "Silicona";
-            } else if (orden.estado_despacho >= 1) {
-                return "Despacho";
-            } else if (orden.estado_calidad >= 1) {
-                return "Calidad";
-            } else if (orden.estado_ensamble >= 1) {
-                return "Ensamble";
-            } else if (orden.estado_troquelado >= 1) {
-                return "Troquelado";
-            } else if (orden.estado_corte >= 1) {
-                return "Corte";
+            if (orden.actividad === null || orden.actividad === undefined) {
+                return "Sin definir";
             }
-            return "Sin definir";
+            return (
+                this.ObtenerActividadGeneral(String(orden.actividad)) ||
+                "Sin definir"
+            );
         },
         ObtenerInformacionPorLineaProduccion() {
             vue_global.ajax_peticion(

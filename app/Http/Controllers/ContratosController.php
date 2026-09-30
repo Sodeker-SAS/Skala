@@ -166,23 +166,20 @@ class ContratosController extends Controller
                         ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
                         ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
                         ->whereNotNull('contratos.idCliente')
-                        ->where(function ($query) use ($idActual, $Tipouser) {
+                        // El encargado de post-venta ve todos los contratos; el resto solo los propios
+                        ->when($Tipouser != 'encargado_post_venta', function ($query) use ($idActual) {
                             $query->where(function ($propios) use ($idActual) {
                                 $propios->where('contratos.idUsuarioCrea', $idActual)
                                     ->orWhere('contratos.idCliente', $idActual)
                                     ->orWhere('contratos_participantes.idUsuario', $idActual)
                                     ->where('contratos_participantes.estado', 1);
                             });
-                            // El encargado de post-venta ve ademas todos los contratos marcados como post-venta
-                            if ($Tipouser == 'encargado_post_venta') {
-                                $query->orWhere('contratos.postVenta', 1);
-                            }
                         })
                         ->groupBy('contratos.id')
                         ->orderBy('contratos.fechaCrea', 'desc')
                         ->get();
 
-                // Los contratos de post-venta que no son propios solo se pueden consultar
+                // Los contratos que no son propios solo se pueden consultar
                 if ($Tipouser == 'encargado_post_venta') {
                     $idsContratosPropios = $this->idsContratosPropios($idActual);
                     foreach ($contratos as $contrato) {
@@ -267,7 +264,7 @@ class ContratosController extends Controller
     }
 
     /**
-     * El encargado de post-venta solo puede consultar los contratos de post-venta que no son suyos.
+     * El encargado de post-venta solo puede consultar los contratos que no son suyos.
      */
     private function esContratoSoloLecturaPostVenta($idContrato): bool
     {

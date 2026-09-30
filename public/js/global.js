@@ -262,7 +262,12 @@ var vue_global = new Vue({
                 });
             });
         },
-        ajax_peticion_exportar(url, datos = null, callback = []) {
+        ajax_peticion_exportar(
+            url,
+            datos = null,
+            callback = [],
+            nombreArchivo = "preliquidacion.xlsx"
+        ) {
             this.mensaje_carga = "Cargando resultados por favor espere...";
             this.ajax_estado = 1;
             var formData = new FormData();
@@ -283,7 +288,7 @@ var vue_global = new Vue({
                     );
                     const link = document.createElement("a");
                     link.href = url;
-                    link.setAttribute("download", "preliquidacion.xlsx");
+                    link.setAttribute("download", nombreArchivo);
                     document.body.appendChild(link);
                     link.click();
                     link.parentNode.removeChild(link);
@@ -298,8 +303,31 @@ var vue_global = new Vue({
                         });
                     }
                 })
-                .catch((error) => {
+                .catch(async (error) => {
                     console.error("Error en la solicitud:", error);
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+
+                    // Con responseType "blob" el JSON de error del servidor
+                    // también llega como blob: se lee para mostrar su mensaje.
+                    let mensaje =
+                        "No se pudo generar el archivo. Intenta nuevamente.";
+                    const datosError = error && error.response && error.response.data;
+                    if (datosError instanceof Blob) {
+                        try {
+                            const cuerpo = JSON.parse(await datosError.text());
+                            mensaje = cuerpo.Respuesta || mensaje;
+                        } catch (e) {}
+                    } else if (!error || !error.response) {
+                        mensaje =
+                            "No se pudo completar la solicitud. Verifica tu conexión e intenta nuevamente.";
+                    }
+
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error al exportar",
+                        text: mensaje,
+                    });
                 });
         },
         ajax_validarCorreoElectronico(correo) {

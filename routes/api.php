@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\RadicadosController;
 use App\Http\Controllers\Api\V1\TercerosController;
 use App\Http\Controllers\Api\V1\UsuariosController;
 use App\Http\Controllers\Api\V1\OrdenesProduccionController;
+use App\Http\Controllers\Api\V1\PiezasController;
 use App\Http\Controllers\Api\V1\NovedadesController;
 use App\Http\Controllers\Api\V1\RemisionesController;
 use App\Http\Controllers\Api\V1\SeguimientosController;
@@ -79,7 +80,10 @@ Route::post('v1/remision/{consecutivo}/firmas', [RemisionesController::class, 'f
 Route::post('v1/remision/{consecutivo}/recepcion', [RemisionesController::class, 'recibir'])->middleware('auth:sanctum');
 
 Route::get('v1/etiqueta/{codigo}', [EtiquetasController::class, 'show'])->middleware('auth:sanctum');
-Route::post('v1/etiqueta/{codigo}/porcentaje-instalacion', [EtiquetasController::class, 'registrarPorcentaje'])->middleware('auth:sanctum');
+
+Route::post('v1/orden-produccion/{orden_produccion}/pieza/{pieza}/porcentaje-instalacion', [PiezasController::class, 'registrarPorcentaje'])->middleware('auth:sanctum');
+Route::get('v1/piezas', [PiezasController::class, 'index'])->middleware('auth:sanctum');
+Route::post('v1/piezas/recibe-obra', [PiezasController::class, 'registrarRecepcionObra'])->middleware('auth:sanctum');
 
 Route::get('v1/seguimientos/instalacion', [SeguimientosController::class, 'listarInstalacion'])->middleware('auth:sanctum');
 Route::get('v1/seguimientos/instalacion/adjuntos', [SeguimientosController::class, 'listarAdjuntos'])->middleware('auth:sanctum');

@@ -25,7 +25,10 @@ class NovedadesController extends Controller
     use ManejaAdjuntosBase64;
     use RespondeJson;
 
-    private const PARAMETROS_LISTADO = ['orden_produccion', 'pieza', 'pagina', 'por_pagina'];
+    private const PARAMETROS_LISTADO = ['orden_produccion', 'codigo_remision', 'codigo_obra', 'pieza', 'pagina', 'por_pagina'];
+
+    /** Al listar hay que acotar por al menos uno de estos. */
+    private const FILTROS_PRINCIPALES = ['orden_produccion', 'codigo_remision', 'codigo_obra'];
 
     /** Novedades por lote al pedir adjuntos. */
     private const MAXIMO_NOVEDADES_POR_LOTE = 50;
@@ -47,8 +50,9 @@ class NovedadesController extends Controller
     /**
      * GET /api/v1/novedades/instalacion?orden_produccion=OP-001&pieza=3
      *
-     * Novedades de instalación de una orden, de la más reciente a la más
-     * antigua. Con pieza, las de esa pieza y las de toda la orden.
+     * Novedades de instalación, de la más reciente a la más antigua, por orden
+     * de producción, remisión u obra (al menos uno; varios se combinan con Y).
+     * Con pieza, las de esa pieza y las de toda la orden.
      */
     public function listarInstalacion(Request $request): JsonResponse
     {
@@ -67,15 +71,26 @@ class NovedadesController extends Controller
             ]);
         }
 
+        if (array_intersect(array_keys($parametros), self::FILTROS_PRINCIPALES) === []) {
+            return $this->fail('Error de validación.', 422, [
+                'query' => ['Envía al menos uno de estos filtros: '.implode(', ', self::FILTROS_PRINCIPALES).'.'],
+            ]);
+        }
+
         $validador = Validator::make($parametros, [
-            'orden_produccion' => ['required', 'string', 'max:50'],
+            'orden_produccion' => ['sometimes', 'string', 'max:50'],
+            'codigo_remision' => ['sometimes', 'string', 'max:50'],
+            'codigo_obra' => ['sometimes', 'string', 'max:50'],
             'pieza' => ['sometimes', 'integer', 'min:1'],
             'pagina' => ['sometimes', 'integer', 'min:1'],
             'por_pagina' => ['sometimes', 'integer', 'min:1', 'max:'.ConsultaNovedadesInstalacionService::POR_PAGINA_MAXIMO],
         ], [
-            'orden_produccion.required' => 'El código de la orden de producción es obligatorio.',
             'orden_produccion.string' => 'El código de la orden de producción debe enviarse una sola vez.',
             'orden_produccion.max' => 'El código de la orden de producción no puede superar los 50 caracteres.',
+            'codigo_remision.string' => 'El código de la remisión debe enviarse una sola vez.',
+            'codigo_remision.max' => 'El código de la remisión no puede superar los 50 caracteres.',
+            'codigo_obra.string' => 'El código de obra debe enviarse una sola vez.',
+            'codigo_obra.max' => 'El código de obra no puede superar los 50 caracteres.',
             'pieza.integer' => 'La pieza debe ser un número entero.',
             'pieza.min' => 'La pieza debe ser mayor que 0.',
             'pagina.integer' => 'La página debe ser un número entero.',
@@ -91,11 +106,12 @@ class NovedadesController extends Controller
 
         $resultado = $this->consultaNovedades->consultar($validador->validated());
 
-        if ($resultado === ConsultaNovedadesInstalacionService::ERROR_ORDEN_NO_EXISTE) {
-            return $this->fail('No existe una orden de producción con ese código.', 404);
-        }
-
-        return $this->ok($resultado['data'], $resultado['meta']);
+        return match ($resultado) {
+            ConsultaNovedadesInstalacionService::ERROR_ORDEN_NO_EXISTE => $this->fail('No existe una orden de producción con ese código.', 404),
+            ConsultaNovedadesInstalacionService::ERROR_REMISION_NO_EXISTE => $this->fail('No existe una remisión con ese código.', 404),
+            ConsultaNovedadesInstalacionService::ERROR_OBRA_NO_EXISTE => $this->fail('No existe un contrato con ese código de obra.', 404),
+            default => $this->ok($resultado['data'], $resultado['meta']),
+        };
     }
 
     /**

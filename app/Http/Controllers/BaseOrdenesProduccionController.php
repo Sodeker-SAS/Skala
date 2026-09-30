@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Imports\planillaProduccionImport;
+use App\Exports\BaseOrdenesProduccionExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
@@ -3039,166 +3040,7 @@ class BaseOrdenesProduccionController extends Controller {
     public function FiltrarOrdenesProduccion() {
         $datos = json_decode($_POST['data']);
         try {
-            // Extraer filtros del frontend
-            $consecutivoRadicado = $datos->codigoRadicado ?? null;
-            $ordenProduccion = $datos->numeroOrden ?? null;
-            $actividad = $datos->actividad ?? null;
-            // Anulado es la actividad "0": empty() y && la toman como vacía, se compara explícito
-            $filtraActividad = $actividad !== null && $actividad !== '' && $actividad !== 'todos';
-            $fecha = $datos->fecha ?? null;
-            $id_obra = $datos->id_obra ?? null;
-            $sistema = $datos->sistema ?? null;
-            $fechaActividad = $datos->fechaActividad ?? null;
-            // Filtro rápido "Semanal": órdenes sin finalizar. Antes se resolvía en
-            // el navegador recorriendo el listado completo.
-            $soloPendientes = (bool) ($datos->soloPendientes ?? false);
-            // dd($fechaActividad);
-            // Verificar si todos los filtros están vacíos o en estado neutral
-            $sinFiltros = !$soloPendientes &&
-                        empty($consecutivoRadicado) &&
-                        empty($ordenProduccion) &&
-                        empty($fecha) &&
-                        (empty($id_obra) || $id_obra == 'todos') &&
-                        (empty($sistema) || $sistema == '0') &&
-                        !$filtraActividad &&
-                        empty($fechaActividad);
-
-            // Base de la consulta
-            $ordenesProduccion = $this->consultaBaseOrdenesProduccion();
-
-            // Aplicar filtros dinámicos (si no hay ningún filtro, traer todo pero solo órdenes con estado = 2)
-            $ordenesProduccion = $ordenesProduccion
-                ->when($soloPendientes, fn($q) => $q->where('opr.estado', '!=', 3))
-                ->when($sinFiltros, fn($q) => $q->where('opr.estado', 2))
-                ->when($consecutivoRadicado, fn($q) => $q->where('r.consecutivo', 'like', "%$consecutivoRadicado%"))
-                ->when($ordenProduccion, fn($q) => $q->where('opr.orden_produccion', 'like', "%$ordenProduccion%"))
-                ->when($fecha, function ($q) use ($fecha) {
-                    if (strpos($fecha, ' to ') != false) {
-                        [$desde, $hasta] = explode(' to ', $fecha);
-                        // return $q->whereBetween('r.fecha_ok_ingenieria', [$desde, $hasta]);
-                        return $q->whereBetween('opr.created_at', [$desde . " 00:00:00", $hasta . " 23:59:59"]);
-                    } else {
-                        // return $q->whereDate('r.fecha_ok_ingenieria', $fecha);
-                        return $q->whereBetween('opr.created_at', [$fecha . " 00:00:00", $fecha . " 23:59:59"]);
-                    }
-                })
-                ->when($id_obra && $id_obra != 'todos', fn($q) => $q->where('o.id', $id_obra))
-                ->when($sistema && $sistema != '0', fn($q) => $q->where('sp.id', $sistema))
-                ->when($filtraActividad && empty($fechaActividad), fn($q) =>
-                    $q->where('opr.actividad', $actividad)
-                )
-                ->when($fechaActividad && !$filtraActividad, function ($q) use ($fechaActividad) {
-                    // Actividad "todos" + fecha: órdenes finalizadas en CUALQUIERA de las actividades dentro del rango
-                    if (strpos($fechaActividad, ' to ') !== false) {
-                        [$desde, $hasta] = array_map('trim', explode(' to ', $fechaActividad));
-                        $desdeTime = $desde . ' 00:00:00';
-                        $hastaTime = $hasta . ' 23:59:59';
-                    } else {
-                        $desdeTime = trim($fechaActividad) . ' 00:00:00';
-                        $hastaTime = trim($fechaActividad) . ' 23:59:59';
-                    }
-                    $idsOrden = collect();
-                    // Corte: último registro con fecha_fin en rango y estado_corte=2
-                    $idsCorte = DB::table('ordenes_produccion_corte as opc')
-                        ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_corte GROUP BY id_orden_produccion) as last_opc'), function ($join) {
-                            $join->on('opc.id_orden_produccion', '=', 'last_opc.id_orden_produccion')
-                                ->on('opc.id', '=', 'last_opc.max_id');
-                        })
-                        ->whereBetween('opc.fecha_fin', [$desdeTime, $hastaTime])
-                        ->pluck('opc.id_orden_produccion');
-                    $idsCorte = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsCorte)->where('estado_corte', 2)->pluck('id');
-                    $idsOrden = $idsOrden->merge($idsCorte);
-                    // Troquelado
-                    $idsTroq = DB::table('ordenes_produccion_troquelado as opt')
-                        ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_troquelado GROUP BY id_orden_produccion) as last_opt'), function ($join) {
-                            $join->on('opt.id_orden_produccion', '=', 'last_opt.id_orden_produccion')
-                                ->on('opt.id', '=', 'last_opt.max_id');
-                        })
-                        ->whereBetween('opt.fecha_fin', [$desdeTime, $hastaTime])
-                        ->pluck('opt.id_orden_produccion');
-                    $idsTroq = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsTroq)->where('estado_troquelado', 2)->pluck('id');
-                    $idsOrden = $idsOrden->merge($idsTroq);
-                    // Ensamble
-                    $idsEns = DB::table('ordenes_produccion_ensamble as ope')
-                        ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_ensamble GROUP BY id_orden_produccion) as last_ope'), function ($join) {
-                            $join->on('ope.id_orden_produccion', '=', 'last_ope.id_orden_produccion')
-                                ->on('ope.id', '=', 'last_ope.max_id');
-                        })
-                        ->whereBetween('ope.fecha_fin', [$desdeTime, $hastaTime])
-                        ->pluck('ope.id_orden_produccion');
-                    $idsEns = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsEns)->where('estado_ensamble', 2)->pluck('id');
-                    $idsOrden = $idsOrden->merge($idsEns);
-                    // Calidad
-                    $idsCal = DB::table('ordenes_produccion_calidad')
-                        ->whereBetween('fecha', [$desdeTime, $hastaTime])
-                        ->pluck('id_orden_produccion');
-                    $idsCal = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsCal)->where('estado_calidad', 2)->pluck('id');
-                    $idsOrden = $idsOrden->merge($idsCal);
-                    // Despacho
-                    $idsDesp = DB::table('ordenes_produccion_despachos')
-                        ->whereBetween('fecha', [$desdeTime, $hastaTime])
-                        ->pluck('id_orden_produccion');
-                    $idsDesp = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsDesp)->where('estado_despacho', 2)->pluck('id');
-                    $idsOrden = $idsOrden->merge($idsDesp);
-                    $idsOrden = $idsOrden->unique()->values();
-                    $q->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
-                })
-                ->when($fechaActividad && $filtraActividad && in_array((string) $actividad, ['2', '3', '4', '6', '9']), function ($q) use ($fechaActividad, $actividad) {
-                    // Parsear rango de fechas (formato: "YYYY-MM-DD" o "YYYY-MM-DD to YYYY-MM-DD")
-                    if (strpos($fechaActividad, ' to ') !== false) {
-                        [$desde, $hasta] = array_map('trim', explode(' to ', $fechaActividad));
-                        $desdeTime = $desde . ' 00:00:00';
-                        $hastaTime = $hasta . ' 23:59:59';
-                    } else {
-                        $desdeTime = trim($fechaActividad) . ' 00:00:00';
-                        $hastaTime = trim($fechaActividad) . ' 23:59:59';
-                    }
-                    $act = (string) $actividad;
-
-                    if ($act === '2') {
-                        // Corte: estado_corte=2, último registro en ordenes_produccion_corte con fecha_fin en rango
-                        $idsOrden = DB::table('ordenes_produccion_corte as opc')
-                            ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_corte GROUP BY id_orden_produccion) as last_opc'), function ($join) {
-                                $join->on('opc.id_orden_produccion', '=', 'last_opc.id_orden_produccion')
-                                    ->on('opc.id', '=', 'last_opc.max_id');
-                            })
-                            ->whereBetween('opc.fecha_fin', [$desdeTime, $hastaTime])
-                            ->pluck('opc.id_orden_produccion');
-                        $q->where('opr.estado_corte', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
-                    } elseif ($act === '3') {
-                        // Troquelado: estado_troquelado=2, último registro en ordenes_produccion_troquelado con fecha_fin en rango
-                        $idsOrden = DB::table('ordenes_produccion_troquelado as opt')
-                            ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_troquelado GROUP BY id_orden_produccion) as last_opt'), function ($join) {
-                                $join->on('opt.id_orden_produccion', '=', 'last_opt.id_orden_produccion')
-                                    ->on('opt.id', '=', 'last_opt.max_id');
-                            })
-                            ->whereBetween('opt.fecha_fin', [$desdeTime, $hastaTime])
-                            ->pluck('opt.id_orden_produccion');
-                        $q->where('opr.estado_troquelado', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
-                    } elseif ($act === '4') {
-                        // Ensamble: estado_ensamble=2, último registro en ordenes_produccion_ensamble con fecha_fin en rango
-                        $idsOrden = DB::table('ordenes_produccion_ensamble as ope')
-                            ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_ensamble GROUP BY id_orden_produccion) as last_ope'), function ($join) {
-                                $join->on('ope.id_orden_produccion', '=', 'last_ope.id_orden_produccion')
-                                    ->on('ope.id', '=', 'last_ope.max_id');
-                            })
-                            ->whereBetween('ope.fecha_fin', [$desdeTime, $hastaTime])
-                            ->pluck('ope.id_orden_produccion');
-                        $q->where('opr.estado_ensamble', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
-                    } elseif ($act === '9') {
-                        // Calidad: estado_calidad=2, ordenes_produccion_calidad.fecha en rango
-                        $idsOrden = DB::table('ordenes_produccion_calidad')
-                            ->whereBetween('fecha', [$desdeTime, $hastaTime])
-                            ->pluck('id_orden_produccion');
-                        $q->where('opr.estado_calidad', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
-                    } elseif ($act === '6') {
-                        // Despacho: estado_despacho=2, ordenes_produccion_despachos.fecha en rango
-                        $idsOrden = DB::table('ordenes_produccion_despachos')
-                            ->whereBetween('fecha', [$desdeTime, $hastaTime])
-                            ->pluck('id_orden_produccion');
-                        $q->where('opr.estado_despacho', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
-                    }
-                });
+            $ordenesProduccion = $this->consultaFiltradaOrdenesProduccion($datos);
 
             $pagina = $this->paginarOrdenesProduccion(
                 $ordenesProduccion,
@@ -3227,6 +3069,236 @@ class BaseOrdenesProduccionController extends Controller {
 
         return json_encode($mensaje);
     }
+
+    /**
+     * Excel de todas las órdenes que coinciden con el filtro de la grilla.
+     *
+     * El filtro corre una sola vez y solo devuelve ids; las órdenes se traen en
+     * lotes y el archivo se escribe fila por fila (XlsxEnStreaming), así que la
+     * memoria no crece con la cantidad de órdenes.
+     */
+    public function ExportarOrdenesProduccion() {
+        $datos = json_decode($_POST['data'] ?? 'null');
+        try {
+            // select() explícito: pluck() conserva las columnas que ya trae la
+            // consulta base, con sus subconsultas, y solo se necesita el id.
+            $ids = $this->consultaFiltradaOrdenesProduccion($datos)
+                ->select('opr.id')
+                ->reorder()
+                ->orderBy('r.fecha_ok_ingenieria', 'asc')
+                ->orderBy('opr.id', 'asc')
+                ->pluck('opr.id');
+
+            $ruta = (new BaseOrdenesProduccionExport($this->ordenesParaExportar($ids)))->generar();
+
+            return response()
+                ->download($ruta, 'Reporte_base_ordenes.xlsx', [
+                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                ])
+                ->deleteFileAfterSend(true);
+        } catch (\Throwable $th) {
+            Log::error('ExportarOrdenesProduccion: ' . $th->getMessage());
+
+            return response()->json([
+                "Titulo"=>"Error",
+                "Respuesta"=>"Error al exportar las órdenes",
+                "Tipo"=>"error"], 500);
+        }
+    }
+
+    /**
+     * Órdenes del exportar, de a lotes y en el orden de $ids.
+     *
+     * Por lote: una consulta con solo las columnas del Excel y otra para los
+     * nombres de los operarios. Nunca hay más de un lote en memoria.
+     */
+    private function ordenesParaExportar($ids): \Generator
+    {
+        foreach ($ids->chunk(1000) as $lote) {
+            $filas = $this->consultaBaseOrdenesProduccion()
+                ->select($this->selectColumnsExportarOrdenesProduccion())
+                ->whereIn('opr.id', $lote->all())
+                ->get()
+                ->keyBy('id');
+
+            $ordenadas = $lote->map(fn ($id) => $filas->get($id))->filter()->values();
+
+            yield from $this->enrichOrdenesProduccionWithOperarios($ordenadas, false);
+        }
+    }
+
+    /**
+     * Consulta de órdenes con los filtros de la grilla, sin paginar.
+     *
+     * La comparten el listado y el exportar para que el Excel traiga exactamente
+     * lo que coincide con el filtro que se está viendo.
+     */
+    private function consultaFiltradaOrdenesProduccion($datos)
+    {
+        // Extraer filtros del frontend
+        $consecutivoRadicado = $datos->codigoRadicado ?? null;
+        $ordenProduccion = $datos->numeroOrden ?? null;
+        $actividad = $datos->actividad ?? null;
+        // Anulado es la actividad "0": empty() y && la toman como vacía, se compara explícito
+        $filtraActividad = $actividad !== null && $actividad !== '' && $actividad !== 'todos';
+        $fecha = $datos->fecha ?? null;
+        $id_obra = $datos->id_obra ?? null;
+        $sistema = $datos->sistema ?? null;
+        $fechaActividad = $datos->fechaActividad ?? null;
+        // Filtro rápido "Semanal": órdenes sin finalizar. Antes se resolvía en
+        // el navegador recorriendo el listado completo.
+        $soloPendientes = (bool) ($datos->soloPendientes ?? false);
+        // dd($fechaActividad);
+        // Verificar si todos los filtros están vacíos o en estado neutral
+        $sinFiltros = !$soloPendientes &&
+                    empty($consecutivoRadicado) &&
+                    empty($ordenProduccion) &&
+                    empty($fecha) &&
+                    (empty($id_obra) || $id_obra == 'todos') &&
+                    (empty($sistema) || $sistema == '0') &&
+                    !$filtraActividad &&
+                    empty($fechaActividad);
+
+        // Base de la consulta
+        $ordenesProduccion = $this->consultaBaseOrdenesProduccion();
+
+        // Aplicar filtros dinámicos (si no hay ningún filtro, traer todo pero solo órdenes con estado = 2)
+        $ordenesProduccion = $ordenesProduccion
+            ->when($soloPendientes, fn($q) => $q->where('opr.estado', '!=', 3))
+            ->when($sinFiltros, fn($q) => $q->where('opr.estado', 2))
+            ->when($consecutivoRadicado, fn($q) => $q->where('r.consecutivo', 'like', "%$consecutivoRadicado%"))
+            ->when($ordenProduccion, fn($q) => $q->where('opr.orden_produccion', 'like', "%$ordenProduccion%"))
+            ->when($fecha, function ($q) use ($fecha) {
+                if (strpos($fecha, ' to ') != false) {
+                    [$desde, $hasta] = explode(' to ', $fecha);
+                    // return $q->whereBetween('r.fecha_ok_ingenieria', [$desde, $hasta]);
+                    return $q->whereBetween('opr.created_at', [$desde . " 00:00:00", $hasta . " 23:59:59"]);
+                } else {
+                    // return $q->whereDate('r.fecha_ok_ingenieria', $fecha);
+                    return $q->whereBetween('opr.created_at', [$fecha . " 00:00:00", $fecha . " 23:59:59"]);
+                }
+            })
+            ->when($id_obra && $id_obra != 'todos', fn($q) => $q->where('o.id', $id_obra))
+            ->when($sistema && $sistema != '0', fn($q) => $q->where('sp.id', $sistema))
+            ->when($filtraActividad && empty($fechaActividad), fn($q) =>
+                $q->where('opr.actividad', $actividad)
+            )
+            ->when($fechaActividad && !$filtraActividad, function ($q) use ($fechaActividad) {
+                // Actividad "todos" + fecha: órdenes finalizadas en CUALQUIERA de las actividades dentro del rango
+                if (strpos($fechaActividad, ' to ') !== false) {
+                    [$desde, $hasta] = array_map('trim', explode(' to ', $fechaActividad));
+                    $desdeTime = $desde . ' 00:00:00';
+                    $hastaTime = $hasta . ' 23:59:59';
+                } else {
+                    $desdeTime = trim($fechaActividad) . ' 00:00:00';
+                    $hastaTime = trim($fechaActividad) . ' 23:59:59';
+                }
+                $idsOrden = collect();
+                // Corte: último registro con fecha_fin en rango y estado_corte=2
+                $idsCorte = DB::table('ordenes_produccion_corte as opc')
+                    ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_corte GROUP BY id_orden_produccion) as last_opc'), function ($join) {
+                        $join->on('opc.id_orden_produccion', '=', 'last_opc.id_orden_produccion')
+                            ->on('opc.id', '=', 'last_opc.max_id');
+                    })
+                    ->whereBetween('opc.fecha_fin', [$desdeTime, $hastaTime])
+                    ->pluck('opc.id_orden_produccion');
+                $idsCorte = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsCorte)->where('estado_corte', 2)->pluck('id');
+                $idsOrden = $idsOrden->merge($idsCorte);
+                // Troquelado
+                $idsTroq = DB::table('ordenes_produccion_troquelado as opt')
+                    ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_troquelado GROUP BY id_orden_produccion) as last_opt'), function ($join) {
+                        $join->on('opt.id_orden_produccion', '=', 'last_opt.id_orden_produccion')
+                            ->on('opt.id', '=', 'last_opt.max_id');
+                    })
+                    ->whereBetween('opt.fecha_fin', [$desdeTime, $hastaTime])
+                    ->pluck('opt.id_orden_produccion');
+                $idsTroq = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsTroq)->where('estado_troquelado', 2)->pluck('id');
+                $idsOrden = $idsOrden->merge($idsTroq);
+                // Ensamble
+                $idsEns = DB::table('ordenes_produccion_ensamble as ope')
+                    ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_ensamble GROUP BY id_orden_produccion) as last_ope'), function ($join) {
+                        $join->on('ope.id_orden_produccion', '=', 'last_ope.id_orden_produccion')
+                            ->on('ope.id', '=', 'last_ope.max_id');
+                    })
+                    ->whereBetween('ope.fecha_fin', [$desdeTime, $hastaTime])
+                    ->pluck('ope.id_orden_produccion');
+                $idsEns = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsEns)->where('estado_ensamble', 2)->pluck('id');
+                $idsOrden = $idsOrden->merge($idsEns);
+                // Calidad
+                $idsCal = DB::table('ordenes_produccion_calidad')
+                    ->whereBetween('fecha', [$desdeTime, $hastaTime])
+                    ->pluck('id_orden_produccion');
+                $idsCal = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsCal)->where('estado_calidad', 2)->pluck('id');
+                $idsOrden = $idsOrden->merge($idsCal);
+                // Despacho
+                $idsDesp = DB::table('ordenes_produccion_despachos')
+                    ->whereBetween('fecha', [$desdeTime, $hastaTime])
+                    ->pluck('id_orden_produccion');
+                $idsDesp = DB::table('ordenes_produccion_radicados')->whereIn('id', $idsDesp)->where('estado_despacho', 2)->pluck('id');
+                $idsOrden = $idsOrden->merge($idsDesp);
+                $idsOrden = $idsOrden->unique()->values();
+                $q->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
+            })
+            ->when($fechaActividad && $filtraActividad && in_array((string) $actividad, ['2', '3', '4', '6', '9']), function ($q) use ($fechaActividad, $actividad) {
+                // Parsear rango de fechas (formato: "YYYY-MM-DD" o "YYYY-MM-DD to YYYY-MM-DD")
+                if (strpos($fechaActividad, ' to ') !== false) {
+                    [$desde, $hasta] = array_map('trim', explode(' to ', $fechaActividad));
+                    $desdeTime = $desde . ' 00:00:00';
+                    $hastaTime = $hasta . ' 23:59:59';
+                } else {
+                    $desdeTime = trim($fechaActividad) . ' 00:00:00';
+                    $hastaTime = trim($fechaActividad) . ' 23:59:59';
+                }
+                $act = (string) $actividad;
+
+                if ($act === '2') {
+                    // Corte: estado_corte=2, último registro en ordenes_produccion_corte con fecha_fin en rango
+                    $idsOrden = DB::table('ordenes_produccion_corte as opc')
+                        ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_corte GROUP BY id_orden_produccion) as last_opc'), function ($join) {
+                            $join->on('opc.id_orden_produccion', '=', 'last_opc.id_orden_produccion')
+                                ->on('opc.id', '=', 'last_opc.max_id');
+                        })
+                        ->whereBetween('opc.fecha_fin', [$desdeTime, $hastaTime])
+                        ->pluck('opc.id_orden_produccion');
+                    $q->where('opr.estado_corte', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
+                } elseif ($act === '3') {
+                    // Troquelado: estado_troquelado=2, último registro en ordenes_produccion_troquelado con fecha_fin en rango
+                    $idsOrden = DB::table('ordenes_produccion_troquelado as opt')
+                        ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_troquelado GROUP BY id_orden_produccion) as last_opt'), function ($join) {
+                            $join->on('opt.id_orden_produccion', '=', 'last_opt.id_orden_produccion')
+                                ->on('opt.id', '=', 'last_opt.max_id');
+                        })
+                        ->whereBetween('opt.fecha_fin', [$desdeTime, $hastaTime])
+                        ->pluck('opt.id_orden_produccion');
+                    $q->where('opr.estado_troquelado', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
+                } elseif ($act === '4') {
+                    // Ensamble: estado_ensamble=2, último registro en ordenes_produccion_ensamble con fecha_fin en rango
+                    $idsOrden = DB::table('ordenes_produccion_ensamble as ope')
+                        ->join(DB::raw('(SELECT id_orden_produccion, MAX(id) as max_id FROM ordenes_produccion_ensamble GROUP BY id_orden_produccion) as last_ope'), function ($join) {
+                            $join->on('ope.id_orden_produccion', '=', 'last_ope.id_orden_produccion')
+                                ->on('ope.id', '=', 'last_ope.max_id');
+                        })
+                        ->whereBetween('ope.fecha_fin', [$desdeTime, $hastaTime])
+                        ->pluck('ope.id_orden_produccion');
+                    $q->where('opr.estado_ensamble', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
+                } elseif ($act === '9') {
+                    // Calidad: estado_calidad=2, ordenes_produccion_calidad.fecha en rango
+                    $idsOrden = DB::table('ordenes_produccion_calidad')
+                        ->whereBetween('fecha', [$desdeTime, $hastaTime])
+                        ->pluck('id_orden_produccion');
+                    $q->where('opr.estado_calidad', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
+                } elseif ($act === '6') {
+                    // Despacho: estado_despacho=2, ordenes_produccion_despachos.fecha en rango
+                    $idsOrden = DB::table('ordenes_produccion_despachos')
+                        ->whereBetween('fecha', [$desdeTime, $hastaTime])
+                        ->pluck('id_orden_produccion');
+                    $q->where('opr.estado_despacho', 2)->whereIn('opr.id', $idsOrden->isEmpty() ? [0] : $idsOrden);
+                }
+            });
+
+        return $ordenesProduccion;
+    }
+
     // public function FiltrarOrdenesProduccion() {
     //     $datos = json_decode($_POST['data']);
     //     try {
@@ -5879,6 +5951,37 @@ class BaseOrdenesProduccionController extends Controller {
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") FROM ordenes_produccion_troquelado opt WHERE opt.id_orden_produccion = opr.id) as all_troqueladores'),
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") FROM ordenes_produccion_ensamble ope WHERE ope.id_orden_produccion = opr.id) as all_ensambladores'),
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT opca.ids_revisadores SEPARATOR ",") FROM ordenes_produccion_calidad opca WHERE opca.id_orden_produccion = opr.id AND opca.estado = 1) as all_revisadores'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") FROM ordenes_produccion_despachos opd WHERE opd.id_orden_produccion = opr.id) as all_remisiones'),
+        ];
+    }
+
+    /**
+     * Columnas que usa BaseOrdenesProduccionExport.
+     */
+    private function selectColumnsExportarOrdenesProduccion(): array
+    {
+        return [
+            'opr.id',
+            'opr.numero_estructura',
+            'opr.orden_produccion',
+            'opr.largo',
+            'opr.alto',
+            'opr.area',
+            'opr.color_aluminio as color_aluminio_import',
+            'opr.cantidad_estructuras',
+            'opr.descripcion',
+            'opr.fecha_despacho',
+            'opr.ids_cortadores',
+            'opr.actividad',
+            'cl.color as color_aluminio',
+            'r.consecutivo as consecutivo_radicado',
+            'r.fecha_ok_ingenieria',
+            'o.nombre as nombre_obra',
+            'm.municipio as nombre_municipio',
+            DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
+            'prl.descripcion as linea_produccion',
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") FROM ordenes_produccion_corte opc WHERE opc.id_orden_produccion = opr.id) as all_cortadores'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") FROM ordenes_produccion_ensamble ope WHERE ope.id_orden_produccion = opr.id) as all_ensambladores'),
             DB::raw('(SELECT GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") FROM ordenes_produccion_despachos opd WHERE opd.id_orden_produccion = opr.id) as all_remisiones'),
         ];
     }
