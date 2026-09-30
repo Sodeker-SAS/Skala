@@ -3092,21 +3092,17 @@ var vue_base_ordenes_produccion = new Vue({
             });
         },
 
+        // La misma actividad que muestra la grilla. Antes se deducía de los
+        // estados de producción y las órdenes de Material, Vidrio, Inox,
+        // Despachado, etc. salían como "Sin definir" o en otra etapa.
         determinarActividad(orden) {
-            if (orden.estado_silicona >= 1) {
-                return "Silicona";
-            } else if (orden.estado_despacho >= 1) {
-                return "Despacho";
-            } else if (orden.estado_calidad >= 1) {
-                return "Calidad";
-            } else if (orden.estado_ensamble >= 1) {
-                return "Ensamble";
-            } else if (orden.estado_troquelado >= 1) {
-                return "Troquelado";
-            } else if (orden.estado_corte >= 1) {
-                return "Corte";
+            if (orden.actividad === null || orden.actividad === undefined) {
+                return "Sin definir";
             }
-            return "Sin definir";
+            return (
+                this.ObtenerActividadGeneral(String(orden.actividad)) ||
+                "Sin definir"
+            );
         },
         ObtenerInformacionPorLineaProduccion() {
             vue_global.ajax_peticion(
