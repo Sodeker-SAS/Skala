@@ -53,7 +53,7 @@ class PorcentajeInstalacionTest extends ApiV1TestCase
 
         // Ni el historial ni el código de etiqueta: la entrada ya no es una etiqueta.
         $this->assertSame(
-            ['orden_produccion', 'pieza', 'porcentaje_instalacion', 'estado_instalacion', 'fecha_instalacion'],
+            ['orden_produccion', 'pieza', 'porcentaje_instalacion', 'estado_instalacion', 'fecha_instalacion', 'proceso_instalacion'],
             array_keys($respuesta->json('data'))
         );
 
@@ -68,6 +68,102 @@ class PorcentajeInstalacionTest extends ApiV1TestCase
         // No toca lo de recibido en obra.
         $this->assertNull($pieza->estado_recibe_obra);
         $this->assertNull($pieza->fecha_recibe_obra);
+    }
+
+    public function test_guarda_los_procesos_de_la_pieza(): void
+    {
+        $this->etiquetaRemitida(['codigo_producto' => 'COD-1']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje', 'aluminio']])
+            ->assertOk()
+            ->assertJsonPath('data.proceso_instalacion', ['anclaje', 'aluminio']);
+
+        $this->assertSame(['anclaje', 'aluminio'], json_decode($this->pieza()->proceso_instalacion, true));
+    }
+
+    public function test_los_procesos_se_reemplazan_completos(): void
+    {
+        $this->etiquetaRemitida(['codigo_producto' => 'COD-1']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje', 'aluminio']])->assertOk();
+
+        // aluminio se marcó por error: se reenvía la lista sin él.
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje']])
+            ->assertOk()
+            ->assertJsonPath('data.proceso_instalacion', ['anclaje']);
+
+        // Una lista vacía los quita todos.
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => []])
+            ->assertOk()
+            ->assertJsonPath('data.proceso_instalacion', []);
+
+        $this->assertSame([], json_decode($this->pieza()->proceso_instalacion, true));
+    }
+
+    public function test_sin_el_campo_procesos_no_se_tocan(): void
+    {
+        $this->etiquetaRemitida(['codigo_producto' => 'COD-1']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje']])->assertOk();
+        $this->postJson($this->ruta(), $this->cuerpo(70, 1))
+            ->assertOk()
+            ->assertJsonPath('data.proceso_instalacion', ['anclaje']);
+    }
+
+    public function test_los_cambios_de_procesos_quedan_en_el_historial(): void
+    {
+        $this->etiquetaRemitida(['codigo_producto' => 'COD-1']);
+
+        Sanctum::actingAs($this->crearUsuario(['name' => 'Instalador']));
+
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje', 'aluminio']])->assertOk();
+        // Solo cambian los procesos: también es un cambio.
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje']])->assertOk();
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['aluminio', 'anclaje']])->assertOk();
+        // La misma lista en otro orden no es un cambio: no deja entrada.
+        $this->postJson($this->ruta(), $this->cuerpo(40, 1) + ['proceso_instalacion' => ['anclaje', 'aluminio']])
+            ->assertOk()
+            ->assertJsonPath('data.proceso_instalacion', ['aluminio', 'anclaje']);
+
+        $historial = json_decode($this->pieza()->historial, true);
+
+        $this->assertCount(3, $historial);
+        $this->assertSame(['anterior' => [], 'nuevo' => ['anclaje', 'aluminio']], $historial[0]['cambios']['proceso_instalacion']);
+        $this->assertSame(['proceso_instalacion' => ['anterior' => ['anclaje', 'aluminio'], 'nuevo' => ['anclaje']]], $historial[1]['cambios']);
+        $this->assertSame(['proceso_instalacion' => ['anterior' => ['anclaje'], 'nuevo' => ['aluminio', 'anclaje']]], $historial[2]['cambios']);
+        $this->assertSame('Instalador', $historial[1]['usuario']);
+    }
+
+    public function test_rechaza_procesos_invalidos(): void
+    {
+        $this->etiquetaRemitida(['codigo_producto' => 'COD-1']);
+
+        Sanctum::actingAs($this->crearUsuario());
+
+        $casos = [
+            'no es lista' => ['anclaje', 'proceso_instalacion'],
+            'nulo' => [null, 'proceso_instalacion'],
+            'vacío' => [['anclaje', '  '], 'proceso_instalacion.1'],
+            'repetido' => [['anclaje', 'anclaje'], 'proceso_instalacion.1'],
+            'no es texto' => [[1], 'proceso_instalacion.0'],
+            'muy largo' => [[str_repeat('a', 51)], 'proceso_instalacion.0'],
+        ];
+
+        foreach ($casos as $caso => [$procesos, $campo]) {
+            $respuesta = $this->postJson($this->ruta(), $this->cuerpo() + ['proceso_instalacion' => $procesos]);
+
+            $this->assertSame(422, $respuesta->status(), $caso);
+            $this->assertArrayHasKey($campo, $respuesta->json('errors'), $caso);
+        }
+
+        // Todo o nada: tampoco se guardó el porcentaje.
+        $this->assertSame(0, DB::table('ordenes_produccion_piezas')->count());
     }
 
     public function test_el_valor_se_ve_desde_todas_las_etiquetas_de_la_pieza(): void

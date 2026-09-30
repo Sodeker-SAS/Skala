@@ -172,6 +172,7 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->tinyInteger('estado_instalacion')->nullable();
             $tabla->dateTime('fecha_instalacion')->nullable();
             $tabla->integer('id_usuario_instalacion')->nullable();
+            $tabla->json('proceso_instalacion')->nullable();
             $tabla->json('historial')->nullable();
             $tabla->integer('id_usuario_crea')->nullable();
             $tabla->integer('id_usuario_modifica')->nullable();
