@@ -284,6 +284,11 @@ class ConsultaRemisionesService
             ->leftJoin('ordenes_produccion_detalles AS OPD', 'OPD.id', '=', 'RL.id_orden_produccion_detalle')
             ->leftJoin('ordenes_produccion_radicados AS OPR', 'OPR.id', '=', 'OPD.id_orden_produccion')
             ->leftJoin('tipos_etiquetas AS TE', 'TE.id', '=', 'OPD.id_tipo_etiqueta')
+            // Lo de instalación es de la pieza, no de la etiqueta.
+            ->leftJoin('ordenes_produccion_piezas AS OPP', function ($join) {
+                $join->on('OPP.id_orden_produccion', '=', 'OPD.id_orden_produccion')
+                    ->on('OPP.pieza', '=', 'OPD.pieza');
+            })
             ->leftJoin('users AS UR', 'UR.id', '=', 'RL.id_usuario_recibe')
             ->where('RL.id_remision', $idRemision)
             ->select([
@@ -292,7 +297,9 @@ class ConsultaRemisionesService
                 'OPR.orden_produccion',
                 'TE.descripcion AS tipo_etiqueta',
                 'OPD.cantidad',
-                'OPD.porcentaje_instalacion',
+                'OPP.porcentaje_instalacion',
+                'OPP.estado_instalacion',
+                'OPP.estado_recibe_obra',
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
                 'OPD.id_tipo_etiqueta',
@@ -321,6 +328,9 @@ class ConsultaRemisionesService
                 'cantidad' => (int) ($linea->cantidad ?? 0),
                 // Sin reportar equivale a no haber instalado nada: 0, no null.
                 'porcentaje_instalacion' => (float) ($linea->porcentaje_instalacion ?? 0),
+                // Estados de la pieza: sin reportar, pendiente y no recibida.
+                'estado_instalacion' => (int) ($linea->estado_instalacion ?? 0),
+                'estado_recibe_obra' => (int) ($linea->estado_recibe_obra ?? 0),
                 'consecutivo_etiqueta' => $linea->consecutivo_etiqueta === null
                     ? null
                     : (int) $linea->consecutivo_etiqueta,

@@ -32,12 +32,8 @@ class ConsultaEtiquetasService
 
     /**
      * La fila cruda de la etiqueta, con su id.
-     *
-     * La usa el servicio que escribe el porcentaje de instalación: así leer y
-     * escribir buscan con el mismo criterio y no pueden apuntar a etiquetas
-     * distintas ante el mismo código.
      */
-    public function buscarFilaPorCodigo(string $codigo): ?object
+    private function buscarFilaPorCodigo(string $codigo): ?object
     {
         $codigo = trim($codigo);
 
@@ -72,13 +68,20 @@ class ConsultaEtiquetasService
             ->leftJoin('radicaciones AS RD', 'RD.id', '=', 'OPR.id_radicado')
             ->leftJoin('contratos AS CT', 'CT.id', '=', 'RD.idContrato')
             ->leftJoin('obras AS O', 'O.id', '=', 'CT.idObra')
+            // Lo de instalación es de la pieza, no de la etiqueta.
+            ->leftJoin('ordenes_produccion_piezas AS OPP', function ($join) {
+                $join->on('OPP.id_orden_produccion', '=', 'OPD.id_orden_produccion')
+                    ->on('OPP.pieza', '=', 'OPD.pieza');
+            })
             ->leftJoin('remisiones_lines AS RL', 'RL.id_orden_produccion_detalle', '=', 'OPD.id')
             ->leftJoin('remisiones AS R', 'R.id', '=', 'RL.id_remision')
             ->select([
                 'OPD.codigo_producto',
                 'OPD.pieza',
                 'OPD.cantidad',
-                'OPD.porcentaje_instalacion',
+                'OPP.porcentaje_instalacion',
+                'OPP.estado_instalacion',
+                'OPP.estado_recibe_obra',
                 'OPD.estado',
                 'OPD.consecutivo_etiqueta',
                 'OPD.id_orden_produccion',
@@ -163,6 +166,10 @@ class ConsultaEtiquetasService
             // null, para que quien lo consuma pueda sumar y comparar sin tener
             // que contemplar el caso vacío.
             'porcentaje_instalacion' => (float) ($etiqueta->porcentaje_instalacion ?? 0),
+            // Igual con los estados de la pieza: sin reportar es 0, pendiente y
+            // no recibida.
+            'estado_instalacion' => (int) ($etiqueta->estado_instalacion ?? 0),
+            'estado_recibe_obra' => (int) ($etiqueta->estado_recibe_obra ?? 0),
             'consecutivo_etiqueta' => $etiqueta->consecutivo_etiqueta === null
                 ? null
                 : (int) $etiqueta->consecutivo_etiqueta,
