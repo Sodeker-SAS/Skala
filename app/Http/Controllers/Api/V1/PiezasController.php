@@ -23,6 +23,9 @@ class PiezasController extends Controller
 {
     use RespondeJson;
 
+    /** Procesos por pieza en el porcentaje de instalación. */
+    private const MAXIMO_PROCESOS = 50;
+
     /** Órdenes por llamada a recibe-obra. */
     private const MAXIMO_ORDENES = 50;
 
@@ -117,6 +120,9 @@ class PiezasController extends Controller
      *
      * Guarda cuánto lleva instalado la pieza (0 a 100) y su estado de
      * instalación, que envía la app. El valor se reescribe al avanzar.
+     *
+     * `proceso_instalacion`, si llega, es la lista completa de procesos hechos
+     * y reemplaza a la guardada; si no llega, la guardada no cambia.
      */
     public function registrarPorcentaje(Request $request, string $ordenProduccion, string $pieza): JsonResponse
     {
@@ -128,7 +134,15 @@ class PiezasController extends Controller
                 InstalacionPiezaService::INSTALACION_EN_PROCESO,
                 InstalacionPiezaService::INSTALACION_INSTALADA,
             ])],
+            'proceso_instalacion' => ['sometimes', 'array', 'max:'.self::MAXIMO_PROCESOS],
+            'proceso_instalacion.*' => ['required', 'string', 'max:50', 'distinct'],
         ], $this->mensajesPieza() + [
+            'proceso_instalacion.array' => 'Los procesos deben enviarse como una lista.',
+            'proceso_instalacion.max' => 'No se pueden enviar más de '.self::MAXIMO_PROCESOS.' procesos.',
+            'proceso_instalacion.*.required' => 'El proceso no puede estar vacío.',
+            'proceso_instalacion.*.string' => 'Cada proceso debe ser un texto.',
+            'proceso_instalacion.*.max' => 'El proceso no puede superar los 50 caracteres.',
+            'proceso_instalacion.*.distinct' => 'El proceso está repetido en la lista.',
             'porcentaje_instalacion.required' => 'El porcentaje de instalación es obligatorio.',
             'porcentaje_instalacion.numeric' => 'El porcentaje de instalación debe ser un número.',
             'porcentaje_instalacion.min' => 'El porcentaje de instalación no puede ser menor que 0.',
@@ -149,6 +163,7 @@ class PiezasController extends Controller
             (int) $datos['pieza'],
             (float) $datos['porcentaje_instalacion'],
             (int) $datos['estado_instalacion'],
+            array_key_exists('proceso_instalacion', $datos) ? array_values($datos['proceso_instalacion']) : null,
             $request->user()?->id
         ));
     }
