@@ -143,6 +143,8 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->increments('id');
             $tabla->string('orden_produccion')->nullable();
             $tabla->integer('id_radicado')->nullable();
+            $tabla->string('descripcion')->nullable();
+            $tabla->integer('cantidad_estructuras')->nullable();
         });
 
         Schema::create('ordenes_produccion_detalles', function (Blueprint $tabla) {
@@ -152,14 +154,29 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('pieza')->nullable();
             $tabla->string('codigo_producto')->nullable();
             $tabla->string('codigo_producto_temp')->nullable();
-            $tabla->decimal('porcentaje_instalacion', 5, 2)->nullable();
-            $tabla->dateTime('fecha_porcentaje_instalacion')->nullable();
-            $tabla->integer('id_usuario_porcentaje_instalacion')->nullable();
             $tabla->integer('id_usuario_modifica')->nullable();
             $tabla->timestamps();
             $tabla->integer('estado')->nullable();
             $tabla->integer('consecutivo_etiqueta')->nullable();
             $tabla->string('cantidad')->nullable();
+        });
+
+        Schema::create('ordenes_produccion_piezas', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('id_orden_produccion');
+            $tabla->integer('pieza');
+            $tabla->tinyInteger('estado_recibe_obra')->nullable();
+            $tabla->dateTime('fecha_recibe_obra')->nullable();
+            $tabla->integer('id_usuario_recibe_obra')->nullable();
+            $tabla->decimal('porcentaje_instalacion', 5, 2)->nullable();
+            $tabla->tinyInteger('estado_instalacion')->nullable();
+            $tabla->dateTime('fecha_instalacion')->nullable();
+            $tabla->integer('id_usuario_instalacion')->nullable();
+            $tabla->json('historial')->nullable();
+            $tabla->integer('id_usuario_crea')->nullable();
+            $tabla->integer('id_usuario_modifica')->nullable();
+            $tabla->timestamps();
+            $tabla->unique(['id_orden_produccion', 'pieza']);
         });
 
         Schema::create('remisiones_lines', function (Blueprint $tabla) {
@@ -313,7 +330,6 @@ abstract class ApiV1TestCase extends TestCase
             'codigo_producto' => $atributos['codigo_producto'] ?? 'PRD-001',
             'codigo_producto_temp' => $atributos['codigo_producto_temp'] ?? null,
             'consecutivo_etiqueta' => $atributos['consecutivo_etiqueta'] ?? 1,
-            'porcentaje_instalacion' => $atributos['porcentaje_instalacion'] ?? null,
             'estado' => $atributos['estado'] ?? 1,
             'cantidad' => $atributos['cantidad'] ?? '2',
         ]);
