@@ -1799,7 +1799,7 @@
                                                 Control
                                             </a>
                                         </li>
-                                        <li class="nav-item" @click="ListarOrdenesProduccionInstalacion()"
+                                        <li class="nav-item" @click="ListarOrdenesProduccionInstalacion(); ListarNovedadesInstalacion()"
                                             v-if="Tipouser == 'admin'">
                                             <a class="nav-link fw-semibold" data-bs-toggle="tab"
                                                 href="#instalacion-control" role="tab" aria-selected="false"
@@ -4942,6 +4942,161 @@
                                         </div>
 
                                         </div>
+                                    {{-- Novedades de instalación (proceso 8) agrupadas por OP; solo lectura, se gestionan desde la app.
+                                         Cada novedad sigue el diseño de las novedades de producción (comp-novedades-ordenes). --}}
+                                    <div class="col-4">
+                                        <div class="card">
+                                            <div class="card-header d-flex align-items-center gap-3">
+                                                <div class="avatar-xs flex-shrink-0">
+                                                    <span class="avatar-title bg-soft-warning text-warning rounded-circle fs-16">
+                                                        <i class="ri-alarm-warning-line"></i>
+                                                    </span>
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <h5 class="card-title mb-0">Novedades de instalación</h5>
+                                                    <small class="text-muted">
+                                                        @{{ totalNovedadesInstalacion('total') }} novedades ·
+                                                        @{{ totalNovedadesInstalacion('pendientes') }} pendientes
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div class="card-body p-2 novedades-instalacion-lista">
+                                                <div class="text-center py-5 text-muted" v-if="!novedadesInstalacion.length">
+                                                    <i class="ri-chat-off-line fs-22 d-block mb-2"></i>
+                                                    <span class="fs-12">No hay novedades de instalación</span>
+                                                </div>
+
+                                                <div class="novedades-instalacion-op" v-for="grupo in novedadesInstalacion" :key="grupo.orden_produccion">
+                                                    <a class="d-flex align-items-center gap-2 p-2 text-body" href="javascript: void(0);"
+                                                        @click.prevent="ToggleOrdenNovedades(grupo.orden_produccion)">
+                                                        <div class="flex-grow-1 min-w-0">
+                                                            <h6 class="fs-14 fw-bold text-info mb-0">@{{ grupo.orden_produccion }}</h6>
+                                                            <small class="text-muted d-block text-truncate">@{{ grupo.descripcion }}</small>
+                                                        </div>
+                                                        <span class="badge bg-soft-warning text-warning flex-shrink-0" v-if="grupo.pendientes">
+                                                            @{{ grupo.pendientes }} @{{ grupo.pendientes == 1 ? 'pendiente' : 'pendientes' }}
+                                                        </span>
+                                                        <span class="badge bg-soft-success text-success flex-shrink-0" v-else>Al día</span>
+                                                        <span class="badge bg-light text-muted flex-shrink-0" :title="grupo.novedades.length + ' novedades'">
+                                                            <i class="ri-chat-3-line align-middle"></i> @{{ grupo.novedades.length }}
+                                                        </span>
+                                                        <i class="text-muted flex-shrink-0"
+                                                            :class="ordenesNovedadesAbiertas[grupo.orden_produccion] ? 'las la-angle-up' : 'las la-angle-down'"></i>
+                                                    </a>
+
+                                                    <div class="profile-timeline border-top pt-3 px-1" v-show="ordenesNovedadesAbiertas[grupo.orden_produccion]">
+                                                        <div class="accordion accordion-flush">
+                                                            <div class="accordion-item border-0 pb-3" v-for="novedad in grupo.novedades" :key="novedad.codigo">
+                                                                <div class="accordion-header">
+                                                                    <a class="accordion-button p-2 shadow-none d-flex align-items-start w-100"
+                                                                        :class="{ collapsed: !novedadesAbiertas[novedad.codigo] }"
+                                                                        href="javascript: void(0);"
+                                                                        @click.prevent="ToggleNovedadInstalacion(novedad.codigo)">
+                                                                        <div class="d-flex flex-grow-1 min-w-0 align-items-start w-100">
+                                                                            <div class="flex-shrink-0 avatar-xs">
+                                                                                <div class="avatar-title bg-soft-primary text-primary rounded-circle shadow fs-12">
+                                                                                    @{{ inicialesUsuario(novedad.usuario_crea) }}
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="flex-grow-1 ms-3 min-w-0 w-100">
+                                                                                <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                                                                    <h6 class="fs-14 text-break flex-grow-1 min-w-0 mb-0">@{{ novedad.usuario_crea || 'Usuario desconocido' }}</h6>
+                                                                                    <div class="d-flex flex-shrink-0 align-items-center gap-1">
+                                                                                        <span class="badge bg-soft-warning text-warning" v-if="novedad.estado == 1">Pendiente</span>
+                                                                                        <span class="badge bg-soft-success text-success" v-else>Finalizada</span>
+                                                                                        <span class="text-muted lh-1">
+                                                                                            <i style="font-size: 10px;" :class="novedadesAbiertas[novedad.codigo] ? 'las la-angle-up' : 'las la-angle-down'"></i>
+                                                                                        </span>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="mt-1 mb-0 text-break w-100">
+                                                                                    <span class="fw-semibold text-body">Instalación - </span><small class="text-muted text-uppercase">@{{ formatearFechaNovedad(novedad.fecha) }}</small>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </a>
+                                                                </div>
+                                                                <div class="accordion-collapse collapse" :class="{ show: novedadesAbiertas[novedad.codigo] }">
+                                                                    <div class="accordion-body ms-2 ps-5 py-1 pe-1">
+                                                                        <p class="text-muted mb-0">@{{ novedad.descripcion }}</p>
+
+                                                                        <p class="mb-0 mt-1 fs-12 fw-semibold text-primary">
+                                                                            <i class="ri-stack-line me-1 align-middle"></i>@{{ novedad.piezas.length ? 'Piezas: ' + novedad.piezas.join(', ') : 'Toda la orden' }}
+                                                                        </p>
+
+                                                                        {{-- Adjuntos como tarjetas de archivo; el panel es angosto, por eso uno por fila --}}
+                                                                        <div class="row g-2 mt-1" v-if="novedad.adjuntos.length">
+                                                                            <div class="col-12" v-for="(adjunto, aIdx) in novedad.adjuntos" :key="aIdx">
+                                                                                <div class="border rounded border-dashed p-2">
+                                                                                    <div class="d-flex align-items-center">
+                                                                                        <div class="flex-shrink-0 me-3">
+                                                                                            <div class="avatar-sm">
+                                                                                                <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                                                                    <i :class="iconoAdjuntoNovedad(adjunto.extension)"></i>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="flex-grow-1 overflow-hidden">
+                                                                                            <h5 class="fs-13 mb-1">
+                                                                                                <a href="javascript: void(0);" class="text-body text-truncate d-block"
+                                                                                                    :title="adjunto.nombre + '.' + adjunto.extension"
+                                                                                                    @click.prevent="MostrarAdjuntoNovedad(adjunto)">@{{ adjunto.nombre }}.@{{ adjunto.extension }}</a>
+                                                                                            </h5>
+                                                                                            <div class="text-muted fs-12">@{{ formatear_numeros(adjunto.tamano_mb) }}MB</div>
+                                                                                        </div>
+                                                                                        <div class="flex-shrink-0 ms-2">
+                                                                                            <a :href="adjunto.url" :download="adjunto.nombre + '.' + adjunto.extension"
+                                                                                                class="btn btn-icon text-muted btn-sm fs-18" title="Descargar">
+                                                                                                <i class="ri-download-2-line"></i>
+                                                                                            </a>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {{-- Respuesta de cierre (solo cuando está finalizada) --}}
+                                                                    <div class="profile-timeline" v-if="novedad.estado == 2">
+                                                                        <div class="accordion accordion-flush ps-5 pe-2">
+                                                                            <div class="accordion-item border-0 col-12">
+                                                                                <div class="accordion-header">
+                                                                                    <a class="accordion-button p-2 shadow-none d-flex align-items-start w-100" href="javascript: void(0);">
+                                                                                        <div class="d-flex flex-grow-1 min-w-0 align-items-start w-100">
+                                                                                            <div class="flex-shrink-0 avatar-xs">
+                                                                                                <div class="avatar-title bg-soft-success text-success rounded-circle shadow fs-12">
+                                                                                                    @{{ inicialesUsuario(novedad.usuario_cierre) }}
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="flex-grow-1 ms-3 min-w-0 w-100">
+                                                                                                <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                                                                                    <h6 class="fs-14 text-break flex-grow-1 min-w-0 mb-0">@{{ novedad.usuario_cierre || 'Usuario desconocido' }}</h6>
+                                                                                                    <span class="badge bg-soft-success text-success flex-shrink-0">Finalizó</span>
+                                                                                                </div>
+                                                                                                <div class="mt-1 mb-0 text-break w-100">
+                                                                                                    <span class="fw-semibold text-body">Instalación - </span><small class="text-muted text-uppercase">@{{ formatearFechaNovedad(novedad.fecha_cierre) }}</small>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </a>
+                                                                                </div>
+                                                                                <div class="accordion-body ms-2 ps-5 py-1">
+                                                                                    <span class="text-muted" v-if="novedad.observacion_cierre">@{{ novedad.observacion_cierre }}</span>
+                                                                                    <span class="text-muted fst-italic" v-else>Sin observación</span>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Totales de instalación, comentados hasta definir qué se muestra
                                     <div class="col-4">                                        <div class="card">
                                             <div class="card-header">
                                                 <div class="d-flex align-items-center">
@@ -5000,6 +5155,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    --}}
 
                                 </div>
                                 <!-- end col -->
@@ -6143,6 +6299,18 @@
 
                 .ventanas-contrato.is-open .ventana-toggle-icon {
                     transform: rotate(-90deg);
+                }
+
+                .novedades-instalacion-lista {
+                    max-height: 640px;
+                    overflow-y: auto;
+                    scrollbar-width: thin;
+                }
+
+                .novedades-instalacion-op {
+                    border: 1px solid var(--vz-border-color);
+                    border-radius: 6px;
+                    margin-bottom: 8px;
                 }
 
                 /* Bootstrap marca aria-expanded en el encabezado al abrir o cerrar la OP */

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ordenes_produccion_radicados_novedades;
 use App\Services\Piezas\ConsultaPiezasService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -236,5 +237,84 @@ class InstalacionController extends Controller
         }, $resultado['data']);
 
         return response()->json($piezas);
+    }
+
+    /**
+     * Novedades de instalación (proceso 8) del contrato, agrupadas por orden de
+     * producción, para verlas en el tab de Instalación. Son de solo lectura: se
+     * crean y se finalizan desde la app.
+     */
+    public function listarNovedadesInstalacionContrato()
+    {
+        $datos = json_decode($_POST['data']);
+        $idContrato = $datos->idContrato;
+
+        $novedades = DB::table('ordenes_produccion_radicados_novedades as n')
+            ->select(
+                'n.id',
+                'n.fecha',
+                'n.descripcion',
+                'n.piezas',
+                'n.estado',
+                'n.fecha_cierre',
+                'n.observacion_cierre',
+                'opr.orden_produccion',
+                'opr.descripcion as descripcion_orden',
+                'uc.name as usuario_crea',
+                'um.name as usuario_cierre'
+            )
+            ->join('ordenes_produccion_radicados as opr', 'opr.id', '=', 'n.id_orden_produccion')
+            ->join('radicaciones as rd', 'rd.id', '=', 'opr.id_radicado')
+            ->leftJoin('users as uc', 'uc.id', '=', 'n.id_usuario_crea')
+            ->leftJoin('users as um', 'um.id', '=', 'n.id_usuario_modifica')
+            ->where('rd.idContrato', $idContrato)
+            ->where('n.proceso', ordenes_produccion_radicados_novedades::PROCESO_INSTALACION)
+            ->orderBy('opr.orden_produccion')
+            ->orderByDesc('n.fecha')
+            ->orderByDesc('n.id')
+            ->get();
+
+        // La url guarda el host de quien subió el archivo; se sirve desde este
+        // mismo servidor con lo que va después de /storage/.
+        $adjuntos = DB::table('ordenes_produccion_radicados_novedades_adjuntos')
+            ->whereIn('id_novedad', $novedades->pluck('id'))
+            ->orderBy('id')
+            ->get(['id_novedad', 'nombre', 'url', 'extension', 'tamanomb'])
+            ->groupBy('id_novedad')
+            ->map(fn ($lista) => $lista->map(fn ($adjunto) => [
+                'nombre' => $adjunto->nombre,
+                'extension' => $adjunto->extension,
+                'tamano_mb' => (float) $adjunto->tamanomb,
+                'url' => ($posicion = strpos((string) $adjunto->url, '/storage/')) === false
+                    ? $adjunto->url
+                    : substr($adjunto->url, $posicion),
+            ])->values());
+
+        $resultado = $novedades->groupBy('orden_produccion')->map(function ($lista, $ordenProduccion) use ($adjuntos) {
+            return [
+                'orden_produccion' => $ordenProduccion,
+                'descripcion' => $lista->first()->descripcion_orden,
+                'pendientes' => $lista->where('estado', '1')->count(),
+                'novedades' => $lista->map(function ($novedad) use ($adjuntos) {
+                    $piezas = json_decode((string) $novedad->piezas, true);
+
+                    return [
+                        'codigo' => $novedad->id,
+                        'fecha' => $novedad->fecha,
+                        'descripcion' => $novedad->descripcion,
+                        // Sin piezas la novedad es de toda la orden.
+                        'piezas' => is_array($piezas) ? array_map('intval', $piezas) : [],
+                        'estado' => (int) $novedad->estado,
+                        'usuario_crea' => $novedad->usuario_crea,
+                        'fecha_cierre' => $novedad->fecha_cierre,
+                        'observacion_cierre' => $novedad->observacion_cierre,
+                        'usuario_cierre' => $novedad->usuario_cierre,
+                        'adjuntos' => $adjuntos[$novedad->id] ?? [],
+                    ];
+                })->values(),
+            ];
+        })->values();
+
+        return response()->json($resultado);
     }
 }

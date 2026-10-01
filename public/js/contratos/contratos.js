@@ -39,6 +39,9 @@ var vue_contratos = new Vue({
         ordenesPorProducto: {},
         ordenesInstalacion: [], // OPs del contrato en el tab de Instalación.
         piezasPorOrden: {}, // Piezas de cada OP desplegada, por id de la OP.
+        novedadesInstalacion: [], // Novedades de instalación del contrato agrupadas por OP.
+        ordenesNovedadesAbiertas: {}, // OPs desplegadas en el panel de novedades, por código de OP.
+        novedadesAbiertas: {}, // Novedades desplegadas, por código de novedad.
         remisionesPorProducto: [],
         referenciaRemisionActual: '',
         response_general_remision: {},
@@ -5547,6 +5550,94 @@ var vue_contratos = new Vue({
                     this.$set(this.piezasPorOrden, orden.id, respuesta);
                 },
             ]);
+        },
+
+        ListarNovedadesInstalacion() {
+            this.novedadesInstalacion = [];
+
+            let registro = {
+                idContrato: this.registro.id,
+            };
+
+            vue_global.ajax_peticion("listarNovedadesInstalacionContrato", registro, [
+                (respuesta) => {
+                    // Como en novedades de producción: pendientes abiertas y finalizadas cerradas.
+                    let abiertas = {};
+                    respuesta.forEach((grupo) => {
+                        grupo.novedades.forEach((novedad) => {
+                            abiertas[novedad.codigo] = novedad.estado == 1;
+                        });
+                    });
+                    this.ordenesNovedadesAbiertas = {};
+                    this.novedadesAbiertas = abiertas;
+                    this.novedadesInstalacion = respuesta;
+                },
+            ]);
+        },
+
+        totalNovedadesInstalacion(campo) {
+            return this.novedadesInstalacion.reduce(
+                (total, grupo) => total + (campo == "pendientes" ? grupo.pendientes : grupo.novedades.length),
+                0
+            );
+        },
+
+        ToggleOrdenNovedades(ordenProduccion) {
+            this.$set(this.ordenesNovedadesAbiertas, ordenProduccion, !this.ordenesNovedadesAbiertas[ordenProduccion]);
+        },
+
+        ToggleNovedadInstalacion(codigo) {
+            this.$set(this.novedadesAbiertas, codigo, !this.novedadesAbiertas[codigo]);
+        },
+
+        inicialesUsuario(nombre) {
+            return (nombre || "?")
+                .split(" ")
+                .filter((parte) => parte)
+                .slice(0, 2)
+                .map((parte) => parte[0].toUpperCase())
+                .join("");
+        },
+
+        // Mismo formato que las novedades de producción: "10 sept 2026, 03:30 PM".
+        formatearFechaNovedad(fecha) {
+            return fecha ? vue_global.formatoFechaTimestamp(fecha.replace(" ", "T"), true) : "";
+        },
+
+        // Ícono del adjunto según su tipo; las imágenes llevan ícono de imagen.
+        iconoAdjuntoNovedad(extension) {
+            switch ((extension || "").toLowerCase()) {
+                case "jpg":
+                case "jpeg":
+                case "png":
+                case "gif":
+                case "webp":
+                    return "ri-image-2-line";
+                case "pdf":
+                    return "ri-file-pdf-line";
+                case "doc":
+                case "docx":
+                    return "ri-file-word-2-line";
+                case "xls":
+                case "xlsx":
+                    return "ri-file-excel-2-line";
+                case "ppt":
+                case "pptx":
+                    return "ri-file-ppt-2-line";
+                case "zip":
+                case "rar":
+                    return "ri-folder-zip-line";
+                case "mp4":
+                case "avi":
+                case "mov":
+                    return "ri-video-line";
+                default:
+                    return "ri-file-line";
+            }
+        },
+
+        MostrarAdjuntoNovedad(adjunto) {
+            vue_global.mostrar_archivo_frame_v2(adjunto.url, adjunto.extension || "");
         },
 
         // Mismos rangos de color que tenía el diseño original de Instalación.

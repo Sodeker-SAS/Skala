@@ -1268,3 +1268,4 @@ Route::post('listarOrdenesProduccionItemContrato', [InstalacionController::class
 Route::post('subirCantidadRecibida', [InstalacionController::class, 'subirCantidadRecibida'])->middleware('auth');
 Route::post('listarOrdenesProduccionContrato', [InstalacionController::class, 'listarOrdenesProduccionContrato'])->middleware('auth');
 Route::post('listarPiezasOrdenProduccion', [InstalacionController::class, 'listarPiezasOrdenProduccion'])->middleware('auth');
+Route::post('listarNovedadesInstalacionContrato', [InstalacionController::class, 'listarNovedadesInstalacionContrato'])->middleware('auth');
