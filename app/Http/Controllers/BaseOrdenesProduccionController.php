@@ -5111,7 +5111,12 @@ class BaseOrdenesProduccionController extends Controller {
             foreach ($datos->datos_importados as $item) {
                 $ordenProduccion = trim((string) ($item->orden_produccion ?? ''));
                 if ($ordenProduccion === '') {
-                    continue;
+                    $obra = trim((string) ($item->n_obra ?? ''));
+                    return json_encode([
+                        'Titulo' => 'Error',
+                        'Respuesta' => 'Hay registros sin número de orden de producción' . ($obra !== '' ? " (obra {$obra})" : '') . '. Corrija la planilla e importe de nuevo.',
+                        'Tipo' => 'error',
+                    ]);
                 }
                 if (isset($ordenesProduccionEnLote[$ordenProduccion])) {
                     return json_encode([
