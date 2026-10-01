@@ -1799,7 +1799,8 @@
                                                 Control
                                             </a>
                                         </li>
-                                        <li class="nav-item" @click="ListarOrdenesProduccionInstalacion()">
+                                        <li class="nav-item" @click="ListarOrdenesProduccionInstalacion()"
+                                            v-if="Tipouser == 'admin'">
                                             <a class="nav-link fw-semibold" data-bs-toggle="tab"
                                                 href="#instalacion-control" role="tab" aria-selected="false"
                                                 tabindex="-1">
