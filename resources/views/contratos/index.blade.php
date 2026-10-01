@@ -4859,23 +4859,23 @@
                                                     :data-bs-target="'#instalacion-orden-' + orden.id"
                                                     @click="ListarPiezasOrdenProduccion(orden)">
                                                     <div class="d-flex align-items-center">
-                                                        <div class="flex-grow-1 ms-3 col-3">
+                                                        <div class="flex-grow-1 ms-2 col-3">
                                                             <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                                 Orden producción</p>
                                                             <span class="mb-0 fw-bold text-info">@{{ orden.orden_produccion }}</span>
                                                         </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                        <div class="flex-grow-1 ms-2 col-2">
                                                             <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                                 Cantidad</p>
                                                             <span class="mb-0">@{{ orden.cantidad_estructuras }}</span>
                                                         </div>
-                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                        <div class="flex-grow-1 ms-2 col-2">
                                                             <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                                 Medidas</p>
                                                             <p class="mb-0">H: @{{ orden.alto }}</p>
                                                             <p class="mb-0">L: @{{ orden.largo }}</p>
                                                         </div>
-                                                        <div class="flex-grow-1 ms-3 col-3">
+                                                        <div class="flex-grow-1 ms-2 col-2">
                                                             <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                                 Área</p>
                                                             <p class="mb-0">Unit: @{{ calcularAreaInstalacion(orden.largo, orden.alto, 1) }}</p>
