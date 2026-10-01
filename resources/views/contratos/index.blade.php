@@ -5428,6 +5428,11 @@
                             </div><!-- /.modal-dialog -->
                         </div><!-- /.modal -->
                         --}}
+                    </div>
+                    <!-- end col -->
+                </div>
+                <!-- end row -->
+            </div>
 
                         <div class="modal fade" id="exampleModalPostVenta" tabindex="-1"
                             aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -5545,7 +5550,6 @@
                                             </div>
                                         </form>
                                     </div>
-                                </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn  btn-sm btn-success"
                                         @click="GuardarClienteContrato()"><i
@@ -6196,7 +6200,6 @@
                         </div>
                     </div>
 
-                </div>
 
                 <div v-if="mostrarPreliquidacion">
                     <comp-preliquidacion :tipo-user="Tipouser" :id-contrato="registro.id"></comp-preliquidacion>
@@ -6206,7 +6209,6 @@
                         ref="compManoObraLiquidaciones">
                     </comp-mano-obra-liquidaciones>
                 </div>
-            </div>
         </div>
     </div>
         @stop
