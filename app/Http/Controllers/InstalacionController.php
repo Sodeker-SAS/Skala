@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Piezas\ConsultaPiezasService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -160,5 +161,80 @@ class InstalacionController extends Controller
             ]);
 
         return response()->json(['actualizado' => (bool) $actualizado]);
+    }
+
+    /**
+     * Órdenes de producción del contrato para el tab de Instalación. Solo las que
+     * ya tienen código (las NULL son filas de relleno) y no las anuladas
+     * (actividad 0), que no llegan a obra.
+     */
+    public function listarOrdenesProduccionContrato()
+    {
+        $datos = json_decode($_POST['data']);
+        $idContrato = $datos->idContrato;
+
+        // Avance de la orden: promedio del porcentaje de sus piezas. Las piezas sin
+        // reporte cuentan como 0 %, por eso se divide entre la cantidad de la orden
+        // y no entre las filas reportadas (2 piezas, una al 100 % y otra sin
+        // reporte, dan 50 %).
+        $porcentajePiezas = DB::table('ordenes_produccion_piezas')
+            ->select('id_orden_produccion', DB::raw('SUM(porcentaje_instalacion) as suma_porcentaje'))
+            ->groupBy('id_orden_produccion');
+
+        $resultado = DB::table('ordenes_produccion_radicados as opr')
+            ->select(
+                'opr.id',
+                'opr.orden_produccion',
+                'opr.descripcion',
+                'opr.alto',
+                'opr.largo',
+                'opr.cantidad_estructuras',
+                DB::raw('IF(opr.cantidad_estructuras > 0, LEAST(ROUND(COALESCE(opp.suma_porcentaje, 0) / opr.cantidad_estructuras, 2), 100), 0) as porcentaje_instalacion')
+            )
+            ->join('radicaciones as rd', 'rd.id', '=', 'opr.id_radicado')
+            ->leftJoinSub($porcentajePiezas, 'opp', 'opp.id_orden_produccion', '=', 'opr.id')
+            ->where('rd.idContrato', $idContrato)
+            ->whereNotNull('opr.orden_produccion')
+            ->where('opr.actividad', '!=', 0)
+            ->orderBy('opr.orden_produccion')
+            ->get();
+
+        return response()->json($resultado);
+    }
+
+    /**
+     * Piezas de una orden de producción con lo que Instalación reportó de cada
+     * una desde la app. Son todas las de la orden (1..cantidad_estructuras), estén
+     * en planta o remitidas; las que no tienen fila en ordenes_produccion_piezas
+     * salen en 0 %.
+     */
+    public function listarPiezasOrdenProduccion(ConsultaPiezasService $consultaPiezas)
+    {
+        $datos = json_decode($_POST['data']);
+
+        $resultado = $consultaPiezas->consultar([
+            'orden_produccion' => $datos->ordenProduccion,
+            'incluir_planta' => true,
+        ]);
+
+        if (is_string($resultado)) {
+            return response()->json([]);
+        }
+
+        // El servicio (compartido con la API) devuelve 0 cuando no hay estado; la
+        // web distingue null (pendiente) de 0 (en proceso), así que se usa el
+        // valor tal cual está en la tabla.
+        $estados = DB::table('ordenes_produccion_piezas as opp')
+            ->join('ordenes_produccion_radicados as opr', 'opr.id', '=', 'opp.id_orden_produccion')
+            ->where('opr.orden_produccion', $datos->ordenProduccion)
+            ->pluck('opp.estado_instalacion', 'opp.pieza');
+
+        $piezas = array_map(function ($pieza) use ($estados) {
+            $pieza['estado_instalacion'] = $estados[$pieza['pieza']] ?? null;
+
+            return $pieza;
+        }, $resultado['data']);
+
+        return response()->json($piezas);
     }
 }

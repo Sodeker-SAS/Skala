@@ -1799,7 +1799,7 @@
                                                 Control
                                             </a>
                                         </li>
-                                        <li class="nav-item" @click="ObtenerinformacionControl()">
+                                        <li class="nav-item" @click="ListarOrdenesProduccionInstalacion()">
                                             <a class="nav-link fw-semibold" data-bs-toggle="tab"
                                                 href="#instalacion-control" role="tab" aria-selected="false"
                                                 tabindex="-1">
@@ -4709,6 +4709,7 @@
                                             @endphp
                                         @endforeach --}}
 
+                                        {{-- Listado de productos y OPs de instalación, comentado hasta definir qué se muestra
                                         <div v-for="(producto, index) in productos">
 
                                             <div class="card ventanas-contrato mb-2"
@@ -4716,7 +4717,9 @@
                                                     data-referencia="@{{ producto.campo6 }}">
 
 
+                                        --}}
                                                     {{-- data-bs-toggle="modal" data-bs-target="#myModal" disabled temporarily, replaced by inline dropdown above --}}
+                                        {{--
                                                     <div class="card-body ventana-header"
                                                         style="cursor: pointer;"
                                                         data-bs-toggle="collapse"
@@ -4844,6 +4847,98 @@
                                                 </div>
     
                                         </div>
+                                        --}}
+
+                                        {{-- Órdenes de producción del contrato; al desplegar una se ven sus piezas con el avance que reporta la app --}}
+                                        <div v-for="orden in ordenesInstalacion" :key="orden.id">
+                                            <div class="card ventanas-contrato mb-2" style="border-left: 5px solid #f7b84b;">
+                                                <div class="card-body ventana-header"
+                                                    style="cursor: pointer;"
+                                                    data-bs-toggle="collapse"
+                                                    aria-expanded="false"
+                                                    :data-bs-target="'#instalacion-orden-' + orden.id"
+                                                    @click="ListarPiezasOrdenProduccion(orden)">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="flex-grow-1 ms-3 col-3">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Orden producción</p>
+                                                            <span class="mb-0 fw-bold text-info">@{{ orden.orden_produccion }}</span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Cantidad</p>
+                                                            <span class="mb-0">@{{ orden.cantidad_estructuras }}</span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Medidas</p>
+                                                            <p class="mb-0">H: @{{ orden.alto }}</p>
+                                                            <p class="mb-0">L: @{{ orden.largo }}</p>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-3">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Área</p>
+                                                            <p class="mb-0">Unit: @{{ calcularAreaInstalacion(orden.largo, orden.alto, 1) }}</p>
+                                                            <p class="mb-0">Total: @{{ calcularAreaInstalacion(orden.largo, orden.alto, orden.cantidad_estructuras) }}</p>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center col-1">
+                                                            <svg width="70" height="70">
+                                                                <circle cx="35" cy="35" r="25" stroke="#e5e5e5" stroke-width="6" fill="none" />
+                                                                <circle cx="35" cy="35" r="25"
+                                                                    :stroke="colorPorcentajeInstalacion(orden.porcentaje_instalacion)" stroke-width="6"
+                                                                    fill="none" transform="rotate(-90 35 35)"
+                                                                    :stroke-dasharray="2 * Math.PI * 25"
+                                                                    :stroke-dashoffset="2 * Math.PI * 25 * (1 - orden.porcentaje_instalacion / 100)" />
+                                                                <text x="35" y="39" text-anchor="middle" font-size="13" font-weight="bold">
+                                                                    @{{ Math.round(orden.porcentaje_instalacion) }}%
+                                                                </text>
+                                                            </svg>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center ms-1">
+                                                            <i class="ri-arrow-right-s-fill ventana-toggle-icon"
+                                                                style="font-size: 22px; color: #878a99;"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="collapse" :id="'instalacion-orden-' + orden.id">
+                                                    <div class="d-flex align-items-center px-4 py-2 border-top" style="background-color: #fff;">
+                                                        <span class="text-uppercase fw-semibold fs-12 text-muted">
+                                                            <i class="ri-list-check me-1 align-middle"></i> Piezas
+                                                        </span>
+                                                    </div>
+                                                    <div class="card-body d-flex align-items-center border-top"
+                                                        v-for="pieza in (piezasPorOrden[orden.id] || [])" :key="pieza.pieza">
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Pieza</p>
+                                                            <span class="mb-0">@{{ pieza.pieza }}</span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Recibida en obra</p>
+                                                            <span :class="pieza.estado_recibe_obra == 1 ? 'badge bg-soft-success text-success' : 'badge bg-soft-secondary text-secondary'">
+                                                                @{{ pieza.estado_recibe_obra == 1 ? 'Sí' : 'No' }}
+                                                            </span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Estado instalación</p>
+                                                            <span :class="['badge', pieza.estado_instalacion === null ? 'bg-soft-secondary text-secondary' : (pieza.estado_instalacion == 0 ? 'bg-soft-warning text-warning' : 'bg-soft-success text-success')]">
+                                                                @{{ pieza.estado_instalacion === null ? 'Pendiente' : (pieza.estado_instalacion == 0 ? 'En proceso' : 'Finalizado') }}
+                                                            </span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Instalación</p>
+                                                            <span class="fw-bold">@{{ formatear_numeros(pieza.porcentaje_instalacion) }}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="card-body border-top text-center text-muted"
+                                                        v-if="piezasPorOrden[orden.id] && !piezasPorOrden[orden.id].length">
+                                                        Sin piezas
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card" v-if="!ordenesInstalacion.length">
+                                            <div class="card-body text-center text-muted">Sin órdenes de producción</div>
+                                        </div>
 
                                         </div>
                                     <div class="col-4">                                        <div class="card">
@@ -4911,6 +5006,7 @@
                             <!-- end row -->
                         </div>
 
+                        {{-- Modales de remisiones de instalación, comentados hasta definir qué se muestra
                         <div id="myModal" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel"
                             aria-hidden="true" style="display: none;">
                             <div class="modal-dialog">
@@ -5174,6 +5270,7 @@
                                 </div><!-- /.modal-content -->
                             </div><!-- /.modal-dialog -->
                         </div><!-- /.modal -->
+                        --}}
 
                         <div class="modal fade" id="exampleModalPostVenta" tabindex="-1"
                             aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -6047,6 +6144,11 @@
                     transform: rotate(-90deg);
                 }
 
+                /* Bootstrap marca aria-expanded en el encabezado al abrir o cerrar la OP */
+                .ventana-header[aria-expanded="true"] .ventana-toggle-icon {
+                    transform: rotate(90deg);
+                }
+
                 .user-chat {
                     background: none !important;
                 }
@@ -6241,6 +6343,7 @@
                 });
             </script>
 
+            {{-- Script de los modales de remisiones de instalación, comentado junto con los modales
             <script>
                 const modal = document.getElementById('myModal');
 
@@ -6277,4 +6380,5 @@
                     myModalInstance.show();
                 });
             </script>
+            --}}
         @stop

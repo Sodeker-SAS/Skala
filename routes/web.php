@@ -1266,3 +1266,5 @@ Route::post('ObtenerInformacionGeneralRemision', [InstalacionController::class, 
 Route::post('listarDetalleArticulosRemision', [InstalacionController::class, 'listarDetalleArticulosRemision'])->middleware('auth');
 Route::post('listarOrdenesProduccionItemContrato', [InstalacionController::class, 'listarOrdenesProduccionItemContrato'])->middleware('auth');
 Route::post('subirCantidadRecibida', [InstalacionController::class, 'subirCantidadRecibida'])->middleware('auth');
+Route::post('listarOrdenesProduccionContrato', [InstalacionController::class, 'listarOrdenesProduccionContrato'])->middleware('auth');
+Route::post('listarPiezasOrdenProduccion', [InstalacionController::class, 'listarPiezasOrdenProduccion'])->middleware('auth');

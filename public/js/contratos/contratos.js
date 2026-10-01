@@ -37,6 +37,8 @@ var vue_contratos = new Vue({
         antiguosProductos: [],
         antiguosProductosOld: [],
         ordenesPorProducto: {},
+        ordenesInstalacion: [], // OPs del contrato en el tab de Instalación.
+        piezasPorOrden: {}, // Piezas de cada OP desplegada, por id de la OP.
         remisionesPorProducto: [],
         referenciaRemisionActual: '',
         response_general_remision: {},
@@ -5513,6 +5515,51 @@ var vue_contratos = new Vue({
                         ])
                     }
                 });
+        },
+
+        ListarOrdenesProduccionInstalacion() {
+            this.ordenesInstalacion = [];
+            this.piezasPorOrden = {};
+
+            let registro = {
+                idContrato: this.registro.id,
+            };
+
+            vue_global.ajax_peticion("listarOrdenesProduccionContrato", registro, [
+                (respuesta) => {
+                    this.ordenesInstalacion = respuesta;
+                },
+            ]);
+        },
+
+        ListarPiezasOrdenProduccion(orden) {
+            // El clic también cierra el desplegable: solo se lista al abrirlo.
+            if (document.getElementById("instalacion-orden-" + orden.id).classList.contains("show")) {
+                return;
+            }
+
+            let registro = {
+                ordenProduccion: orden.orden_produccion,
+            };
+
+            vue_global.ajax_peticion("listarPiezasOrdenProduccion", registro, [
+                (respuesta) => {
+                    this.$set(this.piezasPorOrden, orden.id, respuesta);
+                },
+            ]);
+        },
+
+        // Mismos rangos de color que tenía el diseño original de Instalación.
+        colorPorcentajeInstalacion(porcentaje) {
+            if (porcentaje >= 90) return "#14b8a6";
+            if (porcentaje >= 50) return "#f7b84b";
+            if (porcentaje > 0) return "#f06548";
+            return "#d1d1d1";
+        },
+
+        // Área en m2 a partir de las medidas en mm, como en base de órdenes de producción.
+        calcularAreaInstalacion(largo, alto, cantidad) {
+            return this.formatear_numeros(((largo * alto) / 1000000) * cantidad);
         },
 
         listarOrdenesProduccionItemContrato(idItemContrato) {
