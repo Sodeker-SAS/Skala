@@ -36,8 +36,7 @@
                             <div class="col d-flex justify-content-end">
                                 <span v-text="formatear_numeros(totalesContrato.descuento)">0</span>
                                 <p>
-                                    <a href="#"
-                                        v-show="Tipouser != 'asistenteproduccion'"
+                                    <a href="#" v-show="Tipouser != 'asistenteproduccion'"
                                         class="ms-2 link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
                                         style="
                                 background-color: #e9e8e8;
@@ -60,7 +59,8 @@
                             <div class="col">
                                 <div class="form-check form-switch" dir="ltr">
                                     <input type="checkbox" class="form-check-input" id="customSwitchsizesm" checked=""
-                                        v-model="aplicaAIU" @change="ActualizarValoresTotales()" :disabled="Tipouser == 'asistenteproduccion'">
+                                        v-model="aplicaAIU" @change="ActualizarValoresTotales()"
+                                        :disabled="Tipouser == 'asistenteproduccion'">
                                     <label class="form-check-label" for="customSwitchsizesm">Aplicar AIU</label>
                                 </div>
                             </div>
@@ -140,8 +140,9 @@
                         <div class="row mb-2">
                             <div class="col-4"><span>Tipo de Iva</span></div>
                             <div class="col d-flex justify-content-end">
-                                <select id="sel_tipo_iva" class="form-select form-select-sm" :disabled="Tipouser == 'asistenteproduccion'"
-                                    aria-label=".form-select-sm example" @change="ChangeTipoIva()">
+                                <select id="sel_tipo_iva" class="form-select form-select-sm"
+                                    :disabled="Tipouser == 'asistenteproduccion'" aria-label=".form-select-sm example"
+                                    @change="ChangeTipoIva()">
                                     <option selected="">Seleccione...</option>
                                     <option value="1">IVA Ventas del 19%</option>
                                     <option value="2">IVA Sobre Utilidad 19%</option>
@@ -477,11 +478,13 @@
                             {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> --}}
                         </div>
                         <div class="modal-body" style="padding: 0px !important; padding-inline: 20px !important;">
-                            <p class="mb-0 mt-3 mb-3 pt-1 text-muted col-8">Se requiere hacer ajuste al formato de la cotización
+                            <p class="mb-0 mt-3 mb-3 pt-1 text-muted col-8">Se requiere hacer ajuste al formato de la
+                                cotización
                                 adjunta al contrato. Por favor, elija un método de cambio.</p>
                             <div class="row mt-4 mb-3">
                                 <div class="col-6">
-                                    <div class="form-check card-radio" @click="CambiarEstadoBtnCambioFormatoCotizacion('total')">
+                                    <div class="form-check card-radio"
+                                        @click="CambiarEstadoBtnCambioFormatoCotizacion('total')">
                                         <div class="form-check-label"
                                             :class="{ 'border border-primary': estadoBtnCambioFormatoCotizacionTotal }"
                                             for="paymentMethod02" style="padding: 10px !important">
@@ -494,7 +497,8 @@
                                 </div>
 
                                 <div class="col-6">
-                                    <div class="form-check card-radio" @click="CambiarEstadoBtnCambioFormatoCotizacion('parcial')">
+                                    <div class="form-check card-radio"
+                                        @click="CambiarEstadoBtnCambioFormatoCotizacion('parcial')">
                                         <div class="form-check-label"
                                             :class="{ 'border border-primary': estadoBtnCambioFormatoCotizacionParcial }"
                                             for="paymentMethod02" style="padding: 10px !important">
@@ -507,7 +511,8 @@
                                 </div>
                             </div>
 
-                            <div class="row mb-3" v-show="estadoBtnCambioFormatoCotizacionTotal || estadoBtnCambioFormatoCotizacionParcial">
+                            <div class="row mb-3"
+                                v-show="estadoBtnCambioFormatoCotizacionTotal || estadoBtnCambioFormatoCotizacionParcial">
                                 <div>
                                     <label for="iconInput" class="form-label">Nuevo Formato</label>
                                     <div class="form-icon">
@@ -534,7 +539,8 @@
                         <div class="modal-footer">
                             <button class="btn btn-sm btn-soft-dark" data-bs-dismiss="modal"
                                 aria-label="Close">&nbsp;Cancelar&nbsp;</button>
-                            <button class="btn btn-sm btn-success" @click="GuardarCambioFormatoCotizacion()">&nbsp;Guardar &nbsp;
+                            <button class="btn btn-sm btn-success" @click="GuardarCambioFormatoCotizacion()">&nbsp;Guardar
+                                &nbsp;
                                 <i class=" fas fa-save align-middle"></i></button>
                         </div>
                     </div>
@@ -1339,10 +1345,12 @@
                                                         style="color: blue;"></i>
                                                     <i class="ri-file-excel-fill" v-else-if="role.extension === 'xlsx'"
                                                         style="color: green;"></i>
-                                                    <i class="ri-file-text-fill" v-else-if="role.extension === 'txt'"></i>
+                                                    <i class="ri-file-text-fill"
+                                                        v-else-if="role.extension === 'txt'"></i>
                                                     <i class="ri-file-download-line"
                                                         v-else-if="role.extension === 'dwg'"></i>
-                                                    <i class="ri-mail-send-line" v-else-if="role.extension === 'msg'"></i>
+                                                    <i class="ri-mail-send-line"
+                                                        v-else-if="role.extension === 'msg'"></i>
                                                     <i class="ri-file-unknown-fill" v-else></i>
                                                 </div>
                                             </div>
@@ -1530,7 +1538,9 @@
                                             <th class="all" v-if="Tipouser == 'admin'">Asesor</th>
                                             <th>Costo directo</th>
                                             <th>Estado</td>
-                                            <th class="all" v-if="Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'"> Acciones</th>
+                                            <th class="all"
+                                                v-if="Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'">
+                                                Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody class="list form-check-all" id="tboby">
@@ -1789,6 +1799,14 @@
                                                 Control
                                             </a>
                                         </li>
+                                        <li class="nav-item" @click="ListarOrdenesProduccionInstalacion(); ListarNovedadesInstalacion()"
+                                            v-if="Tipouser == 'admin'">
+                                            <a class="nav-link fw-semibold" data-bs-toggle="tab"
+                                                href="#instalacion-control" role="tab" aria-selected="false"
+                                                tabindex="-1">
+                                                Instalación
+                                            </a>
+                                        </li>
                                     </ul>
                                 </div>
                                 <!-- end card body -->
@@ -1980,9 +1998,10 @@
                                                         href="#!">
                                                         <i class="bx bxs-color-fill align-middle"></i>&nbsp;Cambio Color
                                                     </a>
-                                                    <a class="dropdown-item" @click="AbrirModalCambioFormatoCotizacion()"
-                                                        href="#!">
-                                                        <i class="ri-file-text-line align-middle"></i>&nbsp;Cambio Formato Cotización
+                                                    <a class="dropdown-item"
+                                                        @click="AbrirModalCambioFormatoCotizacion()" href="#!">
+                                                        <i class="ri-file-text-line align-middle"></i>&nbsp;Cambio Formato
+                                                        Cotización
                                                     </a>
                                                 </div>
                                                 <button class="btn btn-soft-info btn-sm shadow-none"
@@ -4665,622 +4684,1407 @@
                                 </div>
                             </div>
 
-                        </div>
-                    </div>
-                    <!-- end col -->
-                </div>
-                <!-- end row -->
-            </div>
+                            <div class="tab-pane fade" id="instalacion-control" role="tabpanel">
+                                <div class="row" id="instalacion-contrato">
+                                    
+                                    <div class="col-8">
+                                        {{-- @foreach ($ventanas as $ventana)
+                                            @php
+                                                if ($ventana['avance'] >= 90) {
+                                                    $color = '#14b8a6';
+                                                    $statusClass = 'text-success';
+                                                    $statusText = 'Completado';
+                                                } elseif ($ventana['avance'] >= 50) {
+                                                    $color = '#f7b84b';
+                                                    $statusClass = 'text-warning';
+                                                    $statusText = 'En progreso';
+                                                } elseif ($ventana['avance'] > 0) {
+                                                    $color = '#f06548';
+                                                    $statusClass = 'text-danger';
+                                                    $statusText = 'En progreso';
+                                                } else {
+                                                    $color = '#d1d1d1';
+                                                    $statusClass = 'text-secondary';
+                                                    $statusText = 'Sin instalar';
+                                                }
+                                            @endphp
+                                        @endforeach --}}
 
-            <div class="modal fade" id="exampleModalPostVenta" tabindex="-1" aria-labelledby="exampleModalLabel"
-                aria-hidden="true">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Agregar Detalle</h5>
-                            <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal"
-                                aria-label="Close" @click="CerrarModal()"></button>
+                                        {{-- Listado de productos y OPs de instalación, comentado hasta definir qué se muestra
+                                        <div v-for="(producto, index) in productos">
+
+                                            <div class="card ventanas-contrato mb-2"
+                                                    style="border-left: 5px solid {{ '#f7b84b' }};"
+                                                    data-referencia="@{{ producto.campo6 }}">
+
+
+                                        --}}
+                                                    {{-- data-bs-toggle="modal" data-bs-target="#myModal" disabled temporarily, replaced by inline dropdown above --}}
+                                        {{--
+                                                    <div class="card-body ventana-header"
+                                                        style="cursor: pointer;"
+                                                        data-bs-toggle="collapse"
+                                                        aria-expanded="false"
+                                                        :data-bs-target="'#instalacion-dropdown-' + index"
+                                                        @click="listarOrdenesProduccionItemContrato(producto.id)">
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="flex-grow-1 ms-3 col-2">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Referencia</p>
+                                                                <span
+                                                                    class=" mb-0 fw-bold text-info"><span>@{{ producto.campo6 }}</span></span>
+                                                            </div>
+                                                            <div class="flex-grow-1 ms-3 col-2">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Medidas</p>
+                                                                <span class=" mb-0"><span>H
+                                                                        @{{ formatearNumero(producto.campo12) }} X L
+                                                                        @{{ formatearNumero(producto.campo10) }}</span></span>
+                                                            </div>
+                                                            <div class="flex-grow-1 ms-3 col-2 text-center">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Cantidad</p>
+                                                                <span
+                                                                    class=" mb-0"><span>x@{{ producto.campo14 }}</span></span>
+                                                            </div>
+                                                            <div class="flex-grow-1 ms-3 col-2">
+                                                                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                    Area Total</p>
+                                                                <span class=" mb-0"><span>@{{ formatearNumero(producto.campo16) }}
+                                                                        m2</span></span>
+                                                            </div>
+                                                            <div class="flex-shrink-0 align-self-center col-2">
+                                                                <small class="{{ 'text-warning' }} fw-semibold">
+                                                                    @{{ 'En proceso' }}
+                                                                </small>
+                                                            </div>
+                                                            <div class="flex-shrink-0 align-self-center col-1"
+                                                                style="position: relative; left: -40px;">
+    
+    
+                                                                <svg width="70" height="70">
+                                                                    <!-- Background circle -->
+                                                                    <circle cx="35" cy="35" r="25"
+                                                                        stroke="#e5e5e5" stroke-width="6"
+                                                                        fill="none" />
+    
+                                                                    <!-- Progress circle -->
+                                                                    <circle class="progress-circle" cx="35"
+                                                                        cy="35" r="25"
+                                                                        stroke="#f7b84b" stroke-width="6"
+                                                                        fill="none" transform="rotate(-90 35 35)"
+                                                                        :stroke-dasharray="2 * Math.PI * 25"
+                                                                        :stroke-dashoffset="2 * Math.PI * 25 * (1 - 80 / 100)" />
+
+                                                                    <!-- Percentage text -->
+                                                                    <text class="progress-text" x="35" y="39"
+                                                                        text-anchor="middle" font-size="13"
+                                                                        font-weight="bold">
+                                                                        80%
+                                                                    </text>
+                                                                </svg>
+    
+                                                            </div>
+                                                            <div class="flex-shrink-0 align-self-center ms-1">
+                                                                <i class="ri-arrow-right-s-fill ventana-toggle-icon"
+                                                                    style="margin-left: -25px !important;font-size: 22px; color: #878a99;"></i>
+                                                            </div>
+                                                        </div><!-- end card body -->
+                                                    </div>
+                                                    <div class="collapse" :id="'instalacion-dropdown-' + index">
+                                                        <div class="d-flex align-items-center justify-content-between px-4 py-2 border-top"
+                                                            style="background-color: #fff; cursor: default;" @click.stop>
+                                                            <span class="text-uppercase fw-semibold fs-12 text-muted">
+                                                                <i class="ri-list-check me-1"></i> Órdenes de producción
+                                                            </span>
+                                                            <div class="dropdown" @click.stop>
+                                                                <button class="btn btn-sm btn-soft-secondary d-flex align-items-center gap-1 dropdown-toggle"
+                                                                    style="font-size: 12px;"
+                                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                                    <i class="ri-settings-3-line" style="font-size: 14px;"></i> Acciones
+                                                                </button>
+                                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                                    <li>
+                                                                        <a class="dropdown-item" href="#"
+                                                                            data-bs-toggle="modal" data-bs-target="#myModal"
+                                                                            @click.prevent="listarRemisionesPorItemContrato(producto.id, producto.campo6)">
+                                                                            <i class="ri-file-list-3-line me-2"></i> Ver remisiones
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                        <template v-for="(orden, oIdx) in (ordenesPorProducto[producto.id] || [])" :key="oIdx">
+                                                            <div class="card-body d-flex align-items-center border-top"
+                                                                style="cursor: default;">
+                                                                <div class="flex-grow-1 ms-3 col-2">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">OP</p>
+                                                                    <span class="mb-0"><span>@{{ orden.op || 'Sin op' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3 col-2">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Medidas</p>
+                                                                    <span class="mb-0"><span>@{{ (orden.H != null && orden.L != null) ? 'H ' + formatearNumero(orden.H) + ' X L ' + formatearNumero(orden.L) : '-' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3 col-2 text-center">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Sistema</p>
+                                                                    <span class="mb-0"><span>@{{ orden.sistema || '-' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3 col-2">
+                                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Cantidad</p>
+                                                                    <span class="mb-0"><span>@{{ orden.cantidad != null ? 'x' + orden.cantidad : '-' }}</span></span>
+                                                                </div>
+                                                                <div class="flex-shrink-0 align-self-center col-2">
+                                                                    <span class="mb-0"><span class="badge bg-soft-success text-success">En proceso</span></span>
+                                                                </div>
+                                                                <div class="flex-shrink-0 align-self-center col-1">
+                                                                    <span class="fw-bold text-success" style="margin-left: -20px;">90%</span>
+                                                                </div>
+                                                                <div class="flex-shrink-0 align-self-center ms-1" style="visibility: hidden;">
+                                                                    <i style="font-size: 22px;"></i>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+    
+                                        </div>
+                                        --}}
+
+                                        {{-- Órdenes de producción del contrato; al desplegar una se ven sus piezas con el avance que reporta la app --}}
+                                        <div v-for="orden in ordenesInstalacion" :key="orden.id">
+                                            <div class="card ventanas-contrato mb-2" style="border-left: 5px solid #f7b84b;">
+                                                <div class="card-body ventana-header"
+                                                    style="cursor: pointer;"
+                                                    data-bs-toggle="collapse"
+                                                    aria-expanded="false"
+                                                    :data-bs-target="'#instalacion-orden-' + orden.id"
+                                                    @click="ListarPiezasOrdenProduccion(orden)">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="flex-grow-1 ms-2 col-3">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Orden producción</p>
+                                                            <span class="mb-0 fw-bold text-info">@{{ orden.orden_produccion }}</span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-2 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Cantidad</p>
+                                                            <span class="mb-0">@{{ orden.cantidad_estructuras }}</span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-2 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Medidas</p>
+                                                            <p class="mb-0">H: @{{ orden.alto }}</p>
+                                                            <p class="mb-0">L: @{{ orden.largo }}</p>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-2 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                                Área</p>
+                                                            <p class="mb-0">Unit: @{{ calcularAreaInstalacion(orden.largo, orden.alto, 1) }}</p>
+                                                            <p class="mb-0">Total: @{{ calcularAreaInstalacion(orden.largo, orden.alto, orden.cantidad_estructuras) }}</p>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center col-1">
+                                                            <svg width="70" height="70">
+                                                                <circle cx="35" cy="35" r="25" stroke="#e5e5e5" stroke-width="6" fill="none" />
+                                                                <circle cx="35" cy="35" r="25"
+                                                                    :stroke="colorPorcentajeInstalacion(orden.porcentaje_instalacion)" stroke-width="6"
+                                                                    fill="none" transform="rotate(-90 35 35)"
+                                                                    :stroke-dasharray="2 * Math.PI * 25"
+                                                                    :stroke-dashoffset="2 * Math.PI * 25 * (1 - orden.porcentaje_instalacion / 100)" />
+                                                                <text x="35" y="39" text-anchor="middle" font-size="13" font-weight="bold">
+                                                                    @{{ Math.round(orden.porcentaje_instalacion) }}%
+                                                                </text>
+                                                            </svg>
+                                                        </div>
+                                                        <div class="flex-shrink-0 align-self-center ms-1">
+                                                            <i class="ri-arrow-right-s-fill ventana-toggle-icon"
+                                                                style="font-size: 22px; color: #878a99;"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="collapse" :id="'instalacion-orden-' + orden.id">
+                                                    <div class="d-flex align-items-center px-4 py-2 border-top" style="background-color: #fff;">
+                                                        <span class="text-uppercase fw-semibold fs-12 text-muted">
+                                                            <i class="ri-list-check me-1 align-middle"></i> Piezas
+                                                        </span>
+                                                    </div>
+                                                    <div class="card-body d-flex align-items-center border-top"
+                                                        v-for="pieza in (piezasPorOrden[orden.id] || [])" :key="pieza.pieza">
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Pieza</p>
+                                                            <span class="mb-0">@{{ pieza.pieza }}</span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Recibida en obra</p>
+                                                            <span :class="pieza.estado_recibe_obra == 1 ? 'badge bg-soft-success text-success' : 'badge bg-soft-secondary text-secondary'">
+                                                                @{{ pieza.estado_recibe_obra == 1 ? 'Sí' : 'No' }}
+                                                            </span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Estado instalación</p>
+                                                            <span :class="['badge', pieza.estado_instalacion === null ? 'bg-soft-secondary text-secondary' : (pieza.estado_instalacion == 0 ? 'bg-soft-warning text-warning' : 'bg-soft-success text-success')]">
+                                                                @{{ pieza.estado_instalacion === null ? 'Pendiente' : (pieza.estado_instalacion == 0 ? 'En proceso' : 'Finalizado') }}
+                                                            </span>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3 col-2">
+                                                            <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Instalación</p>
+                                                            <span class="fw-bold">@{{ formatear_numeros(pieza.porcentaje_instalacion) }}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="card-body border-top text-center text-muted"
+                                                        v-if="piezasPorOrden[orden.id] && !piezasPorOrden[orden.id].length">
+                                                        Sin piezas
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card" v-if="!ordenesInstalacion.length">
+                                            <div class="card-body text-center text-muted">Sin órdenes de producción</div>
+                                        </div>
+
+                                        </div>
+                                    {{-- Novedades de instalación (proceso 8) agrupadas por OP; solo lectura, se gestionan desde la app.
+                                         Cada novedad sigue el diseño de las novedades de producción (comp-novedades-ordenes). --}}
+                                    <div class="col-4">
+                                        <div class="card">
+                                            <div class="card-header d-flex align-items-center gap-3">
+                                                <div class="avatar-xs flex-shrink-0">
+                                                    <span class="avatar-title bg-soft-warning text-warning rounded-circle fs-16">
+                                                        <i class="ri-alarm-warning-line"></i>
+                                                    </span>
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <h5 class="card-title mb-0">Novedades de instalación</h5>
+                                                    <small class="text-muted">
+                                                        @{{ totalNovedadesInstalacion('total') }} novedades ·
+                                                        @{{ totalNovedadesInstalacion('pendientes') }} pendientes
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div class="card-body p-2 novedades-instalacion-lista">
+                                                <div class="text-center py-5 text-muted" v-if="!novedadesInstalacion.length">
+                                                    <i class="ri-chat-off-line fs-22 d-block mb-2"></i>
+                                                    <span class="fs-12">No hay novedades de instalación</span>
+                                                </div>
+
+                                                <div class="novedades-instalacion-op" v-for="grupo in novedadesInstalacion" :key="grupo.orden_produccion">
+                                                    <a class="d-flex align-items-center gap-2 p-2 text-body" href="javascript: void(0);"
+                                                        @click.prevent="ToggleOrdenNovedades(grupo.orden_produccion)">
+                                                        <div class="flex-grow-1 min-w-0">
+                                                            <h6 class="fs-14 fw-bold text-info mb-0">@{{ grupo.orden_produccion }}</h6>
+                                                            <small class="text-muted d-block text-truncate">@{{ grupo.descripcion }}</small>
+                                                        </div>
+                                                        <span class="badge bg-soft-warning text-warning flex-shrink-0" v-if="grupo.pendientes">
+                                                            @{{ grupo.pendientes }} @{{ grupo.pendientes == 1 ? 'pendiente' : 'pendientes' }}
+                                                        </span>
+                                                        <span class="badge bg-soft-success text-success flex-shrink-0" v-else>Al día</span>
+                                                        <span class="badge bg-light text-muted flex-shrink-0" :title="grupo.novedades.length + ' novedades'">
+                                                            <i class="ri-chat-3-line align-middle"></i> @{{ grupo.novedades.length }}
+                                                        </span>
+                                                        <i class="text-muted flex-shrink-0"
+                                                            :class="ordenesNovedadesAbiertas[grupo.orden_produccion] ? 'las la-angle-up' : 'las la-angle-down'"></i>
+                                                    </a>
+
+                                                    <div class="profile-timeline border-top pt-3 px-1" v-show="ordenesNovedadesAbiertas[grupo.orden_produccion]">
+                                                        <div class="accordion accordion-flush">
+                                                            <div class="accordion-item border-0 pb-3" v-for="novedad in grupo.novedades" :key="novedad.codigo">
+                                                                <div class="accordion-header">
+                                                                    <a class="accordion-button p-2 shadow-none d-flex align-items-start w-100"
+                                                                        :class="{ collapsed: !novedadesAbiertas[novedad.codigo] }"
+                                                                        href="javascript: void(0);"
+                                                                        @click.prevent="ToggleNovedadInstalacion(novedad.codigo)">
+                                                                        <div class="d-flex flex-grow-1 min-w-0 align-items-start w-100">
+                                                                            <div class="flex-shrink-0 avatar-xs">
+                                                                                <div class="avatar-title bg-soft-primary text-primary rounded-circle shadow fs-12">
+                                                                                    @{{ inicialesUsuario(novedad.usuario_crea) }}
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="flex-grow-1 ms-3 min-w-0 w-100">
+                                                                                <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                                                                    <h6 class="fs-14 text-break flex-grow-1 min-w-0 mb-0">@{{ novedad.usuario_crea || 'Usuario desconocido' }}</h6>
+                                                                                    <div class="d-flex flex-shrink-0 align-items-center gap-1">
+                                                                                        <span class="badge bg-soft-warning text-warning" v-if="novedad.estado == 1">Pendiente</span>
+                                                                                        <span class="badge bg-soft-success text-success" v-else>Finalizada</span>
+                                                                                        <span class="text-muted lh-1">
+                                                                                            <i style="font-size: 10px;" :class="novedadesAbiertas[novedad.codigo] ? 'las la-angle-up' : 'las la-angle-down'"></i>
+                                                                                        </span>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="mt-1 mb-0 text-break w-100">
+                                                                                    <span class="fw-semibold text-body">Instalación - </span><small class="text-muted text-uppercase">@{{ formatearFechaNovedad(novedad.fecha) }}</small>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </a>
+                                                                </div>
+                                                                <div class="accordion-collapse collapse" :class="{ show: novedadesAbiertas[novedad.codigo] }">
+                                                                    <div class="accordion-body ms-2 ps-5 py-1 pe-1">
+                                                                        <p class="text-muted mb-0">@{{ novedad.descripcion }}</p>
+
+                                                                        <p class="mb-0 mt-1 fs-12 fw-semibold text-primary">
+                                                                            <i class="ri-stack-line me-1 align-middle"></i>@{{ novedad.piezas.length ? 'Piezas: ' + novedad.piezas.join(', ') : 'Toda la orden' }}
+                                                                        </p>
+
+                                                                        {{-- Adjuntos como tarjetas de archivo; el panel es angosto, por eso uno por fila --}}
+                                                                        <div class="row g-2 mt-1" v-if="novedad.adjuntos.length">
+                                                                            <div class="col-12" v-for="(adjunto, aIdx) in novedad.adjuntos" :key="aIdx">
+                                                                                <div class="border rounded border-dashed p-2">
+                                                                                    <div class="d-flex align-items-center">
+                                                                                        <div class="flex-shrink-0 me-3">
+                                                                                            <div class="avatar-sm">
+                                                                                                <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                                                                    <i :class="iconoAdjuntoNovedad(adjunto.extension)"></i>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="flex-grow-1 overflow-hidden">
+                                                                                            <h5 class="fs-13 mb-1">
+                                                                                                <a href="javascript: void(0);" class="text-body text-truncate d-block"
+                                                                                                    :title="adjunto.nombre + '.' + adjunto.extension"
+                                                                                                    @click.prevent="MostrarAdjuntoNovedad(adjunto)">@{{ adjunto.nombre }}.@{{ adjunto.extension }}</a>
+                                                                                            </h5>
+                                                                                            <div class="text-muted fs-12">@{{ formatear_numeros(adjunto.tamano_mb) }}MB</div>
+                                                                                        </div>
+                                                                                        <div class="flex-shrink-0 ms-2">
+                                                                                            <a :href="adjunto.url" :download="adjunto.nombre + '.' + adjunto.extension"
+                                                                                                class="btn btn-icon text-muted btn-sm fs-18" title="Descargar">
+                                                                                                <i class="ri-download-2-line"></i>
+                                                                                            </a>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {{-- Respuesta de cierre (solo cuando está finalizada) --}}
+                                                                    <div class="profile-timeline" v-if="novedad.estado == 2">
+                                                                        <div class="accordion accordion-flush ps-5 pe-2">
+                                                                            <div class="accordion-item border-0 col-12">
+                                                                                <div class="accordion-header">
+                                                                                    <a class="accordion-button p-2 shadow-none d-flex align-items-start w-100" href="javascript: void(0);">
+                                                                                        <div class="d-flex flex-grow-1 min-w-0 align-items-start w-100">
+                                                                                            <div class="flex-shrink-0 avatar-xs">
+                                                                                                <div class="avatar-title bg-soft-success text-success rounded-circle shadow fs-12">
+                                                                                                    @{{ inicialesUsuario(novedad.usuario_cierre) }}
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="flex-grow-1 ms-3 min-w-0 w-100">
+                                                                                                <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                                                                                    <h6 class="fs-14 text-break flex-grow-1 min-w-0 mb-0">@{{ novedad.usuario_cierre || 'Usuario desconocido' }}</h6>
+                                                                                                    <span class="badge bg-soft-success text-success flex-shrink-0">Finalizó</span>
+                                                                                                </div>
+                                                                                                <div class="mt-1 mb-0 text-break w-100">
+                                                                                                    <span class="fw-semibold text-body">Instalación - </span><small class="text-muted text-uppercase">@{{ formatearFechaNovedad(novedad.fecha_cierre) }}</small>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </a>
+                                                                                </div>
+                                                                                <div class="accordion-body ms-2 ps-5 py-1">
+                                                                                    <span class="text-muted" v-if="novedad.observacion_cierre">@{{ novedad.observacion_cierre }}</span>
+                                                                                    <span class="text-muted fst-italic" v-else>Sin observación</span>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Totales de instalación, comentados hasta definir qué se muestra
+                                    <div class="col-4">                                        <div class="card">
+                                            <div class="card-header">
+                                                <div class="d-flex align-items-center">
+                                                    <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Totales</h5>
+                                                </div>
+                                            </div>
+                                            <div class="card-body px-0">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="avatar-sm flex-shrink-0"><span
+                                                            class="avatar-title bg-light text-success rounded-circle fs-3"><i
+                                                                class="ri-money-dollar-circle-fill align-middle"></i></span>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-3">
+                                                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                            Total Instalado</p>
+                                                        <h4 class="mb-0">
+                                                            @{{ formatearNumero(totalInstalado) }} m2</h4>
+                                                    </div>
+                                                    <div class="flex-shrink-0 align-self-end mb-2"><span
+                                                            class="badge bg-soft-secondary text-secondary">@{{ formatearNumero(porcentajeInstalado) }}%
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center mb-3 mt-4">
+                                                    <div class="avatar-sm flex-shrink-0"><span
+                                                            class="avatar-title bg-light text-warning rounded-circle shadow fs-3"><i
+                                                                class="ri-money-dollar-circle-fill align-middle"
+                                                                style="font-size: 25px;"></i></span></div>
+                                                    <div class="flex-grow-1 ms-3">
+                                                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                            Total en Instalación</p>
+                                                        <h4 class="mb-0">
+                                                            @{{ formatearNumero(totalEnInstalacion) }} m2</h4>
+                                                    </div>
+                                                    <div class="flex-shrink-0 align-self-end mb-2"><span
+                                                            class="badge bg-soft-secondary text-secondary">@{{ formatearNumero(porcentajeEnInstalacion) }}%
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center mt-4">
+                                                    <div class="avatar-sm flex-shrink-0"><span
+                                                            class="avatar-title bg-light text-danger rounded-circle shadow fs-3"><i
+                                                                class="ri-money-dollar-circle-fill align-middle"
+                                                                style="font-size: 25px;"></i></span></div>
+                                                    <div class="flex-grow-1 ms-3">
+                                                        <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                            Total Sin Instalar</p>
+                                                        <h4 class="mb-0">
+                                                            <span>@{{ formatearNumero(totalSinInstalar) }} m2</span></h4>
+                                                    </div>
+                                                    <div class="flex-shrink-0 align-self-end mb-2"><span
+                                                            class="badge bg-soft-secondary text-secondary">@{{ formatearNumero(porcentajeSinInstalar) }}%
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    --}}
+
+                                </div>
+                                <!-- end col -->
+                            </div>
+                            <!-- end row -->
                         </div>
-                        <div class="modal-body">
-                            <div class="form-group">
-                                <div class="mb-3">
-                                    <label class="form-label" for="">Descripción</label>
-                                    <textarea name="" id="txt_desc_post" cols="30" rows="2" placeholder="Ingrese descripción"
-                                        v-model="registroPostVenta.descripcion" class="form-control accion"></textarea>
+
+                        {{-- Modales de remisiones de instalación, comentados hasta definir qué se muestra
+                        <div id="myModal" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel"
+                            aria-hidden="true" style="display: none;">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header mt">
+                                        <h5 class="modal-title" id="myModalLabel">Remisión @{{ referenciaRemisionActual }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"> </button>
+                                    </div>
+                                    <div class="modal-body mymodal">
+                                        <div class="card-body">
+                                            <div class="table-responsive table-card">
+                                                <table
+                                                    class="table align-middle table-borderless table-centered table-nowrap mt-3">
+                                                    <thead class="text-muted table-light">
+                                                        <tr>
+                                                            <th>Nro. Remisión</th>
+                                                            <th>Cantidad</th>
+                                                            <th>Fecha</th>
+                                                            <th>Estado</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="myModalBody">
+                                                        <tr v-for="(rem, rIdx) in remisionesPorProducto" :key="rIdx"
+                                                            style="cursor: pointer;"
+                                                            data-bs-toggle="modal" data-bs-target="#modalRemision"
+                                                            @click="ListarInformacionGeneralRemision(rem.id); listarDetalleArticulosRemision(rem.id)">
+                                                            <td>@{{ rem.codigo || '-' }}</td>
+                                                            <td>@{{ rem.cantidad != null ? rem.cantidad : '-' }}</td>
+                                                            <td>@{{ rem.fecha || '-' }}</td>
+                                                            <td>
+                                                                <span :class="rem.estado === 'Completado'
+                                                                    ? 'badge bg-soft-success text-success'
+                                                                    : 'badge bg-soft-warning text-warning'">
+                                                                    @{{ rem.estado || '-' }}
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr v-if="!remisionesPorProducto.length" style="cursor: default; pointer-events: none;">
+                                                            <td colspan="4" class="text-center text-muted">Sin remisiones</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div><!-- /.modal-dialog -->
+                                    </div><!-- /.modal -->
+                                    <div class="modal-footer myfooter flex-column flex-sm-row gap-2">
+                                        <button type="button" class="btn btn-primary"
+                                            data-bs-dismiss="modal">Cerrar</button>
+                                    </div> <!-- table-responsive -->
                                 </div>
                             </div>
-                            <div class="row form-group">
-                                <div class="col mb-3">
-                                    <label class="form-label" for="txt_cantidad">Cantidad</label>
-                                    <input type="text" id="txt_cantidad_postventa"
-                                        v-model="registroPostVenta.cantidad" placeholder="Ingrese cantidad"
-                                        class="form-control accion">
-                                </div>
-                                <div class="col mb-3">
-                                    <label class="form-label" for="txt_valor">Valor</label>
-                                    <input type="text" id="txt_valor_postventa" v-model="registroPostVenta.valor"
-                                        placeholder="Ingrese valor" class="form-control accion">
+                        </div><!-- /.modal -->
+
+                        <div id="modalRemision" class="modal fade" tabindex="-1"
+                            aria-labelledby="modalRemisionLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-xl">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="modalRemisionLabel">Remisión N° @{{ response_general_remision.codigo_remision || '' }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="card">
+                                            <div class="d-flex align-items-start justify-content-between flex-nowrap mb-2">
+                                                <h4 class="card-title fw-semibold mb-0" style="margin: 25px;">Información general</h4>
+                                            </div>
+                                            <div class="card-body" style="padding-bottom: 0px;">
+                                                <div class="text-muted">
+                                                    <div class="row mb-2">
+                                                        <div class="col-4">
+                                                            <h6 class="mb-1 fw-semibold">Obra</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.obra || '-' }}</p>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <h6 class="mb-1 fw-semibold">Codigo Obra</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.codigo_obra || '-' }}</p>
+                                                        </div>
+                                                        <div class="col-5">
+                                                            <h6 class="mb-1 fw-semibold">Codigo Remisión</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.codigo_remision || '-' }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-md-4">
+                                                            <h6 class="mb-1 fw-semibold">Ciudad</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.ciudad || '-' }}</p>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <h6 class="mb-1 fw-semibold">Dirección</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.direccion || '-' }}</p>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <h6 class="mb-1 fw-semibold">Fecha</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.fecha || '-' }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-md-4">
+                                                            <h6 class="mb-1 fw-semibold">Transportadora</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.transportadora || '-' }}</p>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <h6 class="mb-1 fw-semibold">Conductor</h6>
+                                                            <p class="text-uppercase">@{{ (response_general_remision.conductor_nombre || '') + ' ' + (response_general_remision.conductor_apellido || '') }}</p>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <h6 class="mb-1 fw-semibold">Placas vehiculo</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.placa_vehiculo || '-' }}</p>
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <h6 class="mb-1 fw-semibold">N° Sello Seguridad</h6>
+                                                            <p class="text-uppercase">@{{ response_general_remision.sello_seguridad || '-' }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="pt-3 border-top border-top-dashed" style="margin: 15px; margin-top: 0px;">
+                                                <h6 class="mb-3 fw-semibold text-uppercase">Observaciones</h6>
+                                                <p class="text-muted">@{{ response_general_remision.observaciones || '-' }}</p>
+                                            </div>
+                                            <div class="pt-3 border-top border-top-dashed mt-4" style="margin: 15px">
+                                                <h6 class="mb-3 fw-semibold text-uppercase">Adjuntos</h6>
+                                                <div class="row g-3">
+                                                    <div class="col-xxl-4 col-lg-6">
+                                                        <div class="border rounded border-dashed p-2">
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="flex-shrink-0 me-3">
+                                                                    <div class="avatar-sm">
+                                                                        <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                                            <i class="ri-file-pdf-line"></i>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex-grow-1 overflow-hidden">
+                                                                    <h5 class="fs-13 mb-1">REMISION.pdf</h5>
+                                                                    <div>2.2MB</div>
+                                                                </div>
+                                                                <div class="flex-shrink-0 ms-2">
+                                                                    <div class="d-flex gap-1">
+                                                                        <button type="button" class="btn btn-icon text-muted btn-sm fs-18"><i class="ri-download-2-line"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- end col -->
+                                                    <div class="col-xxl-4 col-lg-6">
+                                                        <div class="border rounded border-dashed p-2">
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="flex-shrink-0 me-3">
+                                                                    <div class="avatar-sm">
+                                                                        <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                                            <i class="ri-image-2-line"></i>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex-grow-1 overflow-hidden">
+                                                                    <h5 class="fs-13 mb-1">FIRMA_PLANTA.png</h5>
+                                                                    <div>2.4MB</div>
+                                                                </div>
+                                                                <div class="flex-shrink-0 ms-2">
+                                                                    <div class="d-flex gap-1">
+                                                                        <button type="button" class="btn btn-icon text-muted btn-sm fs-18"><i class="ri-download-2-line"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- end col -->
+                                                    <div class="col-xxl-4 col-lg-6">
+                                                        <div class="border rounded border-dashed p-2">
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="flex-shrink-0 me-3">
+                                                                    <div class="avatar-sm">
+                                                                        <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                                            <i class="ri-image-2-line"></i>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex-grow-1 overflow-hidden">
+                                                                    <h5 class="fs-13 mb-1">FIRMA_OBRA.png</h5>
+                                                                    <div>2.4MB</div>
+                                                                </div>
+                                                                <div class="flex-shrink-0 ms-2">
+                                                                    <div class="d-flex gap-1">
+                                                                        <button type="button" class="btn btn-icon text-muted btn-sm fs-18"><i class="ri-download-2-line"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- end col -->
+                                                </div>
+                                                <!-- end row -->
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive table-card" style="padding-left: 20px; padding-right: 20px;">
+                                            <table
+                                                class="table align-middle table-borderless table-centered table-nowrap mt-3" style="margin-top: 10px; margin-bottom: 10px;">
+                                                <thead class="text-muted table-light">
+                                                    <tr>
+                                                        <th>OP</th>
+                                                        <th>Descripción</th>
+                                                        <th class="text-center">Cant.</th>
+                                                        <th class="text-center">Cant. Art.</th>
+                                                        <th style="width: 1%; white-space: normal;">Articulos</th>
+                                                        <th class="text-center">Cant. Entregada</th>
+                                                        <th class="text-center">Cant. Recibida</th>
+                                                        <th>Estado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(detalle, dIdx) in response_detalle_articulos_remision" :key="dIdx">
+                                                        <td>@{{ detalle.op || '-' }}</td>
+                                                        <td>@{{ detalle.descripcion || '-' }}</td>
+                                                        <td class="text-center">@{{ detalle.cantidad_estructuras != null ? detalle.cantidad_estructuras : '-' }}</td>
+                                                        <td class="text-center">@{{ detalle.cantidad_articulos != null ? detalle.cantidad_articulos : '-' }}</td>
+                                                        <td>@{{ detalle.articulos || '-' }}</td>
+                                                        <td class="text-center">2</td>
+                                                        <td class="text-center">
+                                                            <div class="d-flex align-items-center justify-content-center gap-1" v-if="!detalle.editandoCantidadRecibida">
+                                                                <span>@{{ detalle.cantidad_recibida != null ? detalle.cantidad_recibida : '-' }}</span>
+                                                                <button type="button" class="btn btn-icon btn-sm text-muted" title="Editar cantidad recibida" v-if="PuedeEditarCantidadRecibida(detalle)" @click="EditarCantidadRecibida(detalle)">
+                                                                    <i class="ri-pencil-line"></i>
+                                                                </button>
+                                                            </div>
+                                                            <div class="d-flex align-items-center justify-content-center gap-1" v-else>
+                                                                <input type="number" class="form-control form-control-sm text-center" style="width: 70px;" v-model="detalle.cantidadRecibidaEditada">
+                                                                <button type="button" class="btn btn-icon btn-sm"
+                                                                    :class="EsCantidadRecibidaValida(detalle) ? 'text-success' : 'text-danger'"
+                                                                    :style="EsCantidadRecibidaValida(detalle) ? '' : 'cursor: not-allowed;'"
+                                                                    :title="EsCantidadRecibidaValida(detalle) ? 'Guardar cantidad recibida' : 'Cantidad inválida'"
+                                                                    @click="GuardarCantidadRecibida(detalle)">
+                                                                    <i :class="EsCantidadRecibidaValida(detalle) ? 'ri-check-line' : 'ri-forbid-line'"></i>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <span :class="detalle.cantidad_recibida >= detalle.cantidad_estructuras
+                                                                ? 'badge bg-success'
+                                                                : 'badge bg-warning'">
+                                                                @{{ detalle.cantidad_recibida >= detalle.cantidad_estructuras ? 'Completado' : 'En transito' }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-if="!response_detalle_articulos_remision.length">
+                                                        <td colspan="8" class="text-center text-muted">Sin artículos</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light"
+                                            id="btnBackToMyModal">Atrás</button>
+                                        <button type="button" class="btn btn-primary"
+                                            data-bs-dismiss="modal">Cerrar</button>
+                                    </div>
+                                </div><!-- /.modal-content -->
+                            </div><!-- /.modal-dialog -->
+                        </div><!-- /.modal -->
+                        --}}
+
+                        <div class="modal fade" id="exampleModalPostVenta" tabindex="-1"
+                            aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="exampleModalLabel">Agregar Detalle</h5>
+                                        <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close" @click="CerrarModal()"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="form-group">
+                                            <div class="mb-3">
+                                                <label class="form-label" for="">Descripción</label>
+                                                <textarea name="" id="txt_desc_post" cols="30" rows="2" placeholder="Ingrese descripción"
+                                                    v-model="registroPostVenta.descripcion" class="form-control accion"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="row form-group">
+                                            <div class="col mb-3">
+                                                <label class="form-label" for="txt_cantidad">Cantidad</label>
+                                                <input type="text" id="txt_cantidad_postventa"
+                                                    v-model="registroPostVenta.cantidad" placeholder="Ingrese cantidad"
+                                                    class="form-control accion">
+                                            </div>
+                                            <div class="col mb-3">
+                                                <label class="form-label" for="txt_valor">Valor</label>
+                                                <input type="text" id="txt_valor_postventa"
+                                                    v-model="registroPostVenta.valor" placeholder="Ingrese valor"
+                                                    class="form-control accion">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button id="btn_crear" type="button" class="btn btn-sm btn-success"
+                                            @click="CrearPostVenta()">
+                                            <i class="fas fa-save"></i>&nbsp;Guardar
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-light"
+                                            data-bs-dismiss="modal">Cerrar</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button id="btn_crear" type="button" class="btn btn-sm btn-success"
-                                @click="CrearPostVenta()">
-                                <i class="fas fa-save"></i>&nbsp;Guardar
-                            </button>
-                            <button type="button" class="btn btn-sm btn-light"
-                                data-bs-dismiss="modal">Cerrar</button>
+
+                        <div class="modal fade" id="ModalTercero" tabindex="-1"
+                            aria-labelledby="ModalTerceroLabel">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold" id="ModalTerceroLabel">Cliente</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form action="javascript:void(0);">
+                                            <div class="row g-3">
+                                                <div class="col-12">
+                                                    <div>
+                                                        <label for="sel_tipo_identificacion" class="form-label">Tipo
+                                                            Identificación</label>
+                                                        <select name="" id="sel_tipo_identificacion"
+                                                            class="accion select2" style="width: 100%;">
+                                                            <option value="0">Seleccione...</option>
+                                                            <option v-for="role in tiposIdentificacion"
+                                                                :value="role.id">
+                                                                @{{ role.descripcion }}
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <div>
+                                                        <label for="lastName" class="form-label">Identificación</label>
+                                                        <input type="text" class="form-control"
+                                                            id="txt_cliente_identificacion"
+                                                            placeholder="Ingrese Identificación"
+                                                            v-model="registroCliente.identificacion">
+                                                    </div>
+                                                </div>
+                                                {{-- v-show="mostrarDV==true" --}}
+                                                <div class="col-md-4">
+                                                    <div>
+                                                        <label for="lastName" class="form-label">Dígito
+                                                            Verificación</label>
+                                                        <input type="text" class="form-control"
+                                                            placeholder="Ingrese dígito verificación de la identificación"
+                                                            v-model="registroCliente.dv">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12" v-if="registroCliente.tipoIdentificacion != 6">
+                                                    <div>
+                                                        <label for="firstName" class="form-label">Nombres</label>
+                                                        <input type="text" class="form-control"
+                                                            id="txt_cliente_nombre" placeholder="Ingrese Nombres"
+                                                            v-model="registroCliente.nombres">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12" v-if="registroCliente.tipoIdentificacion != 6">
+                                                    <div>
+                                                        <label for="lastName" class="form-label">Apellidos</label>
+                                                        <input type="text" class="form-control"
+                                                            id="txt_cliente_apellido" placeholder="Ingrese Apellidos"
+                                                            v-model="registroCliente.apellidos">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12" v-if="registroCliente.tipoIdentificacion == 6">
+                                                    <div>
+                                                        <label for="lastName" class="form-label">Razón Social</label>
+                                                        <input type="text" class="form-control"
+                                                            id="txt_razonSocial" placeholder="Ingrese Razón Social"
+                                                            v-model="registroCliente.razonSocial">
+                                                    </div>
+                                                </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn  btn-sm btn-success"
+                                        @click="GuardarClienteContrato()"><i
+                                            class="fas fa-save"></i>&nbsp;Guardar</button>
+                                    <button type="button" class="btn btn-sm btn-light"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <div class="modal fade" id="ModalTercero" tabindex="-1" aria-labelledby="ModalTerceroLabel">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title fw-bold" id="ModalTerceroLabel">Cliente</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
+                    <div class="modal fade" id="ModalObra" tabindex="-1" aria-labelledby="ModalObragridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="ModalObragridLabel">Proyecto</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form action="javascript:void(0);">
+                                        <div class="row g-3">
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="txt_nombre_obra" class="form-label">Nombre</label>
+                                                    <input type="text" class="form-control" id="txt_nombre_obra"
+                                                        placeholder="Ingrese nombre ubicación"
+                                                        v-model="registroObraCliente.nombre">
+                                                </div>
+                                            </div>
+                                            <!--end col-->
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="txt_direccion_obra" class="form-label">Dirección</label>
+                                                    <input type="text" class="form-control" id="txt_direccion_obra"
+                                                        placeholder="Ingrese dirección ubicación"
+                                                        v-model="registroObraCliente.direccion">
+                                                </div>
+                                            </div>
+                                            <!--end col-->
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="sel_municipio_obra" class="form-label">Municipio</label>
+                                                    <select id="sel_municipio_obra" class="select2Obra"
+                                                        style="width: 100%;">
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="role in municipios" :value="role.id_municipio">
+                                                            @{{ role.municipio }} - @{{ role.departamento }}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" v-show="mostrarLugarExterior">
+                                                <div>
+                                                    <label for="sel_pais_obra" class="form-label">País</label>
+                                                    <select id="sel_pais_obra" class="select2Obra"
+                                                        style="width: 100%;">
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="role in paises" :value="role.id">
+                                                            <span v-if="role.id != 42">@{{ role.descripcion }}</span>
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <div>
+                                                    <label for="txt_direccion_obra" class="form-label">Nombre
+                                                        Contacto</label>
+                                                    <input type="text" class="form-control"
+                                                        id="txt_nombre_contacto" placeholder="Ingrese nombre "
+                                                        v-model="registroObraCliente.nombreContacto">
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div>
+                                                    <label for="txt_direccion_obra" class="form-label">Correo</label>
+                                                    <input type="text" class="form-control"
+                                                        id="txt_correo_contacto" placeholder="Ingrese correo"
+                                                        v-model="registroObraCliente.correoContacto">
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div>
+                                                    <label for="txt_direccion_obra" class="form-label">Teléfono</label>
+                                                    <input type="text" class="form-control"
+                                                        id="txt_telefono_contacto" placeholder="Ingrese teléfono"
+                                                        v-model="registroObraCliente.telefonoContacto">
+                                                </div>
+                                            </div>
+                                            <!--end col-->
+                                        </div>
+                                        <!--end row-->
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-sm btn-success" @click="CrearObra()"><i
+                                            class="fas fa-save"></i>&nbsp;Guardar</button>
+                                    <button type="button" class="btn btn-sm btn-light"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
                         </div>
-                        <div class="modal-body">
-                            <form action="javascript:void(0);">
-                                <div class="row g-3">
-                                    <div class="col-12">
+                    </div>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="iframeModal" tabindex="-1" role="dialog"
+                        aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+                        <div class="modal-dialog modal-fullscreen" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
+                                    <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close">
+                                        <span aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <iframe id="frame_vale" src="" frameborder="0"
+                                        style="width:100% !important;height: 100% !important;"></iframe>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-sm btn-soft-dark mt-3"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- modal --}}
+                    <div class="modal fade" id="ModalSeguimientos" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold" id="exampleModalgridLabel">Seguimiento</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form action="javascript:void(0);">
+                                        <div class="row g-3">
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="sel_tipo_seguimiento" class="form-label">Tipo
+                                                        Seguimiento</label>
+                                                    {{-- <input type="text" class="form-control" id="firstName" placeholder="Enter firstname"> --}}
+                                                    <select id="sel_tipo_seguimiento" class=" select2Seguimiento "
+                                                        style="width: 100%;">
+                                                        <option value="0">Seleccione...</option>
+                                                        <option value="1">Comentario</option>
+                                                        <option value="2">Compromiso</option>
+                                                        {{-- <option v-for="role in municipios" :value="role.id_municipio">
+                                                @{{ role.municipio }} - @{{ role.departamento }}
+                                            </option> --}}
+                                                    </select>
+                                                </div>
+                                            </div><!--end col-->
+                                            <div class="col-md-12">
+                                                <div class="form-check form-switch form-switch-success mb-2"
+                                                    v-if="registroSeguimiento.tipoSeguimiento != 2">
+                                                    <input class="form-check-input" type="checkbox" role="switch"
+                                                        id="flexSwitchCheckRightDisabled" checked=""
+                                                        v-model="registroSeguimiento.paraCliente">
+                                                    <label class="form-check-label"
+                                                        for="flexSwitchCheckRightDisabled">Para el
+                                                        cliente</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12" id="sel_responsable">
+                                                <div>
+                                                    <label for="sel_responsable_seguimiento"
+                                                        class="form-label">Responsable</label>
+                                                    <select id="sel_responsable_seguimiento" class="select2Seguimiento"
+                                                        style="width: 100%;">
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="role in usuarios" :value="role.id">
+                                                            @{{ role.name }}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="" class="form-label">Descripción</label>
+                                                    {{-- <input type="text" class="form-control" id="ingrese descripción" placeholder="Enter lastname">
+                                            --}}
+                                                    <textarea name="" id="" cols="30" rows="10" class="form-control"
+                                                        v-model="registroSeguimiento.descripcion" style="height: auto"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label for="" class="form-label">Archivo (opcional)</label>
+                                                <input type="file" id="file_imagen_seguimiento"
+                                                    class="dropify form-control"
+                                                    accept=".pdf, image/*, .doc, .docx, .xls, .xlsx" />
+                                            </div>
+                                        </div><!--end row-->
+                                    </form>
+                                </div>
+                                <div class="modal-footer border-top-dashed" style="text-align: right">
+                                    <button class="btn btn-sm btn-success" @click="GuardarSeguimientoContrato()"
+                                        v-if="botonMostrarSeguimiento=='Nuevo'"><i
+                                            class="fas fa-save"></i>&nbsp;Guardar</button>
+                                    <button class="btn btn-sm btn-success" @click="ActualizarSeguimientoContrato()"
+                                        v-if="botonMostrarSeguimiento=='Mostrar'"><i
+                                            class="fas fa-save"></i>&nbsp;Actualizar</button>
+                                    <button type="button" class="btn btn-sm btn-light"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- modal --}}
+                    <div class="modal fade" id="ModalArchivoCompromiso" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Adjunto</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form action="javascript:void(0);">
+                                        <div class="row g-3">
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="txt_nombre_obra" class="form-label">Archivo</label>
+                                                    <input type="file" id="file_imagen_comprimiso"
+                                                        name="file_imagen_comprimiso" class="dropify form-control" />
+                                                </div>
+                                            </div><!--end col-->
+                                        </div><!--end row-->
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-sm btn-success" @click="GuardarArchivoCompromiso()"><i
+                                            class="fas fa-save"></i>&nbsp;Guardar</button>
+                                    <button type="button" class="btn btn-sm btn-default"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="ModalImportacion" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Adjunto</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form action="javascript:void(0);">
+                                        <div class="row g-3">
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label for="txt_nombre_obra" class="form-label">Archivo</label>
+                                                    <input type="file" id="file_imagen_importacion"
+                                                        name="file_imagen_importacion" class="dropify form-control" />
+                                                </div>
+                                            </div><!--end col-->
+                                        </div><!--end row-->
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-sm btn-success" @click="GuardarArchivoImportacion()"><i
+                                            class="fas fa-save"></i>&nbsp;importar</button>
+                                    {{-- <button class="btn btn-sm btn-success" @click="ActualizarArchivoContrato()" v-if="botonMostrarAdjunto=='Mostrar'" >Actualizar</button>  --}}
+                                    {{-- <button class="btn btn-sm btn-success" @click="ActualizarArchivoContrato()">Actualizar</button>
+                        <button class="btn btn-sm btn-success" @click="GuardarArchivoTercero()"  v-if="botonMostrarAdjunto=='Nuevo'" >Guardar</button> --}}
+                                    <button type="button" class="btn btn-sm btn-default"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="ModalMiembro" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Miembro</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="col--md-12">
                                         <div>
-                                            <label for="sel_tipo_identificacion" class="form-label">Tipo
-                                                Identificación</label>
-                                            <select name="" id="sel_tipo_identificacion" class="accion select2"
-                                                style="width: 100%;">
+                                            <label for="sel_miembro" class="form-label">Miembro</label>
+                                            <select id="sel_miembro" class=" select2Miembro " style="width: 100%;">
                                                 <option value="0">Seleccione...</option>
-                                                <option v-for="role in tiposIdentificacion" :value="role.id">
-                                                    @{{ role.descripcion }}
+                                                <option v-for="role in usuarios" :value="role.id">
+                                                    @{{ role.name }}
                                                 </option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-md-8">
-                                        <div>
-                                            <label for="lastName" class="form-label">Identificación</label>
-                                            <input type="text" class="form-control" id="txt_cliente_identificacion"
-                                                placeholder="Ingrese Identificación"
-                                                v-model="registroCliente.identificacion">
-                                        </div>
-                                    </div>
-                                    {{-- v-show="mostrarDV==true" --}}
-                                    <div class="col-md-4">
-                                        <div>
-                                            <label for="lastName" class="form-label">Dígito Verificación</label>
-                                            <input type="text" class="form-control"
-                                                placeholder="Ingrese dígito verificación de la identificación"
-                                                v-model="registroCliente.dv">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12" v-if="registroCliente.tipoIdentificacion != 6">
-                                        <div>
-                                            <label for="firstName" class="form-label">Nombres</label>
-                                            <input type="text" class="form-control" id="txt_cliente_nombre"
-                                                placeholder="Ingrese Nombres" v-model="registroCliente.nombres">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12" v-if="registroCliente.tipoIdentificacion != 6">
-                                        <div>
-                                            <label for="lastName" class="form-label">Apellidos</label>
-                                            <input type="text" class="form-control" id="txt_cliente_apellido"
-                                                placeholder="Ingrese Apellidos" v-model="registroCliente.apellidos">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12" v-if="registroCliente.tipoIdentificacion == 6">
-                                        <div>
-                                            <label for="lastName" class="form-label">Razón Social</label>
-                                            <input type="text" class="form-control" id="txt_razonSocial"
-                                                placeholder="Ingrese Razón Social"
-                                                v-model="registroCliente.razonSocial">
-                                        </div>
-                                    </div>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn  btn-sm btn-success" @click="GuardarClienteContrato()"><i
-                                class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="ModalObra" tabindex="-1" aria-labelledby="ModalObragridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="ModalObragridLabel">Proyecto</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form action="javascript:void(0);">
-                            <div class="row g-3">
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="txt_nombre_obra" class="form-label">Nombre</label>
-                                        <input type="text" class="form-control" id="txt_nombre_obra"
-                                            placeholder="Ingrese nombre ubicación" v-model="registroObraCliente.nombre">
-                                    </div>
                                 </div>
-                                <!--end col-->
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="txt_direccion_obra" class="form-label">Dirección</label>
-                                        <input type="text" class="form-control" id="txt_direccion_obra"
-                                            placeholder="Ingrese dirección ubicación"
-                                            v-model="registroObraCliente.direccion">
-                                    </div>
-                                </div>
-                                <!--end col-->
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="sel_municipio_obra" class="form-label">Municipio</label>
-                                        <select id="sel_municipio_obra" class="select2Obra" style="width: 100%;">
-                                            <option value="0">Seleccione...</option>
-                                            <option v-for="role in municipios" :value="role.id_municipio">
-                                                @{{ role.municipio }} - @{{ role.departamento }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-12" v-show="mostrarLugarExterior">
-                                    <div>
-                                        <label for="sel_pais_obra" class="form-label">País</label>
-                                        <select id="sel_pais_obra" class="select2Obra" style="width: 100%;">
-                                            <option value="0">Seleccione...</option>
-                                            <option v-for="role in paises" :value="role.id">
-                                                <span v-if="role.id != 42">@{{ role.descripcion }}</span>
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-12">
-                                    <div>
-                                        <label for="txt_direccion_obra" class="form-label">Nombre Contacto</label>
-                                        <input type="text" class="form-control" id="txt_nombre_contacto"
-                                            placeholder="Ingrese nombre " v-model="registroObraCliente.nombreContacto">
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div>
-                                        <label for="txt_direccion_obra" class="form-label">Correo</label>
-                                        <input type="text" class="form-control" id="txt_correo_contacto"
-                                            placeholder="Ingrese correo" v-model="registroObraCliente.correoContacto">
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div>
-                                        <label for="txt_direccion_obra" class="form-label">Teléfono</label>
-                                        <input type="text" class="form-control" id="txt_telefono_contacto"
-                                            placeholder="Ingrese teléfono"
-                                            v-model="registroObraCliente.telefonoContacto">
-                                    </div>
-                                </div>
-                                <!--end col-->
-                            </div>
-                            <!--end row-->
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-sm btn-success" @click="CrearObra()"><i
-                                class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal -->
-        <div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle"
-            aria-hidden="true" style="width: 100% !important; ">
-            <div class="modal-dialog modal-fullscreen" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
-                        <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal"
-                            aria-label="Close">
-                            <span aria-hidden="true"></span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <iframe id="frame_vale" src="" frameborder="0"
-                            style="width:100% !important;height: 100% !important;"></iframe>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-soft-dark mt-3"
-                            data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- modal --}}
-        <div class="modal fade" id="ModalSeguimientos" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="exampleModalgridLabel">Seguimiento</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form action="javascript:void(0);">
-                            <div class="row g-3">
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="sel_tipo_seguimiento" class="form-label">Tipo Seguimiento</label>
-                                        {{-- <input type="text" class="form-control" id="firstName" placeholder="Enter firstname"> --}}
-                                        <select id="sel_tipo_seguimiento" class=" select2Seguimiento "
-                                            style="width: 100%;">
-                                            <option value="0">Seleccione...</option>
-                                            <option value="1">Comentario</option>
-                                            <option value="2">Compromiso</option>
-                                            {{-- <option v-for="role in municipios" :value="role.id_municipio">
-                                                @{{ role.municipio }} - @{{ role.departamento }}
-                                            </option> --}}
-                                        </select>
-                                    </div>
-                                </div><!--end col-->
-                                <div class="col-md-12">
-                                    <div class="form-check form-switch form-switch-success mb-2"
-                                        v-if="registroSeguimiento.tipoSeguimiento != 2">
-                                        <input class="form-check-input" type="checkbox" role="switch"
-                                            id="flexSwitchCheckRightDisabled" checked=""
-                                            v-model="registroSeguimiento.paraCliente">
-                                        <label class="form-check-label" for="flexSwitchCheckRightDisabled">Para el
-                                            cliente</label>
-                                    </div>
-                                </div>
-                                <div class="col-md-12" id="sel_responsable">
-                                    <div>
-                                        <label for="sel_responsable_seguimiento" class="form-label">Responsable</label>
-                                        <select id="sel_responsable_seguimiento" class="select2Seguimiento"
-                                            style="width: 100%;">
-                                            <option value="0">Seleccione...</option>
-                                            <option v-for="role in usuarios" :value="role.id">
-                                                @{{ role.name }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="" class="form-label">Descripción</label>
-                                        {{-- <input type="text" class="form-control" id="ingrese descripción" placeholder="Enter lastname">
-                                            --}}
-                                        <textarea name="" id="" cols="30" rows="10" class="form-control"
-                                            v-model="registroSeguimiento.descripcion" style="height: auto"></textarea>
-                                    </div>
-                                </div>
-                                <div class="col-md-12">
-                                    <label for="" class="form-label">Archivo (opcional)</label>
-                                    <input type="file" id="file_imagen_seguimiento" class="dropify form-control"
-                                        accept=".pdf, image/*, .doc, .docx, .xls, .xlsx" />
-                                </div>
-                            </div><!--end row-->
-                        </form>
-                    </div>
-                    <div class="modal-footer border-top-dashed" style="text-align: right">
-                        <button class="btn btn-sm btn-success" @click="GuardarSeguimientoContrato()"
-                            v-if="botonMostrarSeguimiento=='Nuevo'"><i class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button class="btn btn-sm btn-success" @click="ActualizarSeguimientoContrato()"
-                            v-if="botonMostrarSeguimiento=='Mostrar'"><i
-                                class="fas fa-save"></i>&nbsp;Actualizar</button>
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- modal --}}
-        <div class="modal fade" id="ModalArchivoCompromiso" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Adjunto</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form action="javascript:void(0);">
-                            <div class="row g-3">
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="txt_nombre_obra" class="form-label">Archivo</label>
-                                        <input type="file" id="file_imagen_comprimiso"
-                                            name="file_imagen_comprimiso" class="dropify form-control" />
-                                    </div>
-                                </div><!--end col-->
-                            </div><!--end row-->
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-sm btn-success" @click="GuardarArchivoCompromiso()"><i
-                                class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="ModalImportacion" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Adjunto</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form action="javascript:void(0);">
-                            <div class="row g-3">
-                                <div class="col-md-12">
-                                    <div>
-                                        <label for="txt_nombre_obra" class="form-label">Archivo</label>
-                                        <input type="file" id="file_imagen_importacion"
-                                            name="file_imagen_importacion" class="dropify form-control" />
-                                    </div>
-                                </div><!--end col-->
-                            </div><!--end row-->
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-sm btn-success" @click="GuardarArchivoImportacion()"><i
-                                class="fas fa-save"></i>&nbsp;importar</button>
-                        {{-- <button class="btn btn-sm btn-success" @click="ActualizarArchivoContrato()" v-if="botonMostrarAdjunto=='Mostrar'" >Actualizar</button>  --}}
-                        {{-- <button class="btn btn-sm btn-success" @click="ActualizarArchivoContrato()">Actualizar</button>
-                        <button class="btn btn-sm btn-success" @click="GuardarArchivoTercero()"  v-if="botonMostrarAdjunto=='Nuevo'" >Guardar</button> --}}
-                        <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="ModalMiembro" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Miembro</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="col--md-12">
-                            <div>
-                                <label for="sel_miembro" class="form-label">Miembro</label>
-                                <select id="sel_miembro" class=" select2Miembro " style="width: 100%;">
-                                    <option value="0">Seleccione...</option>
-                                    <option v-for="role in usuarios" :value="role.id">
-                                        @{{ role.name }}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-sm btn-success" @click="ActualizarMiembroContrato()"
-                            v-if="botonMostrarMiembro=='Editar'"><i class="fas fa-save"></i>&nbsp;Actualizar</button>
-                        <button class="btn btn-sm btn-success" @click="GuardarMiembroContrato()"
-                            v-if="botonMostrarMiembro=='Nuevo'"><i class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="ModalAprobacion" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Código de Obra 1</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <!-- Secondary Alert -->
-                        <div class="alert alert-secondary alert-border-left alert-dismissible fade shadow show alert-cod"
-                            role="alert">
-                            <i class="ri-check-double-line me-3 align-middle"></i> <strong>Alerta</strong> - El contrato
-                            ya tiene código de obra
-                        </div>
-                        <div class="mb-3">
-                            <label for="txt_direccion_obra" class="form-label">Código</label>
-                            <input type="text" class="form-control text-uppercase" id="txt_direccion_obra"
-                                placeholder="Ingrese código de obra" v-model="codigoRadicacion.codigoObra" disabled>
-                        </div>
-                        <div class="mb-3">
-                            <label for="" class="form-label">Fecha Inicio</label>
-                            <input type="date" class="form-control" id="txt_fecha_inicio_aprobar">
-                        </div>
-                        <div class="mb-3">
-                            <label for="" class="form-label">Fecha Fin</label>
-                            <input type="date" class="form-control" id="txt_fecha_fin_aprobar">
-                        </div>
-                    </div>
-                    <div class="modal-footer border-top-dashed">
-                        {{-- <button class="btn btn-sm btn-success btn-cod-obra" @click="ActualizarMiembroContrato()"  ><i class="fas fa-save"></i>&nbsp;Actualizar</button> --}}
-                        <button class="btn btn-sm btn-success btn-cod-obra" @click="GuardarCodigoRadicacion()">
-                            <i class="fas fa-save"></i>&nbsp;Guardar
-                        </button>
-                        <button type="button" class="btn btn-sm btn-soft-dark"
-                            data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="modalAlistamientos" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Alistamiento</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="col-md-12">
-                            <label for="" class="form-label">Archivo (opcional)</label>
-                            <input type="file" id="file_alistamientos" class="dropify form-control"
-                                accept=".pdf, image/*, .doc, .docx, .xls, .xlsx" />
-                        </div>
-                    </div>
-                    <div class="modal-footer border-top-dashed">
-                        {{-- <button class="btn btn-sm btn-success btn-cod-obra" @click="ActualizarMiembroContrato()"  ><i class="fas fa-save"></i>&nbsp;Actualizar</button> --}}
-                        <button class="btn btn-sm btn-success btn-cod-obra" @click="GuardarAlistamientoContrato()"><i
-                                class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button type="button" class="btn btn-sm btn-soft-dark"
-                            data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="modal_items_nueva_cotizacion" tabindex="-1" data-bs-backdrop="static"
-            data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-dialog-scrollable"
-                :class="nuevosProductos.length > 0 ? 'modal-fullscreen' : 'modal-xl'">
-                <div class="modal-content">
-                    <div class="modal-header bg-light p-3">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Cambios y adicionales</h5>
-                        <button type="button" class="btn-close" @CerrarModalCambios() data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="alert alert-warning alert-border-left alert-dismissible fade shadow show"
-                                role="alert" v-show="superaCostoDirectoNuevaCotizacion == true">
-                                <i class="ri-alert-line me-3 align-middle"></i> <strong>Alerta</strong> - La cotización ha superado el 10% del valor inicial del contrato..
-                            </div>
-                            <div class="container d-flex" v-if="nuevosProductos.length == 0">
-
-                                <div class="col-3">
-
-                                    <label class="form-label" for="">Formato de Cotización:</label>
-
-                                    <select class="form-control" id="sel_formato_cotizacion_adicional">
-                                        <option value="0">Seleccione...</option>
-                                        <option value="1">FP-PRO</option>
-                                        <option value="2">Arketipo</option>
-                                        <option value="3">APU</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-9 px-2">
-                                    <div id="subir_cotizacion_ventaneria">
-                                        <p class="text-muted mb-2">
-                                            Adjunte el excel de la nueva cotización
-                                        </p>
-                                        <div class="input-group mb-4">
-                                            <input type="file" class="form-control" id="file_nueva_cotizacion"
-                                                aria-describedby="inputGroupFileAddon04" aria-label="Upload"
-                                                accept=".xlsx, .xls, .xlsm">
-                                            <button class="btn btn-outline-success shadow-none" type="button"
-                                                id="inputGroupFileAddon04"
-                                                @click="GuardarNuevaCotizacion()">Subir</button>
-                                        </div>
-                                    </div>
-
-                                    <div id="subir_cotizacion_apu" style="display: none">
-                                        <p class="text-muted mb-2">
-                                            Adjunte el excel de la cotización APU
-                                        </p>
-                                        <div class="input-group mb-4">
-                                            <input type="file" id="file_nueva_cotizacion_apu" class="form-control"
-                                                aria-describedby="inputGroupFileAddon023" aria-label="Upload"
-                                                accept=".xlsx, .xls, .xlsm">
-                                            <button class="btn btn-outline-success shadow-none"
-                                                @click="GuardarNuevaCotizacionApu()" id="inputGroupFileAddon023">Subir
-                                                APU</button>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="team-list list-view-filter">
-                                    <h5 class="modal-title" id="exampleModalgridLabel"
-                                        style="margin-bottom: 15px; margin-left: 10px;"
-                                        v-if="antiguosProductos.length > 0 && nuevosProductos.length > 0">Items Nuevos
-                                    </h5>
-                                    <div class="scrollable-card-content">
-                                        <comp-items-contrato v-for="post in nuevosProductos" v-bind:key = "post.id"
-                                            v-bind:item=post v-bind:idui="post.id"
-                                            v-bind:tipo_lista = "'nuevaCotizacion'" v-bind:tipo_i = "'nuevo'"
-                                            ref = "compItemsContratos">
-                                        </comp-items-contrato>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6" :style="itemSel == '' ? { 'visibility': 'hidden' } : {}">
-                                <div class="team-list list-view-filter">
-                                    <h5 class="modal-title" id="exampleModalgridLabel"
-                                        style="margin-bottom: 15px; margin-left: 10px;"
-                                        v-if="antiguosProductos.length > 0 && nuevosProductos.length > 0">Items Contrato
-                                    </h5>
-                                    <div class="scrollable-card-content">
-                                        <comp-items-contrato v-for="post in antiguosProductos" v-bind:key = "post.id"
-                                            v-bind:item=post v-bind:idui="post.id"
-                                            v-bind:tipo_lista = "'nuevaCotizacion'" v-bind:tipo_i = "'antiguo'"
-                                            ref = "compItemsContratos">
-                                        </comp-items-contrato>
-                                    </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-sm btn-success" @click="ActualizarMiembroContrato()"
+                                        v-if="botonMostrarMiembro=='Editar'"><i
+                                            class="fas fa-save"></i>&nbsp;Actualizar</button>
+                                    <button class="btn btn-sm btn-success" @click="GuardarMiembroContrato()"
+                                        v-if="botonMostrarMiembro=='Nuevo'"><i
+                                            class="fas fa-save"></i>&nbsp;Guardar</button>
+                                    <button type="button" class="btn btn-sm btn-default"
+                                        data-bs-dismiss="modal">Cerrar</button>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-sm btn-info" @click="GuardarCambioItems()"
-                            v-if="itemSel != ''">Cambiar</button>
-                        <button class="btn btn-sm btn-success" @click="FinalizarCambiosItems()"
-                            v-if="itemSel == '' && nuevosProductos.length > 0">Finalizar Cambios</button>
-                        <button class="btn btn-sm btn-danger" id="btn-cancelar-cambios"
-                            @click="CancelarCambiosItems()" data-bs-dismiss="modal"><i
-                                class="fas fa-ban"></i>&nbsp;Cancelar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <div class="modal fade" id="modal_items_ajustes" tabindex="-1" data-bs-backdrop="static"
-            data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-dialog-scrollable modal-xl">
-                <div class="modal-content">
-                    <div class="modal-header bg-soft-danger p-3">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Items Cotización actual</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-                            @click="cerrarModalAjustes()"></button>
+                    <div class="modal fade" id="ModalAprobacion" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Código de Obra 1</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <!-- Secondary Alert -->
+                                    <div class="alert alert-secondary alert-border-left alert-dismissible fade shadow show alert-cod"
+                                        role="alert">
+                                        <i class="ri-check-double-line me-3 align-middle"></i> <strong>Alerta</strong> -
+                                        El
+                                        contrato
+                                        ya tiene código de obra
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="txt_direccion_obra" class="form-label">Código</label>
+                                        <input type="text" class="form-control text-uppercase"
+                                            id="txt_direccion_obra" placeholder="Ingrese código de obra"
+                                            v-model="codigoRadicacion.codigoObra" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="" class="form-label">Fecha Inicio</label>
+                                        <input type="date" class="form-control" id="txt_fecha_inicio_aprobar">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="" class="form-label">Fecha Fin</label>
+                                        <input type="date" class="form-control" id="txt_fecha_fin_aprobar">
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top-dashed">
+                                    {{-- <button class="btn btn-sm btn-success btn-cod-obra" @click="ActualizarMiembroContrato()"  ><i class="fas fa-save"></i>&nbsp;Actualizar</button> --}}
+                                    <button class="btn btn-sm btn-success btn-cod-obra"
+                                        @click="GuardarCodigoRadicacion()">
+                                        <i class="fas fa-save"></i>&nbsp;Guardar
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-soft-dark"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="modal-body">
-                        <comp-items-contrato v-for="item in productosAjustes" v-bind:key = "item.id"
-                            ref = "compItemsContrato" v-bind:item=item v-bind:idui = "item.id"
-                            v-bind:tipo_i = "'descontratacion'">
-                        </comp-items-contrato>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal"
-                            @click="cerrarModalAjustes()">Cerrar</button>
-                        <button class="btn btn-sm btn-success" id="btn-guardar-seleccionar"
-                            @click="SeleccionarItemsContratos()">Guardar</button>
-                        <button class="btn btn-sm btn-danger" id="btn-cancelar-descontratacion"
-                            @click="cerrarModalAjustes()" style="display: none"><i
-                                class="fas fa-ban"></i>&nbsp;Cancelar</button>
-                        <button class="btn btn-sm btn-success" id="btn-confirmar-descontratacion"
-                            style="display: none" @click="ConfirmarSeleccionarItems(tipoProcedimientoSeleccionItem)"><i
-                                class="bx bx-check align-middle fs-16"></i>Confirmar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        {{-- <div class="modal fade" id="modal_pre_liquidacion_mano_obra" tabindex="-1" data-bs-backdrop="static"
+                    <div class="modal fade" id="modalAlistamientos" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Alistamiento</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="col-md-12">
+                                        <label for="" class="form-label">Archivo (opcional)</label>
+                                        <input type="file" id="file_alistamientos" class="dropify form-control"
+                                            accept=".pdf, image/*, .doc, .docx, .xls, .xlsx" />
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top-dashed">
+                                    {{-- <button class="btn btn-sm btn-success btn-cod-obra" @click="ActualizarMiembroContrato()"  ><i class="fas fa-save"></i>&nbsp;Actualizar</button> --}}
+                                    <button class="btn btn-sm btn-success btn-cod-obra"
+                                        @click="GuardarAlistamientoContrato()"><i
+                                            class="fas fa-save"></i>&nbsp;Guardar</button>
+                                    <button type="button" class="btn btn-sm btn-soft-dark"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="modal_items_nueva_cotizacion" tabindex="-1"
+                        data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog"
+                        aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-scrollable"
+                            :class="nuevosProductos.length > 0 ? 'modal-fullscreen' : 'modal-xl'">
+                            <div class="modal-content">
+                                <div class="modal-header bg-light p-3">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Cambios y adicionales</h5>
+                                    <button type="button" class="btn-close" @CerrarModalCambios()
+                                        data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="alert alert-warning alert-border-left alert-dismissible fade shadow show"
+                                            role="alert" v-show="superaCostoDirectoNuevaCotizacion == true">
+                                            <i class="ri-alert-line me-3 align-middle"></i> <strong>Alerta</strong> - La
+                                            cotización ha superado el 10% del valor inicial del contrato..
+                                        </div>
+                                        <div class="container d-flex" v-if="nuevosProductos.length == 0">
+
+                                            <div class="col-3">
+
+                                                <label class="form-label" for="">Formato de Cotización:</label>
+
+                                                <select class="form-control" id="sel_formato_cotizacion_adicional">
+                                                    <option value="0">Seleccione...</option>
+                                                    <option value="1">FP-PRO</option>
+                                                    <option value="2">Arketipo</option>
+                                                    <option value="3">APU</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-9 px-2">
+                                                <div id="subir_cotizacion_ventaneria">
+                                                    <p class="text-muted mb-2">
+                                                        Adjunte el excel de la nueva cotización
+                                                    </p>
+                                                    <div class="input-group mb-4">
+                                                        <input type="file" class="form-control"
+                                                            id="file_nueva_cotizacion"
+                                                            aria-describedby="inputGroupFileAddon04" aria-label="Upload"
+                                                            accept=".xlsx, .xls, .xlsm">
+                                                        <button class="btn btn-outline-success shadow-none"
+                                                            type="button" id="inputGroupFileAddon04"
+                                                            @click="GuardarNuevaCotizacion()">Subir</button>
+                                                    </div>
+                                                </div>
+
+                                                <div id="subir_cotizacion_apu" style="display: none">
+                                                    <p class="text-muted mb-2">
+                                                        Adjunte el excel de la cotización APU
+                                                    </p>
+                                                    <div class="input-group mb-4">
+                                                        <input type="file" id="file_nueva_cotizacion_apu"
+                                                            class="form-control"
+                                                            aria-describedby="inputGroupFileAddon023"
+                                                            aria-label="Upload" accept=".xlsx, .xls, .xlsm">
+                                                        <button class="btn btn-outline-success shadow-none"
+                                                            @click="GuardarNuevaCotizacionApu()"
+                                                            id="inputGroupFileAddon023">Subir
+                                                            APU</button>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="team-list list-view-filter">
+                                                <h5 class="modal-title" id="exampleModalgridLabel"
+                                                    style="margin-bottom: 15px; margin-left: 10px;"
+                                                    v-if="antiguosProductos.length > 0 && nuevosProductos.length > 0">
+                                                    Items Nuevos
+                                                </h5>
+                                                <div class="scrollable-card-content">
+                                                    <comp-items-contrato v-for="post in nuevosProductos"
+                                                        v-bind:key = "post.id" v-bind:item=post v-bind:idui="post.id"
+                                                        v-bind:tipo_lista = "'nuevaCotizacion'"
+                                                        v-bind:tipo_i = "'nuevo'" ref = "compItemsContratos">
+                                                    </comp-items-contrato>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6" :style="itemSel == '' ? { 'visibility': 'hidden' } : {}">
+                                            <div class="team-list list-view-filter">
+                                                <h5 class="modal-title" id="exampleModalgridLabel"
+                                                    style="margin-bottom: 15px; margin-left: 10px;"
+                                                    v-if="antiguosProductos.length > 0 && nuevosProductos.length > 0">
+                                                    Items
+                                                    Contrato
+                                                </h5>
+                                                <div class="scrollable-card-content">
+                                                    <comp-items-contrato v-for="post in antiguosProductos"
+                                                        v-bind:key = "post.id" v-bind:item=post v-bind:idui="post.id"
+                                                        v-bind:tipo_lista = "'nuevaCotizacion'"
+                                                        v-bind:tipo_i = "'antiguo'" ref = "compItemsContratos">
+                                                    </comp-items-contrato>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-sm btn-info" @click="GuardarCambioItems()"
+                                        v-if="itemSel != ''">Cambiar</button>
+                                    <button class="btn btn-sm btn-success" @click="FinalizarCambiosItems()"
+                                        v-if="itemSel == '' && nuevosProductos.length > 0">Finalizar Cambios</button>
+                                    <button class="btn btn-sm btn-danger" id="btn-cancelar-cambios"
+                                        @click="CancelarCambiosItems()" data-bs-dismiss="modal"><i
+                                            class="fas fa-ban"></i>&nbsp;Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="modal_items_ajustes" tabindex="-1" data-bs-backdrop="static"
+                        data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-scrollable modal-xl">
+                            <div class="modal-content">
+                                <div class="modal-header bg-soft-danger p-3">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Items Cotización actual</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close" @click="cerrarModalAjustes()"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <comp-items-contrato v-for="item in productosAjustes" v-bind:key = "item.id"
+                                        ref = "compItemsContrato" v-bind:item=item v-bind:idui = "item.id"
+                                        v-bind:tipo_i = "'descontratacion'">
+                                    </comp-items-contrato>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal"
+                                        @click="cerrarModalAjustes()">Cerrar</button>
+                                    <button class="btn btn-sm btn-success" id="btn-guardar-seleccionar"
+                                        @click="SeleccionarItemsContratos()">Guardar</button>
+                                    <button class="btn btn-sm btn-danger" id="btn-cancelar-descontratacion"
+                                        @click="cerrarModalAjustes()" style="display: none"><i
+                                            class="fas fa-ban"></i>&nbsp;Cancelar</button>
+                                    <button class="btn btn-sm btn-success" id="btn-confirmar-descontratacion"
+                                        style="display: none"
+                                        @click="ConfirmarSeleccionarItems(tipoProcedimientoSeleccionItem)"><i
+                                            class="bx bx-check align-middle fs-16"></i>Confirmar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- <div class="modal fade" id="modal_pre_liquidacion_mano_obra" tabindex="-1" data-bs-backdrop="static"
             data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
             aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-xl">
@@ -5316,277 +6120,434 @@
             </div>
         </div> --}}
 
-        <div class="modal fade" id="modal_items_ajustes_editar" tabindex="-1" data-bs-backdrop="static"
-            data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-dialog-scrollable modal-xl">
-                <div class="modal-content">
-                    <div class="modal-header bg-soft-danger p-3">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Items Cotización actual</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
+                    <div class="modal fade" id="modal_items_ajustes_editar" tabindex="-1" data-bs-backdrop="static"
+                        data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-scrollable modal-xl">
+                            <div class="modal-content">
+                                <div class="modal-header bg-soft-danger p-3">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Items Cotización actual</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <comp-items-contrato-editar v-for="item in productosAjusteSeleccionados"
+                                        v-bind:key = "item.id" v-bind:item=item v-bind:idui = "item.id">
+                                    </comp-items-contrato-editar>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-sm btn-light"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button class="btn btn-sm btn-success"
+                                        @click="GuardarSeleccionarItemsContratos()">Guardar</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="modal-body">
-                        <comp-items-contrato-editar v-for="item in productosAjusteSeleccionados" v-bind:key = "item.id"
-                            v-bind:item=item v-bind:idui = "item.id">
-                        </comp-items-contrato-editar>
+
+                    <div class="modal fade" id="modal_otrosi_tiempo" tabindex="-1"
+                        aria-labelledby="exampleModalgridLabel">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalgridLabel">Otro sí por tiempo</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <!-- Secondary Alert -->
+                                    <div class="alert alert-secondary alert-border-left alert-dismissible fade shadow show alert-cod"
+                                        role="alert">
+                                        <i class="ri-check-double-line me-3 align-middle"></i> <strong>Info</strong> - Por
+                                        favor
+                                        confirme la nueva fecha de finalización del contrato y adjunte el documento
+                                        correspondiente
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="txt_codigo_os" class="form-label">Código</label>
+                                        <input type="text" class="form-control text-uppercase accion-cod"
+                                            id="txt_codigo_os" placeholder="Ingrese código de obra" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="txt_fecha_inicio_os" class="form-label">Fecha Inicio</label>
+                                        <input type="date" class="form-control" id="txt_fecha_inicio_os" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="txt_fecha_fin_os" class="form-label">Fecha Fin</label>
+                                        <input type="date" class="form-control" id="txt_fecha_fin_os">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="" class="form-label">Documento <span
+                                                class="text-muted">(pdf)</span></label>
+                                        <input type="file" id="file_contrato_os" class="form-control"
+                                            accept=".pdf" />
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top-dashed">
+                                    <button class="btn btn-sm btn-success btn-cod-obra"
+                                        @click="GuardarCodigoRadicacion()">
+                                        <i class="fas fa-save"></i>&nbsp;Guardar
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-soft-dark"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                        <button class="btn btn-sm btn-success"
-                            @click="GuardarSeleccionarItemsContratos()">Guardar</button>
-                    </div>
+
+                </div>
+
+                <div v-if="mostrarPreliquidacion">
+                    <comp-preliquidacion :tipo-user="Tipouser" :id-contrato="registro.id"></comp-preliquidacion>
+                </div>
+                <div>
+                    <comp-mano-obra-liquidaciones v-if="modalManoObraLiquidacion" :id-contrato="registro.id"
+                        ref="compManoObraLiquidaciones">
+                    </comp-mano-obra-liquidaciones>
                 </div>
             </div>
-        </div>
+        @stop
+        @section('css')
+            <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+            <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+                integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+                crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css"
+                integrity="sha512-EZSUkJWTjzDlspOoPSpUFR0o0Xy7jdzW//6qhUkoZ9c4StFkVsp9fbbd0O06p9ELS3H486m4wmrCELjza4JEog=="
+                crossorigin="anonymous" referrerpolicy="no-referrer" />
+            {{-- <link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css"> --}}
+            <link href="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/css/autoComplete.css') }}"
+                rel="stylesheet">
+            <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+            <!-- quill css -->
+            <link href="{{ URL::asset('build/libs/quill/quill.core.css') }}" rel="stylesheet" type="text/css" />
+            <link href="{{ URL::asset('build/libs/quill/quill.bubble.css') }}" rel="stylesheet" type="text/css" />
+            <link href="{{ URL::asset('build/libs/quill/quill.snow.css') }}" rel="stylesheet" type="text/css" />
+            <!-- Layout config Js -->
+            <script src="{{ URL::asset('build/js/layout.js') }}"></script>
+            <!-- Bootstrap Css -->
+            <link href="{{ URL::asset('build/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
+            <!-- Icons Css -->
+            <link href="{{ URL::asset('build/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+            <!-- App Css-->
+            <link href="{{ URL::asset('build/css/app.min.css') }}" rel="stylesheet" type="text/css" />
+            <!-- custom Css-->
+            <link href="{{ URL::asset('build/css/custom.min.css') }}" rel="stylesheet" type="text/css" />
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+            <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.dataTables.min.css">
 
-        <div class="modal fade" id="modal_otrosi_tiempo" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Otro sí por tiempo</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <!-- Secondary Alert -->
-                        <div class="alert alert-secondary alert-border-left alert-dismissible fade shadow show alert-cod"
-                            role="alert">
-                            <i class="ri-check-double-line me-3 align-middle"></i> <strong>Info</strong> - Por favor
-                            confirme la nueva fecha de finalización del contrato y adjunte el documento correspondiente
-                        </div>
-                        <div class="mb-3">
-                            <label for="txt_codigo_os" class="form-label">Código</label>
-                            <input type="text" class="form-control text-uppercase accion-cod" id="txt_codigo_os"
-                                placeholder="Ingrese código de obra" disabled>
-                        </div>
-                        <div class="mb-3">
-                            <label for="txt_fecha_inicio_os" class="form-label">Fecha Inicio</label>
-                            <input type="date" class="form-control" id="txt_fecha_inicio_os" disabled>
-                        </div>
-                        <div class="mb-3">
-                            <label for="txt_fecha_fin_os" class="form-label">Fecha Fin</label>
-                            <input type="date" class="form-control" id="txt_fecha_fin_os">
-                        </div>
-                        <div class="mb-3">
-                            <label for="" class="form-label">Documento <span
-                                    class="text-muted">(pdf)</span></label>
-                            <input type="file" id="file_contrato_os" class="form-control" accept=".pdf" />
-                        </div>
-                    </div>
-                    <div class="modal-footer border-top-dashed">
-                        <button class="btn btn-sm btn-success btn-cod-obra" @click="GuardarCodigoRadicacion()">
-                            <i class="fas fa-save"></i>&nbsp;Guardar
-                        </button>
-                        <button type="button" class="btn btn-sm btn-soft-dark"
-                            data-bs-dismiss="modal">Cerrar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <style>
+                #icono_infoPendiente:hover {
+                    text-decoration: red;
+                }
 
-    </div>
-
-    <div v-if="mostrarPreliquidacion">
-        <comp-preliquidacion :tipo-user="Tipouser" :id-contrato="registro.id"></comp-preliquidacion>
-    </div>
-    <div>
-        <comp-mano-obra-liquidaciones
-            v-if="modalManoObraLiquidacion"
-            :id-contrato="registro.id"
-            ref="compManoObraLiquidaciones"
-        >
-        </comp-mano-obra-liquidaciones>
-    </div>
-    </div>
-@stop
-@section('css')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css"
-        integrity="sha512-EZSUkJWTjzDlspOoPSpUFR0o0Xy7jdzW//6qhUkoZ9c4StFkVsp9fbbd0O06p9ELS3H486m4wmrCELjza4JEog=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    {{-- <link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css"> --}}
-    <link href="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/css/autoComplete.css') }}" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
-    <!-- quill css -->
-    <link href="{{ URL::asset('build/libs/quill/quill.core.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ URL::asset('build/libs/quill/quill.bubble.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ URL::asset('build/libs/quill/quill.snow.css') }}" rel="stylesheet" type="text/css" />
-    <!-- Layout config Js -->
-    <script src="{{ URL::asset('build/js/layout.js') }}"></script>
-    <!-- Bootstrap Css -->
-    <link href="{{ URL::asset('build/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
-    <!-- Icons Css -->
-    <link href="{{ URL::asset('build/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
-    <!-- App Css-->
-    <link href="{{ URL::asset('build/css/app.min.css') }}" rel="stylesheet" type="text/css" />
-    <!-- custom Css-->
-    <link href="{{ URL::asset('build/css/custom.min.css') }}" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.dataTables.min.css">
-
-    <style>
-        #icono_infoPendiente:hover {
-            text-decoration: red;
-        }
-
-        .modal-header {
-            background-color: #f3f6f9 !important;
-            padding-bottom: 10px !important;
-        }
-
-        i {
-            margin: 0px !important;
-            padding: 0px !important;
-        }
-
-        #sel_registro_idObra {
-            border-radius: 1px 0 0 1px !important;
-        }
-
-        .card-body {
-            margin-left: 10px;
-            margin-right: 10px;
-            /* margin-left: 10px !important;
-            margin-right: 10px !important; */
-        }
-
-        .user-chat {
-            background: none !important;
-        }
-
-        .autoComplete_wrapper>input {
-            /* display: block; */
-            /* width: 100%; */
-            height: auto;
-            padding: 0.5rem 0.9rem;
-            font-size: .875rem;
-            font-weight: 400;
-            line-height: 1.5;
-            color: var(--vz-body-color);
-            background-color: var(--vz-input-bg);
-            background-clip: padding-box;
-            border: 1px solid var(--vz-input-border);
-            border-radius: 0.25rem;
-            background-image: none;
-        }
-
-        .autoComplete_wrapper>input:hover {
-            /* color: rgba(255, 122, 122, 0.8);
-                     */
-            color: black;
-            transition: all 0.3s ease;
-            -webkit-transition: all -webkit-transform 0.3s ease;
-        }
-
-        .autoComplete_wrapper {
-            display: contents !important;
-            position: relative !important;
-        }
-
-        /* .ui-menu-item{
+                .modal-header {
                     background-color: #f3f6f9 !important;
-                    padding: 1em;
-                } */
-        .dropify-wrapper .dropify-message p {
-            font-size: 20px
-        }
+                    padding-bottom: 10px !important;
+                }
 
-        .divChat {
-            height: 200px;
-            overflow-y: auto;
-        }
+                .mymodal {
+                    padding: 20px 20px 0px !important;
+                }
 
-        .iconorespuesta {
-            font-size: 2em;
-            position: absolute;
-            /* top: 20px; */
-            /* margin-bottom: 2em; */
-        }
+                .myfooter {
+                    padding: 10px 16px 16px !important;
+                }
 
-        .ck-content {
-            height: 550px !important;
-        }
+                i {
+                    margin: 0px !important;
+                    padding: 0px !important;
+                }
 
-        .flatpickr-months {
-            padding: 5px;
-        }
+                #sel_registro_idObra {
+                    border-radius: 1px 0 0 1px !important;
+                }
 
-        .input-mano-obra {
-            transform: scale(1.4);
-            cursor: pointer;
-            margin-top: 2px;
-        }
-    </style>
-@stop
-@section('js')
-    <script src="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/autoComplete.min.js') }}"></script>
-    <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
-    <!-- chat init js -->
-    <script src="{{ URL::asset('build/libs/@ckeditor/ckeditor5-build-classic/build/ckeditor.js') }}"></script>
-    <script src="{{ URL::asset('build/js/pages/plugins/lord-icon-2.1.0.js') }}"></script>
-    <script src="{{ URL::asset('build/js/app.js') }}"></script>
-    {{-- librerias externas --}}
-    <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E="
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js"
-        integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ=="
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js"
-        integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js"
-        integrity="sha512-SvgzybymTn9KvnNGu0HxXiGoNeOi0TTK7viiG0EGn2Qbeu/NFi3JdWrJs2JHiGA1Lph+dxiDv5F9gDlcgBzjfA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+                .card-body {
+                    margin-left: 10px;
+                    margin-right: 10px;
+                    /* margin-left: 10px !important;
+                    margin-right: 10px !important; */
+                }
 
-    <script src="/js/global.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx-style/0.8.13/xlsx-style.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+                .ventanas-contrato {
+                    overflow: hidden;
+                }
 
-    {{-- archivos para el chats global --}}
-    <script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}">
-    </script>
-    <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+                .ventanas-contrato .card-body {
+                    margin-left: 0;
+                    margin-right: 0;
+                }
 
-    {{-- contratos --}}
-    <script src="/js/contratos/componentes/comp-preliquidacion.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/contratos/contratos.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/contratos/componentes/comp-items-contrato.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/contratos/componentes/comp-items-contrato-editar.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/contratos/componentes/comp-items-contrato-seleccionar.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/contratos/componentes/comp-cotizacion-descuentos.js?v={{ config('app.app_version') }}"></script>
-    <script src="/js/contratos/componentes/comp-items-contrato-seleccionar-formato.js?v={{ config('app.app_version') }}"></script>
+                .ventana-header {
+                    transition: background-color 0.15s ease;
+                }
 
-    {{-- sin versión, puede ser intencional o necesita revisión --}}
-    <script src="/js/contratos/componentes/comp-mano-obra-liquidaciones.js?v={{ config('app.app_version') }}"></script>
+                .ventanas-contrato:not(:has(.collapse.show)):hover .ventana-header {
+                    background-color: #f3f6f9;
+                }
 
-    <script src="/js/contratos/tools.js?v={{ config('app.app_version') }}"></script>
+                .ventanas-contrato:has(.collapse.show) .ventana-header {
+                    background-color: #f3f6f9;
+                }
+
+                .ventana-toggle-icon {
+                    display: inline-block;
+                    transition: transform 0.2s ease-in-out;
+                }
+
+                .ventanas-contrato.is-open .ventana-toggle-icon {
+                    transform: rotate(-90deg);
+                }
+
+                .novedades-instalacion-lista {
+                    max-height: 640px;
+                    overflow-y: auto;
+                    scrollbar-width: thin;
+                }
+
+                .novedades-instalacion-op {
+                    border: 1px solid var(--vz-border-color);
+                    border-radius: 6px;
+                    margin-bottom: 8px;
+                }
+
+                /* Bootstrap marca aria-expanded en el encabezado al abrir o cerrar la OP */
+                .ventana-header[aria-expanded="true"] .ventana-toggle-icon {
+                    transform: rotate(90deg);
+                }
+
+                .user-chat {
+                    background: none !important;
+                }
+
+                #myModalBody tr {
+                    transition: background-color 0.15s ease;
+                    cursor: pointer;
+                }
+
+                #myModalBody tr:hover {
+                    background-color: #f3f6f9;
+                }
+
+                .autoComplete_wrapper>input {
+                    /* display: block; */
+                    /* width: 100%; */
+                    height: auto;
+                    padding: 0.5rem 0.9rem;
+                    font-size: .875rem;
+                    font-weight: 400;
+                    line-height: 1.5;
+                    color: var(--vz-body-color);
+                    background-color: var(--vz-input-bg);
+                    background-clip: padding-box;
+                    border: 1px solid var(--vz-input-border);
+                    border-radius: 0.25rem;
+                    background-image: none;
+                }
+
+                .autoComplete_wrapper>input:hover {
+                    /* color: rgba(255, 122, 122, 0.8);
+                             */
+                    color: black;
+                    transition: all 0.3s ease;
+                    -webkit-transition: all -webkit-transform 0.3s ease;
+                }
+
+                .autoComplete_wrapper {
+                    display: contents !important;
+                    position: relative !important;
+                }
+
+                /* .ui-menu-item{
+                            background-color: #f3f6f9 !important;
+                            padding: 1em;
+                        } */
+                .dropify-wrapper .dropify-message p {
+                    font-size: 20px
+                }
+
+                .divChat {
+                    height: 200px;
+                    overflow-y: auto;
+                }
+
+                .iconorespuesta {
+                    font-size: 2em;
+                    position: absolute;
+                    /* top: 20px; */
+                    /* margin-bottom: 2em; */
+                }
+
+                .ck-content {
+                    height: 550px !important;
+                }
+
+                .flatpickr-months {
+                    padding: 5px;
+                }
+
+                .input-mano-obra {
+                    transform: scale(1.4);
+                    cursor: pointer;
+                    margin-top: 2px;
+                }
 
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            flatpickr("[data-provider='flatpickr']", {
-                mode: "range",
-                dateFormat: "d M, Y",
-            });
-        });
-    </script>
-@stop
+                .ventanas-table {
+                    border-collapse: collapse;
+                    width: 100%;
+                }
+
+                .ventanas-table td,
+                .ventanas-table th {
+                    border: 1px solid #ddd;
+                    padding: 8px;
+                }
+            </style>
+        @stop
+        @section('js')
+            <script src="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/autoComplete.min.js') }}"></script>
+            <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
+            <!-- chat init js -->
+            <script src="{{ URL::asset('build/libs/@ckeditor/ckeditor5-build-classic/build/ckeditor.js') }}"></script>
+            <script src="{{ URL::asset('build/js/pages/plugins/lord-icon-2.1.0.js') }}"></script>
+            <script src="{{ URL::asset('build/js/app.js') }}"></script>
+            {{-- librerias externas --}}
+            <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E="
+                crossorigin="anonymous"></script>
+            <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js"
+                integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ=="
+                crossorigin="anonymous"></script>
+            <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+            <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+            <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js"
+                integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew=="
+                crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js"
+                integrity="sha512-SvgzybymTn9KvnNGu0HxXiGoNeOi0TTK7viiG0EGn2Qbeu/NFi3JdWrJs2JHiGA1Lph+dxiDv5F9gDlcgBzjfA=="
+                crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+            <script src="/js/global.js?v=<?php echo date('YmdHis'); ?>"></script>
+            <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx-style/0.8.13/xlsx-style.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+            {{-- archivos para el chats global --}}
+            <script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}">
+            </script>
+            <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+
+            {{-- contratos --}}
+            <script src="/js/contratos/componentes/comp-preliquidacion.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/contratos/contratos.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/contratos/componentes/comp-items-contrato.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/contratos/componentes/comp-items-contrato-editar.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/contratos/componentes/comp-items-contrato-seleccionar.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/contratos/componentes/comp-cotizacion-descuentos.js?v={{ config('app.app_version') }}"></script>
+            <script src="/js/contratos/componentes/comp-items-contrato-seleccionar-formato.js?v={{ config('app.app_version') }}">
+            </script>
+
+            {{-- sin versión, puede ser intencional o necesita revisión --}}
+            <script src="/js/contratos/componentes/comp-mano-obra-liquidaciones.js?v={{ config('app.app_version') }}"></script>
+
+            <script src="/js/contratos/tools.js?v={{ config('app.app_version') }}"></script>
+
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    flatpickr("[data-provider='flatpickr']", {
+                        mode: "range",
+                        dateFormat: "d M, Y",
+                    });
+                });
+            </script>
+
+            <script>
+                document.querySelectorAll('.ventanas-contrato .collapse').forEach(function(dropdown) {
+                    const card = dropdown.closest('.ventanas-contrato');
+
+                    dropdown.addEventListener('show.bs.collapse', function() {
+                        card.classList.add('is-open');
+                    });
+
+                    dropdown.addEventListener('hide.bs.collapse', function() {
+                        card.classList.remove('is-open');
+                    });
+                });
+
+                document.querySelectorAll('.progress-circle').forEach(circle => {
+
+                    const percentage = parseFloat(
+                        circle.dataset.percent
+                    );
+
+                    const radius = 25;
+                    const circumference = 2 * Math.PI * radius;
+
+                    circle.setAttribute(
+                        'stroke-dasharray',
+                        circumference
+                    );
+
+                    const offset =
+                        circumference * (1 - percentage / 100);
+
+                    circle.setAttribute(
+                        'stroke-dashoffset',
+                        offset
+                    );
+                });
+            </script>
+
+            {{-- Script de los modales de remisiones de instalación, comentado junto con los modales
+            <script>
+                const modal = document.getElementById('myModal');
+
+                modal.addEventListener('show.bs.modal', function(event) {
+
+                    const card = event.relatedTarget;
+
+                    const referencia = card.getAttribute('data-referencia');
+
+                    document.getElementById('modalReferencia').textContent = referencia;
+                });
+
+                document.getElementById('myModalBody').addEventListener('click', function(event) {
+                    const row = event.target.closest('tr');
+
+                    if (!row) return;
+
+                    const numeroRemision = row.querySelector('td').textContent.trim();
+                    document.getElementById('modalRemisionLabel').textContent = `Remisión N° ${numeroRemision}`;
+
+                    const myModalInstance = bootstrap.Modal.getOrCreateInstance(modal);
+                    myModalInstance.hide();
+
+                    const modalRemision = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRemision'));
+                    modalRemision.show();
+                });
+
+                document.getElementById('btnBackToMyModal').addEventListener('click', function() {
+                    const modalRemisionInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById(
+                        'modalRemision'));
+                    modalRemisionInstance.hide();
+
+                    const myModalInstance = bootstrap.Modal.getOrCreateInstance(modal);
+                    myModalInstance.show();
+                });
+            </script>
+            --}}
+        @stop

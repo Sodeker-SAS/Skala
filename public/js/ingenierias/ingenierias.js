@@ -18,6 +18,8 @@ var vue_ingenierias = new Vue({
         adjuntosOrdenProduccionGeneral: [],
         totalesItems: [],
         sistemasProduccion: [],
+        // Las tarjetas de OPs crean registros vacíos al montarse; solo se montan si se abre la vista OPS
+        vistaOps: false,
 
         confirmaciones: {
             diaAnulado: "",
@@ -2903,10 +2905,12 @@ var vue_ingenierias = new Vue({
         NavegarOrdenesProduccion(tab) {
             switch (tab) {
                 case "items":
+                    this.vistaOps = false;
                     $("#items_radicado").css("display", "");
                     $("#ops_radicado").css("display", "none");
                     break;
                 case "ops":
+                    this.vistaOps = true;
                     $("#items_radicado").css("display", "none");
                     $("#ops_radicado").css("display", "");
                     break;

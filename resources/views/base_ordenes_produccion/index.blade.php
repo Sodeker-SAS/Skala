@@ -347,18 +347,19 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Actividad</label>
                                     <select id="sel_edicion_actividad" class="form-control selectEdicionOrden" :value="String(ordenEdicionActiva.actividad ?? '0')">
-                                        <option value="1" v-if="ordenEdicionActiva.actividad != 3 && ordenEdicionActiva.actividad != 4">Pintura</option>
-                                        <option value="2" v-if="ordenEdicionActiva.actividad == 2">Corte</option>
-                                        <option value="3" v-if="ordenEdicionActiva.actividad == 3">Troquelado</option>
-                                        <option value="4" v-if="ordenEdicionActiva.actividad == 4">Ensamble</option>
-                                        <option value="6" v-if="ordenEdicionActiva.actividad == 6">Despacho</option>
-                                        <option value="9" v-if="ordenEdicionActiva.actividad == 9">Calidad</option>
-                                        <option value="12">Inox</option>
-                                        <option value="8">Vidrio</option>
-                                        <option value="10">Lamina</option>
-                                        <option value="11">Material</option>
-                                        <option value="15">Aluminio</option>
-                                        <option value="14">Contrato Externo</option>
+                                        <option value="1" v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))">Pintura</option>
+                                        <option value="2" v-if="[0, 2].includes(actividadOriginalEdicion(ordenEdicionActiva))">Corte</option>
+                                        <option value="3" v-if="[0, 3].includes(actividadOriginalEdicion(ordenEdicionActiva))">Troquelado</option>
+                                        <option value="4" v-if="[0, 4].includes(actividadOriginalEdicion(ordenEdicionActiva))">Ensamble</option>
+                                        <option value="7" v-if="[0, 7].includes(actividadOriginalEdicion(ordenEdicionActiva))">Silicona</option>
+                                        <option value="6" v-if="actividadOriginalEdicion(ordenEdicionActiva) == 6">Despacho</option>
+                                        <option value="9" v-if="[0, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))">Calidad</option>
+                                        <option v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))" value="12">Inox</option>
+                                        <option v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))" value="8">Vidrio</option>
+                                        <option v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))" value="10">Lamina</option>
+                                        <option v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))" value="11">Material</option>
+                                        <option v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))" value="15">Aluminio</option>
+                                        <option v-if="![3, 4, 7, 9].includes(actividadOriginalEdicion(ordenEdicionActiva))" value="14">Contrato Externo</option>
                                         <option value="0">Anulado</option>
                                     </select>
                                 </div>

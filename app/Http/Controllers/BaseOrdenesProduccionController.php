@@ -5111,7 +5111,12 @@ class BaseOrdenesProduccionController extends Controller {
             foreach ($datos->datos_importados as $item) {
                 $ordenProduccion = trim((string) ($item->orden_produccion ?? ''));
                 if ($ordenProduccion === '') {
-                    continue;
+                    $obra = trim((string) ($item->n_obra ?? ''));
+                    return json_encode([
+                        'Titulo' => 'Error',
+                        'Respuesta' => 'Hay registros sin número de orden de producción' . ($obra !== '' ? " (obra {$obra})" : '') . '. Corrija la planilla e importe de nuevo.',
+                        'Tipo' => 'error',
+                    ]);
                 }
                 if (isset($ordenesProduccionEnLote[$ordenProduccion])) {
                     return json_encode([
@@ -5389,7 +5394,7 @@ class BaseOrdenesProduccionController extends Controller {
      * finalizó (estado 2): con el corte terminado no vuelve a Pintura ni a Corte.
      */
     private function motivoNoReactivable($ordenProduccion, $actividadNueva, $idRadicado) {
-        if (!in_array((int) $actividadNueva, [1, 2, 8, 10, 11, 12, 14, 15])) {
+        if (!in_array((int) $actividadNueva, [1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 14, 15])) {
             return "no puede pasar de Anulado a esa actividad";
         }
         if ($idRadicado && DB::table('radicaciones')->where('id', $idRadicado)->value('estado') == 6) {
@@ -5403,6 +5408,10 @@ class BaseOrdenesProduccionController extends Controller {
         $procesosPosteriores = [
             1 => ['pintura', 'corte', 'troquelado', 'ensamble', 'silicona', 'calidad'],
             2 => ['corte', 'troquelado', 'ensamble', 'silicona', 'calidad'],
+            3 => ['troquelado', 'ensamble', 'silicona', 'calidad'],
+            4 => ['ensamble', 'silicona', 'calidad'],
+            7 => ['silicona'],
+            9 => ['calidad'],
             8 => ['vidrio'],
         ];
         foreach ($procesosPosteriores[(int) $actividadNueva] ?? [] as $proceso) {
@@ -5432,6 +5441,14 @@ class BaseOrdenesProduccionController extends Controller {
                 $orden = (object) $item;
                 $ordenProduccion = ordenes_produccion_radicados::find($orden->id_orden ?? 0);
                 if (!$ordenProduccion) {
+                    $conErrores++;
+                    continue;
+                }
+
+                // En Troquelado, Ensamble, Silicona y Calidad la orden solo se edita o se anula: no cambia de actividad
+                if (in_array((int) $ordenProduccion->actividad, [3, 4, 7, 9])
+                    && !in_array((int) ($orden->actividad ?? 0), [0, (int) $ordenProduccion->actividad])) {
+                    $rechazadas[] = "OP {$ordenProduccion->orden_produccion}: en esa actividad solo se puede anular";
                     $conErrores++;
                     continue;
                 }
@@ -5521,25 +5538,25 @@ class BaseOrdenesProduccionController extends Controller {
                         }
 
                         $estados = $estados->map(fn($estado) => (int) $estado);
-                        if (in_array($proceso, ['ensamble', 'silicona'])) {
-                            if ($estados->contains(3)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 4, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
-                            } elseif ($estados->every(fn($estado) => $estado == 2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 3, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
-                            } elseif ($estados->contains(1) || $estados->contains(2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 2, 'id_usuario_modifica' => Auth::id(), 'updated_at' =>  date('y-m-d H:i:s')]);
-                            } else {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 1, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            }
+                        if (in_array($proceso, ['ensamble', 'silicona']) && $estados->contains(3)) {
+                            $estadoControl = 4;
+                        } elseif ($estados->every(fn($estado) => $estado == 2)) {
+                            $estadoControl = 3;
+                        } elseif ($estados->contains(1) || $estados->contains(2)) {
+                            $estadoControl = 2;
                         } else {
-                            if ($estados->every(fn($estado) => $estado == 2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 3, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            } elseif ($estados->contains(1) || $estados->contains(2)) {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 2, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
-                            } else {
-                                DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => 1, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
+                            $estadoControl = 1;
+                        }
+
+                        // Reactivar una orden en un control ya finalizado lo reabre En proceso, no como Creado
+                        if ($estadoControl == 1 && $actividadAnterior == 0) {
+                            $estadoActualControl = DB::table($tablaControl)->where('id_radicado', $id_radicado)->value('estado');
+                            if ($estadoActualControl == 3) {
+                                $estadoControl = 2;
                             }
                         }
+
+                        DB::table($tablaControl)->where('id_radicado', $id_radicado)->update(['estado' => $estadoControl, 'id_usuario_modifica' => Auth::id(), 'updated_at' => date('y-m-d H:i:s')]);
                     }
                     // Anular o reactivar la orden también mueve el despacho del radicado (Despachado <-> En planta)
                     EstadoDespachoRadicado::sincronizar($id_radicado);
@@ -5552,7 +5569,7 @@ class BaseOrdenesProduccionController extends Controller {
                 ? "Se actualizaron {$actualizadas} órdenes y {$conErrores} presentaron error."
                 : "Se actualizaron {$actualizadas} órdenes correctamente.";
             if (count($rechazadas) > 0) {
-                $mensajeTexto .= " No se reactivaron: " . implode("; ", $rechazadas) . ".";
+                $mensajeTexto .= " No se actualizaron: " . implode("; ", $rechazadas) . ".";
             }
             $mensaje = ["Titulo" => $titulo, "Respuesta" => $mensajeTexto, "Tipo" => $tipo];
         } catch (\Throwable $th) {

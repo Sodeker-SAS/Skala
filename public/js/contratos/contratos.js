@@ -36,6 +36,16 @@ var vue_contratos = new Vue({
         nuevosProductos: [],
         antiguosProductos: [],
         antiguosProductosOld: [],
+        ordenesPorProducto: {},
+        ordenesInstalacion: [], // OPs del contrato en el tab de Instalación.
+        piezasPorOrden: {}, // Piezas de cada OP desplegada, por id de la OP.
+        novedadesInstalacion: [], // Novedades de instalación del contrato agrupadas por OP.
+        ordenesNovedadesAbiertas: {}, // OPs desplegadas en el panel de novedades, por código de OP.
+        novedadesAbiertas: {}, // Novedades desplegadas, por código de novedad.
+        remisionesPorProducto: [],
+        referenciaRemisionActual: '',
+        response_general_remision: {},
+        response_detalle_articulos_remision: [],
         adicionalesCotizacion: [], //Array con los ids de los items cargados como adicional al contrato.
         ArchivosSeleccionados: [],
         preliquidacion: [],
@@ -242,7 +252,39 @@ var vue_contratos = new Vue({
             itemsSeleccionadosCambioFormato: [], //Array con los ids de los items seleccionados para generar cambio de formato.
         },
     },
+    computed: {
+        totalArea() {
+            return this.productos.reduce((sum, p) => sum + parseFloat(p.campo16 || 0), 0);
+        },
+        totalInstalado() {
+            return this.totalArea * (80 / 100);
+        },
+        totalPendiente() {
+            return this.totalArea * (1 - 80 / 100);
+        },
+        porcentajeInstalado() {
+            return this.totalArea > 0 ? (this.totalInstalado / this.totalArea) * 100 : 0;
+        },
+        porcentajePendiente() {
+            return this.totalArea > 0 ? (this.totalPendiente / this.totalArea) * 100 : 0;
+        },
+        totalEnInstalacion() {
+            return this.totalPendiente / 2;
+        },
+        totalSinInstalar() {
+            return this.totalPendiente / 2;
+        },
+        porcentajeEnInstalacion() {
+            return this.porcentajePendiente / 2;
+        },
+        porcentajeSinInstalar() {
+            return this.porcentajePendiente / 2;
+        },
+    },
     methods: {
+        formatearNumero(value) {
+            return parseFloat(value || 0).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
         handleRadioChange() {},
         CancelarContrato() {
             const swalWithBootstrapButtons = Swal.mixin({
@@ -5476,6 +5518,246 @@ var vue_contratos = new Vue({
                         ])
                     }
                 });
+        },
+
+        ListarOrdenesProduccionInstalacion() {
+            this.ordenesInstalacion = [];
+            this.piezasPorOrden = {};
+
+            let registro = {
+                idContrato: this.registro.id,
+            };
+
+            vue_global.ajax_peticion("listarOrdenesProduccionContrato", registro, [
+                (respuesta) => {
+                    this.ordenesInstalacion = respuesta;
+                },
+            ]);
+        },
+
+        ListarPiezasOrdenProduccion(orden) {
+            // El clic también cierra el desplegable: solo se lista al abrirlo.
+            if (document.getElementById("instalacion-orden-" + orden.id).classList.contains("show")) {
+                return;
+            }
+
+            let registro = {
+                ordenProduccion: orden.orden_produccion,
+            };
+
+            vue_global.ajax_peticion("listarPiezasOrdenProduccion", registro, [
+                (respuesta) => {
+                    this.$set(this.piezasPorOrden, orden.id, respuesta);
+                },
+            ]);
+        },
+
+        ListarNovedadesInstalacion() {
+            this.novedadesInstalacion = [];
+
+            let registro = {
+                idContrato: this.registro.id,
+            };
+
+            vue_global.ajax_peticion("listarNovedadesInstalacionContrato", registro, [
+                (respuesta) => {
+                    // Como en novedades de producción: pendientes abiertas y finalizadas cerradas.
+                    let abiertas = {};
+                    respuesta.forEach((grupo) => {
+                        grupo.novedades.forEach((novedad) => {
+                            abiertas[novedad.codigo] = novedad.estado == 1;
+                        });
+                    });
+                    this.ordenesNovedadesAbiertas = {};
+                    this.novedadesAbiertas = abiertas;
+                    this.novedadesInstalacion = respuesta;
+                },
+            ]);
+        },
+
+        totalNovedadesInstalacion(campo) {
+            return this.novedadesInstalacion.reduce(
+                (total, grupo) => total + (campo == "pendientes" ? grupo.pendientes : grupo.novedades.length),
+                0
+            );
+        },
+
+        ToggleOrdenNovedades(ordenProduccion) {
+            this.$set(this.ordenesNovedadesAbiertas, ordenProduccion, !this.ordenesNovedadesAbiertas[ordenProduccion]);
+        },
+
+        ToggleNovedadInstalacion(codigo) {
+            this.$set(this.novedadesAbiertas, codigo, !this.novedadesAbiertas[codigo]);
+        },
+
+        inicialesUsuario(nombre) {
+            return (nombre || "?")
+                .split(" ")
+                .filter((parte) => parte)
+                .slice(0, 2)
+                .map((parte) => parte[0].toUpperCase())
+                .join("");
+        },
+
+        // Mismo formato que las novedades de producción: "10 sept 2026, 03:30 PM".
+        formatearFechaNovedad(fecha) {
+            return fecha ? vue_global.formatoFechaTimestamp(fecha.replace(" ", "T"), true) : "";
+        },
+
+        // Ícono del adjunto según su tipo; las imágenes llevan ícono de imagen.
+        iconoAdjuntoNovedad(extension) {
+            switch ((extension || "").toLowerCase()) {
+                case "jpg":
+                case "jpeg":
+                case "png":
+                case "gif":
+                case "webp":
+                    return "ri-image-2-line";
+                case "pdf":
+                    return "ri-file-pdf-line";
+                case "doc":
+                case "docx":
+                    return "ri-file-word-2-line";
+                case "xls":
+                case "xlsx":
+                    return "ri-file-excel-2-line";
+                case "ppt":
+                case "pptx":
+                    return "ri-file-ppt-2-line";
+                case "zip":
+                case "rar":
+                    return "ri-folder-zip-line";
+                case "mp4":
+                case "avi":
+                case "mov":
+                    return "ri-video-line";
+                default:
+                    return "ri-file-line";
+            }
+        },
+
+        MostrarAdjuntoNovedad(adjunto) {
+            vue_global.mostrar_archivo_frame_v2(adjunto.url, adjunto.extension || "");
+        },
+
+        // Mismos rangos de color que tenía el diseño original de Instalación.
+        colorPorcentajeInstalacion(porcentaje) {
+            if (porcentaje >= 90) return "#14b8a6";
+            if (porcentaje >= 50) return "#f7b84b";
+            if (porcentaje > 0) return "#f06548";
+            return "#d1d1d1";
+        },
+
+        // Área en m2 a partir de las medidas en mm, como en base de órdenes de producción.
+        calcularAreaInstalacion(largo, alto, cantidad) {
+            return this.formatear_numeros(((largo * alto) / 1000000) * cantidad);
+        },
+
+        listarOrdenesProduccionItemContrato(idItemContrato) {
+            
+            let registro = {
+                idContratosLine: idItemContrato,
+            };
+
+            vue_global.ajax_peticion("listarOrdenesProduccionItemContrato", registro, [
+                (respuesta) => {
+                    this.$set(this.ordenesPorProducto, idItemContrato, respuesta);
+                },
+            ]);
+        },
+
+        listarRemisionesPorItemContrato(idContrato, referencia) {
+            this.remisionesPorProducto = [];
+            this.referenciaRemisionActual = referencia || '';
+
+            let registro = {
+                itemContratoId: idContrato,
+            };
+
+            vue_global.ajax_peticion("listarRemisionesPorItemContrato", registro, [
+                (respuesta) => {
+                    this.remisionesPorProducto = respuesta;
+                },
+            ]);
+        },
+
+        ListarInformacionGeneralRemision(idRemision) {
+
+            let registro = {
+                remisionId: idRemision,
+            };
+
+            vue_global.ajax_peticion("ObtenerInformacionGeneralRemision", registro, [
+                (respuesta) => {
+                    this.response_general_remision = respuesta;
+                },
+            ]);
+        },
+
+        listarDetalleArticulosRemision(idRemision) {
+
+            let registro = {
+                remisionId: idRemision,
+            };
+
+            vue_global.ajax_peticion("listarDetalleArticulosRemision", registro, [
+                (respuesta) => {
+                    this.response_detalle_articulos_remision = respuesta.map((detalle) => ({
+                        ...detalle,
+                        editandoCantidadRecibida: false,
+                        cantidadRecibidaEditada: detalle.cantidad_recibida,
+                    }));
+                },
+            ]);
+        },
+
+        PuedeEditarCantidadRecibida(detalle) {
+            if (detalle.cantidad_estructuras == null) {
+                return true;
+            }
+            return !(detalle.cantidad_recibida != null && detalle.cantidad_recibida >= detalle.cantidad_estructuras);
+        },
+
+        EsCantidadRecibidaValida(detalle) {
+            let valor = detalle.cantidadRecibidaEditada;
+            if (valor === "" || valor === null || valor === undefined) {
+                return false;
+            }
+            let numero = Number(valor);
+            if (isNaN(numero)) {
+                return false;
+            }
+            if (numero < 0) {
+                return false;
+            }
+            if (detalle.cantidad_estructuras != null && numero > detalle.cantidad_estructuras) {
+                return false;
+            }
+            return true;
+        },
+
+        EditarCantidadRecibida(detalle) {
+            detalle.cantidadRecibidaEditada = detalle.cantidad_recibida;
+            detalle.editandoCantidadRecibida = true;
+        },
+
+        GuardarCantidadRecibida(detalle) {
+            if (!this.EsCantidadRecibidaValida(detalle)) {
+                return;
+            }
+
+            let registro = {
+                id_remision_line: detalle.id_remision_line,
+                orden_produccion: detalle.op,
+                cantidad_recibida: detalle.cantidadRecibidaEditada,
+            };
+
+            vue_global.ajax_peticion("subirCantidadRecibida", registro, [
+                (respuesta) => {
+                    detalle.cantidad_recibida = detalle.cantidadRecibidaEditada;
+                    detalle.editandoCantidadRecibida = false;
+                },
+            ]);
         },
     },
     computed: {
