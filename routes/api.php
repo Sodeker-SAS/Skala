@@ -71,7 +71,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/listar-items-contrato', [ContratosController::class, 'ListarItemsContrato']);
     Route::post('/subir-firma-planta', [ContratosController::class, 'SubirFirmaPlanta']);
     Route::post('/subir-firma-obra', [ContratosController::class, 'SubirFirmaObra']);
-    Route::post('/subir-cantidad-recibida', [ContratosController::class, 'SubirCantidadRecibida']);
+    // Deshabilitado: afectaba otro proceso que se ejecuta por API.
+    // Route::post('/subir-cantidad-recibida', [ContratosController::class, 'SubirCantidadRecibida']);
 });
 
 
