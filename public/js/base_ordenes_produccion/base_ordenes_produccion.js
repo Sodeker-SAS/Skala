@@ -3635,9 +3635,16 @@ var vue_base_ordenes_produccion = new Vue({
                 this.tipoUser == "admin" ||
                 this.tipoUser == "asistenteproduccion" ||
                 this.tipoUser == "liderproduccion";
-            // Anulado (0) se edita para reactivar la orden; el backend valida a qué actividad puede volver
-            const actividadesPermitidas = ["0", "1", "2", "8", "10", "11", "12", "14", "15"];
+            // Anulado (0) se edita para reactivar la orden; el backend valida a qué actividad puede volver.
+            // En Troquelado, Ensamble, Silicona y Calidad solo se editan los datos o se anula.
+            const actividadesPermitidas = ["0", "1", "2", "3", "4", "7", "8", "9", "10", "11", "12", "14", "15"];
             return permitidoPorRol && actividadesPermitidas.includes(String(orden.actividad));
+        },
+        // Actividad con la que la orden entró al modal; las opciones del select dependen de ella, no de la elegida
+        actividadOriginalEdicion(orden) {
+            if (!orden) return null;
+            const snapshot = this.snapshotsEdicionOrdenPorId[orden.id];
+            return Number(snapshot ? snapshot.actividad : orden.actividad);
         },
         // Páginas que están cargadas en memoria.
         //
