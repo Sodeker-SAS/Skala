@@ -1055,6 +1055,7 @@
 
                                     <div id="ops_radicado" style="display: none">
                                         <comp-card-ordenes-produccion
+                                            v-if="vistaOps"
                                             v-for="(item, index) in itemsContratosRadicados"
                                             :key="index"
                                             :item="item"
