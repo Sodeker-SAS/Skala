@@ -5542,6 +5542,7 @@
                                                             v-model="registroCliente.razonSocial">
                                                     </div>
                                                 </div>
+                                            </div>
                                         </form>
                                     </div>
                                 </div>
@@ -6206,6 +6207,8 @@
                     </comp-mano-obra-liquidaciones>
                 </div>
             </div>
+        </div>
+    </div>
         @stop
         @section('css')
             <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
