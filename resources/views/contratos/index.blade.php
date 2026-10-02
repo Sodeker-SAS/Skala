@@ -6199,7 +6199,7 @@
                             </div>
                         </div>
                     </div>
-
+        </div>
 
                 <div v-if="mostrarPreliquidacion">
                     <comp-preliquidacion :tipo-user="Tipouser" :id-contrato="registro.id"></comp-preliquidacion>
@@ -6209,7 +6209,6 @@
                         ref="compManoObraLiquidaciones">
                     </comp-mano-obra-liquidaciones>
                 </div>
-        </div>
     </div>
         @stop
         @section('css')
