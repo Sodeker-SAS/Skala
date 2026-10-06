@@ -125,6 +125,7 @@
                             Auth::user()->id == 377 ||
                             Auth::user()->id == 107
                             || Auth::user()->id == 57
+                            || Auth::user()->id == 85
                             || Auth::user()->hasRole('encargado_post_venta'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="menu-seleccionar-obra">

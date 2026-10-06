@@ -39,7 +39,7 @@ class HomeController extends Controller
         $idUsuario = Auth::user()->id;
         $agent = new Agent();
         if ($agent->isMobile()) {
-            if ($Tipouser == 'supervisor_siso' || $idUsuario == 84) {
+            if ($Tipouser == 'supervisor_siso' || $idUsuario == 84 || $idUsuario == 85) {
                 // return view('menu_seleccionar_obra.index');
                 return redirect()->route('menu-seleccionar-obra');
             }
