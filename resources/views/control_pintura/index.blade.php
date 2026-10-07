@@ -1307,7 +1307,7 @@
                                     </div>
                                     <div class="col-2 d-flex align-items-center justify-content-center py-2">
                                         <h5 class="fs-13 text-truncate text-uppercase text-info"
-                                            v-if="item.orden_pintura" v-text="item.orden_pintura"></h5>
+                                            v-if="item.orden_pintura" v-text="item.orden_pintura" :title="item.orden_pintura"></h5>
                                         <span class="badge bg-soft-dark text-dark text-truncate  text-uppercase "
                                             v-if="!item.orden_pintura">Sin Orden Pintura</span>
                                     </div>

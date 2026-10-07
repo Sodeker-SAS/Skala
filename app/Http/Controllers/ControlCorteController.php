@@ -511,7 +511,6 @@ class ControlCorteController extends Controller
                 ->join('radicaciones', 'control_corte.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                ->leftJoin('control_pintura', 'control_corte.id_control_pintura', '=', 'control_pintura.id')
                 ->whereExists(function ($query) {
                     $query->select(DB::raw(1))
                         ->from('ordenes_produccion_radicados')
@@ -561,7 +560,6 @@ class ControlCorteController extends Controller
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_corte.fecha',
                     'control_corte.consecutivo',
-                    'control_pintura.consecutivo as orden_pintura',
                 )
                 ->groupBy(
                     'control_corte.id_radicado',
@@ -571,6 +569,23 @@ class ControlCorteController extends Controller
                     'radicaciones.consecutivo'
                 )
                 ->get();
+
+            // Órdenes de pintura del radicado: se toman de control_pintura_lines (no de
+            // control_corte.id_control_pintura, que solo guarda la orden con la que se generó el corte)
+            $ordenesPinturaPorRadicado = DB::table('control_pintura_lines')
+                ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
+                ->whereIn('control_pintura_lines.id_radicado', $control_corte->pluck('id_radicado')->unique())
+                ->where('control_pintura.estado', '!=', 0)
+                ->select('control_pintura_lines.id_radicado', 'control_pintura.consecutivo')
+                ->distinct()
+                ->orderByRaw('CAST(control_pintura.consecutivo AS UNSIGNED)')
+                ->get()
+                ->groupBy('id_radicado');
+
+            foreach ($control_corte as $item) {
+                $ordenes = $ordenesPinturaPorRadicado[$item->id_radicado] ?? collect();
+                $item->orden_pintura = $ordenes->isNotEmpty() ? $ordenes->pluck('consecutivo')->implode(', ') : null;
+            }
 
             // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
             $idsRadicados = $control_corte->pluck('id_radicado')->unique()->toArray();
