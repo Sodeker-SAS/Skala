@@ -1070,11 +1070,12 @@
                                         <div class="dropdown-menu">
                                             <a class="dropdown-item d-flex align-items-center"
                                                 @click="GeneraExcelControlPinturaMultiple()" style="cursor: pointer;">
-                                                <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
+                                                <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;@{{ estadoActivo == 'corte' ? 'Generar Excel Corte' : 'Generar Excel Pintura' }}
                                             </a>
                                             <a class="dropdown-item d-flex align-items-center"
-                                                @click="descargarPDFMultiple()" style="cursor: pointer;">
-                                                <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
+                                                @click="descargarPDFMultiple()" style="cursor: pointer;"
+                                                v-if="estadoActivo != 'corte'">
+                                                <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF Pintura
                                             </a>
                                             {{-- <a class="dropdown-item d-flex align-items-center" @click="GenerarOrdenCorteMultiple()" style="cursor: pointer;" v-if="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'" >
                                             <i class="ri-scissors-cut-line fs-15"></i>&nbsp;Generar Orden Corte
@@ -1269,8 +1270,19 @@
                         </div>
                         <div v-show="estadoActivo == 'corte'">
                             <div class="row border-bottom mx-1 px-0 ">
-                                <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                    <h6 class="mb-0">Consecutivo</h6>
+                                <div class="col-2 mt-2 pb-2 pt-2">
+                                    <div class="row">
+                                        <div class="col-2 d-flex align-items-center justify-content-center px-0">
+                                            <div class="form-check mt-0">
+                                                <input class="form-check-input check-tamano" type="checkbox"
+                                                    v-model="todos_check_corte"
+                                                    @change="SeleccionarTodosControlCorte()">
+                                            </div>
+                                        </div>
+                                        <div class="col-10 d-flex align-items-center">
+                                            <h6 class="mb-0">Consecutivo</h6>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
                                     <h6 class="mb-0">Fecha Creación</h6>
@@ -1285,9 +1297,19 @@
                             <div class="height-class">
                                 <div class="row border-bottom card-radicado mx-1 px-0" v-for="item in control_corte"
                                     style="cursor: pointer;">
-                                    <div class="col-2 align-items-center py-2">
-                                        <h5 class="fs-13 text-truncate my-2 text-info text-uppercase"
-                                            v-text="item.consecutivo"></h5>
+                                    <div class="col-2 py-2">
+                                        <div class="row">
+                                            <div class="col-2 px-0 d-flex align-items-center justify-content-center">
+                                                <div class="form-check mt-0">
+                                                    <input class="form-check-input check-tamano" type="checkbox"
+                                                        v-model="item.check" @change="SeleccionarControlCorte()">
+                                                </div>
+                                            </div>
+                                            <div class="col-10 align-items-center">
+                                                <h5 class="fs-13 text-truncate my-2 text-info text-uppercase"
+                                                    v-text="item.consecutivo"></h5>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="col-2 align-items-center py-2">
                                         <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0"
@@ -1307,7 +1329,7 @@
                                     </div>
                                     <div class="col-2 d-flex align-items-center justify-content-center py-2">
                                         <h5 class="fs-13 text-truncate text-uppercase text-info"
-                                            v-if="item.orden_pintura" v-text="item.orden_pintura"></h5>
+                                            v-if="item.orden_pintura" v-text="item.orden_pintura" :title="item.orden_pintura"></h5>
                                         <span class="badge bg-soft-dark text-dark text-truncate  text-uppercase "
                                             v-if="!item.orden_pintura">Sin Orden Pintura</span>
                                     </div>
@@ -1385,11 +1407,11 @@
                                                         <a class="dropdown-item d-flex align-items-center"
                                                             @click="GeneraExcelControlPinturaMultiple()"
                                                             style="cursor: pointer;">
-                                                            <i class="ri-file-excel-2-line me-1 fs-15"></i> Exportar Excel
+                                                            <i class="ri-file-excel-2-line me-1 fs-15"></i> Generar Excel Pintura
                                                         </a>
                                                         <a class="dropdown-item d-flex align-items-center"
                                                             @click="descargarPDFMultiple()" style="cursor: pointer;">
-                                                            <i class="ri-file-pdf-line fs-15"></i> Generar PDF
+                                                            <i class="ri-file-pdf-line fs-15"></i> Generar PDF Pintura
                                                         </a>
                                                     </div>
                                                 </div>
@@ -1864,6 +1886,7 @@
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 
 
     <script src="{{ URL::asset('build/js/app.js') }}"></script>

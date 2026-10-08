@@ -1618,6 +1618,61 @@ class ControlPinturaController extends Controller
 
         return response()->download($filePath)->deleteFileAfterSend(true);
     }
+    public function ListarDatosExportarControlCorte(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $idsRadicados = array_unique(array_map('intval', $datos->ids_radicados ?? []));
+
+            // OPs activas del radicado (mismo criterio de actividad que el detalle de control corte, sin anuladas)
+            $ordenes = DB::table('ordenes_produccion_radicados')
+                ->whereIn('id_radicado', $idsRadicados)
+                ->whereNotNull('orden_produccion')
+                ->whereRaw("LOWER(TRIM(orden_produccion)) != 'sin definir'")
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                ->select('id', 'id_radicado', 'ids_cortadores')
+                ->get();
+
+            $cortadoresPorOrden = DB::table('ordenes_produccion_corte')
+                ->whereIn('id_orden_produccion', $ordenes->pluck('id'))
+                ->whereNotNull('ids_cortadores')
+                ->select('id_orden_produccion', 'ids_cortadores')
+                ->get()
+                ->groupBy('id_orden_produccion');
+
+            // Igual que MostrarControlCorte: los cortadores de los registros de corte, o en su defecto los asignados a la OP
+            $idsCortadoresPorRadicado = [];
+            foreach ($ordenes as $orden) {
+                $registros = $cortadoresPorOrden[$orden->id] ?? collect();
+                $raw = $registros->isNotEmpty() ? $registros->pluck('ids_cortadores')->implode(',') : $orden->ids_cortadores;
+                $ids = array_filter(array_map('intval', explode(',', (string) $raw)));
+                $idsCortadoresPorRadicado[$orden->id_radicado] = array_merge($idsCortadoresPorRadicado[$orden->id_radicado] ?? [], $ids);
+            }
+
+            $nombres = DB::table('users')
+                ->whereIn('id', array_unique(array_merge([], ...array_values($idsCortadoresPorRadicado))))
+                ->pluck('name', 'id');
+
+            $cantidadPorRadicado = $ordenes->countBy('id_radicado');
+
+            $datos_corte = [];
+            foreach ($idsRadicados as $idRadicado) {
+                $cortadores = collect(array_unique($idsCortadoresPorRadicado[$idRadicado] ?? []))
+                    ->map(fn ($id) => $nombres[$id] ?? null)
+                    ->filter()
+                    ->sort()
+                    ->implode(', ');
+
+                $datos_corte[$idRadicado] = [
+                    'cantidad_op' => $cantidadPorRadicado[$idRadicado] ?? 0,
+                    'cortadores'  => $cortadores,
+                ];
+            }
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron los datos de manera correcta","Tipo"=>"success","datos_corte"=>$datos_corte];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
     public function ListarFechaUltimaActualizacion(){
         try {
             $fecha_ultima_actualizacion = DB::table('requerimiento_aluminio_actualizacion')

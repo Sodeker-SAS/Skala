@@ -68,6 +68,7 @@ var vue_control_pintura = new Vue({
         obras_pintura: "",
         url_plano: "",
         todos_check_agrupado: false,
+        todos_check_corte: false,
         estadoActivo: "en_proceso",
         navDetallesOrden: "recibe_pintura",
         guardando: false,
@@ -2730,6 +2731,11 @@ var vue_control_pintura = new Vue({
             });
         },
         GeneraExcelControlPinturaMultiple() {
+            if (this.estadoActivo == "corte") {
+                this.ExportarExcelControlCorte();
+                return;
+            }
+
             let ids = this.control_pintura_agrupado
                 .filter((item) => item.check)
                 .map((item) => item.id);
@@ -2748,6 +2754,172 @@ var vue_control_pintura = new Vue({
                 `/GeneraExcelControlPinturaMultiple?ids=${ids.join(",")}`,
                 "_blank"
             );
+        },
+
+        SeleccionarTodosControlCorte() {
+            this.control_corte.forEach((item) => {
+                item.check = this.todos_check_corte;
+            });
+        },
+        SeleccionarControlCorte() {
+            this.todos_check_corte =
+                this.control_corte.length > 0 &&
+                this.control_corte.every((item) => item.check);
+        },
+        ExportarExcelControlCorte() {
+            // Solo los radicados seleccionados que siguen visibles con los filtros aplicados
+            const registros = this.control_corte.filter((item) => item.check);
+
+            if (registros.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Debe seleccionar al menos un radicado de corte.",
+                });
+                return;
+            }
+
+            const ids_radicados = [
+                ...new Set(registros.map((item) => item.id_radicado)),
+            ];
+
+            vue_global.ajax_peticion(
+                "ListarDatosExportarControlCorte",
+                { ids_radicados },
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo != "success") {
+                            Swal.fire({
+                                icon: respuesta.Tipo,
+                                title: respuesta.Titulo,
+                                text: respuesta.Respuesta,
+                            });
+                            return;
+                        }
+                        this.GenerarLibroExcelControlCorte(
+                            registros,
+                            respuesta.datos_corte
+                        );
+                    },
+                ]
+            );
+        },
+        GenerarLibroExcelControlCorte(registros, datos_corte) {
+            const estados = {
+                1: { texto: "Creado", fondo: "DBEAFE", color: "1E40AF" },
+                2: { texto: "En Proceso", fondo: "FEF3C7", color: "92400E" },
+                3: { texto: "Finalizado", fondo: "DCFCE7", color: "166534" },
+                4: { texto: "Devolución", fondo: "FEE2E2", color: "991B1B" },
+            };
+            const columnas = [
+                { header: "Consecutivo", key: "consecutivo", width: 17, centrar: true },
+                { header: "Radicado", key: "radicado", width: 16, centrar: true },
+                { header: "Obra", key: "obra", width: 42 },
+                { header: "Estado", key: "estado", width: 15, centrar: true },
+                { header: "Órdenes Pintura", key: "ordenes_pintura", width: 24 },
+                { header: "Cantidad OP", key: "cantidad_op", width: 16, centrar: true },
+                { header: "Cortadores", key: "cortadores", width: 48 },
+            ];
+            const colorPrincipal = "405189";
+            const borde = { style: "thin", color: { argb: "D9DEE8" } };
+            const bordes = { top: borde, left: borde, bottom: borde, right: borde };
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Control Corte", {
+                views: [{ state: "frozen", ySplit: 3 }],
+            });
+            worksheet.columns = columnas.map(({ key, width }) => ({ key, width }));
+
+            // Título y subtítulo
+            const fecha = new Date();
+            const fechaTexto = fecha.toLocaleDateString("es-CO");
+            worksheet.mergeCells(1, 1, 1, columnas.length);
+            const titulo = worksheet.getCell(1, 1);
+            titulo.value = "CONTROL CORTE";
+            titulo.font = { bold: true, size: 15, color: { argb: "FFFFFF" } };
+            titulo.fill = { type: "pattern", pattern: "solid", fgColor: { argb: colorPrincipal } };
+            titulo.alignment = { horizontal: "center", vertical: "middle" };
+            worksheet.getRow(1).height = 28;
+
+            worksheet.mergeCells(2, 1, 2, columnas.length);
+            const subtitulo = worksheet.getCell(2, 1);
+            subtitulo.value = `Generado el ${fechaTexto} · ${registros.length} radicados`;
+            subtitulo.font = { italic: true, size: 10, color: { argb: "5B6478" } };
+            subtitulo.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "EEF0F7" } };
+            subtitulo.alignment = { horizontal: "center", vertical: "middle" };
+            worksheet.getRow(2).height = 18;
+
+            // Encabezados
+            const encabezado = worksheet.getRow(3);
+            encabezado.values = columnas.map((columna) => columna.header);
+            encabezado.height = 22;
+            encabezado.eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: "FFFFFF" } };
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "2F3B6B" } };
+                cell.alignment = { horizontal: "center", vertical: "middle" };
+                cell.border = bordes;
+            });
+
+            // Datos
+            registros.forEach((item, index) => {
+                const extra = datos_corte[item.id_radicado] || {};
+                const estado = estados[item.estado];
+                const fila = worksheet.addRow({
+                    consecutivo: item.consecutivo || "",
+                    radicado: item.consecutivo_radicado || "",
+                    obra: (item.nombre_obra || "").toUpperCase(),
+                    estado: estado ? estado.texto : "",
+                    ordenes_pintura: item.orden_pintura || "Sin Orden Pintura",
+                    cantidad_op: extra.cantidad_op ?? 0,
+                    cortadores: (extra.cortadores || "Sin definir").toUpperCase(),
+                });
+
+                fila.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                    const columna = columnas[colNumber - 1];
+                    cell.border = bordes;
+                    cell.alignment = {
+                        vertical: "middle",
+                        horizontal: columna.centrar ? "center" : "left",
+                        wrapText: !columna.centrar,
+                    };
+                    if (index % 2 == 1) {
+                        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "F7F8FC" } };
+                    }
+                });
+
+                if (estado) {
+                    const celdaEstado = fila.getCell("estado");
+                    celdaEstado.fill = { type: "pattern", pattern: "solid", fgColor: { argb: estado.fondo } };
+                    celdaEstado.font = { bold: true, color: { argb: estado.color } };
+                }
+                if (!item.orden_pintura) {
+                    fila.getCell("ordenes_pintura").font = { italic: true, color: { argb: "8A8FA3" } };
+                }
+                if (!extra.cortadores) {
+                    fila.getCell("cortadores").font = { italic: true, color: { argb: "8A8FA3" } };
+                }
+            });
+
+            worksheet.autoFilter = {
+                from: { row: 3, column: 1 },
+                to: { row: 3, column: columnas.length },
+            };
+
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], {
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                const fechaArchivo = [
+                    fecha.getFullYear(),
+                    String(fecha.getMonth() + 1).padStart(2, "0"),
+                    String(fecha.getDate()).padStart(2, "0"),
+                ].join("-");
+                link.download = `Control_Corte_${fechaArchivo}.xlsx`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            });
         },
 
         async descargarPDFMultiple() {
@@ -2805,7 +2977,11 @@ var vue_control_pintura = new Vue({
                         );
                     break;
                 case "corte":
+                    this.control_corteold.forEach((item) => {
+                        item.check = false;
+                    });
                     this.control_corte = this.control_corteold;
+                    this.todos_check_corte = false;
                     break;
             }
 
@@ -3225,6 +3401,7 @@ var vue_control_pintura = new Vue({
                             .includes(consecutivo_radicado);
                     return matchRadicado && matchConsecutivo;
                 });
+                this.SeleccionarControlCorte();
             } else {
                 // Filtrado remoto por AJAX
                 this.estadoActivo = "todos";
@@ -3543,8 +3720,12 @@ var vue_control_pintura = new Vue({
         ListarControlCorte() {
             vue_global.ajax_peticion("ListarControlCorte", null, [
                 (respuesta) => {
+                    respuesta.control_corte.forEach((item) => {
+                        item.check = false;
+                    });
                     this.control_corte = respuesta.control_corte;
                     this.control_corteold = respuesta.control_corte;
+                    this.todos_check_corte = false;
                 },
             ]);
         },
