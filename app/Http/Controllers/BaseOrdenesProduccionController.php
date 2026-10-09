@@ -1197,6 +1197,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 // Verificar y actualizar estado en control_corte
                 $id_radicado = $ordenProduccion->id_radicado;
+                control_ensamble::asegurarParaRadicado($id_radicado);
 
                 $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
@@ -1288,6 +1289,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                     // Verificar y actualizar estado en control_corte
                     $id_radicado = $ordenProduccion->id_radicado;
+                    control_ensamble::asegurarParaRadicado($id_radicado);
 
                     $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                         ->where('id_radicado', $id_radicado)
@@ -1532,6 +1534,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 // Verificar y actualizar estado en control_corte
                 $id_radicado = $ordenProduccion->id_radicado;
+                control_ensamble::asegurarParaRadicado($id_radicado);
 
                 $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
@@ -5509,7 +5512,10 @@ class BaseOrdenesProduccionController extends Controller {
 
                 $actualizadas++;
 
-               
+                // Pasar la orden a Ensamble sin corte ni troquelado no crea el control de ensamble por esa vía
+                if (($orden->actividad ?? null) == 4) {
+                    control_ensamble::asegurarParaRadicado($ordenProduccion->id_radicado);
+                }
 
                 $id_radicado = $ordenProduccion->id_radicado;
                 if ((($orden->actividad ?? null) == 0 || $actividadAnterior == 0) && $id_radicado) {
