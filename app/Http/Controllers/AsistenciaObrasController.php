@@ -20,26 +20,52 @@ class AsistenciaObrasController extends Controller
         return view('asistencias_obras.index');
     }
 
-    public function ListarAsistenciaObras(){
+    public function ListarAsistenciaObras(Request $request){
         try {
+            $filtros = json_decode($request->data ?? '');
+            $hoy = date('Y-m-d');
+            $fechaInicio = !empty($filtros->fechaInicio) ? $filtros->fechaInicio : $hoy;
+            $fechaFin = !empty($filtros->fechaFin) ? $filtros->fechaFin : $fechaInicio;
+            $idPersonas = array_filter((array) ($filtros->idPersonas ?? []), fn ($id) => (int) $id > 0);
+            $idObras = array_filter((array) ($filtros->idObras ?? []), fn ($id) => (int) $id > 0);
+            $idTipo = $filtros->idTipo ?? null;
+
             $asistencia_obras = DB::table('asistencia_obras')
                     ->join('personales', 'asistencia_obras.id_personal', '=', 'personales.id')
                     ->join('obras', 'asistencia_obras.id_obra', '=', 'obras.id')
                     ->leftJoin("municipios", "obras.idMunicipio", "=", "municipios.id_municipio")
                     ->leftJoin("departamentos", "municipios.departamento_id", "=", "departamentos.id_departamento")
                     ->leftJoin('contratos', 'asistencia_obras.id_obra', '=', 'contratos.idObra')
-                    ->select('asistencia_obras.*', 'personales.nombre as nombre_personal', 'personales.identificacion as identificacion',
-                    'personales.tipo as tipo_persona', 'obras.nombre as nombre_obra', 'contratos.consecutivo as codigo_obra', 'municipios.municipio as municipio', 'departamentos.departamento as departamento', 'obras.idMunicipio as id_municipio')
-                    ->get();
-            $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success", "asistencia_obras" => $asistencia_obras
-            ];
+                    // Solo lo que usa la vista: el listado puede traer miles de filas
+                    ->select('asistencia_obras.id', 'asistencia_obras.tipo', 'asistencia_obras.id_obra', 'asistencia_obras.id_personal',
+                    'asistencia_obras.fecha_ingreso', 'asistencia_obras.fecha_salida', 'asistencia_obras.hora_ingreso', 'asistencia_obras.hora_salida',
+                    'asistencia_obras.novedad', 'asistencia_obras.observaciones', 'personales.nombre as nombre_personal', 'personales.identificacion as identificacion',
+                    'personales.tipo as tipo_persona', 'obras.nombre as nombre_obra', 'contratos.consecutivo as codigo_obra', 'municipios.municipio as municipio', 'departamentos.departamento as departamento')
+                    ->whereBetween('asistencia_obras.fecha_ingreso', [$fechaInicio, $fechaFin])
+                    ->when(!empty($idPersonas), fn ($query) => $query->whereIn('asistencia_obras.id_personal', $idPersonas))
+                    ->when(!empty($idObras), fn ($query) => $query->whereIn('asistencia_obras.id_obra', $idObras))
+                    ->when($idTipo !== null && $idTipo !== '', fn ($query) => $query->where('personales.tipo', (int) $idTipo))
+                    ->cursor()
+                    ->getIterator();
+            // Ejecuta la consulta aquí para que un error responda como error y no a mitad del stream
+            $asistencia_obras->valid();
         } catch (\Throwable $th) {
-            $mensaje = [
-                "titulo"=>"Error", "mensaje"=>"No se listó correctamente", "tipo"=>"error", "asistencia_obras" => $asistencia_obras
-            ];
+            return json_encode([
+                "titulo"=>"Error", "mensaje"=>"No se listó correctamente", "tipo"=>"error", "asistencia_obras" => []
+            ]);
         }
-        return json_encode($mensaje);
+
+        // Se escribe el JSON fila por fila: armarlo completo agota la memoria de PHP con rangos de varios meses
+        return response()->stream(function () use ($asistencia_obras) {
+            $encabezado = json_encode(["titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success"]);
+            echo substr($encabezado, 0, -1).',"asistencia_obras":[';
+            $separador = '';
+            foreach ($asistencia_obras as $asistencia_obra) {
+                echo $separador.json_encode($asistencia_obra);
+                $separador = ',';
+            }
+            echo ']}';
+        }, 200, ['Content-Type' => 'application/json']);
     }
 
     public function ImportarExcelAsistenciaObras(Request $request)

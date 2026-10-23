@@ -122,7 +122,7 @@
                         <label class="label-control">Tipo Persona</label>
                         <div class="d-flex">
                             <select id="sel_tipo" class="form-control selectAsistenciasObras">
-                                <option value="2">Todos</option>
+                                <option value="">Todos</option>
                                 <option value="0">Empleado</option>
                                 <option value="1">Contratista</option>
                                 <option value="2">Temporal</option>
