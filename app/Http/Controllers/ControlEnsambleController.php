@@ -168,7 +168,9 @@ class ControlEnsambleController extends Controller
                             ->whereNotNull('fecha_fin')
                             ->exists();
 
-                        $item->habilitadoEnsamble = $item->estado_troquelado == 2 || $hasFechaFin;
+                        // Desde Base Órdenes de Producción la OP puede pasar a Ensamble sin pasar por troquelado
+                        $item->habilitadoEnsamble = $item->estado_troquelado == 2 || $hasFechaFin
+                            || $item->actividad == 4 || (int) $item->estado_ensamble > 0;
 
                         // Concatenar los nombres con guion
                         $item->nombres_responsables = $responsables

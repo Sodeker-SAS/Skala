@@ -2,7 +2,6 @@ var vue_asistencia_obras = new Vue({
     el: "#app",
     data: {
         asistencia_obras: [],
-        asistencia_obrasold: [],
         personal: [],
         novedadesPersonal: [],
         obras: [],
@@ -31,11 +30,17 @@ var vue_asistencia_obras = new Vue({
                 let table = $("#tabla_asistencia_obras").DataTable();
                 table.destroy();
             }
-            vue_global.ajax_peticion("ListarAsistenciaObras", null, [
+            const filtros = {
+                fechaInicio: this.registroFiltro.fechaInicio,
+                fechaFin: this.registroFiltro.fechaFin,
+                idPersonas: $("#sel_nombre").val() || [],
+                idObras: $("#sel_obras").val() || [],
+                idTipo: $("#sel_tipo").val(),
+            };
+            vue_global.ajax_peticion("ListarAsistenciaObras", filtros, [
                 //url, parametros(id), respuesta
                 (respuesta) => {
-                    this.asistencia_obrasold = respuesta.asistencia_obras || [];
-                    this.AplicarFiltroDiaActual();
+                    this.asistencia_obras = respuesta.asistencia_obras || [];
                     this.IniciarTabla("tabla_asistencia_obras");
                 },
             ]);
@@ -76,9 +81,6 @@ var vue_asistencia_obras = new Vue({
             );
             this.registroFiltro.fechaInicio = hoy;
             this.registroFiltro.fechaFin = hoy;
-            this.asistencia_obras = this.asistencia_obrasold.filter(
-                (item) => item.fecha_ingreso === hoy
-            );
         },
         FormatearFechaFiltroMostrada(textoFecha) {
             if (!textoFecha || !String(textoFecha).trim()) {
@@ -285,16 +287,11 @@ var vue_asistencia_obras = new Vue({
             ]);
         },
         LimpiarFiltros() {
-            this.registroFiltro = {
-                fechas: "",
-                fechaInicio: "",
-                fechaFin: "",
-            };
-            this.asistencia_obras = this.asistencia_obrasold;
+            this.AplicarFiltroDiaActual();
             this.mostrarFiltro = false;
             $("#sel_nombre").val(0).trigger("change");
             $("#sel_obras").val(0).trigger("change");
-            $("#sel_tipo").val(2).trigger("change");
+            $("#sel_tipo").val("").trigger("change");
         },
         LimpiarRangoFechas() {
             this.registroFiltro = {
@@ -384,144 +381,21 @@ var vue_asistencia_obras = new Vue({
             return rangoFechas;
         },
         Filtrar() {
-            if (this.registroFiltro.fechas) {
+            // Sin fecha se consulta el día actual: traer todo el histórico tumba la petición
+            if (!this.registroFiltro.fechas) {
+                this.AplicarFiltroDiaActual();
+            } else {
                 let rangoFechas = this.ConvertirFechaFiltro(
                     this.registroFiltro.fechas
                 );
                 this.registroFiltro.fechaInicio = rangoFechas.fechaInicio;
                 this.registroFiltro.fechaFin =
                     rangoFechas.fechaFin || rangoFechas.fechaInicio;
-            } else {
-                this.registroFiltro.fechaInicio = "";
-                this.registroFiltro.fechaFin = "";
-            }
-            this.fechaFiltroMostrada = this.FormatearFechaFiltroMostrada(
-                this.registroFiltro.fechas
-            );
-            // Obtener valores seleccionados del filtro
-            let idPersonas = $("#sel_nombre").val();
-            let idObras = $("#sel_obras").val();
-            let idTipo = $("#sel_tipo").val();
-            // Inicializar array para almacenar las condiciones del filtro
-            let condiciones = [];
-            // Filtrar por rango en la fecha de fecha_ajuste_inventario
-            if (this.registroFiltro.fechaInicio) {
-                condiciones.push((item) => {
-                    let fechaItem = item.fecha_ingreso; // Cambio a fecha_ajuste_inventario
-                    let fechaInicio = this.registroFiltro.fechaInicio;
-                    let fechaFin = this.registroFiltro.fechaFin;
-                    return fechaItem >= fechaInicio && fechaItem <= fechaFin;
-                });
-            }
-            //HORAS
-            const obtenerHoraMinutos = (horaCompleta) => {
-                if (!horaCompleta) return ""; // Si la hora es null o vacía, devolvemos una cadena vacía
-                return horaCompleta.slice(0, 5); // Extrae solo "HH:mm"
-            };
-            // Caso 1: Filtrar por hora de ingreso si solo se tiene hora de ingreso
-            if (
-                this.registroFiltro.horaIngreso &&
-                !this.registroFiltro.horaSalida
-            ) {
-                condiciones.push((item) => {
-                    let horaItemIngreso = obtenerHoraMinutos(item.hora_ingreso); // "HH:mm"
-                    let horaIngreso = obtenerHoraMinutos(
-                        this.registroFiltro.horaIngreso
-                    ); // "HH:mm"
-                    return horaItemIngreso === horaIngreso; // Filtrar por la hora exacta de ingreso
-                });
-            }
-
-            // Caso 2: Filtrar por hora de salida si solo se tiene hora de salida
-            if (
-                !this.registroFiltro.horaIngreso &&
-                this.registroFiltro.horaSalida
-            ) {
-                condiciones.push((item) => {
-                    let horaItemSalida = obtenerHoraMinutos(item.hora_salida); // "HH:mm"
-                    let horaSalida = obtenerHoraMinutos(
-                        this.registroFiltro.horaSalida
-                    ); // "HH:mm"
-                    return horaItemSalida === horaSalida; // Filtrar por la hora exacta de salida
-                });
-            }
-
-            // Caso 3: Filtrar por rango de horas si ambos campos están llenos (hora de ingreso y salida)
-            if (
-                this.registroFiltro.horaIngreso &&
-                this.registroFiltro.horaSalida
-            ) {
-                condiciones.push((item) => {
-                    let horaIngresoItem = obtenerHoraMinutos(item.hora_ingreso); // "HH:mm"
-                    let horaSalidaItem = obtenerHoraMinutos(item.hora_salida); // "HH:mm"
-                    let horaInicio = obtenerHoraMinutos(
-                        this.registroFiltro.horaIngreso
-                    ); // "HH:mm"
-                    let horaFin = obtenerHoraMinutos(
-                        this.registroFiltro.horaSalida
-                    ); // "HH:mm"
-
-                    // Verificar si la hora de ingreso del registro está dentro del rango
-                    let ingresoDentroRango =
-                        horaIngresoItem >= horaInicio &&
-                        horaIngresoItem <= horaFin;
-
-                    // Verificar si la hora de salida del registro está dentro del rango
-                    let salidaDentroRango =
-                        horaSalidaItem >= horaInicio &&
-                        horaSalidaItem <= horaFin;
-
-                    // Si la hora de salida está vacía, solo verificamos la hora de ingreso
-                    if (horaSalidaItem === "") {
-                        return ingresoDentroRango;
-                    }
-
-                    // Si ambos campos (hora de ingreso y salida) están llenos, verificamos el rango
-                    return ingresoDentroRango || salidaDentroRango;
-                });
-            }
-
-            // Filtrar por idPersonas, idObras o idTipo, si están definidos
-            if (
-                (idPersonas && idPersonas.length > 0 && idPersonas[0] != 0) ||
-                (idObras && idObras.length > 0 && idObras[0] != 0) ||
-                (idTipo && idTipo != 2)
-            ) {
-                if (idPersonas && idPersonas.length > 0 && idPersonas[0] != 0) {
-                    condiciones.push((item) =>
-                        idPersonas.some(
-                            (idPersona) =>
-                                parseInt(idPersona) ==
-                                parseInt(item.id_personal)
-                        )
-                    );
-                }
-                if (idObras && idObras.length > 0 && idObras[0] != 0) {
-                    condiciones.push((item) =>
-                        idObras.some(
-                            (idObra) =>
-                                parseInt(idObra) == parseInt(item.id_obra)
-                        )
-                    );
-                }
-                if (idTipo && idTipo != 2) {
-                    condiciones.push(
-                        (item) =>
-                            parseInt(item.tipo_persona) == parseInt(idTipo)
-                    );
-                }
-            }
-            // Verificar si hay condiciones y aplicar filtro
-            if (condiciones.length > 0) {
-                this.asistencia_obras = this.asistencia_obrasold.filter(
-                    (item) => condiciones.every((condicion) => condicion(item))
+                this.fechaFiltroMostrada = this.FormatearFechaFiltroMostrada(
+                    this.registroFiltro.fechas
                 );
-            } else {
-                // Si no hay condiciones, mostrar todos los datos
-                this.asistencia_obras = [...this.asistencia_obrasold];
             }
-            // Reiniciar la tabla si ya existe
-            this.IniciarTabla("tabla_asistencia_obras");
+            this.ListarAsistenciaObras();
         },
         ObtenerDatosAsistenciasObras() {
             if (!this.asistencia_obras || this.asistencia_obras.length == 0) {
@@ -1272,12 +1146,12 @@ var vue_asistencia_obras = new Vue({
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+        $(".selectAsistenciasObras").select2({
+            dropdownParent: $("#filtros"),
+        });
         this.LimpiarFiltros();
         this.ListarAsistenciaObras();
         this.ListarPersonal();
         this.ListarObras();
-        $(".selectAsistenciasObras").select2({
-            dropdownParent: $("#filtros"),
-        });
     },
 });
