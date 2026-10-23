@@ -51,7 +51,7 @@ class MenuIngresoPersonalController extends Controller
                 ->select('asistencia_obras.*', 'personales.nombre', 'personales.identificacion')
                 ->where('asistencia_obras.id_obra', $datos->id_obra)
                 ->where(function ($query) {
-                    $query->whereDate('asistencia_obras.fecha_ingreso', '=', date('Y-m-d'))
+                    $query->where('asistencia_obras.fecha_ingreso', date('Y-m-d'))
                         ->orWhere(function ($sub) {
                         $sub->whereNull('asistencia_obras.fecha_salida')
                             ->where('asistencia_obras.tipo', '<>', 2);
