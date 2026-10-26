@@ -1898,7 +1898,8 @@ var vue_ingenierias = new Vue({
                     });
                     if (respuesta.Tipo == "success") {
                         this.volverMain();
-                        this.Listar(6);
+                        // Se queda en el tab en el que estaba y lo vuelve a listar
+                        this.ListarRadicadosIngenieria();
                     }
                 },
             ]);
