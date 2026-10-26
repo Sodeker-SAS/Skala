@@ -945,7 +945,7 @@
                                                 <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="AbrirModalRevision()" title="Ok Ingenieria" v-if="registroRadicado.estado == 4 || registroRadicado.estado == 8">Revisión</button>
                                                 <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="BajarRadicadoPlanta(registroRadicado.id)" title="Bajar Planta" v-if="(Tipouser == 'auxiliaringenieria' || Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'asistenteproduccion') && registroRadicado.estado == '4'"><i class="ri-file-download-line align-bottom"></i>&nbsp;Bajar Planta</button>
 
-                                                <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-show="Tipouser == 'admin' || Tipouser == 'lideringenieria'">
+                                                <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-show="Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion'">
                                                     <span class="text-muted">
                                                         <i class="mdi mdi-dots-vertical align-middle fs-20"></i>
                                                     </span>

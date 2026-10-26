@@ -1530,7 +1530,7 @@ Vue.component("card-items-radicados", {
                                     <i class=" ri-checkbox-circle-line align-bottom me-1"></i> Finalizar
                                 </a>
                             </div>
-                            <div v-if="estado == true && item.finalizoTarea == 0 && !sololectura && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial')">
+                            <div v-if="estado == true && item.finalizoTarea == 0 && !sololectura && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion')">
                                 <a href="#" class="link-danger d-block p-1 px-2" @click="Anular()">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anular
                                 </a>
@@ -1581,7 +1581,7 @@ Vue.component("card-items-radicados", {
                             <span v-text="formatear_numeros(item.campo20)"></span>
                         </div>
                         <div class="col-1">
-                            <div v-if="!sololectura && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial')">
+                            <div v-if="!sololectura && (Tipouser == 'admin' || Tipouser == 'ingenieria' || Tipouser == 'lideringenieria' || Tipouser == 'asistentecomercial' || Tipouser == 'liderproduccion' || Tipouser == 'asistenteproduccion')">
                                 <a href="#" class="link-danger d-block p-1 px-2" @click="Anular()">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anular
                                 </a>
