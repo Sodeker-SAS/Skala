@@ -44,6 +44,7 @@ use Illuminate\Support\Facades\Response;
 use App\Http\Controllers\RadicacionComprasController;
 use App\Http\Controllers\MaestrasReferenciasContratosVidriosController;
 use Carbon\Carbon;
+use App\Services\Radicaciones\AnulacionOrdenesProduccion;
 date_default_timezone_set('America/Bogota');
 class radicacionController extends Controller{
     public function index() {
@@ -2690,11 +2691,15 @@ class radicacionController extends Controller{
         try {
             $radicado = radicaciones::find($idRadicado);
             if ($radicado) {
-                $radicado -> estado = 6;
-                $radicado -> fecha_anulado = $fecha;
-                $radicado -> horaAnulado = $horaActual;
-                $radicado->updated_at=$fechaTime;
-                $radicado -> save();
+                // Con el radicado se anulan todas sus órdenes de producción, tengan o no item
+                DB::transaction(function () use ($radicado, $idRadicado, $fecha, $horaActual, $fechaTime) {
+                    $radicado -> estado = 6;
+                    $radicado -> fecha_anulado = $fecha;
+                    $radicado -> horaAnulado = $horaActual;
+                    $radicado->updated_at=$fechaTime;
+                    $radicado -> save();
+                    AnulacionOrdenesProduccion::anularPorRadicado($idRadicado);
+                });
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se Anulo el radicado correctamente","Tipo"=>"success"];
         } catch (\Throwable $th) {
@@ -3300,8 +3305,12 @@ class radicacionController extends Controller{
         $idRadicado = $datos -> idRadicado;
         try {
             $item = radicaciones_items::find($datos -> id);
-            $item -> estadoItem = 0;
-            $item -> save();
+            // Con el item se anulan las órdenes de producción que tiene asociadas
+            DB::transaction(function () use ($item) {
+                $item -> estadoItem = 0;
+                $item -> save();
+                AnulacionOrdenesProduccion::anularPorItem($item -> id);
+            });
             $registrosRadicacionesItems = radicaciones_items::where('idItemContrato', $datos -> idItemContrato)->where('estadoItem', 1)->pluck('id');
             // Usar los IDs obtenidos para buscar registros en radicaciones_items_detalles
             $cantidadProducto = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)->where('estado', 1)->sum('cantidad');
