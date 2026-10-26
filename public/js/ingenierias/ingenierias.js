@@ -3185,7 +3185,7 @@ var vue_ingenierias = new Vue({
                     this.radicadosIngenieriaEstadoOld =
                         respuesta.radicadosIngenieria;
                     this.EstadoLista = respuesta.estadoLista;
-                    this.usuarios = respuesta.usuariosIngenieria;
+                    this.usuarios = respuesta.usuariosProgramacion;
                     this.idUser = respuesta.idUser;
                     this.Tipouser = respuesta.Tipouser;
                     this.contadorPendiente = respuesta.contadorPendiente;

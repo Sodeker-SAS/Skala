@@ -76,6 +76,7 @@ class IngenieriasController extends Controller
         $contadorTotal=0;
         $contadorPendiente=0;
         $usuariosIngenieria="";
+        $usuariosProgramacion="";
         $areaPendientes=0;
         $valorPendientes=0;
         $areaProgramados=0;
@@ -90,6 +91,13 @@ class IngenieriasController extends Controller
                                 ->LeftJoin('roles', 'roles.id', '=', 'role_user.role_id')
                                 ->where('roles.id','=',7)
                                 ->orWhere('roles.id','=',16)
+                                ->get();
+            // Responsables al programar: ingenieria mas el lider de produccion (rol 8).
+            $usuariosProgramacion=DB::table('users')
+                                ->select('users.id','users.name')
+                                ->join('role_user', 'role_user.user_id', '=', 'users.id')
+                                ->whereIn('role_user.role_id',[7,16,8])
+                                ->distinct()
                                 ->get();
             $idUser=Auth::user()->id;
             $contadorPendiente=DB::table('radicaciones')
@@ -504,7 +512,7 @@ class IngenieriasController extends Controller
             "Tipouser"=>$Tipouser,
             "estadoLista"=>$estadoLista,
             "contadorPendiente"=>$contadorPendiente,
-            "usuariosIngenieria"=>$usuariosIngenieria,"idUsuario"=>$idUsuario,
+            "usuariosIngenieria"=>$usuariosIngenieria,"usuariosProgramacion"=>$usuariosProgramacion,"idUsuario"=>$idUsuario,
             "suma_area" => $totalSumaArea,"suma_valor" => $totalSumaValor,
             "totalPendientes" => $totalPendientes,"totalProgramados" => $totalProgramados,
             "areaPendientes" => $areaPendientes,"valorPendientes" => $valorPendientes,
@@ -517,7 +525,7 @@ class IngenieriasController extends Controller
             "Tipouser"=>$Tipouser,
             "estadoLista"=>$estadoLista,
             "contadorPendiente"=>$contadorPendiente,
-            "usuariosIngenieria"=>$usuariosIngenieria,"idUsuario"=>$idUsuario,
+            "usuariosIngenieria"=>$usuariosIngenieria,"usuariosProgramacion"=>$usuariosProgramacion,"idUsuario"=>$idUsuario,
             "suma_area" => $totalSumaArea,"suma_valor" => $totalSumaValor,
             "totalPendientes" => $totalPendientes,"totalProgramados" => $totalProgramados,
             "areaPendientes" => $areaPendientes,"valorPendientes" => $valorPendientes,
