@@ -64,6 +64,7 @@ var vue_base_ordenes_produccion = new Vue({
             pendiente: "alert-light alert-border-left",
             en_proceso: "alert-warning alert-border-left",
             finalizado: "alert-success alert-border-left",
+            anulado: "alert-danger alert-border-left",
         },
         cantidarOrdenesProduccion: 0,
         pagina: 1,
@@ -2239,6 +2240,11 @@ var vue_base_ordenes_produccion = new Vue({
 
             if (estadoGeneral == 3 || actividad == 6 || actividad == 13) {
                 estado = "finalizado";
+            }
+
+            // Anulado es la actividad "0": se compara como texto porque "" == 0
+            if (String(actividad) === "0") {
+                estado = "anulado";
             }
 
             return this.estadosGeneralClass[estado];
