@@ -832,7 +832,7 @@
                                                 <a class="dropdown-item" @click="ColocarEnProcesoIngenieria(item.id)"  v-if="item.estado=='2' && Tipouser != 'asistenteproduccion' && Tipouser != 'liderproduccion' ">Iniciar Actividad</a>
                                                 <a class="dropdown-item" @click="AbrirModalSuspender(item.id)" v-if="(item.estado=='1' || item.estado=='2' || item.estado=='7') && (Tipouser=='liderproduccion' || Tipouser=='asistenteproduccion' || Tipouser=='admin')">Suspender</a>
                                                 <a class="dropdown-item" @click="AbrirModalFinalizarSuspension(item.id)" v-if="item.estado=='10' && (Tipouser=='admin' || soloSuspensiones)">Finalizar Suspensión</a>
-                                                <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin' || Tipouser=='lideringenieria'"  >Programar</a>
+                                                <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado!='10' && (item.estado=='1' || Tipouser=='admin' || Tipouser=='lideringenieria')"  >Programar</a>
                                             </div>
                                         </div>
                                     </td>
