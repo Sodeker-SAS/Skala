@@ -159,7 +159,8 @@ class planillaProduccionImport implements ToCollection, WithLimit, WithColumnLim
 
             $nOp = $row[$columnIndexes['N° OP']] ?? null;
 
-            if (empty($nOp)) {
+            // Celdas con solo espacios (pie de la planilla) cuentan como vacias
+            if (trim((string) $nOp) === '') {
                 $filasOmitidasSinOp++;
                 continue;
             }

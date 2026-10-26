@@ -4710,11 +4710,12 @@ class BaseOrdenesProduccionController extends Controller {
                 $key->colores = null;
 
                 // Verificar campos obligatorios
-                if (empty($key->n_obra) || empty($key->orden_produccion) || empty($key->cantidad_estructuras)) {
+                $nObraVacio = trim((string) $key->n_obra) === '';
+                if ($nObraVacio || empty($key->orden_produccion) || empty($key->cantidad_estructuras)) {
                     $key->campos_obligatorios_vacios = true;
                 }
-                // Buscar radicación
-                if (!$key->idRadicado) {
+                // Buscar radicación (sin N° OBRA el LIKE '%' traería el primer radicado de la tabla)
+                if (!$key->idRadicado && !$nObraVacio) {
                     $radicacion = DB::table('radicaciones')->where('consecutivo', 'like', "%{$key->n_obra}")->first();
                     if ($radicacion) {
                         $key->idRadicado = $radicacion->id;
