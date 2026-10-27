@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
+use App\Models\produccion_capacidades_historial;
 use App\Models\produccion_lineas;
 
 date_default_timezone_set('America/Bogota');
@@ -27,6 +28,10 @@ class ProduccionLineasController extends Controller
         $lineas="";
         try{
             $lineas =  produccion_lineas::get();
+            $enUso = produccion_lineas::IdsEnUso($lineas->pluck('id')->all());
+            foreach ($lineas as $linea) {
+                $linea->en_uso = in_array($linea->id, $enUso);
+            }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"la informaci&oacuten satisfatoria","Tipo"=>"success","produccionLineas"=>$lineas]; 
         }catch(\Exception $e){
             dd($e);
@@ -39,6 +44,10 @@ class ProduccionLineasController extends Controller
     public function Eliminar(){
         $datos=json_decode($_POST['data']);
         try{
+            // Una línea en uso solo se inactiva desde Capacidad instalada
+            if (!empty(produccion_lineas::IdsEnUso([$datos->id]))) {
+                return json_encode(["Titulo"=>"Alerta","Respuesta"=>"La línea está en uso en órdenes de producción, sistemas, familias o usuarios: no se puede eliminar.","Tipo"=>"warning"]);
+            }
             $flight = produccion_lineas::find($datos->id);
             $flight->delete();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se eliminó el registro de manera correcta","Tipo"=>"success"]; 
@@ -78,6 +87,40 @@ class ProduccionLineasController extends Controller
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success","linea" => $linea]; 
         }catch(\Exception $e){
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se creó el registro de manera correcta","Tipo"=>"error","linea" => $linea]; 
+        }
+        return json_encode($mensaje);
+    }
+
+    // Activa (1) o inactiva (0) la línea; queda en el historial de Capacidad instalada
+    public function CambiarEstado(){
+        $datos=json_decode($_POST['data']);
+        if (!in_array((int) $datos->estado, [0, 1], true)) {
+            return json_encode(["Titulo"=>"Alerta","Respuesta"=>"El estado no es válido.","Tipo"=>"warning"]);
+        }
+        try{
+            $idUsuario=Auth::user()->id;
+            $fecha=date('Y-m-d H:i:s');
+            $linea=produccion_lineas::find($datos->id);
+            if ((int) $linea->estado != (int) $datos->estado) {
+                DB::transaction(function () use ($linea, $datos, $idUsuario, $fecha) {
+                    $linea->estado=(int) $datos->estado;
+                    $linea->id_usuario_modifica=$idUsuario;
+                    $linea->updated_at=$fecha;
+                    $linea->save();
+                    produccion_capacidades_historial::Registrar([[
+                        'tipo'=>'LINEA',
+                        'id_registro'=>$linea->id,
+                        'nombre'=>$linea->descripcion,
+                        'accion'=>$linea->estado == 1 ? 'ACTIVAR' : 'INACTIVAR',
+                        'campo'=>null,
+                        'valor_anterior'=>null,
+                        'valor_nuevo'=>null,
+                    ]], $idUsuario, $fecha);
+                });
+            }
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se ".($datos->estado == 1 ? "activó" : "inactivó")." la línea de manera correcta","Tipo"=>"success"];
+        }catch(\Throwable $th){
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
     }

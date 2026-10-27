@@ -702,6 +702,7 @@ Route::post('EliminarLinea', [ProduccionLineasController::class,'Eliminar'])->mi
 Route::post('CrearLinea', [ProduccionLineasController::class,'Crear'])->middleware('auth');
 Route::post('MostrarLinea', [ProduccionLineasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarLinea', [ProduccionLineasController::class,'Actualizar'])->middleware('auth');
+Route::post('CambiarEstadoProduccionLinea', [ProduccionLineasController::class,'CambiarEstado'])->middleware('auth');
 
 // Produccion familias
 Route::resource('produccion-familias', ProduccionFamiliasController::class)->middleware('auth');

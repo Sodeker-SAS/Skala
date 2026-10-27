@@ -60,6 +60,7 @@ var vue_produccion_lineas = new Vue({
 
                     $("#table_produccionLineas").css("visibility", "visible");
                     this.$nextTick(() => {
+                        this.IniciarTooltips();
 
                         $("#table_produccionLineas").DataTable({
                             searching: false,
@@ -152,6 +153,7 @@ var vue_produccion_lineas = new Vue({
             }
 
             this.$nextTick(() => {
+                this.IniciarTooltips();
                 $("#" + idtabla).dataTable({
                     searching: false,
                     destroy: true,
@@ -205,6 +207,38 @@ var vue_produccion_lineas = new Vue({
                     }
                 },
             ]);
+        },
+        IniciarTooltips() {
+            $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+            $(".tooltip").remove();
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        },
+        CambiarEstado(item, estado) {
+            var accion = estado == 1 ? "activar" : "inactivar";
+            Swal.fire({
+                title: "¿Desea " + accion + " la línea " + item.descripcion + "?",
+                text: estado == 1 ? "Volverá a sumar a la capacidad de Ensamble." : "Dejará de sumar a la capacidad de Ensamble.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Sí, " + accion,
+                cancelButtonText: "Cancelar",
+            }).then((resultado) => {
+                if (!resultado.isConfirmed) {
+                    return;
+                }
+                vue_global.ajax_peticion("CambiarEstadoProduccionLinea", { id: item.id, estado: estado }, [
+                    (respuesta) => {
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.Titulo,
+                            text: respuesta.Respuesta,
+                        });
+                        if (respuesta.Tipo == "success") {
+                            this.Listar();
+                        }
+                    },
+                ]);
+            });
         },
         Eliminar(id) {
             this.registro.id = id;
