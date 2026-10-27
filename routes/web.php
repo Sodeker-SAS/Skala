@@ -17,6 +17,7 @@ use App\Http\Controllers\ProductosArketiposController;
 use App\Http\Controllers\IngenieriasController;
 use App\Http\Controllers\RadicacionesController;
 use App\Http\Controllers\produccion;
+use App\Http\Controllers\CapacidadInstaladaController;
 use App\Http\Controllers\control_planta_controller;
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\chatsController;
@@ -524,6 +525,12 @@ Route::get('/programacionProduccion', [produccion::class,'index'])->middleware('
 Route::post('ListarRadicadosPendientesProgramacion', [produccion::class, 'ListarRadicadosPendientesProgramacion'])->middleware('auth');
 Route::post('GuardarProgramacionProduccion', [produccion::class, 'GuardarProgramacionProduccion'])->middleware('auth');
 Route::post('VerProgramaciones', [produccion::class, 'VerProgramaciones'])-> middleware('auth');
+
+// Capacidad instalada - Produccion
+Route::get('capacidad-instalada', [CapacidadInstaladaController::class, 'index'])->middleware('auth');
+Route::post('ListarCapacidadInstalada', [CapacidadInstaladaController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarCapacidadInstalada', [CapacidadInstaladaController::class, 'Guardar'])->middleware('auth');
+Route::post('ListarHistorialCapacidadInstalada', [CapacidadInstaladaController::class, 'ListarHistorial'])->middleware('auth');
 
 // Control de planta - Produccion
 Route::get('/controlPlanta', [control_planta_controller::class, 'index'])->middleware('auth');

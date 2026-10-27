@@ -224,6 +224,11 @@
                                             <a href="controlPlanta" class="nav-link">Producción</a>
                                         </li>
                                     @endif
+                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion'))
+                                        <li class="nav-item">
+                                            <a href="capacidad-instalada" class="nav-link">Capacidad instalada</a>
+                                        </li>
+                                    @endif
                                     @if (
                                         !Auth::user()->hasRole('supervisor_pintura') &&
                                             !Auth::user()->hasRole('pintura') &&
