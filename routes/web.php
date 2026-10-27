@@ -18,6 +18,7 @@ use App\Http\Controllers\IngenieriasController;
 use App\Http\Controllers\RadicacionesController;
 use App\Http\Controllers\produccion;
 use App\Http\Controllers\CapacidadInstaladaController;
+use App\Http\Controllers\ProgramacionSemanalController;
 use App\Http\Controllers\control_planta_controller;
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\chatsController;
@@ -531,6 +532,9 @@ Route::get('capacidad-instalada', [CapacidadInstaladaController::class, 'index']
 Route::post('ListarCapacidadInstalada', [CapacidadInstaladaController::class, 'Listar'])->middleware('auth');
 Route::post('GuardarCapacidadInstalada', [CapacidadInstaladaController::class, 'Guardar'])->middleware('auth');
 Route::post('ListarHistorialCapacidadInstalada', [CapacidadInstaladaController::class, 'ListarHistorial'])->middleware('auth');
+
+// Programación semanal de producción - reemplaza en el menú a programacionProduccion
+Route::get('programacion-produccion', [ProgramacionSemanalController::class, 'index'])->middleware('auth');
 
 // Control de planta - Produccion
 Route::get('/controlPlanta', [control_planta_controller::class, 'index'])->middleware('auth');

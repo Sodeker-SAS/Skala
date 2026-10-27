@@ -216,10 +216,12 @@
                                             <a href="tipos-etiquetas" class="nav-link">Tipos Etiquetas</a>
                                         </li>
                                     @endif
-                                    @if (Auth::user()->hasRole('admin'))
+                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion'))
                                         <li class="nav-item">
-                                            <a href="programacionProduccion" class="nav-link">Programación</a>
+                                            <a href="programacion-produccion" class="nav-link">Programación</a>
                                         </li>
+                                    @endif
+                                    @if (Auth::user()->hasRole('admin'))
                                         <li class="nav-item">
                                             <a href="controlPlanta" class="nav-link">Producción</a>
                                         </li>
