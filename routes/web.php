@@ -534,7 +534,8 @@ Route::post('GuardarCapacidadInstalada', [CapacidadInstaladaController::class, '
 Route::post('ListarHistorialCapacidadInstalada', [CapacidadInstaladaController::class, 'ListarHistorial'])->middleware('auth');
 
 // Programación semanal de producción - reemplaza en el menú a programacionProduccion
-Route::get('programacion-produccion', [ProgramacionSemanalController::class, 'index'])->middleware('auth');
+Route::get('programacion-produccion', [ProgramacionSemanalController::class, 'cumplimiento'])->middleware('auth');
+Route::get('programar-produccion', [ProgramacionSemanalController::class, 'index'])->middleware('auth');
 
 // Control de planta - Produccion
 Route::get('/controlPlanta', [control_planta_controller::class, 'index'])->middleware('auth');
