@@ -181,6 +181,24 @@
                             </div>
                         </li>
                     @endif
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion'))
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="#sidebarProgramacionProduccion" data-bs-toggle="collapse" role="button"
+                                aria-expanded="false" aria-controls="sidebarProgramacionProduccion">
+                                <i class="ri-calendar-check-line"></i> <span>Programación</span>
+                            </a>
+                            <div class="collapse menu-dropdown" id="sidebarProgramacionProduccion">
+                                <ul class="nav nav-sm flex-column">
+                                    <li class="nav-item">
+                                        <a href="programacion-produccion" class="nav-link">Programación</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="capacidad-instalada" class="nav-link">Capacidad</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    @endif
                     @if (Auth::user()->hasRole('admin') ||
                             Auth::user()->hasRole('liderproduccion') ||
                             Auth::user()->hasRole('asistenteproduccion') ||
@@ -216,19 +234,9 @@
                                             <a href="tipos-etiquetas" class="nav-link">Tipos Etiquetas</a>
                                         </li>
                                     @endif
-                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion'))
-                                        <li class="nav-item">
-                                            <a href="programacion-produccion" class="nav-link">Programación</a>
-                                        </li>
-                                    @endif
                                     @if (Auth::user()->hasRole('admin'))
                                         <li class="nav-item">
                                             <a href="controlPlanta" class="nav-link">Producción</a>
-                                        </li>
-                                    @endif
-                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion'))
-                                        <li class="nav-item">
-                                            <a href="capacidad-instalada" class="nav-link">Capacidad instalada</a>
                                         </li>
                                     @endif
                                     @if (
