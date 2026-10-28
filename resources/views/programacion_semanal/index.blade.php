@@ -22,6 +22,7 @@
                                 <span class="btn btn-soft-primary btn-sm pe-none fw-medium d-inline-flex align-items-center">Semana @{{ semana.rango }}</span>
                                 <button type="button" class="btn btn-soft-primary btn-sm d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Semana siguiente" :disabled="desplazamiento >= 1" @click="IrSemana(1)"><i class="ri-arrow-right-s-line fs-16 lh-1"></i></button>
                             </div>
+                            <a href="programacion-produccion" class="btn btn-soft-primary btn-sm"><i class="ri-pie-chart-2-line align-bottom"></i>&nbsp;Cumplimiento</a>
                             <button v-if="estadoSemana == 'editable'" class="btn btn-success btn-sm" @click="Guardar()"><i class="ri-save-3-line align-bottom"></i>&nbsp;Guardar programación</button>
                         </div>
                     </div>
@@ -68,9 +69,9 @@
                     <div v-else class="card">
                         <div class="card-header border-bottom-dashed">
                             <div class="d-flex align-items-center flex-wrap gap-2">
-                                <div class="btn-group" role="group" aria-label="Programar por">
-                                    <button type="button" class="btn btn-sm" :class="agrupacion == 'op' ? 'btn-primary' : 'btn-soft-primary'" @click="agrupacion = 'op'"><i class="ri-file-list-3-line align-bottom"></i> Por orden (OP)</button>
-                                    <button type="button" class="btn btn-sm" :class="agrupacion == 'radicado' ? 'btn-primary' : 'btn-soft-primary'" @click="agrupacion = 'radicado'"><i class="ri-building-line align-bottom"></i> Por radicado</button>
+                                <div class="btn-group me-2" role="group" aria-label="Programar por">
+                                    <button type="button" class="btn btn-sm" :class="agrupacion == 'op' ? 'btn-primary' : 'btn-outline-primary'" @click="agrupacion = 'op'">Por orden (OP)</button>
+                                    <button type="button" class="btn btn-sm" :class="agrupacion == 'radicado' ? 'btn-primary' : 'btn-outline-primary'" @click="agrupacion = 'radicado'">Por radicado</button>
                                 </div>
                                 <div class="search-box flex-grow-1" style="min-width: 220px">
                                     <input type="text" class="form-control form-control-sm search" placeholder="Buscar OP, radicado u obra" v-model="busqueda">
@@ -507,5 +508,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script src="/js/global.js"></script>
+    <script src="/js/programacion_semanal/datos_ejemplo.js"></script>
     <script src="/js/programacion_semanal/programacion_semanal.js"></script>
 @stop

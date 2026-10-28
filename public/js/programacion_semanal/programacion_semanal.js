@@ -29,7 +29,9 @@ const OPS_EJEMPLO = [
     ["617401", "1020092007", "PROYECTO LUMINA", "Bucaramanga", "3890", 41.3, "SIN INICIAR", "L0", 12],
     ["617402", "1020092007", "PROYECTO LUMINA", "Bucaramanga", "3890", 39.8, "SIN INICIAR", "L0", 12],
     ["617403", "1020092007", "PROYECTO LUMINA", "Bucaramanga", "3890", 38.0, "SIN INICIAR", "L0", 12],
-].map(([op, rad, obra, ciudad, sistema, m2, actividad, linea, dias]) => ({ op, rad, obra, ciudad, sistema, m2, actividad, linea, dias }));
+].map(([op, rad, obra, ciudad, sistema, m2, actividad, linea, dias]) => ({ op, rad, obra, ciudad, sistema, m2, actividad, linea, dias }))
+    // Más OP generadas para ver la pantalla con volumen real (datos_ejemplo.js)
+    .concat(DatosEjemploProgramacion.ops);
 
 // Carga de ejemplo que ya está en curso en cada área y línea (m²)
 const CARGA_EN_CURSO_AREA = { PINTURA: 1240, CORTE: 1010, TROQUELADO: 860, CALIDAD: 1190, DESPACHO: 2450 };
@@ -39,6 +41,9 @@ const CARGA_EN_CURSO_LINEA = { L0: 420, L1: 510, L2: 600, L3: 90, L4: 330, L5: 3
 const EJEMPLO_ANTERIOR = { "617212": ["ENSAMBLE"], "617338": ["TROQUELADO"], "616759": ["DESPACHO"], "616833": ["DESPACHO"], "617140": ["ENSAMBLE"], "607350500008": ["ENSAMBLE"], "617006": ["ENSAMBLE", "CALIDAD"] };
 const EJEMPLO_ACTUAL = { "617212": ["TROQUELADO", "ENSAMBLE"], "617338": ["CORTE"], "616759": ["CALIDAD"], "616833": ["CALIDAD"], "617140": ["ENSAMBLE"], "607350500008": ["ENSAMBLE"], "617210": ["ENSAMBLE"], "617211": ["ENSAMBLE"] };
 const ARRASTRE_ACTUAL = ["617212", "617338", "616759", "616833", "617140", "607350500008"];
+Object.assign(EJEMPLO_ANTERIOR, DatosEjemploProgramacion.programacion["-1"]);
+Object.assign(EJEMPLO_ACTUAL, DatosEjemploProgramacion.programacion["0"]);
+ARRASTRE_ACTUAL.push(...DatosEjemploProgramacion.arrastre);
 
 var vue_programacion_semanal = new Vue({
     el: "#app",
