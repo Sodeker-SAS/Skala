@@ -103,7 +103,7 @@ var vue_programacion_semanal = new Vue({
                     arrastre: !!this.programacion.arrastre[op.op],
                     cambiada: this.OpCambiada(op.op),
                 }))
-                .filter((fila) => this.PasaFiltro(fila.arrastre, fila.areasProgramadas.length > 0, fila.areasProgramadas.length == 0));
+                .filter((fila) => this.PasaFiltro(fila.areasProgramadas.length > 0, fila.areasProgramadas.length == 0));
         },
         filasRadicado() {
             if (!this.programacion) {
@@ -136,19 +136,18 @@ var vue_programacion_semanal = new Vue({
                         lineaComun: this.LineaComun(grupo.ops.map((op) => ({ areas: this.programacion.areas[op.op], linea: this.programacion.lineas[op.op] }))),
                     };
                 })
-                .filter((fila) => this.PasaFiltro(fila.arrastre, fila.programadas > 0, fila.programadas < fila.ops.length));
+                .filter((fila) => this.PasaFiltro(fila.programadas > 0, fila.programadas < fila.ops.length));
         },
         totalOpsMostradas() {
             return this.agrupacion == "op" ? this.filasOp.length : this.filasRadicado.reduce((total, fila) => total + fila.ops.length, 0);
         },
         conteos() {
-            var conteo = { todas: this.ops.length, arrastre: 0, sin: 0, programadas: 0, m2: 0 };
+            var conteo = { todas: this.ops.length, sin: 0, programadas: 0, m2: 0 };
             if (!this.programacion) {
                 return conteo;
             }
             this.ops.forEach((op) => {
                 var areas = this.programacion.areas[op.op];
-                if (this.programacion.arrastre[op.op]) conteo.arrastre++;
                 if (areas.length == 0) {
                     conteo.sin++;
                 } else {
@@ -371,10 +370,8 @@ var vue_programacion_semanal = new Vue({
             }
             return this.ops.filter((op) => this.OpCambiada(op.op, programacion)).length;
         },
-        PasaFiltro(arrastre, programada, sinProgramar) {
+        PasaFiltro(programada, sinProgramar) {
             switch (this.filtro) {
-                case "arrastre":
-                    return arrastre;
                 case "sin":
                     return sinProgramar;
                 case "programadas":
@@ -427,13 +424,13 @@ var vue_programacion_semanal = new Vue({
             if (conArea == 0) return "ninguna";
             return conArea == pendientes.length ? "todas" : "algunas";
         },
-        // Un solo color para todas las áreas: marcada (relleno), en algunas OP (azul suave),
-        // sugerida (borde punteado), sin marcar (blanco con borde gris) o ya recorrida (letra muy tenue y deshabilitada)
+        // Botones de área: marcada (azul relleno), en algunas OP (ámbar suave),
+        // sugerida (borde celeste punteado), sin marcar (blanco con borde gris) o ya recorrida (letra muy tenue y deshabilitada)
         ClaseBotonArea(area, estado, sugerida) {
             if (estado == "finalizada") return "btn-light boton-area-finalizada";
             if (estado == "todas") return "btn-primary";
             if (estado == "algunas") return "boton-area-parcial";
-            return sugerida ? "btn-outline-primary boton-area-sugerida" : "boton-area-libre";
+            return sugerida ? "btn-outline-info boton-area-sugerida" : "boton-area-libre";
         },
         TituloBotonArea(area, estado, sugerida) {
             if (estado == "finalizada") return area.nombre + " · ya pasó por esta área";

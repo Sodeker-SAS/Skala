@@ -78,13 +78,12 @@
                                 </div>
                                 <div class="d-flex gap-1 flex-wrap">
                                     <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'todas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'todas'">Todas <span class="badge bg-white text-dark ms-1">@{{ conteos.todas }}</span></button>
-                                    <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'arrastre' ? 'btn-dark' : 'btn-light'" @click="filtro = 'arrastre'" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Vienen de la semana ' + semanaAnterior.rango">Arrastre <span class="badge bg-white text-dark ms-1">@{{ conteos.arrastre }}</span></button>
                                     <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'sin' ? 'btn-dark' : 'btn-light'" @click="filtro = 'sin'">Sin programar <span class="badge bg-white text-dark ms-1">@{{ conteos.sin }}</span></button>
                                     <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'programadas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'programadas'">Programadas <span class="badge bg-white text-dark ms-1">@{{ conteos.programadas }}</span></button>
                                 </div>
                             </div>
                             <div v-if="!soloLectura" class="text-muted fs-12 mt-2">
-                                <i class="ri-information-line align-bottom"></i> Haga clic en las áreas para agregarlas o quitarlas; puede marcar varias. El borde punteado indica el área sugerida según la actividad actual.
+                                <i class="ri-information-line align-bottom"></i> Haga clic en las áreas para agregarlas o quitarlas; puede marcar varias. El borde celeste punteado indica el área sugerida según la actividad actual.
                             </div>
                         </div>
                         <div class="card-body">
@@ -440,20 +439,21 @@
             --vz-btn-disabled-border-color: #ced4da;
         }
 
-        /* Por radicado, marcada solo en algunas OP: azul suave con borde primary */
+        /* Por radicado, marcada solo en algunas OP: ámbar suave con borde warning,
+           distinto del azul de "programada" y del celeste de "sugerida" */
         .boton-area-parcial {
-            --vz-btn-color: #36447a;
-            --vz-btn-bg: #dfe3f1;
-            --vz-btn-border-color: var(--vz-primary);
-            --vz-btn-hover-color: #36447a;
-            --vz-btn-hover-bg: #cfd5ea;
-            --vz-btn-hover-border-color: var(--vz-primary);
-            --vz-btn-active-color: #36447a;
-            --vz-btn-active-bg: #cfd5ea;
-            --vz-btn-active-border-color: var(--vz-primary);
-            --vz-btn-disabled-color: #36447a;
-            --vz-btn-disabled-bg: #dfe3f1;
-            --vz-btn-disabled-border-color: var(--vz-primary);
+            --vz-btn-color: #8a5a00;
+            --vz-btn-bg: #fef4e4;
+            --vz-btn-border-color: var(--vz-warning);
+            --vz-btn-hover-color: #8a5a00;
+            --vz-btn-hover-bg: #fde8c4;
+            --vz-btn-hover-border-color: var(--vz-warning);
+            --vz-btn-active-color: #8a5a00;
+            --vz-btn-active-bg: #fde8c4;
+            --vz-btn-active-border-color: var(--vz-warning);
+            --vz-btn-disabled-color: #8a5a00;
+            --vz-btn-disabled-bg: #fef4e4;
+            --vz-btn-disabled-border-color: var(--vz-warning);
         }
 
         /* Área que la OP ya finalizó: deshabilitada, mismo fondo gris y letra muy tenue */
