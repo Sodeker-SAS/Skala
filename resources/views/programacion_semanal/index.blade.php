@@ -1,5 +1,5 @@
 @extends('layouts.velzon.master')
-@section('title', 'Programación de producción')
+@section('title', 'Programación producción')
 @section('content_header')
     Programación de producción
 @stop
@@ -57,7 +57,7 @@
                         <div class="card-body text-center py-5">
                             <div class="avatar-md mx-auto mb-3">
                                 <div class="avatar-title bg-light text-muted rounded-circle fs-24">
-                                    <i class="ri-calendar-close-line"></i>
+                                    <i class="ri-calendar-line"></i>
                                 </div>
                             </div>
                             <h5>No hay programación registrada</h5>
