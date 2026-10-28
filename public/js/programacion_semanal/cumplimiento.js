@@ -67,6 +67,7 @@ var vue_cumplimiento_programacion = new Vue({
         agrupacion: "op",
         filtro: "pendientes",
         radicadoDetalle: null,
+        busqueda: "",
         meta: META_CUMPLIMIENTO,
         cargando: true,
     },
@@ -168,19 +169,26 @@ var vue_cumplimiento_programacion = new Vue({
                 return { ...area, ...datos, lineas };
             });
         },
+        // OP y radicados que coinciden con la búsqueda (antes del filtro de estado)
+        opsBuscadas() {
+            return this.ops.filter((op) => this.CoincideBusqueda(op));
+        },
+        radicadosBuscados() {
+            return this.radicados.filter((radicado) => this.CoincideBusqueda({ rad: radicado.rad, obra: radicado.obra, areas: [] }) || radicado.ops.some((op) => this.CoincideBusqueda(op)));
+        },
         filasOp() {
-            return this.ops.filter((op) => this.PasaFiltro(op.estado));
+            return this.opsBuscadas.filter((op) => this.PasaFiltro(op.estado));
         },
         filasRadicado() {
-            return this.radicados.filter((radicado) => this.PasaFiltro(radicado.estado));
+            return this.radicadosBuscados.filter((radicado) => this.PasaFiltro(radicado.estado));
         },
         conteos() {
-            var lista = this.agrupacion == "op" ? this.ops : this.radicados;
+            var lista = this.agrupacion == "op" ? this.opsBuscadas : this.radicadosBuscados;
             var cumplidas = lista.filter((item) => item.estado == "cumplida").length;
             return { pendientes: lista.length - cumplidas, cumplidas, todas: lista.length };
         },
         firmaTooltips() {
-            return [this.desplazamiento, this.agrupacion, this.filtro, this.areas.length].join("|");
+            return [this.desplazamiento, this.agrupacion, this.filtro, this.busqueda, this.areas.length].join("|");
         },
     },
     watch: {
@@ -243,6 +251,15 @@ var vue_cumplimiento_programacion = new Vue({
             var cumplido = items.filter((item) => item.resultado == "cumplida").reduce((total, item) => total + item.m2, 0);
             var pct = programado > 0 ? Math.round((cumplido / programado) * 100) : 0;
             return { programado, cumplido, pct };
+        },
+        // Busca por N. OP, radicado, obra, áreas programadas y actividad actual
+        CoincideBusqueda(op) {
+            var texto = this.busqueda.trim().toLowerCase();
+            if (texto == "") {
+                return true;
+            }
+            var campos = [op.op, op.rad, op.obra, op.actividad ? this.NombreActividad(op.actividad) : ""].concat(op.areas.map((area) => this.NombreArea(area.area)));
+            return campos.some((campo) => String(campo || "").toLowerCase().indexOf(texto) !== -1);
         },
         PasaFiltro(estado) {
             if (this.filtro == "cumplidas") return estado == "cumplida";

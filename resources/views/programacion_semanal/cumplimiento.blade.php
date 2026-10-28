@@ -144,7 +144,11 @@
                                 <button type="button" class="btn btn-sm" :class="agrupacion == 'op' ? 'btn-primary' : 'btn-outline-primary'" @click="agrupacion = 'op'">Por OP</button>
                                 <button type="button" class="btn btn-sm" :class="agrupacion == 'radicado' ? 'btn-primary' : 'btn-outline-primary'" @click="agrupacion = 'radicado'">Por radicado</button>
                             </div>
-                            <div class="d-flex gap-1 flex-wrap ms-auto">
+                            <div class="search-box flex-grow-1" style="min-width: 220px">
+                                <input type="text" class="form-control form-control-sm search" placeholder="Buscar OP, radicado, obra o área" aria-label="Buscar en el detalle" v-model="busqueda">
+                                <i class="ri-search-line search-icon"></i>
+                            </div>
+                            <div class="d-flex gap-1 flex-wrap">
                                 <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'pendientes' ? 'btn-dark' : 'btn-light'" @click="filtro = 'pendientes'">Pendientes <span class="badge bg-white text-dark ms-1">@{{ conteos.pendientes }}</span></button>
                                 <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'cumplidas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'cumplidas'">Cumplidas <span class="badge bg-white text-dark ms-1">@{{ conteos.cumplidas }}</span></button>
                                 <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'todas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'todas'">Todas <span class="badge bg-white text-dark ms-1">@{{ conteos.todas }}</span></button>
@@ -188,7 +192,7 @@
                                         <td class="text-end">@{{ FormatoNumero(op.m2) }}</td>
                                     </tr>
                                     <tr v-if="filasOp.length == 0">
-                                        <td colspan="6" class="text-center text-muted py-4">Sin resultados</td>
+                                        <td colspan="6" class="text-center text-muted py-4">Sin resultados encontrados</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -231,7 +235,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="filasRadicado.length == 0">
-                                        <td colspan="7" class="text-center text-muted py-4">Sin resultados</td>
+                                        <td colspan="7" class="text-center text-muted py-4">Sin resultados encontrados</td>
                                     </tr>
                                 </tbody>
                             </table>
