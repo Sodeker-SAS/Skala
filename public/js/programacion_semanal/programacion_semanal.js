@@ -286,6 +286,11 @@ var vue_programacion_semanal = new Vue({
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+        // Al recargar la página empieza siempre desde arriba, sin restaurar el scroll anterior
+        if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+        }
+        window.scrollTo(0, 0);
     },
     methods: {
         // Áreas, líneas y capacidades reales de Capacidad instalada

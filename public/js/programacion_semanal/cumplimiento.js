@@ -204,6 +204,11 @@ var vue_cumplimiento_programacion = new Vue({
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+        // Al recargar la página empieza siempre desde arriba, sin restaurar el scroll anterior
+        if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+        }
+        window.scrollTo(0, 0);
     },
     methods: {
         // Áreas y líneas reales de Capacidad instalada
