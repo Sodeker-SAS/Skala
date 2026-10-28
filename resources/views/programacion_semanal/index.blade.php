@@ -82,6 +82,14 @@
                                     <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'sin' ? 'btn-dark' : 'btn-light'" @click="filtro = 'sin'">Sin programar <span class="badge bg-white text-dark ms-1">@{{ conteos.sin }}</span></button>
                                     <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'programadas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'programadas'">Programadas <span class="badge bg-white text-dark ms-1">@{{ conteos.programadas }}</span></button>
                                 </div>
+                                <!-- Ordenamiento según la pestaña -->
+                                <div class="d-flex align-items-center gap-1">
+                                    <label for="sel_orden" class="text-muted fs-13 mb-0 text-nowrap">Ordenar por</label>
+                                    <select id="sel_orden" :key="agrupacion" class="form-select form-select-sm selector-orden" :value="ordenActual.campo" @change="CambiarOrden($event.target.value)">
+                                        <option v-for="opcion in opcionesOrden" :key="opcion.valor" :value="opcion.valor">@{{ opcion.texto }}</option>
+                                    </select>
+                                    <button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" :title="ordenActual.desc ? 'De mayor a menor' : 'De menor a mayor'" :aria-label="ordenActual.desc ? 'Orden descendente' : 'Orden ascendente'" @click="InvertirOrden()"><i class="lh-1 fs-16" :class="ordenActual.desc ? 'ri-sort-desc' : 'ri-sort-asc'"></i></button>
+                                </div>
                             </div>
                             <div v-if="!soloLectura" class="text-muted fs-12 mt-2">
                                 <i class="ri-information-line align-bottom"></i> Haga clic en las áreas para agregarlas o quitarlas; puede marcar varias. El borde celeste punteado indica el área sugerida según la actividad actual.
@@ -401,6 +409,11 @@
 
         .actividades-radicado {
             max-width: 190px;
+        }
+
+        .selector-orden {
+            width: auto;
+            max-width: 230px;
         }
 
         .selector-linea {

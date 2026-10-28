@@ -59,6 +59,11 @@ var vue_programacion_semanal = new Vue({
         // Por semana (clave AAAA-SS): { areas: {op: [códigos]}, lineas: {op: id}, arrastre: {op: bool}, original }
         programaciones: {},
         ultimaSemanaAbierta: null,
+        // Orden de cada pestaña: campo y si va de mayor a menor
+        orden: {
+            op: { campo: "radicado", desc: false },
+            radicado: { campo: "dias", desc: true },
+        },
         // Copia de las OP del radicado que se edita en el modal
         borradorRadicado: null,
         cargando: true,
@@ -108,7 +113,8 @@ var vue_programacion_semanal = new Vue({
                     arrastre: !!this.programacion.arrastre[op.op],
                     cambiada: this.OpCambiada(op.op),
                 }))
-                .filter((fila) => this.PasaFiltro(fila.areasProgramadas.length > 0, fila.areasProgramadas.length == 0));
+                .filter((fila) => this.PasaFiltro(fila.areasProgramadas.length > 0, fila.areasProgramadas.length == 0))
+                .sort(this.Comparador(this.CriteriosOp(), this.orden.op));
         },
         filasRadicado() {
             if (!this.programacion) {
@@ -135,13 +141,23 @@ var vue_programacion_semanal = new Vue({
                         m2: grupo.ops.reduce((total, op) => total + op.m2, 0),
                         actividades: Object.keys(conteo).map((codigo) => ({ codigo, cantidad: conteo[codigo] })),
                         programadas,
+                        diasMax: Math.max(...grupo.ops.map((op) => op.dias)),
                         arrastre: grupo.ops.some((op) => this.programacion.arrastre[op.op]),
                         cambiada: grupo.ops.some((op) => this.OpCambiada(op.op)),
                         tieneEnsamble: grupo.ops.some((op) => this.programacion.areas[op.op].includes("ENSAMBLE")),
                         lineaComun: this.LineaComun(grupo.ops.map((op) => ({ areas: this.programacion.areas[op.op], linea: this.programacion.lineas[op.op] }))),
                     };
                 })
-                .filter((fila) => this.PasaFiltro(fila.programadas > 0, fila.programadas < fila.ops.length));
+                .filter((fila) => this.PasaFiltro(fila.programadas > 0, fila.programadas < fila.ops.length))
+                .sort(this.Comparador(this.CriteriosRadicado(), this.orden.radicado));
+        },
+        // Opciones del selector "Ordenar por" según la pestaña
+        opcionesOrden() {
+            var criterios = this.agrupacion == "op" ? this.CriteriosOp() : this.CriteriosRadicado();
+            return Object.keys(criterios).map((valor) => ({ valor, texto: criterios[valor].texto }));
+        },
+        ordenActual() {
+            return this.orden[this.agrupacion];
         },
         totalOpsMostradas() {
             return this.agrupacion == "op" ? this.filasOp.length : this.filasRadicado.reduce((total, fila) => total + fila.ops.length, 0);
@@ -254,7 +270,7 @@ var vue_programacion_semanal = new Vue({
         // Cambia cuando cambian los botones visibles, para reiniciar los tooltips
         firmaTooltips() {
             var conEnsamble = this.programacion ? this.ops.filter((op) => this.programacion.areas[op.op].includes("ENSAMBLE")).length : 0;
-            return [this.agrupacion, this.filtro, this.busqueda, this.semana.clave, this.estadoSemana, this.totalOpsMostradas, this.areas.length, conEnsamble, this.conteos.programadas, this.totalCambios].join("|");
+            return [this.agrupacion, this.filtro, this.busqueda, this.semana.clave, this.estadoSemana, this.totalOpsMostradas, this.areas.length, conEnsamble, this.conteos.programadas, this.totalCambios, this.ordenActual.campo, this.ordenActual.desc].join("|");
         },
     },
     watch: {
@@ -374,6 +390,50 @@ var vue_programacion_semanal = new Vue({
                 return 0;
             }
             return this.ops.filter((op) => this.OpCambiada(op.op, programacion)).length;
+        },
+        // Criterios de orden: texto del selector, sentido por defecto y valor a comparar
+        CriteriosOp() {
+            return {
+                radicado: { texto: "Radicado", desc: false, valor: (fila) => fila.rad },
+                proceso: { texto: "Proceso (actividad actual)", desc: false, valor: (fila) => this.PosicionProceso(fila.actividad) },
+                dias: { texto: "Días en planta", desc: true, valor: (fila) => fila.dias },
+                m2: { texto: "m²", desc: true, valor: (fila) => fila.m2 },
+                arrastre: { texto: "Arrastre primero", desc: true, valor: (fila) => (fila.arrastre ? 1 : 0) },
+                sinProgramar: { texto: "Sin programar primero", desc: false, valor: (fila) => fila.areasProgramadas.length },
+                op: { texto: "N. OP", desc: false, valor: (fila) => fila.op },
+            };
+        },
+        CriteriosRadicado() {
+            return {
+                dias: { texto: "Días en planta (la OP más antigua)", desc: true, valor: (fila) => fila.diasMax },
+                radicado: { texto: "Radicado", desc: false, valor: (fila) => fila.rad },
+                obra: { texto: "Obra", desc: false, valor: (fila) => fila.obra },
+                m2: { texto: "m² total", desc: true, valor: (fila) => fila.m2 },
+                ops: { texto: "Cantidad de OP", desc: true, valor: (fila) => fila.ops.length },
+                avance: { texto: "Avance de programación", desc: false, valor: (fila) => fila.programadas / fila.ops.length },
+                arrastre: { texto: "Arrastre primero", desc: true, valor: (fila) => (fila.arrastre ? 1 : 0) },
+            };
+        },
+        // Orden del proceso: sin iniciar, las áreas en su orden y Silicona después de Ensamble
+        PosicionProceso(actividad) {
+            if (actividad == "SIN INICIAR") return -1;
+            if (actividad == "SILICONA") return this.PosicionActividad("ENSAMBLE") + 0.5;
+            var posicion = this.PosicionActividad(actividad);
+            return posicion === -1 ? 99 : posicion;
+        },
+        // Compara por el criterio elegido y, si empatan, por radicado y número para un orden estable
+        Comparador(criterios, orden) {
+            var criterio = criterios[orden.campo] || Object.values(criterios)[0];
+            var sentido = orden.desc ? -1 : 1;
+            var comparar = (a, b) => (typeof a == "string" ? a.localeCompare(b, "es", { numeric: true }) : a - b);
+            return (a, b) => comparar(criterio.valor(a), criterio.valor(b)) * sentido || comparar(a.rad, b.rad) || comparar(String(a.op || ""), String(b.op || ""));
+        },
+        CambiarOrden(campo) {
+            var criterios = this.agrupacion == "op" ? this.CriteriosOp() : this.CriteriosRadicado();
+            this.orden[this.agrupacion] = { campo, desc: criterios[campo].desc };
+        },
+        InvertirOrden() {
+            this.ordenActual.desc = !this.ordenActual.desc;
         },
         PasaFiltro(programada, sinProgramar) {
             switch (this.filtro) {
