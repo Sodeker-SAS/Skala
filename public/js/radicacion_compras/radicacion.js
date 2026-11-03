@@ -2876,8 +2876,15 @@ var vue_radicacion = new Vue({
             decimalSeparator = ",",
             thousandSeparator = "."
         ) {
+            if (numero === null || numero === undefined || numero === "") {
+                return null;
+            }
+            // Si ya es numérico no se reformatea (quitar "." rompería los decimales)
+            if (typeof numero === "number") {
+                return numero;
+            }
             // Elimina todos los separadores de miles
-            let noCommas = numero.replace(
+            let noCommas = String(numero).replace(
                 new RegExp("\\" + thousandSeparator, "g"),
                 ""
             );

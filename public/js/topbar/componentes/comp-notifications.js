@@ -140,7 +140,24 @@ Vue.component("comp-notifications", {
     computed: {},
     props: [],
     mounted() {
-      this.interval = setInterval(this.ObtenerCantidadNotificaciones, 10000);
+      // Polling cada 60 s y solo con la pestaña visible, para no disparar
+      // la protección anti-bots del hosting (Imunify360)
+      this.ObtenerCantidadNotificaciones();
+      this.interval = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          this.ObtenerCantidadNotificaciones();
+        }
+      }, 60000);
+      this.onVisibilityChange = () => {
+        if (document.visibilityState === "visible") {
+          this.ObtenerCantidadNotificaciones();
+        }
+      };
+      document.addEventListener("visibilitychange", this.onVisibilityChange);
+    },
+    beforeDestroy() {
+      clearInterval(this.interval);
+      document.removeEventListener("visibilitychange", this.onVisibilityChange);
     },
     template: /* vue-html */ `
     <div class="dropdown topbar-head-dropdown ms-1 header-item" id="notificationDropdown">

@@ -3318,10 +3318,15 @@ var vue_radicacion = new Vue({
                 return null;
             }
 
+            // Si ya es numérico no se reformatea (quitar "." rompería los decimales)
+            if (typeof numero === "number") {
+                return numero;
+            }
+
             // Convertir a string
             let numeroStr = String(numero);
             // Elimina todos los separadores de miles
-            let noCommas = numero.replace(
+            let noCommas = numeroStr.replace(
                 new RegExp("\\" + thousandSeparator, "g"),
                 ""
             );
