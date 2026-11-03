@@ -1105,7 +1105,6 @@ class radicacionController extends Controller{
                             'saldoValidado' => '0',
                             'estadoItem' => 1,
                         ]);
-                        $itemRadicacion ->get();
                         radicaciones_items_detalles::create([
                             'idItemRadicacion' => $itemRadicacion -> id,
                         ]);
@@ -1322,7 +1321,6 @@ class radicacionController extends Controller{
                     $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                     $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                     $productoContrato -> save();
-                    $productoContrato -> get();
                     $saldoCantidad = $productoContrato -> saldoCantidad;
                     $saldoArea = $productoContrato -> saldoM2;
                 }
@@ -3315,7 +3313,6 @@ class radicacionController extends Controller{
                     $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                     $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                     $productoContrato -> save();
-                    $productoContrato -> get();
                     $saldoCantidad = $productoContrato -> saldoCantidad;
                     $saldoArea = $productoContrato -> saldoM2;
                 }
