@@ -32,7 +32,7 @@ class produccion_lineas extends Model
         }
 
         $enUso = [];
-        foreach (['ordenes_produccion_radicados', 'produccion_sistemas', 'produccion_familias', 'users'] as $tabla) {
+        foreach (['ordenes_produccion_radicados', 'produccion_sistemas', 'produccion_familias', 'users', 'produccion_programacion_semana_ops'] as $tabla) {
             $usados = DB::table($tabla)->whereIn('id_produccion_linea', $ids)->distinct()->pluck('id_produccion_linea')->all();
             $enUso = array_merge($enUso, $usados);
         }
