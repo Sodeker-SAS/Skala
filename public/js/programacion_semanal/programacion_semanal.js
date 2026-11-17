@@ -1,64 +1,43 @@
 // Programación semanal de producción.
-// Por ahora solo frontend: áreas, líneas y capacidades son reales (ListarCapacidadInstalada);
-// las OP, la carga "en curso", el arrastre y las programaciones son de ejemplo hasta hacer el backend.
+// Áreas, líneas y capacidades salen de Capacidad instalada; las OP abiertas, de ListarOpsProgramacion; cada
+// semana, lo programado y el arrastre, de ListarProgramacionSemana.
+// Carga "en curso": m² de las OP con su área en proceso que no están programadas en esa área esta semana;
+// solo en la semana editable, porque es una foto de hoy. Ensamble la reparte por la línea planeada de la OP.
 // Semanas: se edita la última semana abierta (la actual o la siguiente). Al abrir la siguiente,
 // la actual y las anteriores quedan en solo lectura. No se navega más allá de la semana siguiente.
+// En la semana editable se listan las OP abiertas más las programadas que ya se cerraron (solo consulta);
+// en las demás, solo lo que se programó, con los m² y la actividad que tenía la OP al programarla.
 
 // Iniciales de cada área en los botones de "Programar en"
 const INICIALES_AREA = { PINTURA: "P", CORTE: "C", TROQUELADO: "T", ENSAMBLE: "E", SILICONA: "S", CALIDAD: "CA", DESPACHO: "D" };
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-// Datos de ejemplo de la maqueta: [op, radicado, obra, ciudad, sistema, m², actividad, línea planeada, días en planta]
-const OPS_EJEMPLO = [
-    ["617212", "3001687038", "MINISTERIOS MANZANA 6 (SUMINISTRO)", "Bogotá", "UNITIZED", 88.9, "TROQUELADO", "L6", 41],
-    ["617210", "3001687038", "MINISTERIOS MANZANA 6 (SUMINISTRO)", "Bogotá", "UNITIZED", 98.4, "ENSAMBLE", "L6", 41],
-    ["617211", "3001687038", "MINISTERIOS MANZANA 6 (SUMINISTRO)", "Bogotá", "UNITIZED", 102.7, "ENSAMBLE", "L6", 41],
-    ["617213", "3001687038", "MINISTERIOS MANZANA 6 (SUMINISTRO)", "Bogotá", "UNITIZED", 64.1, "CORTE", "L6", 41],
-    ["617338", "1020180010", "ALTTO SALITRE ETAPA 1", "Bogotá", "VERONA", 72.4, "CORTE", "L4", 36],
-    ["617340", "1020180010", "ALTTO SALITRE ETAPA 1", "Bogotá", "VERONA", 84.6, "CORTE", "L4", 36],
-    ["617341", "1020180010", "ALTTO SALITRE ETAPA 1", "Bogotá", "VERONA", 91.2, "PINTURA", "L4", 36],
-    ["616759", "3001841031", "EDIFICIO ARTIE 84-CON BENEFICIOS", "Bogotá", "NOVA MILANO", 61.5, "CALIDAD", "L6", 65],
-    ["616760", "3001841031", "EDIFICIO ARTIE 84-CON BENEFICIOS", "Bogotá", "NOVA MILANO", 27.3, "ENSAMBLE", "L6", 65],
-    ["616833", "1020021044", "CORAL ET1 - SUMINISTRO", "Bogotá", "SERIE35", 59.8, "CALIDAD", "L6", 59],
-    ["617140", "3001970011", "RIVANA ET2 | HOTEL N3 SUMINISTRO", "Medellín", "TOSCANA", 51.0, "ENSAMBLE", "L6", 37],
-    ["617141", "3001970011", "RIVANA ET2 | HOTEL N3 SUMINISTRO", "Medellín", "TOSCANA", 45.0, "TROQUELADO", "L6", 37],
-    ["607350500008", "3002109005", "COLEGIO ALFONSO PUMAREJO", "Villavicencio", "ROMAOX", 3.1, "SILICONA", "L0", 57],
-    ["607350600005", "3002109005", "COLEGIO ALFONSO PUMAREJO", "Villavicencio", "ROMAOX", 3.9, "SILICONA", "L0", 57],
-    ["607350700002", "3002109005", "COLEGIO ALFONSO PUMAREJO", "Villavicencio", "ROMAOX", 7.6, "ENSAMBLE", "L0", 57],
-    ["617006", "3002108004", "VELODROMO GIBRALTAR", "Bogotá", "SVELTE50", 32.5, "TROQUELADO", "L1", 48],
-    ["617401", "1020092007", "PROYECTO LUMINA", "Bucaramanga", "3890", 41.3, "SIN INICIAR", "L0", 12],
-    ["617402", "1020092007", "PROYECTO LUMINA", "Bucaramanga", "3890", 39.8, "SIN INICIAR", "L0", 12],
-    ["617403", "1020092007", "PROYECTO LUMINA", "Bucaramanga", "3890", 38.0, "SIN INICIAR", "L0", 12],
-].map(([op, rad, obra, ciudad, sistema, m2, actividad, linea, dias]) => ({ op, rad, obra, ciudad, sistema, m2, actividad, linea, dias }))
-    // Más OP generadas para ver la pantalla con volumen real (datos_ejemplo.js)
-    .concat(DatosEjemploProgramacion.ops);
-
-// Carga de ejemplo que ya está en curso en cada área y línea (m²)
-const CARGA_EN_CURSO_AREA = { PINTURA: 1240, CORTE: 1010, TROQUELADO: 860, CALIDAD: 1190, DESPACHO: 2450 };
-const CARGA_EN_CURSO_LINEA = { L0: 420, L1: 510, L2: 600, L3: 90, L4: 330, L5: 300, L6: 780 };
-
-// Programación de ejemplo de la semana anterior y de la actual: { op: [áreas] }, arrastre de la anterior
-const EJEMPLO_ANTERIOR = { "617212": ["ENSAMBLE"], "617338": ["TROQUELADO"], "616759": ["DESPACHO"], "616833": ["DESPACHO"], "617140": ["ENSAMBLE"], "607350500008": ["ENSAMBLE"], "617006": ["ENSAMBLE", "CALIDAD"] };
-const EJEMPLO_ACTUAL = { "617212": ["TROQUELADO", "ENSAMBLE"], "617338": ["CORTE"], "616759": ["CALIDAD"], "616833": ["CALIDAD"], "617140": ["ENSAMBLE"], "607350500008": ["ENSAMBLE"], "617210": ["ENSAMBLE"], "617211": ["ENSAMBLE"] };
-const ARRASTRE_ACTUAL = ["617212", "617338", "616759", "616833", "617140", "607350500008"];
-Object.assign(EJEMPLO_ANTERIOR, DatosEjemploProgramacion.programacion["-1"]);
-Object.assign(EJEMPLO_ACTUAL, DatosEjemploProgramacion.programacion["0"]);
-ARRASTRE_ACTUAL.push(...DatosEjemploProgramacion.arrastre);
+// Filas que se pintan de entrada y en cada tramo al hacer scroll: con miles de OP, pintarlas todas hace lento cada clic
+const FILAS_POR_TRAMO = 100;
 
 var vue_programacion_semanal = new Vue({
     el: "#app",
     data: {
         areas: [],
         lineas: [],
-        ops: OPS_EJEMPLO,
+        // OP abiertas: { id, op, rad, obra, ciudad, sistema, m2, actividad, id_linea, linea, dias }
+        ops: [],
         agrupacion: "op",
         filtro: "todas",
         busqueda: "",
+        // Fecha de hoy en Bogotá según el servidor (AAAA-MM-DD); las semanas se calculan con ella
+        hoy: null,
         // 0 = semana actual, -1 = anterior, 1 = siguiente
         desplazamiento: 0,
-        // Por semana (clave AAAA-SS): { areas: {op: [códigos]}, lineas: {op: id}, arrastre: {op: bool}, original }
+        // Por semana (clave AAAA-SS): { areas: {id OP: [códigos]}, lineas: {id OP: id línea}, arrastre: {id OP: [áreas sin terminar] | false}, original }
         programaciones: {},
+        // Por semana: OP programadas que devolvió el servidor (datos de la OP, foto de m² y actividad, áreas)
+        opsProgramadas: {},
+        // Por semana: OP que vienen de la semana anterior sin terminar sus áreas { id OP: [códigos] }
+        arrastres: {},
         ultimaSemanaAbierta: null,
+        // Solo admin, líder y asistente de producción programan y abren semanas
+        puedeEditar: false,
         // Orden de cada pestaña: campo y si va de mayor a menor
         orden: {
             op: { campo: "radicado", desc: false },
@@ -67,6 +46,8 @@ var vue_programacion_semanal = new Vue({
         // Copia de las OP del radicado que se edita en el modal
         borradorRadicado: null,
         cargando: true,
+        // Cuántas filas de la tabla se pintan; crece con el scroll y vuelve al inicio al cambiar la vista
+        limiteFilas: FILAS_POR_TRAMO,
     },
     computed: {
         semanaActual() {
@@ -81,25 +62,35 @@ var vue_programacion_semanal = new Vue({
         programacion() {
             return this.programaciones[this.semana.clave] || null;
         },
-        // editable | por-abrir | solo-lectura | sin-programacion
+        // cargando | editable | por-abrir | solo-lectura | sin-programacion
         estadoSemana() {
-            if (this.semana.clave == this.ultimaSemanaAbierta) {
-                return "editable";
+            if (this.ultimaSemanaAbierta === null) {
+                return "cargando";
             }
             if (this.desplazamiento == 1 && this.ultimaSemanaAbierta == this.semanaActual.clave) {
                 return "por-abrir";
             }
-            return this.programacion ? "solo-lectura" : "sin-programacion";
+            if (!this.programacion) {
+                return "cargando";
+            }
+            if (this.semana.clave == this.ultimaSemanaAbierta) {
+                return "editable";
+            }
+            return (this.opsProgramadas[this.semana.clave] || []).length > 0 ? "solo-lectura" : "sin-programacion";
         },
         soloLectura() {
-            return this.estadoSemana != "editable";
+            return this.estadoSemana != "editable" || !this.puedeEditar;
+        },
+        // OP que se listan en la semana que se ve
+        opsVista() {
+            return this.OpsDeSemana(this.semana.clave);
         },
         opsFiltradasBusqueda() {
             var texto = this.busqueda.trim().toLowerCase();
             if (texto == "") {
-                return this.ops;
+                return this.opsVista;
             }
-            return this.ops.filter((op) => (op.op + " " + op.rad + " " + op.obra).toLowerCase().indexOf(texto) !== -1);
+            return this.opsVista.filter((op) => (op.op + " " + op.rad + " " + op.obra).toLowerCase().indexOf(texto) !== -1);
         },
         filasOp() {
             if (!this.programacion) {
@@ -108,10 +99,10 @@ var vue_programacion_semanal = new Vue({
             return this.opsFiltradasBusqueda
                 .map((op) => ({
                     ...op,
-                    areasProgramadas: this.programacion.areas[op.op],
-                    lineaProgramada: this.programacion.lineas[op.op],
-                    arrastre: !!this.programacion.arrastre[op.op],
-                    cambiada: this.OpCambiada(op.op),
+                    areasProgramadas: this.programacion.areas[op.id],
+                    lineaProgramada: this.programacion.lineas[op.id],
+                    arrastre: !!this.programacion.arrastre[op.id],
+                    cambiada: this.OpCambiada(op.id),
                 }))
                 .filter((fila) => this.PasaFiltro(fila.areasProgramadas.length > 0, fila.areasProgramadas.length == 0))
                 .sort(this.Comparador(this.CriteriosOp(), this.orden.op));
@@ -131,7 +122,7 @@ var vue_programacion_semanal = new Vue({
             });
             return grupos
                 .map((grupo) => {
-                    var programadas = grupo.ops.filter((op) => this.programacion.areas[op.op].length > 0).length;
+                    var programadas = grupo.ops.filter((op) => this.programacion.areas[op.id].length > 0).length;
                     var conteo = {};
                     grupo.ops.forEach((op) => {
                         conteo[op.actividad] = (conteo[op.actividad] || 0) + 1;
@@ -142,14 +133,29 @@ var vue_programacion_semanal = new Vue({
                         actividades: Object.keys(conteo).map((codigo) => ({ codigo, cantidad: conteo[codigo] })),
                         programadas,
                         diasMax: Math.max(...grupo.ops.map((op) => op.dias)),
-                        arrastre: grupo.ops.some((op) => this.programacion.arrastre[op.op]),
-                        cambiada: grupo.ops.some((op) => this.OpCambiada(op.op)),
-                        tieneEnsamble: grupo.ops.some((op) => this.programacion.areas[op.op].includes("ENSAMBLE")),
-                        lineaComun: this.LineaComun(grupo.ops.map((op) => ({ areas: this.programacion.areas[op.op], linea: this.programacion.lineas[op.op] }))),
+                        arrastre: grupo.ops.some((op) => this.programacion.arrastre[op.id]),
+                        cambiada: grupo.ops.some((op) => this.OpCambiada(op.id)),
+                        tieneEnsamble: grupo.ops.some((op) => this.programacion.areas[op.id].includes("ENSAMBLE")),
+                        lineaComun: this.LineaComun(grupo.ops.map((op) => ({ areas: this.programacion.areas[op.id], linea: this.programacion.lineas[op.id] }))),
                     };
                 })
                 .filter((fila) => this.PasaFiltro(fila.programadas > 0, fila.programadas < fila.ops.length))
                 .sort(this.Comparador(this.CriteriosRadicado(), this.orden.radicado));
+        },
+        // Solo las filas que se pintan
+        filasOpVisibles() {
+            return this.filasOp.slice(0, this.limiteFilas);
+        },
+        filasRadicadoVisibles() {
+            return this.filasRadicado.slice(0, this.limiteFilas);
+        },
+        filasSinPintar() {
+            var total = this.agrupacion == "op" ? this.filasOp.length : this.filasRadicado.length;
+            return Math.max(total - this.limiteFilas, 0);
+        },
+        // Cambia cuando cambia lo que se lista; al cambiar, la tabla vuelve al primer tramo
+        firmaVista() {
+            return [this.agrupacion, this.filtro, this.busqueda, this.semana.clave, this.ordenActual.campo, this.ordenActual.desc].join("|");
         },
         // Opciones del selector "Ordenar por" según la pestaña
         opcionesOrden() {
@@ -163,12 +169,12 @@ var vue_programacion_semanal = new Vue({
             return this.agrupacion == "op" ? this.filasOp.length : this.filasRadicado.reduce((total, fila) => total + fila.ops.length, 0);
         },
         conteos() {
-            var conteo = { todas: this.ops.length, sin: 0, programadas: 0, m2: 0 };
+            var conteo = { todas: this.opsVista.length, sin: 0, programadas: 0, m2: 0 };
             if (!this.programacion) {
                 return conteo;
             }
-            this.ops.forEach((op) => {
-                var areas = this.programacion.areas[op.op];
+            this.opsVista.forEach((op) => {
+                var areas = this.programacion.areas[op.id];
                 if (areas.length == 0) {
                     conteo.sin++;
                 } else {
@@ -182,7 +188,7 @@ var vue_programacion_semanal = new Vue({
             if (!this.programacion) {
                 return 0;
             }
-            return this.ops.filter((op) => this.OpCambiada(op.op)).length;
+            return this.opsVista.filter((op) => this.OpCambiada(op.id)).length;
         },
         lineasActivas() {
             return this.lineas.filter((linea) => linea.estado == 1);
@@ -191,20 +197,19 @@ var vue_programacion_semanal = new Vue({
             return this.areas.find((area) => area.codigo == "ENSAMBLE") || { porcentaje_alerta: 90 };
         },
         cargas() {
-            return this.programacion ? this.Cargas(this.programacion) : { areas: {}, lineas: {} };
+            return this.programacion ? this.Cargas(this.programacion) : { areas: {}, lineas: {}, enCursoAreas: {}, enCursoLineas: {} };
         },
         medidoresLineas() {
             return this.lineasActivas.map((linea) => ({
                 ...linea,
-                medidor: this.Medidor(CARGA_EN_CURSO_LINEA[linea.descripcion] || 0, this.cargas.lineas[linea.id] || 0, Number(linea.capacidad), this.areaEnsamble.porcentaje_alerta),
+                medidor: this.Medidor(this.cargas.enCursoLineas[linea.id] || 0, this.cargas.lineas[linea.id] || 0, Number(linea.capacidad), this.areaEnsamble.porcentaje_alerta),
             }));
         },
         panelAreas() {
             return this.areas.map((area) => {
                 var esEnsamble = area.codigo == "ENSAMBLE";
                 var capacidad = esEnsamble ? this.lineasActivas.reduce((total, linea) => total + Number(linea.capacidad), 0) : Number(area.capacidad);
-                var enCurso = esEnsamble ? this.lineasActivas.reduce((total, linea) => total + (CARGA_EN_CURSO_LINEA[linea.descripcion] || 0), 0) : CARGA_EN_CURSO_AREA[area.codigo] || 0;
-                var medidor = this.Medidor(enCurso, this.cargas.areas[area.codigo] || 0, capacidad, area.porcentaje_alerta);
+                var medidor = this.Medidor(this.cargas.enCursoAreas[area.codigo] || 0, this.cargas.areas[area.codigo] || 0, capacidad, area.porcentaje_alerta);
                 var lineaExcede = esEnsamble && this.medidoresLineas.some((linea) => linea.medidor.nivel == "excede");
                 return { ...area, esEnsamble, capacidad, medidor, lineaExcede };
             });
@@ -242,41 +247,48 @@ var vue_programacion_semanal = new Vue({
             }
             var reemplazos = {};
             this.borradorRadicado.ops.forEach((op) => {
-                reemplazos[op.op] = { areas: op.areas, linea: op.lineaProgramada };
+                reemplazos[op.id] = { areas: op.areas, linea: op.lineaProgramada };
             });
             var despues = this.Cargas(this.programacion, reemplazos);
             var impacto = [];
+            // Programar una OP en proceso pasa su carga de "en curso" a "programada": se compara el total
             this.panelAreas.forEach((area) => {
                 if (area.esEnsamble) {
                     return;
                 }
-                var antes = this.cargas.areas[area.codigo] || 0;
-                var ahora = despues.areas[area.codigo] || 0;
-                if (antes != ahora) {
-                    var enCurso = CARGA_EN_CURSO_AREA[area.codigo] || 0;
-                    impacto.push({ clave: "a" + area.codigo, nombre: area.nombre, antes: enCurso + antes, medidor: this.Medidor(enCurso, ahora, area.capacidad, area.porcentaje_alerta) });
+                var codigo = area.codigo;
+                var antes = (this.cargas.enCursoAreas[codigo] || 0) + (this.cargas.areas[codigo] || 0);
+                var enCurso = despues.enCursoAreas[codigo] || 0;
+                var ahora = despues.areas[codigo] || 0;
+                if (Math.abs(antes - enCurso - ahora) > 0.001 || (this.cargas.areas[codigo] || 0) != ahora) {
+                    impacto.push({ clave: "a" + codigo, nombre: area.nombre, antes, medidor: this.Medidor(enCurso, ahora, area.capacidad, area.porcentaje_alerta) });
                 }
             });
             this.medidoresLineas.forEach((linea) => {
-                var antes = this.cargas.lineas[linea.id] || 0;
+                var antes = (this.cargas.enCursoLineas[linea.id] || 0) + (this.cargas.lineas[linea.id] || 0);
+                var enCurso = despues.enCursoLineas[linea.id] || 0;
                 var ahora = despues.lineas[linea.id] || 0;
-                if (antes != ahora) {
-                    var enCurso = CARGA_EN_CURSO_LINEA[linea.descripcion] || 0;
-                    impacto.push({ clave: "l" + linea.id, nombre: "Ensamble · " + linea.descripcion, antes: enCurso + antes, medidor: this.Medidor(enCurso, ahora, Number(linea.capacidad), this.areaEnsamble.porcentaje_alerta) });
+                if (Math.abs(antes - enCurso - ahora) > 0.001 || (this.cargas.lineas[linea.id] || 0) != ahora) {
+                    impacto.push({ clave: "l" + linea.id, nombre: "Ensamble · " + linea.descripcion, antes, medidor: this.Medidor(enCurso, ahora, Number(linea.capacidad), this.areaEnsamble.porcentaje_alerta) });
                 }
             });
             return impacto;
         },
-        // Cambia cuando cambian los botones visibles, para reiniciar los tooltips
+        // Cambia cuando cambian los botones visibles, para cerrar los tooltips que queden abiertos
         firmaTooltips() {
-            var conEnsamble = this.programacion ? this.ops.filter((op) => this.programacion.areas[op.op].includes("ENSAMBLE")).length : 0;
-            return [this.agrupacion, this.filtro, this.busqueda, this.semana.clave, this.estadoSemana, this.totalOpsMostradas, this.areas.length, conEnsamble, this.conteos.programadas, this.totalCambios, this.ordenActual.campo, this.ordenActual.desc].join("|");
+            return [this.firmaVista, this.estadoSemana, this.limiteFilas, this.conteos.programadas, this.totalCambios].join("|");
         },
     },
     watch: {
         firmaTooltips() {
             this.$nextTick(() => {
-                this.IniciarTooltips();
+                this.CerrarTooltips();
+            });
+        },
+        firmaVista() {
+            this.limiteFilas = FILAS_POR_TRAMO;
+            this.$nextTick(() => {
+                $(".tabla-programacion").scrollTop(0);
             });
         },
     },
@@ -286,6 +298,7 @@ var vue_programacion_semanal = new Vue({
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+        this.IniciarTooltips();
         // Al recargar la página empieza siempre desde arriba, sin restaurar el scroll anterior
         if ("scrollRestoration" in history) {
             history.scrollRestoration = "manual";
@@ -293,12 +306,12 @@ var vue_programacion_semanal = new Vue({
         window.scrollTo(0, 0);
     },
     methods: {
-        // Áreas, líneas y capacidades reales de Capacidad instalada
+        // Áreas, líneas y capacidades reales de Capacidad instalada; después, las OP abiertas
         Listar() {
             vue_global.ajax_peticion("ListarCapacidadInstalada", null, [
                 (respuesta) => {
-                    this.cargando = false;
                     if (respuesta.Tipo != "success") {
+                        this.cargando = false;
                         Swal.fire({ icon: respuesta.Tipo, title: respuesta.Titulo, text: respuesta.Respuesta });
                         return;
                     }
@@ -309,26 +322,73 @@ var vue_programacion_semanal = new Vue({
                         abreviatura: INICIALES_AREA[area.codigo] || area.nombre.charAt(0),
                     }));
                     this.lineas = respuesta.lineas;
-                    this.CrearProgramacionesEjemplo();
-                    this.$nextTick(() => {
-                        this.IniciarTooltips();
-                    });
+                    this.ListarOps();
                 },
             ]);
         },
-        CrearProgramacionesEjemplo() {
-            var anterior = this.Semana(-1).clave;
-            var actual = this.Semana(0).clave;
-            this.$set(this.programaciones, anterior, this.NuevaProgramacion(EJEMPLO_ANTERIOR, []));
-            this.$set(this.programaciones, actual, this.NuevaProgramacion(EJEMPLO_ACTUAL, ARRASTRE_ACTUAL));
-            this.ultimaSemanaAbierta = actual;
+        ListarOps() {
+            vue_global.ajax_peticion("ListarOpsProgramacion", null, [
+                (respuesta) => {
+                    this.cargando = false;
+                    if (respuesta.Tipo != "success") {
+                        Swal.fire({ icon: respuesta.Tipo, title: respuesta.Titulo, text: respuesta.Respuesta });
+                        return;
+                    }
+                    this.ops = respuesta.ops;
+                    this.CargarSemana(this.desplazamiento);
+                },
+            ]);
         },
-        NuevaProgramacion(areasPorOp, arrastre) {
+        // Trae la semana y lo programado. Si ya está cargada no la vuelve a pedir, para no perder
+        // cambios sin guardar al navegar entre semanas; "forzar" la recarga después de guardar o abrir.
+        CargarSemana(desplazamiento, forzar = false) {
+            if (!forzar && this.hoy && this.programaciones[this.Semana(desplazamiento).clave]) {
+                return;
+            }
+            vue_global.ajax_peticion("ListarProgramacionSemana", { desplazamiento }, [
+                (respuesta) => {
+                    if (respuesta.Tipo != "success") {
+                        Swal.fire({ icon: respuesta.Tipo, title: respuesta.Titulo, text: respuesta.Respuesta });
+                        return;
+                    }
+                    this.hoy = respuesta.hoy;
+                    this.puedeEditar = respuesta.puede_editar;
+                    // Si la semana abierta cambió (otra persona abrió la siguiente), lo cargado ya no vale
+                    if (this.ultimaSemanaAbierta !== null && this.ultimaSemanaAbierta != respuesta.ultima_abierta) {
+                        this.programaciones = {};
+                        this.opsProgramadas = {};
+                        this.arrastres = {};
+                    }
+                    this.ultimaSemanaAbierta = respuesta.ultima_abierta;
+                    var clave = respuesta.semana.clave;
+                    this.$set(this.opsProgramadas, clave, respuesta.programadas);
+                    this.$set(this.arrastres, clave, respuesta.arrastre || {});
+                    this.$set(this.programaciones, clave, this.ProgramacionDeSemana(clave));
+                },
+            ]);
+        },
+        // En la semana editable, las OP abiertas más las programadas que ya se cerraron;
+        // en las demás, solo las programadas
+        OpsDeSemana(clave) {
+            var programadas = this.opsProgramadas[clave] || [];
+            if (clave != this.ultimaSemanaAbierta) {
+                return programadas;
+            }
+            var abiertas = new Set(this.ops.map((op) => op.id));
+            return this.ops.concat(programadas.filter((op) => !abiertas.has(op.id)).map((op) => ({ ...op, cerrada: true })));
+        },
+        ProgramacionDeSemana(clave) {
+            var programadas = {};
+            (this.opsProgramadas[clave] || []).forEach((op) => {
+                programadas[op.id] = op;
+            });
+            var arrastre = this.arrastres[clave] || {};
             var programacion = { areas: {}, lineas: {}, arrastre: {}, original: {} };
-            this.ops.forEach((op) => {
-                programacion.areas[op.op] = (areasPorOp[op.op] || []).slice();
-                programacion.lineas[op.op] = programacion.areas[op.op].includes("ENSAMBLE") ? this.LineaPorDefecto(op) : null;
-                programacion.arrastre[op.op] = arrastre.includes(op.op);
+            this.OpsDeSemana(clave).forEach((op) => {
+                var guardada = programadas[op.id];
+                programacion.areas[op.id] = guardada ? guardada.areas.slice() : [];
+                programacion.lineas[op.id] = guardada && guardada.areas.includes("ENSAMBLE") ? guardada.id_linea_programada : null;
+                programacion.arrastre[op.id] = arrastre[op.id] || false;
             });
             programacion.original = this.Copia(programacion);
             return programacion;
@@ -344,7 +404,8 @@ var vue_programacion_semanal = new Vue({
         // Semana de lunes a domingo a "desplazamiento" semanas de la actual.
         // En pantalla solo se muestra el rango ("del 26 oct al 1 nov"); la clave AAAA-SS es interna.
         Semana(desplazamiento) {
-            var hoy = new Date();
+            // Con la fecha del servidor; mientras llega, la del navegador
+            var hoy = this.hoy ? new Date(Number(this.hoy.substr(0, 4)), Number(this.hoy.substr(5, 2)) - 1, Number(this.hoy.substr(8, 2))) : new Date();
             var lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7) + desplazamiento * 7);
             var domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
             var jueves = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 3);
@@ -362,9 +423,11 @@ var vue_programacion_semanal = new Vue({
             }
             this.borradorRadicado = null;
             this.desplazamiento = destino;
+            this.CargarSemana(destino);
         },
         IrSemanaEditable() {
             this.desplazamiento = this.ultimaSemanaAbierta == this.semanaActual.clave ? 0 : 1;
+            this.CargarSemana(this.desplazamiento);
         },
         AbrirSemanaSiguiente() {
             if (this.TotalCambiosSemana(this.ultimaSemanaAbierta) > 0) {
@@ -382,11 +445,19 @@ var vue_programacion_semanal = new Vue({
                 if (!resultado.isConfirmed) {
                     return;
                 }
-                // Ejemplo: llegan como arrastre las OP que estaban programadas en la semana actual
-                var actual = this.programaciones[this.semanaActual.clave];
-                var arrastre = this.ops.filter((op) => actual && actual.areas[op.op].length > 0).map((op) => op.op);
-                this.$set(this.programaciones, this.semana.clave, this.NuevaProgramacion({}, arrastre));
-                this.ultimaSemanaAbierta = this.semana.clave;
+                vue_global.ajax_peticion("AbrirSemanaProgramacion", { clave: this.semana.clave }, [
+                    (respuesta) => {
+                        if (respuesta.Tipo != "success") {
+                            Swal.fire({ icon: respuesta.Tipo, title: respuesta.Titulo, text: respuesta.Respuesta });
+                            return;
+                        }
+                        // La semana actual pasa a solo lectura: se vuelve a cargar todo
+                        this.programaciones = {};
+                        this.opsProgramadas = {};
+                        this.arrastres = {};
+                        this.CargarSemana(this.desplazamiento, true);
+                    },
+                ]);
             });
         },
         TotalCambiosSemana(clave) {
@@ -394,7 +465,7 @@ var vue_programacion_semanal = new Vue({
             if (!programacion) {
                 return 0;
             }
-            return this.ops.filter((op) => this.OpCambiada(op.op, programacion)).length;
+            return this.OpsDeSemana(clave).filter((op) => this.OpCambiada(op.id, programacion)).length;
         },
         // Criterios de orden: texto del selector, sentido por defecto y valor a comparar
         CriteriosOp() {
@@ -460,8 +531,9 @@ var vue_programacion_semanal = new Vue({
             if (op.actividad == "SILICONA") return "ENSAMBLE";
             return op.actividad;
         },
+        // La línea planeada de la OP si está activa; si no, la primera activa
         LineaPorDefecto(op) {
-            var planeada = this.lineas.find((linea) => linea.estado == 1 && linea.descripcion == op.linea);
+            var planeada = this.lineas.find((linea) => linea.estado == 1 && linea.id == op.id_linea);
             if (planeada) {
                 return planeada.id;
             }
@@ -479,8 +551,8 @@ var vue_programacion_semanal = new Vue({
             var codigo = actividad == "SILICONA" ? "ENSAMBLE" : actividad;
             return this.areas.findIndex((area) => area.codigo == codigo);
         },
-        // Ejemplo: la OP ya pasó por las áreas anteriores a su actividad actual.
-        // Con el backend esto saldrá de los estados finalizados de cada área de la OP.
+        // La OP ya pasó por las áreas anteriores a su actividad actual. Cuadra con los estado_* de la OP
+        // (ninguno queda finalizado en la actividad actual ni después) y cubre Pintura, que no tiene estado.
         PasoPorArea(op, codigo) {
             var posicionArea = this.areas.findIndex((area) => area.codigo == codigo);
             return posicionArea !== -1 && this.PosicionActividad(op.actividad) > posicionArea;
@@ -513,9 +585,9 @@ var vue_programacion_semanal = new Vue({
             return codigo.charAt(0) + codigo.substring(1).toLowerCase();
         },
         // Activa o quita el área en una lista de OP (areas y linea por OP)
-        // Las OP que ya pasaron por el área no se tocan
+        // Las OP que ya pasaron por el área, o que se cerraron, no se tocan
         AlternarArea(items, codigo) {
-            items = items.filter((item) => !this.PasoPorArea(item.op, codigo));
+            items = items.filter((item) => !item.op.cerrada && !this.PasoPorArea(item.op, codigo));
             if (items.length == 0) {
                 return;
             }
@@ -537,16 +609,16 @@ var vue_programacion_semanal = new Vue({
         ItemsProgramacion(ops) {
             return ops.map((op) => ({
                 op,
-                areas: this.programacion.areas[op.op],
-                linea: this.programacion.lineas[op.op],
+                areas: this.programacion.areas[op.id],
+                linea: this.programacion.lineas[op.id],
                 asignarLinea: (linea) => {
-                    this.programacion.lineas[op.op] = linea;
+                    this.programacion.lineas[op.id] = linea;
                 },
             }));
         },
         AlternarAreaOp(fila, codigo) {
             if (this.soloLectura) return;
-            this.AlternarArea(this.ItemsProgramacion([this.OpPorNumero(fila.op)]), codigo);
+            this.AlternarArea(this.ItemsProgramacion([this.OpPorId(fila.id)]), codigo);
         },
         AlternarAreaRadicado(fila, codigo) {
             if (this.soloLectura) return;
@@ -554,13 +626,13 @@ var vue_programacion_semanal = new Vue({
         },
         AsignarLineaOp(fila, valor) {
             if (this.soloLectura) return;
-            this.programacion.lineas[fila.op] = Number(valor);
+            this.programacion.lineas[fila.id] = Number(valor);
         },
         AsignarLineaRadicado(fila, valor) {
             if (this.soloLectura) return;
             fila.ops.forEach((op) => {
-                if (this.programacion.areas[op.op].includes("ENSAMBLE")) {
-                    this.programacion.lineas[op.op] = Number(valor);
+                if (!op.cerrada && this.programacion.areas[op.id].includes("ENSAMBLE")) {
+                    this.programacion.lineas[op.id] = Number(valor);
                 }
             });
         },
@@ -568,13 +640,13 @@ var vue_programacion_semanal = new Vue({
             return this.EstadoArea([{ op, areas }], codigo);
         },
         EstadoAreaRadicado(fila, codigo) {
-            return this.EstadoArea(fila.ops.map((op) => ({ op, areas: this.programacion.areas[op.op] })), codigo);
+            return this.EstadoArea(fila.ops.map((op) => ({ op, areas: this.programacion.areas[op.id] })), codigo);
         },
         EstadoAreaBorrador(codigo) {
             return this.EstadoArea(this.borradorRadicado.ops.map((op) => ({ op, areas: op.areas })), codigo);
         },
-        OpPorNumero(numero) {
-            return this.ops.find((op) => op.op == numero);
+        OpPorId(id) {
+            return this.opsVista.find((op) => op.id == id);
         },
         // Modal de detalle: se edita una copia y se aplica al confirmar
         AbrirRadicado(fila) {
@@ -584,19 +656,16 @@ var vue_programacion_semanal = new Vue({
                 ciudad: fila.ciudad,
                 sistema: fila.ops[0].sistema,
                 m2: fila.m2,
-                arrastre: fila.ops.filter((op) => this.programacion.arrastre[op.op]).length,
+                arrastre: fila.ops.filter((op) => this.programacion.arrastre[op.id]).length,
                 ops: fila.ops.map((op) => ({
                     ...op,
-                    areas: this.programacion.areas[op.op].slice(),
-                    lineaProgramada: this.programacion.lineas[op.op],
-                    lineaOriginal: this.programacion.original.lineas[op.op],
-                    arrastre: !!this.programacion.arrastre[op.op],
+                    areas: this.programacion.areas[op.id].slice(),
+                    lineaProgramada: this.programacion.lineas[op.id],
+                    lineaOriginal: this.programacion.original.lineas[op.id],
+                    arrastre: !!this.programacion.arrastre[op.id],
                 })),
             };
             $("#modal_radicado").modal("show");
-            this.$nextTick(() => {
-                this.IniciarTooltips();
-            });
         },
         ItemsBorrador() {
             return this.borradorRadicado.ops.map((op) => ({
@@ -616,15 +685,15 @@ var vue_programacion_semanal = new Vue({
         AsignarLineaBorrador(op, valor) {
             if (this.soloLectura) return;
             this.borradorRadicado.ops.forEach((item) => {
-                if ((op === null || item === op) && item.areas.includes("ENSAMBLE")) {
+                if ((op === null || item === op) && !item.cerrada && item.areas.includes("ENSAMBLE")) {
                     item.lineaProgramada = Number(valor);
                 }
             });
         },
         AplicarRadicado() {
             this.borradorRadicado.ops.forEach((op) => {
-                this.programacion.areas[op.op] = op.areas.slice();
-                this.programacion.lineas[op.op] = op.areas.includes("ENSAMBLE") ? op.lineaProgramada : null;
+                this.programacion.areas[op.id] = op.areas.slice();
+                this.programacion.lineas[op.id] = op.areas.includes("ENSAMBLE") ? op.lineaProgramada : null;
             });
             $("#modal_radicado").modal("hide");
         },
@@ -632,22 +701,39 @@ var vue_programacion_semanal = new Vue({
             var linea = this.lineas.find((item) => item.id == id);
             return linea ? linea.descripcion : "";
         },
-        // m² programados por área y por línea; "reemplazos" cambia algunas OP (para el modal)
+        // m² programados y en curso por área y por línea; "reemplazos" cambia algunas OP (para el modal).
+        // En curso: la OP tiene en proceso el área de su actividad y no está programada ahí esta semana.
         Cargas(programacion, reemplazos = null) {
             var areas = {};
             var lineas = {};
-            this.ops.forEach((op) => {
-                var reemplazo = reemplazos && reemplazos[op.op];
-                var seleccion = reemplazo ? reemplazo.areas : programacion.areas[op.op];
-                var linea = reemplazo ? reemplazo.linea : programacion.lineas[op.op];
+            var enCursoAreas = {};
+            var enCursoLineas = {};
+            var conEnCurso = this.estadoSemana == "editable";
+            this.opsVista.forEach((op) => {
+                var reemplazo = reemplazos && reemplazos[op.id];
+                var seleccion = reemplazo ? reemplazo.areas : programacion.areas[op.id];
+                var linea = reemplazo ? reemplazo.linea : programacion.lineas[op.id];
                 seleccion.forEach((codigo) => {
                     areas[codigo] = (areas[codigo] || 0) + op.m2;
                     if (codigo == "ENSAMBLE" && linea) {
                         lineas[linea] = (lineas[linea] || 0) + op.m2;
                     }
                 });
+                var areaActual = op.actividad == "SILICONA" ? "ENSAMBLE" : op.actividad;
+                if (conEnCurso && op.en_proceso && !seleccion.includes(areaActual)) {
+                    enCursoAreas[areaActual] = (enCursoAreas[areaActual] || 0) + op.m2;
+                    if (areaActual == "ENSAMBLE" && op.id_linea) {
+                        enCursoLineas[op.id_linea] = (enCursoLineas[op.id_linea] || 0) + op.m2;
+                    }
+                }
             });
-            return { areas, lineas };
+            return { areas, lineas, enCursoAreas, enCursoLineas };
+        },
+        // Tooltip de la insignia de arrastre: semana de origen y áreas que la OP no terminó
+        TituloArrastre(id) {
+            var pendientes = this.programacion && this.programacion.arrastre[id];
+            var texto = "Viene de la semana " + this.semanaAnterior.rango;
+            return Array.isArray(pendientes) ? texto + " sin terminar: " + pendientes.map((codigo) => this.NombreActividad(codigo)).join(", ") : texto;
         },
         // Carga contra el tope: nivel sin-tope | ok | cerca | excede
         Medidor(enCurso, programado, capacidad, alerta) {
@@ -666,17 +752,41 @@ var vue_programacion_semanal = new Vue({
         ClaseNivel(nivel) {
             return { excede: "danger", cerca: "warning", ok: "primary", "sin-tope": "secondary" }[nivel];
         },
+        // Un solo tooltip delegado en #app: Bootstrap crea la instancia de cada elemento solo cuando el
+        // mouse pasa por encima, en vez de reiniciar miles de tooltips en cada cambio.
+        // El título se lee al mostrarlo: Bootstrap mueve "title" a data-bs-original-title y, si Vue
+        // lo vuelve a poner porque cambió, aquí se toma el nuevo y se quita para que no salga el nativo.
         IniciarTooltips() {
-            $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+            $('#app [data-bs-toggle="tooltip"]').tooltip("dispose");
+            $("#app").tooltip({
+                selector: '[data-bs-toggle="tooltip"]',
+                title: function () {
+                    var titulo = this.getAttribute("title");
+                    if (titulo) {
+                        this.setAttribute("data-bs-original-title", titulo);
+                        this.removeAttribute("title");
+                    }
+                    return this.getAttribute("data-bs-original-title") || "";
+                },
+            });
+        },
+        // Cierra los tooltips abiertos, por si su elemento cambió o salió de la tabla
+        CerrarTooltips() {
             $(".tooltip").remove();
-            $('[data-bs-toggle="tooltip"]').tooltip();
+        },
+        // Pinta el siguiente tramo de filas al acercarse al final de la tabla
+        CrecerTabla(evento) {
+            var tabla = evento.target;
+            if (this.filasSinPintar > 0 && tabla.scrollTop + tabla.clientHeight >= tabla.scrollHeight - 200) {
+                this.limiteFilas += FILAS_POR_TRAMO;
+            }
         },
         FormatoNumero(valor) {
             return (Number(valor) || 0).toLocaleString("es-CO", { maximumFractionDigits: 1 });
         },
         Guardar() {
             if (this.soloLectura) return;
-            var sinLinea = this.ops.filter((op) => this.programacion.areas[op.op].includes("ENSAMBLE") && !this.programacion.lineas[op.op]);
+            var sinLinea = this.opsVista.filter((op) => this.programacion.areas[op.id].includes("ENSAMBLE") && !this.programacion.lineas[op.id]);
             if (sinLinea.length > 0) {
                 Swal.fire({ icon: "warning", title: "Alerta", text: "Seleccione la línea de ensamble de las OP " + sinLinea.map((op) => op.op).join(", ") });
                 return false;
@@ -685,10 +795,20 @@ var vue_programacion_semanal = new Vue({
                 Swal.fire({ icon: "info", title: "Sin cambios", text: "No hay cambios por guardar" });
                 return false;
             }
+            // Solo las OP que cambiaron, con sus áreas completas: el servidor compara contra lo guardado
+            var cambios = this.opsVista
+                .filter((op) => !op.cerrada && this.OpCambiada(op.id))
+                .map((op) => ({ id_orden_produccion: op.id, areas: this.programacion.areas[op.id].slice(), id_linea: this.programacion.lineas[op.id] }));
             var guardar = () => {
-                // Solo frontend: la programación queda guardada en memoria hasta conectar el backend
-                this.programacion.original = this.Copia(this.programacion);
-                Swal.fire({ icon: "success", title: "Éxito", text: "Programación de la semana " + this.semana.rango + " guardada (aún no se envía al servidor)." });
+                vue_global.ajax_peticion("GuardarProgramacionSemana", { clave: this.semana.clave, cambios }, [
+                    (respuesta) => {
+                        Swal.fire({ icon: respuesta.Tipo, title: respuesta.Titulo, text: respuesta.Respuesta });
+                        if (respuesta.Tipo == "success") {
+                            // Recarga lo guardado, que incluye lo que hayan guardado otros en otras OP
+                            this.CargarSemana(this.desplazamiento, true);
+                        }
+                    },
+                ]);
             };
             if (this.alertasCapacidad.length > 0) {
                 Swal.fire({

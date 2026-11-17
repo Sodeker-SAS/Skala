@@ -23,7 +23,7 @@
                                 <button type="button" class="btn btn-soft-primary btn-sm d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Semana siguiente" :disabled="desplazamiento >= 1" @click="IrSemana(1)"><i class="ri-arrow-right-s-line fs-16 lh-1"></i></button>
                             </div>
                             <a href="programacion-produccion" class="btn btn-soft-primary btn-sm"><i class="ri-pie-chart-2-line align-bottom"></i>&nbsp;Cumplimiento</a>
-                            <button v-if="estadoSemana == 'editable'" class="btn btn-success btn-sm" @click="Guardar()"><i class="ri-save-3-line align-bottom"></i>&nbsp;Guardar programación</button>
+                            <button v-if="estadoSemana == 'editable' && puedeEditar" class="btn btn-success btn-sm" @click="Guardar()"><i class="ri-save-3-line align-bottom"></i>&nbsp;Guardar programación</button>
                         </div>
                     </div>
                 </div>
@@ -39,8 +39,12 @@
             <div class="row">
                 <div class="col-12 col-xl-9">
 
+                    <div v-if="estadoSemana == 'cargando'" class="card">
+                        <div class="card-body text-center text-muted py-5">Cargando programación...</div>
+                    </div>
+
                     <!-- Semana siguiente sin abrir -->
-                    <div v-if="estadoSemana == 'por-abrir'" class="card">
+                    <div v-else-if="estadoSemana == 'por-abrir'" class="card">
                         <div class="card-body text-center py-5">
                             <div class="avatar-md mx-auto mb-3">
                                 <div class="avatar-title bg-soft-primary text-primary rounded-circle fs-24">
@@ -49,7 +53,8 @@
                             </div>
                             <h5>La programación de la semana @{{ semana.rango }} aún no está abierta</h5>
                             <p class="text-muted mx-auto" style="max-width: 520px">Al abrirla podrá programar las OP de esa semana. La semana @{{ semanaActual.rango }} y las anteriores quedarán en solo lectura.</p>
-                            <button class="btn btn-primary" @click="AbrirSemanaSiguiente()"><i class="ri-lock-unlock-line align-bottom"></i>&nbsp;Abrir programación de la semana @{{ semana.rango }}</button>
+                            <button v-if="puedeEditar" class="btn btn-primary" @click="AbrirSemanaSiguiente()"><i class="ri-lock-unlock-line align-bottom"></i>&nbsp;Abrir programación de la semana @{{ semana.rango }}</button>
+                            <p v-else class="text-muted mb-0">Solo admin, líder y asistente de producción pueden abrirla.</p>
                         </div>
                     </div>
 
@@ -96,7 +101,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="table-responsive table-card tabla-encabezado-fijo tabla-programacion">
+                            <div class="table-responsive table-card tabla-encabezado-fijo tabla-programacion" @scroll="CrecerTabla($event)">
 
                                 <!-- Por OP -->
                                 <table v-if="agrupacion == 'op'" class="table table-nowrap align-middle mb-0">
@@ -113,10 +118,11 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="fila in filasOp" :key="fila.op" :class="{ 'alert-warning alert-border-left': fila.cambiada && !soloLectura }">
+                                        <tr v-for="fila in filasOpVisibles" :key="fila.op" :class="{ 'alert-warning alert-border-left': fila.cambiada && !soloLectura }">
                                             <td>
                                                 <div class="fw-medium">@{{ fila.op }}</div>
-                                                <span v-if="fila.arrastre" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Viene de la semana ' + semanaAnterior.rango"><i class="ri-history-line align-bottom"></i> Arrastre</span>
+                                                <span v-if="fila.arrastre" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloArrastre(fila.id)"><i class="ri-history-line align-bottom"></i> Arrastre</span>
+                                                <span v-if="fila.cerrada" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" title="Ya no está abierta para programar: solo se consulta"><i class="ri-lock-line align-bottom"></i> Cerrada</span>
                                             </td>
                                             <td>
                                                 <div class="texto-obra">
@@ -134,17 +140,20 @@
                                                     <span v-for="area in areas" :key="area.codigo" class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloBotonArea(area, EstadoAreaOp(fila, fila.areasProgramadas, area.codigo), Sugerida(fila) == area.codigo && fila.areasProgramadas.length == 0)">
                                                         <button type="button" class="btn btn-sm boton-area"
                                                             :class="ClaseBotonArea(area, EstadoAreaOp(fila, fila.areasProgramadas, area.codigo), Sugerida(fila) == area.codigo && fila.areasProgramadas.length == 0)"
-                                                            :disabled="soloLectura || EstadoAreaOp(fila, fila.areasProgramadas, area.codigo) == 'finalizada'"
+                                                            :disabled="soloLectura || fila.cerrada || EstadoAreaOp(fila, fila.areasProgramadas, area.codigo) == 'finalizada'"
                                                             @click="AlternarAreaOp(fila, area.codigo)">@{{ area.abreviatura }}</button>
                                                     </span>
                                                 </div>
                                             </td>
                                             <td>
-                                                <select v-if="fila.areasProgramadas.includes('ENSAMBLE')" class="form-select form-select-sm selector-linea" :value="fila.lineaProgramada" :disabled="soloLectura" @change="AsignarLineaOp(fila, $event.target.value)">
+                                                <select v-if="fila.areasProgramadas.includes('ENSAMBLE')" class="form-select form-select-sm selector-linea" :value="fila.lineaProgramada" :disabled="soloLectura || fila.cerrada" @change="AsignarLineaOp(fila, $event.target.value)">
                                                     <option v-for="opcion in opcionesLinea" :key="opcion.id" :value="opcion.id">@{{ opcion.texto }}</option>
                                                 </select>
                                                 <span v-else class="text-muted fs-12">Solo Ensamble</span>
                                             </td>
+                                        </tr>
+                                        <tr v-if="filasSinPintar > 0">
+                                            <td colspan="8" class="text-center text-muted fs-13 py-3">Desplácese para ver más · faltan @{{ filasSinPintar }} OP</td>
                                         </tr>
                                         <tr v-if="filasOp.length == 0">
                                             <td colspan="8" class="text-center text-muted py-4">Sin resultados encontrados</td>
@@ -166,7 +175,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="fila in filasRadicado" :key="fila.rad" :class="{ 'alert-warning alert-border-left': fila.cambiada && !soloLectura }">
+                                        <tr v-for="fila in filasRadicadoVisibles" :key="fila.rad" :class="{ 'alert-warning alert-border-left': fila.cambiada && !soloLectura }">
                                             <td>
                                                 <div class="texto-obra">
                                                     <h5 class="fs-13 text-truncate mb-0 text-info">@{{ fila.rad }}</h5>
@@ -204,6 +213,9 @@
                                                 <button type="button" class="btn btn-sm btn-soft-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Ajustar OP por OP" @click="AbrirRadicado(fila)">OP <i class="ri-arrow-right-s-line align-middle"></i></button>
                                             </td>
                                         </tr>
+                                        <tr v-if="filasSinPintar > 0">
+                                            <td colspan="7" class="text-center text-muted fs-13 py-3">Desplácese para ver más · faltan @{{ filasSinPintar }} radicados</td>
+                                        </tr>
                                         <tr v-if="filasRadicado.length == 0">
                                             <td colspan="7" class="text-center text-muted py-4">Sin resultados encontrados</td>
                                         </tr>
@@ -212,7 +224,7 @@
                             </div>
                         </div>
                         <div class="card-footer d-flex justify-content-between flex-wrap gap-2 text-muted fs-13">
-                            <span>Mostrando @{{ totalOpsMostradas }} de @{{ ops.length }} OP abiertas</span>
+                            <span>Mostrando @{{ totalOpsMostradas }} de @{{ opsVista.length }} @{{ estadoSemana == 'editable' ? 'OP abiertas' : 'OP programadas' }}</span>
                             <span>Programado esta semana: <b class="text-body">@{{ conteos.programadas }} OP · @{{ FormatoNumero(conteos.m2) }} m²</b></span>
                         </div>
                     </div>
@@ -227,7 +239,7 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex flex-wrap gap-3 fs-12 text-muted mb-3">
-                                <span><span class="leyenda bg-primary bg-opacity-25"></span> En curso</span>
+                                <span v-if="estadoSemana == 'editable'" data-bs-toggle="tooltip" data-bs-placement="top" title="OP con el área en proceso que no están programadas en ella esta semana"><span class="leyenda bg-primary bg-opacity-25"></span> En curso</span>
                                 <span><span class="leyenda bg-primary"></span> Esta programación</span>
                                 <span><span class="leyenda bg-warning"></span> Cerca del tope</span>
                                 <span><span class="leyenda bg-danger"></span> Excede</span>
@@ -315,7 +327,8 @@
                                         <tr v-for="op in borradorRadicado.ops" :key="op.op">
                                             <td>
                                                 <div class="fw-medium">@{{ op.op }}</div>
-                                                <span v-if="op.arrastre" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" :title="'Viene de la semana ' + semanaAnterior.rango"><i class="ri-history-line align-bottom"></i> Arrastre</span>
+                                                <span v-if="op.arrastre" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloArrastre(op.id)"><i class="ri-history-line align-bottom"></i> Arrastre</span>
+                                                <span v-if="op.cerrada" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" title="Ya no está abierta para programar: solo se consulta"><i class="ri-lock-line align-bottom"></i> Cerrada</span>
                                             </td>
                                             <td class="fs-13">@{{ op.sistema }}</td>
                                             <td class="text-end">@{{ FormatoNumero(op.m2) }}</td>
@@ -325,14 +338,14 @@
                                                     <span v-for="area in areas" :key="area.codigo" class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloBotonArea(area, EstadoAreaOp(op, op.areas, area.codigo), Sugerida(op) == area.codigo && op.areas.length == 0)">
                                                         <button type="button" class="btn btn-sm boton-area"
                                                             :class="ClaseBotonArea(area, EstadoAreaOp(op, op.areas, area.codigo), Sugerida(op) == area.codigo && op.areas.length == 0)"
-                                                            :disabled="soloLectura || EstadoAreaOp(op, op.areas, area.codigo) == 'finalizada'"
+                                                            :disabled="soloLectura || op.cerrada || EstadoAreaOp(op, op.areas, area.codigo) == 'finalizada'"
                                                             @click="AlternarAreaBorrador(op, area.codigo)">@{{ area.abreviatura }}</button>
                                                     </span>
                                                 </div>
                                             </td>
                                             <td>
                                                 <div v-if="op.areas.includes('ENSAMBLE')" class="d-flex align-items-center gap-2">
-                                                    <select class="form-select form-select-sm" :value="op.lineaProgramada" :disabled="soloLectura" @change="AsignarLineaBorrador(op, $event.target.value)">
+                                                    <select class="form-select form-select-sm" :value="op.lineaProgramada" :disabled="soloLectura || op.cerrada" @change="AsignarLineaBorrador(op, $event.target.value)">
                                                         <option v-for="opcion in opcionesLinea" :key="opcion.id" :value="opcion.id">@{{ opcion.texto }}</option>
                                                     </select>
                                                     <span v-if="op.lineaOriginal && op.lineaOriginal != op.lineaProgramada" class="text-warning fs-12 text-nowrap">antes @{{ DescripcionLinea(op.lineaOriginal) }}</span>
@@ -521,6 +534,5 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script src="/js/global.js"></script>
-    <script src="/js/programacion_semanal/datos_ejemplo.js"></script>
     <script src="/js/programacion_semanal/programacion_semanal.js"></script>
 @stop
