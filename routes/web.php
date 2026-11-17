@@ -540,6 +540,7 @@ Route::post('ListarOpsProgramacion', [ProgramacionSemanalController::class, 'Lis
 Route::post('ListarProgramacionSemana', [ProgramacionSemanalController::class, 'ListarSemana'])->middleware('auth');
 Route::post('GuardarProgramacionSemana', [ProgramacionSemanalController::class, 'GuardarSemana'])->middleware('auth');
 Route::post('AbrirSemanaProgramacion', [ProgramacionSemanalController::class, 'AbrirSemana'])->middleware('auth');
+Route::post('ListarCumplimientoProgramacion', [ProgramacionSemanalController::class, 'ListarCumplimiento'])->middleware('auth');
 
 // Control de planta - Produccion
 Route::get('/controlPlanta', [control_planta_controller::class, 'index'])->middleware('auth');

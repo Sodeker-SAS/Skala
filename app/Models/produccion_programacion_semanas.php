@@ -23,6 +23,7 @@ class produccion_programacion_semanas extends Model
         'id_usuario_abre',
         'fecha_cierre',
         'id_usuario_cierra',
+        'fecha_corte',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

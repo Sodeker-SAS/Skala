@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Produccion\ConsultaOpsProgramacionService;
+use App\Services\Produccion\CumplimientoSemanalService;
 use App\Services\Produccion\ProgramacionSemanalService;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
@@ -48,6 +49,23 @@ class ProgramacionSemanalController extends Controller
         try {
             $respuesta = $programacion->listar($desplazamiento);
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Información cargada", "Tipo" => "success", "puede_editar" => $this->TienePermiso()] + $respuesta;
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+
+    // Cumplimiento de la semana pedida (0 = actual, negativos = anteriores)
+    public function ListarCumplimiento(CumplimientoSemanalService $cumplimiento)
+    {
+        $datos = isset($_POST['data']) ? json_decode($_POST['data']) : null;
+        $desplazamiento = isset($datos->desplazamiento) ? (int) $datos->desplazamiento : 0;
+        if ($desplazamiento > 0) {
+            return json_encode(["Titulo" => "Alerta", "Respuesta" => "El cumplimiento se consulta hasta la semana actual.", "Tipo" => "warning"]);
+        }
+
+        try {
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Información cargada", "Tipo" => "success"] + $cumplimiento->listar($desplazamiento);
         } catch (\Throwable $th) {
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
         }
