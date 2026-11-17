@@ -28,8 +28,12 @@
                 </div>
             </div>
 
+            <div v-if="cargandoSemana" class="card">
+                <div class="card-body text-center text-muted py-5">Cargando cumplimiento...</div>
+            </div>
+
             <!-- Semana sin programación -->
-            <div v-if="!hayDatos" class="card">
+            <div v-else-if="!hayDatos" class="card">
                 <div class="card-body text-center py-5">
                     <div class="avatar-md mx-auto mb-3">
                         <div class="avatar-title bg-light text-muted rounded-circle fs-24">
@@ -46,6 +50,10 @@
                     <i class="ri-time-line fs-16"></i>
                     <span>La semana @{{ semana.rango }} está en curso: los resultados se actualizan a medida que avanzan las OP.</span>
                 </div>
+                <div v-else-if="cortePendiente" class="alert alert-warning alert-border-left d-flex align-items-center gap-2" role="alert">
+                    <i class="ri-error-warning-line fs-16"></i>
+                    <span>La semana @{{ semana.rango }} aún no tiene corte: los resultados usan la actividad de hoy de cada OP, no la del cierre del domingo.</span>
+                </div>
 
                 <!-- Indicadores -->
                 <div class="row">
@@ -59,10 +67,10 @@
                                 <div class="d-flex align-items-center gap-3 mt-3">
                                     <svg class="flex-shrink-0" width="120" height="68" viewBox="0 0 160 90" role="img" :aria-label="'Cumplimiento ' + FormatoNumero(resumen.pct) + ' %'">
                                         <path d="M10 80 A70 70 0 0 1 150 80" fill="none" stroke="var(--vz-border-color)" stroke-width="14" stroke-linecap="round" pathLength="100"></path>
-                                        <path v-if="resumen.pct > 0" d="M10 80 A70 70 0 0 1 150 80" fill="none" :stroke="resumen.pct < meta ? 'var(--vz-danger)' : 'var(--vz-primary)'" stroke-width="14" stroke-linecap="round" pathLength="100" :stroke-dasharray="Math.min(resumen.pct, 100) + ' 100'"></path>
+                                        <path v-if="resumen.pct > 0" d="M10 80 A70 70 0 0 1 150 80" fill="none" stroke="var(--vz-primary)" stroke-width="14" stroke-linecap="round" pathLength="100" :stroke-dasharray="Math.min(resumen.pct, 100) + ' 100'"></path>
                                     </svg>
                                     <div>
-                                        <h4 class="fs-22 fw-semibold ff-secondary mb-0" :class="ClasePorcentaje(resumen.pct)">@{{ FormatoNumero(resumen.pct) }} %</h4>
+                                        <h4 class="fs-22 fw-semibold ff-secondary mb-0 text-primary">@{{ FormatoNumero(resumen.pct) }} %</h4>
                                     </div>
                                 </div>
                                 <p class="text-muted fs-13 mb-0 mt-auto pt-2">@{{ FormatoNumero(resumen.cumplido) }} de @{{ FormatoNumero(resumen.programado) }} m² programados</p>
@@ -102,12 +110,12 @@
                                 <div class="col-12 col-md-2 fw-medium"><i :class="area.icono" class="text-muted me-1"></i>@{{ area.nombre }}</div>
                                 <div class="col-8 col-md-7">
                                     <div class="progress progress-sm">
-                                        <div class="progress-bar" :class="ClaseBarra(area.pct)" :style="{ width: Math.min(area.pct, 100) + '%' }"></div>
+                                        <div class="progress-bar bg-primary" :style="{ width: Math.min(area.pct, 100) + '%' }"></div>
                                     </div>
                                 </div>
                                 <template v-if="area.programado > 0">
                                     <div class="col-3 col-md-2 text-end fs-13 text-muted">@{{ FormatoNumero(area.cumplido) }} / @{{ FormatoNumero(area.programado) }}</div>
-                                    <div class="col-1 text-end fw-semibold fs-13" :class="ClasePorcentaje(area.pct)">@{{ area.pct }} %</div>
+                                    <div class="col-1 text-end fw-semibold fs-13 text-primary">@{{ area.pct }} %</div>
                                 </template>
                                 <div v-else class="col-4 col-md-3 text-end fs-13 text-muted">Sin programación</div>
                             </div>
@@ -116,10 +124,10 @@
                                 <div class="col-12 col-md-10 offset-md-2">
                                     <div class="row g-2">
                                         <div v-for="linea in area.lineas" :key="linea.descripcion" class="col-6 col-sm-4 col-lg-3 col-xxl-2">
-                                            <div class="tarjeta-linea h-100" :class="{ 'tarjeta-linea-bajo': linea.pct < meta }">
+                                            <div class="tarjeta-linea h-100">
                                                 <div class="d-flex justify-content-between align-items-center">
                                                     <span class="fw-semibold fs-13">@{{ linea.descripcion }}</span>
-                                                    <span class="fw-semibold fs-13" :class="ClasePorcentaje(linea.pct)">@{{ linea.pct }} %</span>
+                                                    <span class="fw-semibold fs-13 text-primary">@{{ linea.pct }} %</span>
                                                 </div>
                                                 <div class="fs-12 text-muted mt-1">@{{ FormatoNumero(linea.cumplido) }} / @{{ FormatoNumero(linea.programado) }} m²</div>
                                             </div>
@@ -129,9 +137,6 @@
                             </div>
                         </div>
                         <div v-if="cargando" class="text-center text-muted py-3">Cargando áreas...</div>
-                        <div class="text-muted fs-12">
-                            <i class="ri-information-line align-bottom"></i> En rojo lo que está por debajo de la meta de @{{ meta }} %.
-                        </div>
                     </div>
                 </div>
 
@@ -156,7 +161,7 @@
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="table-responsive table-card tabla-encabezado-fijo tabla-detalle">
+                        <div class="table-responsive table-card tabla-encabezado-fijo tabla-detalle" @scroll="CrecerTabla($event)">
 
                             <!-- Por OP -->
                             <table v-if="agrupacion == 'op'" class="table table-nowrap align-middle mb-0">
@@ -166,12 +171,12 @@
                                         <th>N. OP</th>
                                         <th>Radicado</th>
                                         <th>Programada en</th>
-                                        <th>Actividad actual</th>
+                                        <th>@{{ enCurso || cortePendiente ? 'Actividad actual' : 'Actividad al cierre' }}</th>
                                         <th class="text-end">m²</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="op in filasOp" :key="op.op">
+                                    <tr v-for="op in filasOpVisibles" :key="op.id">
                                         <td><span class="badge" :class="ClaseEstado(op.estado)">@{{ EtiquetaEstado(op.estado) }}</span></td>
                                         <td class="fw-medium">@{{ op.op }}</td>
                                         <td>
@@ -190,6 +195,9 @@
                                         </td>
                                         <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ NombreActividad(op.actividad) }}</p></td>
                                         <td class="text-end">@{{ FormatoNumero(op.m2) }}</td>
+                                    </tr>
+                                    <tr v-if="filasSinPintar > 0">
+                                        <td colspan="6" class="text-center text-muted fs-13 py-3">Desplácese para ver más · faltan @{{ filasSinPintar }} OP</td>
                                     </tr>
                                     <tr v-if="filasOp.length == 0">
                                         <td colspan="6" class="text-center text-muted py-4">Sin resultados encontrados</td>
@@ -211,7 +219,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="radicado in filasRadicado" :key="radicado.rad">
+                                    <tr v-for="radicado in filasRadicadoVisibles" :key="radicado.rad">
                                         <td><span class="badge" :class="ClaseEstado(radicado.estado)">@{{ EtiquetaEstado(radicado.estado) }}</span></td>
                                         <td>
                                             <div class="texto-obra">
@@ -233,6 +241,9 @@
                                         <td class="text-end">
                                             <button type="button" class="btn btn-sm btn-soft-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver el detalle por OP" @click="VerRadicado(radicado)">OP <i class="ri-arrow-right-s-line align-middle"></i></button>
                                         </td>
+                                    </tr>
+                                    <tr v-if="filasSinPintar > 0">
+                                        <td colspan="7" class="text-center text-muted fs-13 py-3">Desplácese para ver más · faltan @{{ filasSinPintar }} radicados</td>
                                     </tr>
                                     <tr v-if="filasRadicado.length == 0">
                                         <td colspan="7" class="text-center text-muted py-4">Sin resultados encontrados</td>
@@ -268,12 +279,12 @@
                                             <th>Estado</th>
                                             <th>N. OP</th>
                                             <th>Programada en</th>
-                                            <th>Actividad actual</th>
+                                            <th>@{{ enCurso || cortePendiente ? 'Actividad actual' : 'Actividad al cierre' }}</th>
                                             <th class="text-end">m²</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="op in radicadoDetalle.ops" :key="op.op">
+                                        <tr v-for="op in radicadoDetalle.ops" :key="op.id">
                                             <td><span class="badge" :class="ClaseEstado(op.estado)">@{{ EtiquetaEstado(op.estado) }}</span></td>
                                             <td class="fw-medium">@{{ op.op }}</td>
                                             <td>
@@ -332,10 +343,6 @@
             border-radius: 6px;
             background-color: var(--vz-light);
         }
-
-        .tarjeta-linea-bajo {
-            border-color: rgba(var(--vz-danger-rgb), 0.35);
-        }
     </style>
 @stop
 
@@ -350,6 +357,5 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script src="/js/global.js"></script>
-    <script src="/js/programacion_semanal/datos_ejemplo.js"></script>
     <script src="/js/programacion_semanal/cumplimiento.js"></script>
 @stop
