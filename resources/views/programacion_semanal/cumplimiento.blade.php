@@ -140,11 +140,11 @@
                     </div>
                 </div>
 
-                <!-- Detalle de la programación -->
+                <!-- Detalle programación -->
                 <div class="card">
                     <div class="card-header border-bottom-dashed">
                         <div class="d-flex align-items-center flex-wrap gap-2">
-                            <h5 class="card-title mb-0 me-2">Detalle de la programación</h5>
+                            <h5 class="card-title mb-0 me-2">Detalle programación</h5>
                             <div class="btn-group me-2" role="group" aria-label="Agrupar por">
                                 <button type="button" class="btn btn-sm" :class="agrupacion == 'op' ? 'btn-primary' : 'btn-outline-primary'" @click="agrupacion = 'op'">Por OP</button>
                                 <button type="button" class="btn btn-sm" :class="agrupacion == 'radicado' ? 'btn-primary' : 'btn-outline-primary'" @click="agrupacion = 'radicado'">Por radicado</button>
@@ -154,7 +154,7 @@
                                 <i class="ri-search-line search-icon"></i>
                             </div>
                             <div class="d-flex gap-1 flex-wrap">
-                                <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'pendientes' ? 'btn-dark' : 'btn-light'" @click="filtro = 'pendientes'">Pendientes <span class="badge bg-white text-dark ms-1">@{{ conteos.pendientes }}</span></button>
+                                <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'no' ? 'btn-dark' : 'btn-light'" @click="filtro = 'no'">No cumplidas <span class="badge bg-white text-dark ms-1">@{{ conteos.no }}</span></button>
                                 <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'cumplidas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'cumplidas'">Cumplidas <span class="badge bg-white text-dark ms-1">@{{ conteos.cumplidas }}</span></button>
                                 <button type="button" class="btn btn-sm rounded-pill" :class="filtro == 'todas' ? 'btn-dark' : 'btn-light'" @click="filtro = 'todas'">Todas <span class="badge bg-white text-dark ms-1">@{{ conteos.todas }}</span></button>
                             </div>
@@ -193,7 +193,7 @@
                                                 </span>
                                             </div>
                                         </td>
-                                        <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ NombreActividad(op.actividad) }}</p></td>
+                                        <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ TextoActividad(op) }}</p></td>
                                         <td class="text-end">@{{ FormatoNumero(op.m2) }}</td>
                                     </tr>
                                     <tr v-if="filasSinPintar > 0">
@@ -295,7 +295,7 @@
                                                     </span>
                                                 </div>
                                             </td>
-                                            <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ NombreActividad(op.actividad) }}</p></td>
+                                            <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ TextoActividad(op) }}</p></td>
                                             <td class="text-end">@{{ FormatoNumero(op.m2) }}</td>
                                         </tr>
                                     </tbody>

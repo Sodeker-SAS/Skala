@@ -8,8 +8,36 @@
 // puede estar además «con novedad». Los % de las OP se calculan solo entre cumplidas y no cumplidas.
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+// Actividades cuyo proceso tiene estado (0/null sin empezar, 1 en proceso, 2 finalizado, 3 devolución)
+const ACTIVIDADES_CON_ESTADO = ["CORTE", "TROQUELADO", "ENSAMBLE", "SILICONA", "CALIDAD", "DESPACHO", "VIDRIO"];
 // Filas del detalle que se pintan de entrada y en cada tramo al hacer scroll
 const FILAS_POR_TRAMO = 100;
+
+// La semana que se ve queda en la URL (?semana=AAAA-SS) para que al refrescar se vuelva a ella.
+// Se guarda la clave y no el desplazamiento, así el enlace sigue apuntando a la misma semana otro día.
+function DesplazamientoDeUrl(maximo) {
+    var coincidencia = /^(\d{4})-(\d{2})$/.exec(new URLSearchParams(location.search).get("semana") || "");
+    if (!coincidencia) {
+        return 0;
+    }
+    var anio = Number(coincidencia[1]);
+    var numero = Number(coincidencia[2]);
+    // Lunes de la semana ISO: la semana 1 es la que contiene el 4 de enero
+    var cuatroEnero = new Date(anio, 0, 4);
+    var lunesSemana = new Date(anio, 0, 4 - ((cuatroEnero.getDay() + 6) % 7) + (numero - 1) * 7);
+    var hoy = new Date();
+    var lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7));
+    return Math.min(Math.round((lunesSemana - lunesActual) / 604800000), maximo);
+}
+function GuardarSemanaEnUrl(clave, esActual) {
+    var url = new URL(location.href);
+    if (esActual) {
+        url.searchParams.delete("semana");
+    } else {
+        url.searchParams.set("semana", clave);
+    }
+    history.replaceState(null, "", url);
+}
 
 var vue_cumplimiento_programacion = new Vue({
     el: "#app",
@@ -18,12 +46,12 @@ var vue_cumplimiento_programacion = new Vue({
         lineas: [],
         // Fecha de hoy en Bogotá según el servidor (AAAA-MM-DD)
         hoy: null,
-        // 0 = semana actual, -1 = anterior; se entra viendo la actual
-        desplazamiento: 0,
+        // 0 = semana actual, -1 = anterior; arranca en la semana de la URL (la actual si no trae)
+        desplazamiento: DesplazamientoDeUrl(0),
         // Respuesta del servidor por desplazamiento
         semanas: {},
         agrupacion: "op",
-        filtro: "pendientes",
+        filtro: "no",
         radicadoDetalle: null,
         busqueda: "",
         cargando: true,
@@ -58,7 +86,7 @@ var vue_cumplimiento_programacion = new Vue({
             this.evaluaciones.forEach((evaluacion) => {
                 var op = porId.get(evaluacion.id);
                 if (!op) {
-                    op = { id: evaluacion.id, op: evaluacion.op, rad: evaluacion.rad, obra: evaluacion.obra, m2: evaluacion.m2, actividad: evaluacion.actividad, novedades: evaluacion.novedades, areas: [] };
+                    op = { id: evaluacion.id, op: evaluacion.op, rad: evaluacion.rad, obra: evaluacion.obra, m2: evaluacion.m2, actividad: evaluacion.actividad, estado_actividad: evaluacion.estado_actividad, novedades: evaluacion.novedades, areas: [] };
                     porId.set(evaluacion.id, op);
                 }
                 op.areas.push(evaluacion);
@@ -156,7 +184,7 @@ var vue_cumplimiento_programacion = new Vue({
         conteos() {
             var lista = this.agrupacion == "op" ? this.opsBuscadas : this.radicadosBuscados;
             var cumplidas = lista.filter((item) => item.estado == "cumplida").length;
-            return { pendientes: lista.length - cumplidas, cumplidas, todas: lista.length };
+            return { no: lista.length - cumplidas, cumplidas, todas: lista.length };
         },
         // Cambia cuando cambia lo que se lista; al cambiar, el detalle vuelve al primer tramo
         firmaVista() {
@@ -167,6 +195,9 @@ var vue_cumplimiento_programacion = new Vue({
         },
     },
     watch: {
+        desplazamiento() {
+            GuardarSemanaEnUrl(this.semana.clave, this.desplazamiento == 0);
+        },
         firmaTooltips() {
             this.$nextTick(() => {
                 this.CerrarTooltips();
@@ -185,6 +216,8 @@ var vue_cumplimiento_programacion = new Vue({
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+        // Si la URL traía una semana fuera de alcance (o inválida), queda la que realmente se muestra
+        GuardarSemanaEnUrl(this.semana.clave, this.desplazamiento == 0);
         this.IniciarTooltips();
         // Al recargar la página empieza siempre desde arriba, sin restaurar el scroll anterior
         if ("scrollRestoration" in history) {
@@ -230,11 +263,13 @@ var vue_cumplimiento_programacion = new Vue({
             var hoy = this.hoy ? new Date(Number(this.hoy.substr(0, 4)), Number(this.hoy.substr(5, 2)) - 1, Number(this.hoy.substr(8, 2))) : new Date();
             var lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7) + desplazamiento * 7);
             var domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
+            var jueves = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 3);
+            var numero = Math.ceil(((jueves - new Date(jueves.getFullYear(), 0, 1)) / 86400000 + 1) / 7);
             var rango = "del " + lunes.getDate() + (lunes.getMonth() != domingo.getMonth() ? " " + MESES[lunes.getMonth()] : "") + " al " + domingo.getDate() + " " + MESES[domingo.getMonth()];
             if (domingo.getFullYear() != hoy.getFullYear()) {
                 rango += " de " + domingo.getFullYear();
             }
-            return { rango };
+            return { clave: jueves.getFullYear() + "-" + String(numero).padStart(2, "0"), rango };
         },
         IrSemana(paso) {
             var destino = this.desplazamiento + paso;
@@ -268,12 +303,22 @@ var vue_cumplimiento_programacion = new Vue({
         },
         PasaFiltro(estado) {
             if (this.filtro == "cumplidas") return estado == "cumplida";
-            if (this.filtro == "pendientes") return estado != "cumplida";
+            if (this.filtro == "no") return estado == "no";
             return true;
         },
         NombreArea(codigo) {
             var area = this.areas.find((item) => item.codigo == codigo);
             return area ? area.nombre : codigo;
+        },
+        // Actividad con el estado de su proceso: "Troquelado · en proceso". Pintura, Despachado y las
+        // actividades que no son procesos no llevan estado.
+        TextoActividad(op) {
+            var nombre = this.NombreActividad(op.actividad);
+            if (!ACTIVIDADES_CON_ESTADO.includes(op.actividad)) {
+                return nombre;
+            }
+            var estado = { 0: "sin empezar", 1: "en proceso", 2: "finalizado", 3: "devolución" }[op.estado_actividad || 0];
+            return estado ? nombre + " · " + estado : nombre;
         },
         NombreActividad(codigo) {
             if (!codigo) return "";
