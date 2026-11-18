@@ -15,8 +15,80 @@ const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "o
 // Filas que se pintan de entrada y en cada tramo al hacer scroll: con miles de OP, pintarlas todas hace lento cada clic
 const FILAS_POR_TRAMO = 100;
 
+// La semana que se ve queda en la URL (?semana=AAAA-SS) para que al refrescar se vuelva a ella.
+// Se guarda la clave y no el desplazamiento, así el enlace sigue apuntando a la misma semana otro día.
+function DesplazamientoDeUrl(maximo) {
+    var coincidencia = /^(\d{4})-(\d{2})$/.exec(new URLSearchParams(location.search).get("semana") || "");
+    if (!coincidencia) {
+        return 0;
+    }
+    var anio = Number(coincidencia[1]);
+    var numero = Number(coincidencia[2]);
+    // Lunes de la semana ISO: la semana 1 es la que contiene el 4 de enero
+    var cuatroEnero = new Date(anio, 0, 4);
+    var lunesSemana = new Date(anio, 0, 4 - ((cuatroEnero.getDay() + 6) % 7) + (numero - 1) * 7);
+    var hoy = new Date();
+    var lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7));
+    return Math.min(Math.round((lunesSemana - lunesActual) / 604800000), maximo);
+}
+function GuardarSemanaEnUrl(clave, esActual) {
+    var url = new URL(location.href);
+    if (esActual) {
+        url.searchParams.delete("semana");
+    } else {
+        url.searchParams.set("semana", clave);
+    }
+    history.replaceState(null, "", url);
+}
+
+// Select2 en los selects que maneja Vue (orden y líneas). Las filas de la tabla aparecen y desaparecen al
+// filtrar, buscar o pintar más tramos, así que cada select se inicia al aparecer y se destruye al irse.
+// Select2 avisa los cambios con eventos de jQuery, que el @change de Vue no escucha: al elegir una opción
+// se dispara el change nativo y el @change sigue leyendo $event.target.value como antes.
+function IniciarSelect2(select, opciones) {
+    var $select = $(select);
+    var $modal = $select.closest(".modal");
+    $select.select2({
+        width: opciones.ancho || "resolve",
+        minimumResultsForSearch: Infinity,
+        dropdownParent: $modal.length ? $modal : $(document.body),
+        dropdownCssClass: "select2-programacion-opciones",
+    });
+    $select.next(".select2-container").addClass("select2-programacion");
+    $select.on("select2:select", () => select.dispatchEvent(new Event("change")));
+    select.textoSelect2 = TextoSelect2(select);
+}
+// Vue cambió el valor o el texto de la opción elegida (por ejemplo, los m² libres de una línea):
+// se redibuja solo lo que muestra Select2
+function RefrescarSelect2(select) {
+    var texto = TextoSelect2(select);
+    if (texto !== select.textoSelect2) {
+        select.textoSelect2 = texto;
+        $(select).trigger("change.select2");
+    }
+}
+function TextoSelect2(select) {
+    var opcion = select.options[select.selectedIndex];
+    return select.value + "|" + (opcion ? opcion.text : "");
+}
+
 var vue_programacion_semanal = new Vue({
     el: "#app",
+    directives: {
+        select2: {
+            inserted(select, binding) {
+                IniciarSelect2(select, binding.value || {});
+            },
+            componentUpdated(select) {
+                RefrescarSelect2(select);
+            },
+            unbind(select) {
+                if ($(select).hasClass("select2-hidden-accessible")) {
+                    $(select).off("select2:select").select2("destroy");
+                }
+            },
+        },
+    },
     data: {
         areas: [],
         lineas: [],
@@ -27,8 +99,8 @@ var vue_programacion_semanal = new Vue({
         busqueda: "",
         // Fecha de hoy en Bogotá según el servidor (AAAA-MM-DD); las semanas se calculan con ella
         hoy: null,
-        // 0 = semana actual, -1 = anterior, 1 = siguiente
-        desplazamiento: 0,
+        // 0 = semana actual, -1 = anterior, 1 = siguiente; arranca en la semana de la URL
+        desplazamiento: DesplazamientoDeUrl(1),
         // Por semana (clave AAAA-SS): { areas: {id OP: [códigos]}, lineas: {id OP: id línea}, arrastre: {id OP: [áreas sin terminar] | false}, original }
         programaciones: {},
         // Por semana: OP programadas que devolvió el servidor (datos de la OP, foto de m² y actividad, áreas)
@@ -234,10 +306,11 @@ var vue_programacion_semanal = new Vue({
             });
             return alertas;
         },
+        // Línea y m² libres ("L4 · 1.000"): sin la palabra "libres" para que la columna Línea quepa sin scroll horizontal
         opcionesLinea() {
             return this.medidoresLineas.map((linea) => ({
                 id: linea.id,
-                texto: linea.descripcion + (linea.medidor.nivel == "sin-tope" ? "" : " · " + this.FormatoNumero(Math.max(linea.medidor.libre, 0)) + " libres"),
+                texto: linea.descripcion + (linea.medidor.nivel == "sin-tope" ? "" : " · " + this.FormatoNumero(Math.max(linea.medidor.libre, 0))),
             }));
         },
         // Impacto del borrador del modal en las áreas y líneas que cambian de carga
@@ -280,6 +353,9 @@ var vue_programacion_semanal = new Vue({
         },
     },
     watch: {
+        desplazamiento() {
+            GuardarSemanaEnUrl(this.semana.clave, this.desplazamiento == 0);
+        },
         firmaTooltips() {
             this.$nextTick(() => {
                 this.CerrarTooltips();
@@ -298,6 +374,8 @@ var vue_programacion_semanal = new Vue({
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+        // Si la URL traía una semana fuera de alcance (o inválida), queda la que realmente se muestra
+        GuardarSemanaEnUrl(this.semana.clave, this.desplazamiento == 0);
         this.IniciarTooltips();
         // Al recargar la página empieza siempre desde arriba, sin restaurar el scroll anterior
         if ("scrollRestoration" in history) {

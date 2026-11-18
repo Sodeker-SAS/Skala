@@ -40,7 +40,7 @@
             </div>
 
             <div class="row">
-                <div class="col-12 col-xl-9">
+                <div class="col-12 col-xl-9 columna-listado">
 
                     <div v-if="estadoSemana == 'cargando'" class="card">
                         <div class="card-body text-center text-muted py-5">Cargando programación...</div>
@@ -74,7 +74,7 @@
                         </div>
                     </div>
 
-                    <div v-else class="card">
+                    <div v-else class="card card-listado">
                         <div class="card-header border-bottom-dashed">
                             <div class="d-flex align-items-center flex-wrap gap-2">
                                 <div class="btn-group me-2" role="group" aria-label="Programar por">
@@ -93,7 +93,7 @@
                                 <!-- Ordenamiento según la pestaña -->
                                 <div class="d-flex align-items-center gap-1">
                                     <label for="sel_orden" class="text-muted fs-13 mb-0 text-nowrap">Ordenar por</label>
-                                    <select id="sel_orden" :key="agrupacion" class="form-select form-select-sm selector-orden" :value="ordenActual.campo" @change="CambiarOrden($event.target.value)">
+                                    <select id="sel_orden" :key="agrupacion" v-select2="{ ancho: '280px' }" class="form-select form-select-sm selector-orden" :value="ordenActual.campo" @change="CambiarOrden($event.target.value)">
                                         <option v-for="opcion in opcionesOrden" :key="opcion.valor" :value="opcion.valor">@{{ opcion.texto }}</option>
                                     </select>
                                     <button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" :title="ordenActual.desc ? 'De mayor a menor' : 'De menor a mayor'" :aria-label="ordenActual.desc ? 'Orden descendente' : 'Orden ascendente'" @click="InvertirOrden()"><i class="lh-1 fs-16" :class="ordenActual.desc ? 'ri-sort-desc' : 'ri-sort-asc'"></i></button>
@@ -103,7 +103,7 @@
                                 <i class="ri-information-line align-bottom"></i> Haga clic en las áreas para agregarlas o quitarlas; puede marcar varias. El borde celeste punteado indica el área sugerida según la actividad actual.
                             </div>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body cuerpo-listado">
                             <div class="table-responsive table-card tabla-encabezado-fijo tabla-programacion" @scroll="CrecerTabla($event)">
 
                                 <!-- Por OP -->
@@ -133,7 +133,7 @@
                                                     <p class="fs-12 text-muted text-truncate mb-0 text-uppercase" :title="fila.obra">@{{ fila.obra }}</p>
                                                 </div>
                                             </td>
-                                            <td class="fs-13">@{{ fila.sistema }}</td>
+                                            <td class="fs-13"><div class="texto-sistema text-truncate">@{{ fila.sistema }}</div></td>
                                             <td class="text-end">@{{ FormatoNumero(fila.m2) }}</td>
                                             <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ NombreActividad(fila.actividad) }}</p></td>
                                             <td class="text-center text-muted">@{{ fila.dias }}</td>
@@ -149,7 +149,7 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <select v-if="fila.areasProgramadas.includes('ENSAMBLE')" class="form-select form-select-sm selector-linea" :value="fila.lineaProgramada" :disabled="soloLectura || fila.cerrada" @change="AsignarLineaOp(fila, $event.target.value)">
+                                                <select v-if="fila.areasProgramadas.includes('ENSAMBLE')" v-select2="{ ancho: '95px' }" class="form-select form-select-sm selector-linea" :value="fila.lineaProgramada" :disabled="soloLectura || fila.cerrada" @change="AsignarLineaOp(fila, $event.target.value)">
                                                     <option v-for="opcion in opcionesLinea" :key="opcion.id" :value="opcion.id">@{{ opcion.texto }}</option>
                                                 </select>
                                                 <span v-else class="text-muted fs-12">Solo Ensamble</span>
@@ -206,7 +206,7 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <select v-if="fila.tieneEnsamble" class="form-select form-select-sm selector-linea" :value="fila.lineaComun" :disabled="soloLectura" @change="AsignarLineaRadicado(fila, $event.target.value)">
+                                                <select v-if="fila.tieneEnsamble" v-select2="{ ancho: '95px' }" class="form-select form-select-sm selector-linea" :value="fila.lineaComun" :disabled="soloLectura" @change="AsignarLineaRadicado(fila, $event.target.value)">
                                                     <option v-if="fila.lineaComun == 'MIX'" value="MIX" disabled>Varias</option>
                                                     <option v-for="opcion in opcionesLinea" :key="opcion.id" :value="opcion.id">@{{ opcion.texto }}</option>
                                                 </select>
@@ -307,7 +307,7 @@
                                 </div>
                                 <div v-if="borradorRadicado.ops.some((op) => op.areas.includes('ENSAMBLE'))" class="d-flex align-items-center gap-2">
                                     <span class="text-muted fs-13">Línea</span>
-                                    <select class="form-select form-select-sm" style="width: 170px" :value="LineaComun(borradorRadicado.ops.map((op) => ({ areas: op.areas, linea: op.lineaProgramada })))" @change="AsignarLineaBorrador(null, $event.target.value)">
+                                    <select v-select2="{ ancho: '170px' }" class="form-select form-select-sm" style="width: 170px" :value="LineaComun(borradorRadicado.ops.map((op) => ({ areas: op.areas, linea: op.lineaProgramada })))" @change="AsignarLineaBorrador(null, $event.target.value)">
                                         <option value="MIX" disabled>Varias</option>
                                         <option v-for="opcion in opcionesLinea" :key="opcion.id" :value="opcion.id">@{{ opcion.texto }}</option>
                                     </select>
@@ -333,7 +333,7 @@
                                                 <span v-if="op.arrastre" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloArrastre(op.id)"><i class="ri-history-line align-bottom"></i> Arrastre</span>
                                                 <span v-if="op.cerrada" class="badge badge-arrastre" data-bs-toggle="tooltip" data-bs-placement="top" title="Ya no está abierta para programar: solo se consulta"><i class="ri-lock-line align-bottom"></i> Cerrada</span>
                                             </td>
-                                            <td class="fs-13">@{{ op.sistema }}</td>
+                                            <td class="fs-13"><div class="texto-sistema text-truncate">@{{ op.sistema }}</div></td>
                                             <td class="text-end">@{{ FormatoNumero(op.m2) }}</td>
                                             <td><p class="text-muted text-truncate fs-12 mb-0 text-uppercase">@{{ NombreActividad(op.actividad) }}</p></td>
                                             <td>
@@ -348,7 +348,7 @@
                                             </td>
                                             <td>
                                                 <div v-if="op.areas.includes('ENSAMBLE')" class="d-flex align-items-center gap-2">
-                                                    <select class="form-select form-select-sm" :value="op.lineaProgramada" :disabled="soloLectura || op.cerrada" @change="AsignarLineaBorrador(op, $event.target.value)">
+                                                    <select v-select2="{ ancho: '95px' }" class="form-select form-select-sm" :value="op.lineaProgramada" :disabled="soloLectura || op.cerrada" @change="AsignarLineaBorrador(op, $event.target.value)">
                                                         <option v-for="opcion in opcionesLinea" :key="opcion.id" :value="opcion.id">@{{ opcion.texto }}</option>
                                                     </select>
                                                     <span v-if="op.lineaOriginal && op.lineaOriginal != op.lineaProgramada" class="text-warning fs-12 text-nowrap">antes @{{ DescripcionLinea(op.lineaOriginal) }}</span>
@@ -396,7 +396,34 @@
 @stop
 
 @section('css')
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
+        /* Select2 del tamaño de form-select-sm (el layout fija los Select2 en 37.5px) */
+        .select2-container.select2-programacion .select2-selection--single {
+            height: 31px !important;
+            border-radius: 0.2rem;
+        }
+
+        .select2-container.select2-programacion .select2-selection--single .select2-selection__rendered {
+            line-height: 29px;
+            font-size: 0.7875rem;
+            padding-left: 0.5rem;
+        }
+
+        .select2-container.select2-programacion .select2-selection--single .select2-selection__arrow {
+            height: 29px;
+        }
+
+        /* Ordenar por: ancho fijo para que se lean completas todas las opciones de las dos pestañas */
+        #sel_orden + .select2-container {
+            width: 280px !important;
+        }
+
+        .select2-programacion-opciones .select2-results__option {
+            font-size: 0.7875rem;
+            padding: 4px 8px;
+        }
+
         /* El contenedor hace el scroll para que el encabezado quede fijo arriba */
         .tabla-encabezado-fijo {
             overflow-y: auto;
@@ -414,13 +441,61 @@
             max-height: 65vh;
         }
 
+        /* Relleno lateral más corto en las celdas internas para que las columnas quepan sin scroll
+           horizontal en pantallas de portátil (Velzon usa .6rem); los bordes conservan su margen */
+        .tabla-programacion .table > :not(caption) > * > * {
+            padding-left: 0.4rem;
+            padding-right: 0.4rem;
+        }
+
+        .tabla-programacion .table > :not(caption) > * > *:first-child {
+            padding-left: 0.75rem;
+        }
+
+        .tabla-programacion .table > :not(caption) > * > *:last-child {
+            padding-right: 0.75rem;
+        }
+
+        /* Con las tarjetas lado a lado, el listado toma la altura de la columna de Capacidad de la semana
+           y la tabla llena ese espacio con su propio scroll; así no queda espacio perdido debajo */
+        @media (min-width: 1200px) {
+            .columna-listado {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .columna-listado > .card-listado {
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .card-listado > .cuerpo-listado {
+                flex: 1 1 auto;
+                position: relative;
+                min-height: 420px;
+                padding: 0;
+            }
+
+            .card-listado .tabla-programacion {
+                position: absolute;
+                inset: 0;
+                margin: 0;
+                max-height: none;
+            }
+        }
+
         .table tr.alert-border-left > td {
             background-color: transparent;
         }
 
         /* Anchos máximos para que la tabla no necesite scroll horizontal */
         .texto-obra {
-            max-width: 170px;
+            max-width: 150px;
+        }
+
+        .texto-sistema {
+            max-width: 120px;
         }
 
         .actividades-radicado {
@@ -428,12 +503,11 @@
         }
 
         .selector-orden {
-            width: auto;
-            max-width: 230px;
+            width: 280px;
         }
 
         .selector-linea {
-            width: 130px;
+            width: 95px;
         }
 
         /* Botones de área: mismo ancho para que las columnas queden alineadas */
@@ -532,6 +606,7 @@
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
     {{-- librerias externas --}}
     <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
