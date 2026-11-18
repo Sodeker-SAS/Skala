@@ -90,7 +90,7 @@
                                 </div>
                                 <div class="d-flex align-items-baseline flex-wrap gap-2 mt-2">
                                     <h4 class="fs-22 fw-semibold ff-secondary mb-0">@{{ item.cantidad }} <small class="text-muted fs-13 fw-normal">OP</small></h4>
-                                    <span class="fs-12 text-muted">@{{ item.pct }} % de las @{{ ops.length }} OP</span>
+                                    <span v-if="item.pct !== null" class="fs-12 text-muted">@{{ item.pct }} % de las @{{ ops.length }} OP</span>
                                 </div>
                                 <p class="text-muted fs-13 mb-0 mt-auto pt-3">@{{ FormatoNumero(item.m2) }} m² · @{{ item.detalle }}</p>
                             </div>
@@ -177,7 +177,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="op in filasOpVisibles" :key="op.id">
-                                        <td><span class="badge" :class="ClaseEstado(op.estado)">@{{ EtiquetaEstado(op.estado) }}</span></td>
+                                        <td class="text-nowrap"><span class="badge" :class="ClaseEstado(op.estado)">@{{ EtiquetaEstado(op.estado) }}</span><span v-if="op.novedades > 0" class="badge bg-soft-warning text-warning ms-1" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloNovedades(op)">Con novedad</span></td>
                                         <td class="fw-medium">@{{ op.op }}</td>
                                         <td>
                                             <div class="texto-obra">
@@ -220,7 +220,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="radicado in filasRadicadoVisibles" :key="radicado.rad">
-                                        <td><span class="badge" :class="ClaseEstado(radicado.estado)">@{{ EtiquetaEstado(radicado.estado) }}</span></td>
+                                        <td class="text-nowrap"><span class="badge" :class="ClaseEstado(radicado.estado)">@{{ EtiquetaEstado(radicado.estado) }}</span><span v-if="radicado.novedades > 0" class="badge bg-soft-warning text-warning ms-1" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloNovedades(radicado)">Con novedad</span></td>
                                         <td>
                                             <div class="texto-obra">
                                                 <h5 class="fs-13 text-truncate mb-0 text-info">@{{ radicado.rad }}</h5>
@@ -285,7 +285,7 @@
                                     </thead>
                                     <tbody>
                                         <tr v-for="op in radicadoDetalle.ops" :key="op.id">
-                                            <td><span class="badge" :class="ClaseEstado(op.estado)">@{{ EtiquetaEstado(op.estado) }}</span></td>
+                                            <td class="text-nowrap"><span class="badge" :class="ClaseEstado(op.estado)">@{{ EtiquetaEstado(op.estado) }}</span><span v-if="op.novedades > 0" class="badge bg-soft-warning text-warning ms-1" data-bs-toggle="tooltip" data-bs-placement="top" :title="TituloNovedades(op)">Con novedad</span></td>
                                             <td class="fw-medium">@{{ op.op }}</td>
                                             <td>
                                                 <div class="d-flex flex-wrap gap-2">

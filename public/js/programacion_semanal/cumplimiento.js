@@ -1,9 +1,11 @@
 // Cumplimiento de la programación semanal de producción.
 // Áreas y líneas salen de Capacidad instalada; lo programado y su resultado, de ListarCumplimientoProgramacion.
 // Cada área programada de una OP se evalúa por separado según la actividad de la OP: cumplida si ya pasó
-// el área, con novedad si sigue dentro y no cumplida si no llegó (pendiente en la semana en curso).
+// el área y no cumplida si no, también en la semana en curso (el aviso superior indica que se actualiza).
 // Una semana terminada se mide con la actividad en que quedó cada OP el domingo (corte semanal).
-// La OP se resume: cumplida (todas sus áreas), no cumplida (ninguna) o con novedad (el resto).
+// La OP es cumplida si pasó todas sus áreas y no cumplida en otro caso. Aparte, puede tener novedades de
+// producción abiertas (hoy, o al cierre del domingo en una semana terminada): una OP cumplida o no cumplida
+// puede estar además «con novedad». Los % de las OP se calculan solo entre cumplidas y no cumplidas.
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 // Filas del detalle que se pintan de entrada y en cada tramo al hacer scroll
@@ -56,12 +58,12 @@ var vue_cumplimiento_programacion = new Vue({
             this.evaluaciones.forEach((evaluacion) => {
                 var op = porId.get(evaluacion.id);
                 if (!op) {
-                    op = { id: evaluacion.id, op: evaluacion.op, rad: evaluacion.rad, obra: evaluacion.obra, m2: evaluacion.m2, actividad: evaluacion.actividad, areas: [] };
+                    op = { id: evaluacion.id, op: evaluacion.op, rad: evaluacion.rad, obra: evaluacion.obra, m2: evaluacion.m2, actividad: evaluacion.actividad, novedades: evaluacion.novedades, areas: [] };
                     porId.set(evaluacion.id, op);
                 }
                 op.areas.push(evaluacion);
             });
-            return [...porId.values()].map((op) => ({ ...op, estado: this.EstadoGrupo(op.areas.map((area) => area.resultado)) }));
+            return [...porId.values()].map((op) => ({ ...op, estado: this.EstadoOp(op) }));
         },
         radicados() {
             var porRadicado = new Map();
@@ -80,7 +82,8 @@ var vue_cumplimiento_programacion = new Vue({
                 var cumplidas = radicado.ops.filter((op) => op.estado == "cumplida").length;
                 return {
                     ...radicado,
-                    estado: this.EstadoGrupo(radicado.ops.map((op) => op.estado)),
+                    estado: radicado.ops.every((op) => op.estado == "cumplida") ? "cumplida" : "no",
+                    novedades: radicado.ops.reduce((total, op) => total + op.novedades, 0),
                     cumplidas,
                     programado,
                     cumplido,
@@ -91,31 +94,27 @@ var vue_cumplimiento_programacion = new Vue({
         resumen() {
             var programado = this.evaluaciones.reduce((total, item) => total + item.m2, 0);
             var cumplido = this.evaluaciones.filter((item) => item.resultado == "cumplida").reduce((total, item) => total + item.m2, 0);
-            var porEstado = (estado) => {
-                var ops = this.ops.filter((op) => op.estado == estado);
-                return { cantidad: ops.length, m2: ops.reduce((total, op) => total + op.m2, 0) };
-            };
+            var resumir = (ops) => ({ cantidad: ops.length, m2: ops.reduce((total, op) => total + op.m2, 0) });
+            var porEstado = (estado) => resumir(this.ops.filter((op) => op.estado == estado));
             return {
                 programado,
                 cumplido,
                 pct: programado > 0 ? (cumplido / programado) * 100 : 0,
                 cumplidas: porEstado("cumplida"),
-                novedad: porEstado("novedad"),
-                // En la semana en curso lo que falta es pendiente; en una terminada, no cumplido
-                faltantes: porEstado(this.enCurso ? "pendiente" : "no"),
+                faltantes: porEstado("no"),
+                // Independiente del resultado: cumplidas o no cumplidas con novedades abiertas
+                novedad: resumir(this.ops.filter((op) => op.novedades > 0)),
             };
         },
-        // Tarjetas de resultado de las OP: cumplidas, con novedad y no cumplidas (o pendientes)
+        // Tarjetas de las OP: cumplidas y no cumplidas (suman el total, con su %) y, aparte, con novedad (sin %)
         resultadosOp() {
             var total = this.ops.length || 1;
             var items = [
-                { clave: "cumplida", titulo: "Cumplidas", datos: this.resumen.cumplidas, detalle: "pasaron las áreas programadas", icono: "ri-checkbox-circle-line", claseIcono: "bg-soft-success text-success" },
-                { clave: "novedad", titulo: "Con novedad", datos: this.resumen.novedad, detalle: "siguen dentro de un área", icono: "ri-error-warning-line", claseIcono: "bg-soft-warning text-warning" },
-                this.enCurso
-                    ? { clave: "pendiente", titulo: "Pendientes", datos: this.resumen.faltantes, detalle: "aún no llegan al área", icono: "ri-time-line", claseIcono: "bg-light text-muted" }
-                    : { clave: "no", titulo: "No cumplidas", datos: this.resumen.faltantes, detalle: "no llegaron al área", icono: "ri-close-circle-line", claseIcono: "bg-soft-danger text-danger" },
+                { clave: "cumplida", titulo: "Cumplidas", datos: this.resumen.cumplidas, conPct: true, detalle: "pasaron las áreas programadas", icono: "ri-checkbox-circle-line", claseIcono: "bg-soft-success text-success" },
+                { clave: "no", titulo: "No cumplidas", datos: this.resumen.faltantes, conPct: true, detalle: "no han pasado sus áreas programadas", icono: "ri-close-circle-line", claseIcono: "bg-soft-danger text-danger" },
+                { clave: "novedad", titulo: "Con novedad", datos: this.resumen.novedad, conPct: false, detalle: "tienen novedades abiertas", icono: "ri-error-warning-line", claseIcono: "bg-soft-warning text-warning" },
             ];
-            return items.map((item) => ({ ...item, cantidad: item.datos.cantidad, m2: item.datos.m2, pct: Math.round((item.datos.cantidad / total) * 100) }));
+            return items.map((item) => ({ ...item, cantidad: item.datos.cantidad, m2: item.datos.m2, pct: item.conPct ? Math.round((item.datos.cantidad / total) * 100) : null }));
         },
         cumplimientoAreas() {
             return this.areas.map((area) => {
@@ -245,13 +244,12 @@ var vue_cumplimiento_programacion = new Vue({
             this.desplazamiento = destino;
             this.CargarSemana(destino);
         },
-        // cumplida si todos lo son; no / pendiente si ninguno avanzó; novedad en otro caso
-        EstadoGrupo(estados) {
-            if (estados.every((estado) => estado == "cumplida")) return "cumplida";
-            if (estados.every((estado) => estado == "no")) return "no";
-            if (estados.every((estado) => estado == "pendiente")) return "pendiente";
-            if (estados.every((estado) => estado == "no" || estado == "pendiente")) return this.enCurso ? "pendiente" : "no";
-            return "novedad";
+        // Cumplida solo si pasó todas sus áreas programadas; las novedades van aparte
+        EstadoOp(op) {
+            return op.areas.every((area) => area.resultado == "cumplida") ? "cumplida" : "no";
+        },
+        TituloNovedades(item) {
+            return item.novedades == 1 ? "1 novedad abierta" : item.novedades + " novedades abiertas";
         },
         Cumplimiento(items) {
             var programado = items.reduce((total, item) => total + item.m2, 0);
@@ -284,18 +282,16 @@ var vue_cumplimiento_programacion = new Vue({
             return codigo.charAt(0) + codigo.substring(1).toLowerCase();
         },
         EtiquetaEstado(estado) {
-            return { cumplida: "Cumplida", novedad: "Con novedad", no: "No cumplida", pendiente: "Pendiente" }[estado];
+            return { cumplida: "Cumplida", no: "No cumplida" }[estado];
         },
         ClaseEstado(estado) {
-            return { cumplida: "bg-soft-success text-success", novedad: "bg-soft-warning text-warning", no: "bg-soft-danger text-danger", pendiente: "bg-light text-muted" }[estado];
+            return { cumplida: "bg-soft-success text-success", no: "bg-soft-danger text-danger" }[estado];
         },
         // Ícono del resultado de cada área programada
         IconoResultado(resultado) {
             return {
                 cumplida: "ri-checkbox-circle-fill text-success",
-                novedad: "ri-time-line text-warning",
                 no: "ri-close-circle-fill text-danger",
-                pendiente: "ri-time-line text-muted",
             }[resultado];
         },
         VerRadicado(radicado) {
