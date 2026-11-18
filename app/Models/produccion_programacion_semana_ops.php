@@ -18,6 +18,7 @@ class produccion_programacion_semana_ops extends Model
         'm2',
         'actividad',
         'actividad_cierre',
+        'estado_cierre',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

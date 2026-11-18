@@ -36,6 +36,23 @@ class ConsultaOpsProgramacionService
     ];
 
     /**
+     * Estado del proceso de la actividad actual de la OP (alias opr): 0 o null sin empezar,
+     * 1 en proceso, 2 finalizado, 3 devolución. Pintura no tiene estado (null). Despachado
+     * toma el de despacho. En los datos el estado 1 de un proceso solo aparece con la OP en
+     * esa actividad. Lo usan esta consulta y el corte semanal.
+     */
+    public const ESTADO_ACTIVIDAD_SQL = 'CASE opr.actividad
+        WHEN 2 THEN opr.estado_corte
+        WHEN 3 THEN opr.estado_troquelado
+        WHEN 4 THEN opr.estado_ensamble
+        WHEN 7 THEN opr.estado_silicona
+        WHEN 9 THEN opr.estado_calidad
+        WHEN 6 THEN opr.estado_despacho
+        WHEN 13 THEN opr.estado_despacho
+        WHEN 8 THEN opr.estado_vidrio
+        ELSE NULL END';
+
+    /**
      * Estados del radicado en los que sus OP siguen en planta (ver EstadoDespachoRadicado).
      */
     private const ESTADOS_RADICADO = [9, 11];
@@ -111,16 +128,7 @@ class ConsultaOpsProgramacionService
             )
             ->selectRaw('ROUND(COALESCE(opr.area, 0) * COALESCE(opr.cantidad_estructuras, 0), 2) as m2')
             ->selectRaw('DATEDIFF(?, r.fecha_ok_ingenieria) as dias', [$hoy])
-            // El proceso de su actividad actual está en proceso (1). Pintura no tiene estado.
-            // En los datos el estado 1 de un proceso solo aparece con la OP en esa actividad.
-            ->selectRaw('COALESCE(CASE opr.actividad
-                WHEN 2 THEN opr.estado_corte = 1
-                WHEN 3 THEN opr.estado_troquelado = 1
-                WHEN 4 THEN opr.estado_ensamble = 1
-                WHEN 7 THEN opr.estado_silicona = 1
-                WHEN 9 THEN opr.estado_calidad = 1
-                WHEN 6 THEN opr.estado_despacho = 1
-                ELSE 0 END, 0) as en_proceso');
+            ->selectRaw(self::ESTADO_ACTIVIDAD_SQL . ' as estado_actividad');
     }
 
     private function abiertas(Builder $consulta): Builder
@@ -149,7 +157,9 @@ class ConsultaOpsProgramacionService
             'id_linea' => $fila->id_linea !== null ? (int) $fila->id_linea : null,
             'linea' => $fila->linea,
             'dias' => $fila->dias !== null ? (int) $fila->dias : null,
-            'en_proceso' => (bool) $fila->en_proceso,
+            'estado_actividad' => $fila->estado_actividad !== null ? (int) $fila->estado_actividad : null,
+            // El proceso de su actividad actual está en proceso
+            'en_proceso' => $fila->estado_actividad !== null && (int) $fila->estado_actividad === 1,
         ];
     }
 }
