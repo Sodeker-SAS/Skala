@@ -23,7 +23,10 @@
                                 <button type="button" class="btn btn-soft-primary btn-sm d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Semana siguiente" :disabled="desplazamiento >= 1" @click="IrSemana(1)"><i class="ri-arrow-right-s-line fs-16 lh-1"></i></button>
                             </div>
                             <a href="programacion-produccion" class="btn btn-soft-primary btn-sm"><i class="ri-pie-chart-2-line align-bottom"></i>&nbsp;Cumplimiento</a>
-                            <button v-if="estadoSemana == 'editable' && puedeEditar" class="btn btn-success btn-sm" @click="Guardar()"><i class="ri-save-3-line align-bottom"></i>&nbsp;Guardar programación</button>
+                            <!-- Solo se habilita con cambios; el tooltip va en el span porque un botón deshabilitado no lo muestra -->
+                            <span v-if="estadoSemana == 'editable' && puedeEditar" class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" :title="totalCambios == 0 ? 'No hay cambios por guardar' : (totalCambios == 1 ? '1 OP con cambios sin guardar' : totalCambios + ' OP con cambios sin guardar')">
+                                <button type="button" class="btn btn-success btn-sm" :disabled="totalCambios == 0" @click="Guardar()"><i class="ri-save-3-line align-bottom"></i>&nbsp;Guardar programación<span v-if="totalCambios > 0"> (@{{ totalCambios }})</span></button>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -239,7 +242,7 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex flex-wrap gap-3 fs-12 text-muted mb-3">
-                                <span v-if="estadoSemana == 'editable'" data-bs-toggle="tooltip" data-bs-placement="top" title="OP con el área en proceso que no están programadas en ella esta semana"><span class="leyenda bg-primary bg-opacity-25"></span> En curso</span>
+                                <span v-if="estadoSemana == 'editable'" data-bs-toggle="tooltip" data-bs-placement="top" title="OP con el área en proceso que no están programadas en ella esta semana"><span class="leyenda bg-primary bg-opacity-50"></span> En curso</span>
                                 <span><span class="leyenda bg-primary"></span> Esta programación</span>
                                 <span><span class="leyenda bg-warning"></span> Cerca del tope</span>
                                 <span><span class="leyenda bg-danger"></span> Excede</span>
@@ -252,7 +255,7 @@
                                     <span class="fs-12 text-muted">@{{ FormatoNumero(area.medidor.carga) }} / @{{ FormatoNumero(area.capacidad) }} m²</span>
                                 </div>
                                 <div class="progress progress-sm mt-2">
-                                    <div class="progress-bar bg-opacity-25" :class="'bg-' + ClaseNivel(area.medidor.nivel)" :style="{ width: area.medidor.anchoEnCurso + '%' }"></div>
+                                    <div class="progress-bar bg-opacity-50" :class="'bg-' + ClaseNivel(area.medidor.nivel)" :style="{ width: area.medidor.anchoEnCurso + '%' }"></div>
                                     <div class="progress-bar" :class="'bg-' + ClaseNivel(area.medidor.nivel)" :style="{ width: area.medidor.anchoProgramado + '%' }"></div>
                                 </div>
                                 <div class="fs-12 mt-1" :class="'text-' + (area.lineaExcede ? 'danger' : ClaseNivel(area.medidor.nivel))">
@@ -263,7 +266,7 @@
                                     <div v-for="linea in medidoresLineas" :key="linea.id" class="d-flex align-items-center gap-2 py-1">
                                         <span class="fs-12 fw-medium" style="width: 28px" :class="{ 'text-danger': linea.medidor.nivel == 'excede' }">@{{ linea.descripcion }}</span>
                                         <div class="progress progress-sm flex-grow-1">
-                                            <div class="progress-bar bg-opacity-25" :class="'bg-' + ClaseNivel(linea.medidor.nivel)" :style="{ width: linea.medidor.anchoEnCurso + '%' }"></div>
+                                            <div class="progress-bar bg-opacity-50" :class="'bg-' + ClaseNivel(linea.medidor.nivel)" :style="{ width: linea.medidor.anchoEnCurso + '%' }"></div>
                                             <div class="progress-bar" :class="'bg-' + ClaseNivel(linea.medidor.nivel)" :style="{ width: linea.medidor.anchoProgramado + '%' }"></div>
                                         </div>
                                         <span class="fs-11 text-nowrap" :class="'text-' + (linea.medidor.nivel == 'ok' ? 'muted' : ClaseNivel(linea.medidor.nivel))">@{{ FormatoNumero(linea.medidor.carga) }} / @{{ FormatoNumero(linea.capacidad) }}</span>
@@ -368,7 +371,7 @@
                                                 <span class="text-muted">antes @{{ FormatoNumero(item.antes) }} → <b class="text-body">@{{ FormatoNumero(item.medidor.carga) }}</b> / @{{ FormatoNumero(item.medidor.capacidad) }} m²</span>
                                             </div>
                                             <div class="progress progress-sm mt-2">
-                                                <div class="progress-bar bg-opacity-25" :class="'bg-' + ClaseNivel(item.medidor.nivel)" :style="{ width: item.medidor.anchoEnCurso + '%' }"></div>
+                                                <div class="progress-bar bg-opacity-50" :class="'bg-' + ClaseNivel(item.medidor.nivel)" :style="{ width: item.medidor.anchoEnCurso + '%' }"></div>
                                                 <div class="progress-bar" :class="'bg-' + ClaseNivel(item.medidor.nivel)" :style="{ width: item.medidor.anchoProgramado + '%' }"></div>
                                             </div>
                                             <div class="fs-12 mt-1" :class="'text-' + ClaseNivel(item.medidor.nivel)">@{{ item.medidor.texto }}</div>
