@@ -351,6 +351,19 @@ var vue_programacion_semanal = new Vue({
         firmaTooltips() {
             return [this.firmaVista, this.estadoSemana, this.limiteFilas, this.conteos.programadas, this.totalCambios].join("|");
         },
+        // Se exporta lo guardado de la semana que se ve, solo si tiene algo programado
+        puedeExportar() {
+            return (this.opsProgramadas[this.semana.clave] || []).length > 0;
+        },
+        tituloExportar() {
+            if (!this.puedeExportar) {
+                return "No hay programación registrada para exportar en esta semana";
+            }
+            if (this.totalCambios > 0) {
+                return "Exporta lo guardado: " + (this.totalCambios == 1 ? "1 OP con cambios sin guardar no saldrá" : this.totalCambios + " OP con cambios sin guardar no saldrán") + " en el archivo";
+            }
+            return "Descargar la programación de la semana en Excel";
+        },
     },
     watch: {
         desplazamiento() {
@@ -502,6 +515,13 @@ var vue_programacion_semanal = new Vue({
             this.borradorRadicado = null;
             this.desplazamiento = destino;
             this.CargarSemana(destino);
+        },
+        // Excel de lo guardado en la semana que se ve (los cambios sin guardar no salen)
+        ExportarSemana() {
+            if (!this.puedeExportar) {
+                return;
+            }
+            vue_global.ajax_peticion_exportar("ExportarProgramacionSemana", { clave: this.semana.clave }, [() => {}], "Programacion_semanal_" + this.semana.clave + ".xlsx");
         },
         IrSemanaEditable() {
             this.desplazamiento = this.ultimaSemanaAbierta == this.semanaActual.clave ? 0 : 1;

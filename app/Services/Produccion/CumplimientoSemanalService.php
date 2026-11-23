@@ -88,24 +88,63 @@ class CumplimientoSemanalService
             'corte_pendiente' => $registro !== null && !$enCurso && $registro->fecha_corte === null,
             'evaluaciones' => [],
         ];
-        if (!$registro) {
-            return $respuesta;
+        if ($registro) {
+            $respuesta['evaluaciones'] = $this->evaluar($registro->id, $enCurso, $semana['fecha_fin'], false);
         }
 
-        $filas = DB::table('produccion_programacion_semana_ops as pso')
+        return $respuesta;
+    }
+
+    /**
+     * Lo mismo que listar() con los datos del exportable: dónde estaba la OP al programarla,
+     * cuándo y quién la programó, ciudad, sistema, días desde el OK de ingeniería y la
+     * actividad de hoy. Sirve también para la semana siguiente (sin iniciar), que solo se ve
+     * en Programar. Excluye las OP anuladas igual que la pantalla.
+     */
+    public function detalle(int $desplazamiento): array
+    {
+        $hoy = Carbon::now(self::ZONA)->toDateString();
+        $semana = $this->programacion->semana($desplazamiento);
+        $enCurso = $semana['fecha_fin'] >= $hoy;
+        $registro = DB::table('produccion_programacion_semanas')->where('clave', $semana['clave'])->first();
+
+        return [
+            'semana' => $semana,
+            'registro' => $registro,
+            'en_curso' => $enCurso,
+            'sin_iniciar' => $semana['fecha_inicio'] > $hoy,
+            'corte_pendiente' => $registro !== null && !$enCurso && $registro->fecha_corte === null,
+            // Código → nombre de las áreas, para mostrar las actividades como en pantalla
+            'nombres_areas' => DB::table('produccion_areas')->pluck('nombre', 'codigo')->all(),
+            'filas' => $registro ?$this->evaluar($registro->id, $enCurso, $semana['fecha_fin'], true) : [],
+        ];
+    }
+
+    /**
+     * Una evaluación por área programada de la semana, ordenadas por radicado y OP.
+     * Con $detalle agrega los campos que solo usa el exportable.
+     */
+    private function evaluar(int $idSemana, bool $enCurso, string $fechaFin, bool $detalle): array
+    {
+        $consulta = DB::table('produccion_programacion_semana_ops as pso')
             ->join('produccion_areas as pa', 'pa.id', '=', 'pso.id_produccion_area')
             ->leftJoin('produccion_lineas as prl', 'prl.id', '=', 'pso.id_produccion_linea')
-            ->where('pso.id_semana', $registro->id)
+            ->where('pso.id_semana', $idSemana)
             ->orderBy('pa.orden')
-            ->get(['pso.id_orden_produccion', 'pso.m2', 'pso.actividad_cierre', 'pso.estado_cierre', 'pa.codigo', 'prl.descripcion as linea']);
+            ->select('pso.id_orden_produccion', 'pso.m2', 'pso.actividad_cierre', 'pso.estado_cierre', 'pa.codigo', 'prl.descripcion as linea');
+        if ($detalle) {
+            $consulta->leftJoin('users as u', 'u.id', '=', 'pso.id_usuario_crea')
+                ->addSelect('pso.actividad as actividad_programada', 'pso.created_at as fecha_programacion', 'u.name as programado_por');
+        }
+        $filas = $consulta->get();
         if ($filas->isEmpty()) {
-            return $respuesta;
+            return [];
         }
 
         $posiciones = $this->posicionesAreas();
         $idsOp = $filas->pluck('id_orden_produccion')->unique()->all();
         $datos = $this->consultaOps->porIds($idsOp);
-        $novedades = $this->novedadesAbiertas($idsOp, $enCurso ? null : $semana['fecha_fin'] . ' 23:59:59');
+        $novedades = $this->novedadesAbiertas($idsOp, $enCurso ? null : $fechaFin . ' 23:59:59');
         $evaluaciones = [];
         foreach ($filas as $fila) {
             $op = $datos[(int) $fila->id_orden_produccion] ?? null;
@@ -121,7 +160,7 @@ class CumplimientoSemanalService
             if ($actividad === self::ANULADO) {
                 continue;
             }
-            $evaluaciones[] = [
+            $evaluacion = [
                 'id' => $op['id'],
                 'op' => $op['op'],
                 'rad' => $op['rad'],
@@ -134,11 +173,22 @@ class CumplimientoSemanalService
                 'resultado' => $this->resultado($actividad, $fila->codigo, $posiciones),
                 'novedades' => $novedades[$op['id']] ?? 0,
             ];
+            if ($detalle) {
+                $evaluacion += [
+                    'ciudad' => $op['ciudad'],
+                    'sistema' => $op['sistema'],
+                    'dias' => $op['dias'],
+                    'actividad_programada' => $this->nombreActividad($fila->actividad_programada !== null ? (int) $fila->actividad_programada : null),
+                    'fecha_programacion' => $fila->fecha_programacion,
+                    'programado_por' => $fila->programado_por,
+                    'actividad_hoy' => $this->nombreActividad($op['codigo_actividad']),
+                ];
+            }
+            $evaluaciones[] = $evaluacion;
         }
         usort($evaluaciones, fn ($a, $b) => [$a['rad'], $a['op']] <=> [$b['rad'], $b['op']]);
-        $respuesta['evaluaciones'] = $evaluaciones;
 
-        return $respuesta;
+        return $evaluaciones;
     }
 
     /**

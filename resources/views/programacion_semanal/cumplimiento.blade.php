@@ -22,6 +22,10 @@
                                 <span class="btn btn-soft-primary btn-sm pe-none fw-medium d-inline-flex align-items-center">Semana @{{ semana.rango }}</span>
                                 <button type="button" class="btn btn-soft-primary btn-sm d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Semana siguiente" :disabled="desplazamiento >= 0" @click="IrSemana(1)"><i class="ri-arrow-right-s-line fs-16 lh-1"></i></button>
                             </div>
+                            <!-- El tooltip va en el span porque un botón deshabilitado no lo muestra -->
+                            <span class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" :title="puedeExportar ? 'Descargar la programación y su cumplimiento en Excel' : 'No hay programación registrada para exportar en esta semana'">
+                                <button type="button" class="btn btn-soft-success btn-sm" :disabled="!puedeExportar" @click="Exportar()"><i class="ri-file-excel-2-line align-bottom"></i>&nbsp;Exportar Excel</button>
+                            </span>
                             <a href="programar-produccion" class="btn btn-primary btn-sm"><i class="ri-calendar-check-line align-bottom"></i>&nbsp;Ir a la programación</a>
                         </div>
                     </div>

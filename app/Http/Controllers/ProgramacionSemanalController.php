@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ProgramacionSemanalExport;
 use App\Services\Produccion\ConsultaOpsProgramacionService;
 use App\Services\Produccion\CumplimientoSemanalService;
 use App\Services\Produccion\ProgramacionSemanalService;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ProgramacionSemanalController extends Controller
 {
@@ -70,6 +72,39 @@ class ProgramacionSemanalController extends Controller
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
         }
         return json_encode($mensaje);
+    }
+
+    // Excel de lo programado en la semana que se ve (clave AAAA-SS), desde Programar o Cumplimiento.
+    // Responde el archivo; los errores van como JSON con código de error para que el navegador lo muestre.
+    public function ExportarSemana(ProgramacionSemanalService $programacion, CumplimientoSemanalService $cumplimiento)
+    {
+        $datos = isset($_POST['data']) ? json_decode($_POST['data']) : null;
+        $clave = isset($datos->clave) && is_string($datos->clave) ? $datos->clave : '';
+        $desplazamiento = $programacion->desplazamientoDe($clave);
+        if ($desplazamiento === null) {
+            return response()->json(["Titulo" => "Alerta", "Respuesta" => "La semana enviada no es válida.", "Tipo" => "warning"], 422);
+        }
+        if ($desplazamiento > 1) {
+            return response()->json(["Titulo" => "Alerta", "Respuesta" => "Solo se puede exportar hasta la semana siguiente.", "Tipo" => "warning"], 422);
+        }
+
+        try {
+            $detalle = $cumplimiento->detalle($desplazamiento);
+            if (empty($detalle['filas'])) {
+                return response()->json(["Titulo" => "Alerta", "Respuesta" => "No hay programación registrada para exportar en esta semana.", "Tipo" => "warning"], 422);
+            }
+            $export = new ProgramacionSemanalExport($detalle, Auth::user()->name ?? null);
+
+            return response()
+                ->download($export->generar(), $export->nombreArchivo(), [
+                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                ])
+                ->deleteFileAfterSend(true);
+        } catch (\Throwable $th) {
+            Log::error('ExportarProgramacionSemana: ' . $th->getMessage());
+
+            return response()->json(["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"], 500);
+        }
     }
 
     public function GuardarSemana(ProgramacionSemanalService $programacion)

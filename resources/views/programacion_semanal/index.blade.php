@@ -22,6 +22,10 @@
                                 <span class="btn btn-soft-primary btn-sm pe-none fw-medium d-inline-flex align-items-center">Semana @{{ semana.rango }}</span>
                                 <button type="button" class="btn btn-soft-primary btn-sm d-inline-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Semana siguiente" :disabled="desplazamiento >= 1" @click="IrSemana(1)"><i class="ri-arrow-right-s-line fs-16 lh-1"></i></button>
                             </div>
+                            <!-- Exporta lo guardado; el tooltip avisa si hay cambios sin guardar -->
+                            <span class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" :title="tituloExportar">
+                                <button type="button" class="btn btn-soft-success btn-sm" :disabled="!puedeExportar" @click="ExportarSemana()"><i class="ri-file-excel-2-line align-bottom"></i>&nbsp;Exportar Excel</button>
+                            </span>
                             <a href="programacion-produccion" class="btn btn-soft-primary btn-sm"><i class="ri-pie-chart-2-line align-bottom"></i>&nbsp;Cumplimiento</a>
                             <!-- Solo se habilita con cambios; el tooltip va en el span porque un botón deshabilitado no lo muestra -->
                             <span v-if="estadoSemana == 'editable' && puedeEditar" class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" :title="totalCambios == 0 ? 'No hay cambios por guardar' : (totalCambios == 1 ? '1 OP con cambios sin guardar' : totalCambios + ' OP con cambios sin guardar')">

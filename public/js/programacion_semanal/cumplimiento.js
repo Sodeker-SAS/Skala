@@ -193,6 +193,10 @@ var vue_cumplimiento_programacion = new Vue({
         firmaTooltips() {
             return [this.firmaVista, this.limiteFilas, this.areas.length, this.cargandoSemana].join("|");
         },
+        // Se exporta la semana que se ve, solo si tiene algo programado
+        puedeExportar() {
+            return !this.cargandoSemana && this.hayDatos;
+        },
     },
     watch: {
         desplazamiento() {
@@ -270,6 +274,13 @@ var vue_cumplimiento_programacion = new Vue({
                 rango += " de " + domingo.getFullYear();
             }
             return { clave: jueves.getFullYear() + "-" + String(numero).padStart(2, "0"), rango };
+        },
+        // Excel de lo programado en la semana que se ve, con su resultado
+        Exportar() {
+            if (!this.puedeExportar) {
+                return;
+            }
+            vue_global.ajax_peticion_exportar("ExportarProgramacionSemana", { clave: this.semana.clave }, [() => {}], "Programacion_semanal_" + this.semana.clave + ".xlsx");
         },
         IrSemana(paso) {
             var destino = this.desplazamiento + paso;

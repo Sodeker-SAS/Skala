@@ -47,6 +47,24 @@ class ProgramacionSemanalService
     }
 
     /**
+     * Semanas entre la actual y la de la clave AAAA-SS (negativo = anterior); null si la clave
+     * no es una semana ISO válida.
+     */
+    public function desplazamientoDe(string $clave): ?int
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})$/', $clave, $partes)) {
+            return null;
+        }
+        $lunes = Carbon::now(self::ZONA)->setISODate((int) $partes[1], (int) $partes[2])->startOfWeek(Carbon::MONDAY)->startOfDay();
+        if (sprintf('%04d-%02d', $lunes->isoWeekYear, $lunes->isoWeek) !== $clave) {
+            return null;
+        }
+        $actual = Carbon::now(self::ZONA)->startOfWeek(Carbon::MONDAY)->startOfDay();
+
+        return (int) round($actual->diffInDays($lunes, false) / 7);
+    }
+
+    /**
      * La semana pedida con lo programado, y cuál es la semana editable. No escribe nada.
      * En la semana editable también va el arrastre de la semana anterior.
      */
