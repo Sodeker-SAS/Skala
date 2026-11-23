@@ -13,7 +13,7 @@
                     <div class="page-title-box d-xl-flex align-items-center justify-content-between gap-3">
                         <div>
                             <h4 class="mb-1">Programación de producción</h4>
-                            <p class="text-muted mb-0">Elija las áreas que trabajará cada OP o radicado en la semana. Si incluye Ensamble, elija también la línea.</p>
+                            <p class="text-muted mb-0">Elija las áreas de cada OP; si incluye Ensamble, elija la línea.</p>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap mt-3 mt-xl-0">
                             <!-- Navegación de semanas -->
