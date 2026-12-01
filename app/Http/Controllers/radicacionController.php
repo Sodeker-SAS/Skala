@@ -1302,6 +1302,7 @@ class radicacionController extends Controller{
         $datos = json_decode($_POST['data']);
         $idItem = $datos -> idItem;
         $idRadicado = $datos -> idRadicado;
+        DB::beginTransaction();
         try {
             //PRIMERO SE ELIMINAN LOS DETALLES RELACIONADOS A ESTE ITEM (Lin 649 a Lin 671)
             radicaciones_items_detalles::where('idItemRadicacion', $idItem)->delete();
@@ -1318,8 +1319,12 @@ class radicacionController extends Controller{
                 $productoContrato = contratos_lines::find($radicacionItem->idItemContrato);
                 if ($productoContrato) {
                     // Al item original se le resta las cantidades del item con las registradas, e ingresarlas en el saldo.
-                    $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
-                    $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
+                    // cantidadOriginal y areaOriginal son columnas TEXT y pueden traer valores no numericos
+                    // (ej. "Area {m2}", "ML", "N/A"); se toman como 0 para no romper la eliminacion.
+                    $cantidadOriginal = is_numeric($productoContrato -> cantidadOriginal) ? (float) $productoContrato -> cantidadOriginal : 0;
+                    $areaOriginal = is_numeric($productoContrato -> areaOriginal) ? (float) $productoContrato -> areaOriginal : 0;
+                    $productoContrato -> saldoCantidad = $cantidadOriginal - (float) $cantidadProducto;
+                    $productoContrato -> saldoM2 = $areaOriginal - (float) $areaProducto;
                     $productoContrato -> save();
                     $saldoCantidad = $productoContrato -> saldoCantidad;
                     $saldoArea = $productoContrato -> saldoM2;
@@ -1333,10 +1338,12 @@ class radicacionController extends Controller{
                 ->delete();
             $valorRadicadoxM2 = radicaciones_items::where('idRadicacion', $idRadicado)->where('estadoItem', 1)->sum('valorxM2');
             $valorRadicadoxCantidad = radicaciones_items::where('idRadicacion', $idRadicado)->where('estadoItem', 1)->sum('valorxCantidad');
+            DB::commit();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se elimino el registro de manera correcta","Tipo"=>"success", "valorRadicadoxM2" => $valorRadicadoxM2, "valorRadicadoxCantidad" => $valorRadicadoxCantidad]; 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            \Log::error('EliminarItemRadicado: ' . $e->getMessage(), ['idItem' => $idItem, 'idRadicado' => $idRadicado]);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se elimino el registro de manera correcta","Tipo"=>"error"];
-            dd($e);
         }
         return json_encode($mensaje);
     }
