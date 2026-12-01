@@ -5655,10 +5655,11 @@ class ContratosController extends Controller
                 $valorContratadoConDescuento = $base - $valorDescuento;
                 $valorAIU = ($valorContratadoConDescuento * $aiu) / 100;
                 $valorFinal = $valorContratadoConDescuento + $valorAIU;
-                if (isset($radicacionesItemsMap[$linea->id])) {
-                    $item = $radicacionesItemsMap[$linea->id];
-                    if (isset($sumasDetallesMap[$item->idItemContrato])) {
-                        $suma = $sumasDetallesMap[$item->idItemContrato];
+                // Solo se trata como radicado si tiene detalles; si tiene radicaciones_items
+                // pero sin detalles, antes quedaba excluido del resumen (no entraba a ningún bloque).
+                if (isset($sumasDetallesMap[$linea->id])) {
+                    {
+                        $suma = $sumasDetallesMap[$linea->id];
 
                         switch ($linea->tipoLiquidacion) {
                             case '1':
