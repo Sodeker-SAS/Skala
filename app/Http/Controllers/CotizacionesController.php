@@ -67,6 +67,49 @@ class CotizacionesController extends Controller {
         return view('cotizaciones.index');
     }
 
+    /**
+     * Estados en los que una cotización puede editarse: 0 = Borrador, 1 = Creado.
+     * Una cotización Aprobada (o en revisión, rechazada, anulada) solo puede trabajarse
+     * duplicándola o creando una nueva versión.
+     */
+    private const ESTADOS_COTIZACION_EDITABLES = [0, 1];
+
+    /**
+     * Retorna una respuesta de error si la cotización no está en un estado editable, o null si puede editarse.
+     * Se responde con HTTP 200 + status "error" para que los callbacks del front muestren el mensaje.
+     */
+    private function ValidarCotizacionEditable($id_cotizacion) {
+        if (!$id_cotizacion) {
+            return null;
+        }
+
+        $estado = Cotizacion::where('id', $id_cotizacion)->value('estado');
+
+        if ($estado === null || in_array((int) $estado, self::ESTADOS_COTIZACION_EDITABLES, true)) {
+            return null;
+        }
+
+        return response()->json([
+            'status' => 'error',
+            'titulo' => 'Cotización no editable',
+            'mensaje' => 'Solo se pueden editar cotizaciones en estado Borrador o Creado. Para trabajar sobre esta cotización utilice la opción Duplicar o Crear nueva versión.',
+        ]);
+    }
+
+    private function IdCotizacionDesdeItem($id_item) {
+        return $id_item ? CotizacionItem::where('id', $id_item)->value('id_cotizacion') : null;
+    }
+
+    private function IdCotizacionDesdeComposicion($id_composicion) {
+        $id_item = $id_composicion ? CotizacionItemComposicion::where('id', $id_composicion)->value('id_cotizacion_item') : null;
+        return $this->IdCotizacionDesdeItem($id_item);
+    }
+
+    private function IdCotizacionDesdeComposicionLine($id_line) {
+        $id_composicion = $id_line ? CotizacionItemComposicionLine::where('id', $id_line)->value('id_composicion') : null;
+        return $this->IdCotizacionDesdeComposicion($id_composicion);
+    }
+
     public function ListarCotizaciones() {
         $datos = json_decode($_POST['data']);
 
@@ -371,6 +414,9 @@ class CotizacionesController extends Controller {
     {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? null)) {
+                return $noEditable;
+            }
 
             // Validación básica
             if (!$datos || empty($datos->idCotizacion)) {
@@ -566,6 +612,9 @@ class CotizacionesController extends Controller {
     public function CrearNuevoItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? null)) {
+                return $noEditable;
+            }
 
             $cotizacionItem = new CotizacionItem();
             $cotizacionItem->id_cotizacion = $datos->idCotizacion;
@@ -1095,6 +1144,9 @@ class CotizacionesController extends Controller {
     public function CrearArticuloItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeItem($datos->idItem ?? null))) {
+                return $noEditable;
+            }
 
             $articulo = new CotizacionItemComposicion();
             $articulo->id_cotizacion_item = $datos->idItem;
@@ -1201,6 +1253,9 @@ class CotizacionesController extends Controller {
     public function CrearComposicionLineCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeComposicion($datos->idComposicion ?? null))) {
+                return $noEditable;
+            }
 
             $line_composicion = new CotizacionItemComposicionLine();
             $line_composicion->id_composicion = $datos->idComposicion;
@@ -1442,6 +1497,9 @@ class CotizacionesController extends Controller {
     public function GuardarComposicionLine(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeComposicionLine($datos->idComposicionLine ?? null))) {
+                return $noEditable;
+            }
 
             $composicion_line = CotizacionItemComposicionLine::find($datos->idComposicionLine);
             
@@ -1999,6 +2057,9 @@ class CotizacionesController extends Controller {
     public function DuplicarItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? $this->IdCotizacionDesdeItem($datos->idItem ?? null))) {
+                return $noEditable;
+            }
             
             $id_cotizadion = $datos->idCotizacion;
             $id_item = $datos->idItem;
@@ -2100,6 +2161,9 @@ class CotizacionesController extends Controller {
     public function EliminarComposicionLine(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeComposicionLine($datos->idLine ?? null))) {
+                return $noEditable;
+            }
 
             $id_composicion_line = $datos->idLine;
 
@@ -2132,6 +2196,9 @@ class CotizacionesController extends Controller {
     public function EliminarComposicion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeComposicion($datos->idComposicion ?? null))) {
+                return $noEditable;
+            }
             
             $id_composicion = $datos->idComposicion;
             $composicion = CotizacionItemComposicion::find($id_composicion);
@@ -2166,6 +2233,9 @@ class CotizacionesController extends Controller {
     public function ActualizarItemCotizacion(Request $request)  {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeItem($datos->idItem ?? null))) {
+                return $noEditable;
+            }
 
             $cotizacionItem = CotizacionItem::find($datos->idItem);
 
@@ -2259,6 +2329,9 @@ class CotizacionesController extends Controller {
     public function EliminarItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeItem($datos->idItem ?? null))) {
+                return $noEditable;
+            }
             $id_item = $datos->idItem;
 
             $item = CotizacionItem::find($id_item);
@@ -3434,6 +3507,9 @@ class CotizacionesController extends Controller {
     public function ActualizarAdicionalesCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? null)) {
+                return $noEditable;
+            }
             $id_cotizacion = $datos->idCotizacion;
 
             $cotizacion = Cotizacion::find($id_cotizacion);
@@ -3569,6 +3645,9 @@ class CotizacionesController extends Controller {
     public function GuardarParametrosCotizacion(Request $request)  {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? null)) {
+                return $noEditable;
+            }
             $id_cotizacion = $datos->idCotizacion;
             $tipo = $datos->tipo;
             $porcentaje_descuento = $datos->porcentajeDescuento;
@@ -3632,6 +3711,9 @@ class CotizacionesController extends Controller {
     public function GenerarSerieItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeItem($datos->idCotizacionItem ?? null))) {
+                return $noEditable;
+            }
             $id_cotizacion_item = $datos->idCotizacionItem;
 
             $ids_composiciones_item = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)->get()->pluck('id')->toArray();
@@ -6751,6 +6833,11 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
             $items = $datos->items;
+            foreach (collect($items)->pluck('id_cotizacion')->unique() as $id_cotizacion_item) {
+                if ($noEditable = $this->ValidarCotizacionEditable($id_cotizacion_item)) {
+                    return $noEditable;
+                }
+            }
 
             $items_procesados = 0;
             $items_exitosos = 0;
@@ -8076,6 +8163,9 @@ class CotizacionesController extends Controller {
     public function ActualizarNotasItem(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($this->IdCotizacionDesdeItem($datos->idItem ?? null))) {
+                return $noEditable;
+            }
             $id_item_cotizacion = $datos->idItem;
             $notas = $datos->notas;
 
@@ -8593,6 +8683,9 @@ class CotizacionesController extends Controller {
     public function GuardarAdicionalesSeleccionadosCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? null)) {
+                return $noEditable;
+            }
             $id_cotizacion = $datos->idCotizacion;
             $adicionales_seleccionados = $datos->adicionales; // array de ids
 
@@ -8767,6 +8860,9 @@ class CotizacionesController extends Controller {
     public function EliminarCotizacionAdicional(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable(CotizacionAdicional::where('id', $datos->idAdicional ?? null)->value('id_cotizacion'))) {
+                return $noEditable;
+            }
             $id_adicional = $datos->idAdicional;
             $cotizacion_adicional = CotizacionAdicional::find($id_adicional);
 
@@ -9453,6 +9549,7 @@ class CotizacionesController extends Controller {
 
             $cotizacion = Cotizacion::find($id_cotizacion);
             $cotizacion->id_version_actual = $nueva_version->id;
+            $cotizacion->estado = 0; // Nueva versión: vuelve a Borrador para poder editarse
             $cotizacion->id_usuario_modifica = auth()->user()->id;
             $cotizacion->updated_at = date('Y-m-d H:i:s');
             $cotizacion->save();
@@ -9722,6 +9819,9 @@ class CotizacionesController extends Controller {
     public function GuardarCambiosMasivos(Request $request) {
         try {
             $datos = json_decode($request->data);
+            if ($noEditable = $this->ValidarCotizacionEditable($datos->idCotizacion ?? null)) {
+                return $noEditable;
+            }
             $id_cotizacion = $datos->idCotizacion;
             $id_articulo_actual = $datos->idArticuloActual;
             $id_articulo_nuevo = $datos->idArticuloNuevo;

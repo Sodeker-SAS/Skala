@@ -23,7 +23,30 @@ Vue.component("comp-cotizacion", {
       if (vista == 'crear') {
         this.CrearCotizacion();
 
+      } else if (vista == 'editar') {
+        this.VerificarCotizacionEditable();
       }
+    },
+
+    // Solo se pueden editar cotizaciones en estado Borrador (0) o Creado (1).
+    // Si no es editable, se redirige a la vista de solo lectura.
+    VerificarCotizacionEditable() {
+      vue_global.ajax_peticion("ObtenerInformacionGeneralCotizacion", { idCotizacion: this.id }, [
+        (respuesta) => {
+          if (respuesta.status != 'success' || !respuesta.cotizacion) return;
+
+          const estado = respuesta.cotizacion.estado;
+          if (estado != 0 && estado != 1) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Cotización no editable',
+              text: 'Solo se pueden editar cotizaciones en estado Borrador o Creado. Para trabajar sobre esta cotización utilice la opción Duplicar o Crear nueva versión.',
+              confirmButtonText: 'Aceptar',
+            });
+            vue_cotizaciones.tipoVista = 'ver';
+          }
+        }
+      ]);
     },
 
     CrearCotizacion() {

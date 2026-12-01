@@ -37,15 +37,23 @@ Vue.component("comp-lista-cotizaciones", {
             vue_cotizaciones.tipoVista = "crear";
         },
 
+        // Solo se pueden editar cotizaciones en estado Borrador (0) o Creado (1)
+        EsCotizacionEditable(estado) {
+            return estado == 0 || estado == 1;
+        },
+
         EditarCotizacion(idCotizacion) {
+            const cotizacion = this.cotizaciones.find((item) => item.id_cotizacion == idCotizacion);
 
-            const registro = {
-                idCotizacion: idCotizacion
-            };
-
-            vue_global.ajax_peticion("VerificarEdicionCotizacion", registro, [
-                (respuesta) => {},
-            ]);
+            if (cotizacion && !this.EsCotizacionEditable(cotizacion.estado)) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Cotización no editable',
+                    text: 'Solo se pueden editar cotizaciones en estado Borrador o Creado. Para trabajar sobre esta cotización utilice la opción Duplicar o Crear nueva versión.',
+                    confirmButtonText: 'Aceptar',
+                });
+                return;
+            }
 
             vue_cotizaciones.tipoVista = "editar";
             vue_cotizaciones.idCotizacion = idCotizacion;
@@ -782,7 +790,7 @@ Vue.component("comp-lista-cotizaciones", {
                             <span class="badge bg-danger" v-if="item.estado == 5">ANULADO</span>
                         </td>
                         <td>
-                            <a class="link-primary" href="#!" style="margin-inline: 5px" @click="EditarCotizacion(item.id_cotizacion)" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar">
+                            <a class="link-primary" href="#!" style="margin-inline: 5px" v-if="EsCotizacionEditable(item.estado)" @click="EditarCotizacion(item.id_cotizacion)" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar">
                             <i class="ri-pencil-line align-middle fs-16"></i>
                             </a>
                             <a class="link-primary" href="#!" style="margin-inline: 5px" data-bs-toggle="tooltip" data-bs-placement="top" title="Empezar revisión" v-if="tipoUser == 'admin' && item.estado == 1" @click="EmpezarRevisionCotizacion(item.id_cotizacion)">
