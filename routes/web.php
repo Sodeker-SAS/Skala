@@ -17,6 +17,8 @@ use App\Http\Controllers\ProductosArketiposController;
 use App\Http\Controllers\IngenieriasController;
 use App\Http\Controllers\RadicacionesController;
 use App\Http\Controllers\produccion;
+use App\Http\Controllers\CapacidadInstaladaController;
+use App\Http\Controllers\ProgramacionSemanalController;
 use App\Http\Controllers\control_planta_controller;
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\chatsController;
@@ -525,6 +527,22 @@ Route::post('ListarRadicadosPendientesProgramacion', [produccion::class, 'Listar
 Route::post('GuardarProgramacionProduccion', [produccion::class, 'GuardarProgramacionProduccion'])->middleware('auth');
 Route::post('VerProgramaciones', [produccion::class, 'VerProgramaciones'])-> middleware('auth');
 
+// Capacidad instalada - Produccion
+Route::get('capacidad-instalada', [CapacidadInstaladaController::class, 'index'])->middleware('auth');
+Route::post('ListarCapacidadInstalada', [CapacidadInstaladaController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarCapacidadInstalada', [CapacidadInstaladaController::class, 'Guardar'])->middleware('auth');
+Route::post('ListarHistorialCapacidadInstalada', [CapacidadInstaladaController::class, 'ListarHistorial'])->middleware('auth');
+
+// Programación semanal de producción - reemplaza en el menú a programacionProduccion
+Route::get('programacion-produccion', [ProgramacionSemanalController::class, 'cumplimiento'])->middleware('auth');
+Route::get('programar-produccion', [ProgramacionSemanalController::class, 'index'])->middleware('auth');
+Route::post('ListarOpsProgramacion', [ProgramacionSemanalController::class, 'ListarOps'])->middleware('auth');
+Route::post('ListarProgramacionSemana', [ProgramacionSemanalController::class, 'ListarSemana'])->middleware('auth');
+Route::post('GuardarProgramacionSemana', [ProgramacionSemanalController::class, 'GuardarSemana'])->middleware('auth');
+Route::post('AbrirSemanaProgramacion', [ProgramacionSemanalController::class, 'AbrirSemana'])->middleware('auth');
+Route::post('ListarCumplimientoProgramacion', [ProgramacionSemanalController::class, 'ListarCumplimiento'])->middleware('auth');
+Route::post('ExportarProgramacionSemana', [ProgramacionSemanalController::class, 'ExportarSemana'])->middleware('auth');
+
 // Control de planta - Produccion
 Route::get('/controlPlanta', [control_planta_controller::class, 'index'])->middleware('auth');
 Route::post('ListarRadicadosProduccion', [control_planta_controller::class, 'ListarRadicadosProduccion'])->middleware('auth');
@@ -695,6 +713,7 @@ Route::post('EliminarLinea', [ProduccionLineasController::class,'Eliminar'])->mi
 Route::post('CrearLinea', [ProduccionLineasController::class,'Crear'])->middleware('auth');
 Route::post('MostrarLinea', [ProduccionLineasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarLinea', [ProduccionLineasController::class,'Actualizar'])->middleware('auth');
+Route::post('CambiarEstadoProduccionLinea', [ProduccionLineasController::class,'CambiarEstado'])->middleware('auth');
 
 // Produccion familias
 Route::resource('produccion-familias', ProduccionFamiliasController::class)->middleware('auth');

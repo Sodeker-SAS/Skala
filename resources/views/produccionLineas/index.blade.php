@@ -56,12 +56,18 @@
                             <tbody>
                             <tr v-for="item in produccionLineas">
                             <td>@{{item.id}}</td>
-                            <td>@{{item.descripcion}}</td>
+                            <td>
+                                @{{item.descripcion}}
+                                <span v-if="item.estado == 0" class="badge bg-soft-danger text-danger ms-1">Inactiva</span>
+                            </td>
 
                             <td>
-                                <a class="link-primary" title="Ver" @click="Mostrar(item.id,'ver')" href="#!" style="margin-inline: 5px"><i class="ri-eye-line align-middle fs-16"></i></a>
-                                <a class="link-primary" title="Editar" @click="Mostrar(item.id,'editar')" href="#!" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
-                                <a class="link-danger" title="Eliminar" @click="Eliminar(item.id)" href="#!" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a>
+                                <a class="link-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="Mostrar(item.id,'ver')" href="#!" style="margin-inline: 5px"><i class="ri-eye-line align-middle fs-16"></i></a>
+                                <a class="link-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar" @click="Mostrar(item.id,'editar')" href="#!" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
+                                <!-- En uso: solo se puede inactivar -->
+                                <a v-if="item.estado == 0" class="link-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Activar" @click="CambiarEstado(item, 1)" href="#!" style="margin-inline: 5px"><i class="ri-checkbox-circle-line align-middle fs-16"></i></a>
+                                <a v-if="item.en_uso && item.estado == 1" class="link-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Inactivar (la línea está en uso)" @click="CambiarEstado(item, 0)" href="#!" style="margin-inline: 5px"><i class="ri-forbid-line align-middle fs-16"></i></a>
+                                <a v-if="!item.en_uso" class="link-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar" @click="Eliminar(item.id)" href="#!" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a>
                             </td>
                             </tr>
                             </tbody>

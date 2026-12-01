@@ -38,6 +38,12 @@ class Kernel extends ConsoleKernel {
             ->withoutOverlapping(30)
             ->timezone('America/Bogota');
 
+        // Programación semanal: foto de la actividad de las OP al terminar cada semana (domingo).
+        // Corre a diario para cortar también si un lunes no se ejecutó; cada semana se corta una vez.
+        $schedule->command('programacion:corte-semanal')
+            ->dailyAt('00:05')
+            ->timezone('America/Bogota');
+
     }
 
     /**
