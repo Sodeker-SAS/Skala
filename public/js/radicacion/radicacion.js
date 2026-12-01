@@ -684,28 +684,6 @@ var vue_radicacion = new Vue({
                 return false;
             }
 
-            // Si el radicado es linea ventaneria vivienda el valor no puede ser superior a 150.000.000
-            const topeValorRadicadoVivienda = 150000000;
-            let topeValorRadicadoViviendaSinFormato =
-                this.revertirFormatoNumero(
-                    this.registroRadicado.valorRadicadoTotal
-                );
-
-            if (
-                idTipo == 1 &&
-                idLinea == 1 &&
-                topeValorRadicadoViviendaSinFormato > topeValorRadicadoVivienda
-            ) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Alerta",
-                    text: "El valor radicado no puede ser superior a $150.000.000 para vivienda",
-                    timer: 1500,
-                });
-                return false;
-            }
-            // ---- Fin validacion valor radicado vivienda
-
             if (
                 idTipo == 1 &&
                 idLinea != 2 &&
