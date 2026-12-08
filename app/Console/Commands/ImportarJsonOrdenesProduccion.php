@@ -63,7 +63,8 @@ class ImportarJsonOrdenesProduccion extends Command
                             $ordenProduccionRadicadoId = DB::table('ordenes_produccion_radicados')->insertGetId([
                                 'id_radicado' => $radicacion->id,
                                 'id_contrato' => $radicacion->idContrato,
-                                'id_item_radicado' => 1878,
+                                // Sin ítem: antes se dejaba fijo el 1878, que es de otra obra.
+                                'id_item_radicado' => null,
                                 'numero_estructura' => $item['No.ESTRUC.'] ?? null,
                                 'orden_produccion' => $item['No.O.P.'] ?? null,
                                 'created_at' => now(),
