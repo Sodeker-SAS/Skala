@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
  * numera Calidad las etiquetas. Por defecto solo salen las que ya están en una
  * remisión válida —las que Instalación puede marcar—; con `incluir_planta`
  * salen todas, tengan o no etiquetas todavía.
+ *
+ * Cada pieza trae la referencia arquitectónica de su orden (ver
+ * ReferenciasObraService) y se puede filtrar por ella, por las que faltan por
+ * instalar o por estado de instalación.
  */
 class ConsultaPiezasService
 {
@@ -59,7 +63,7 @@ class ConsultaPiezasService
 
         $piezas = $idsOrden === []
             ? []
-            : $this->piezas($idsOrden, $filtros, $piezasDeLaRemision);
+            : $this->filtrarPorInstalacion($this->piezas($idsOrden, $filtros, $piezasDeLaRemision), $filtros);
 
         return $this->paginar($piezas, $filtros);
     }
@@ -102,13 +106,57 @@ class ConsultaPiezasService
                 return self::ERROR_OBRA_NO_EXISTE;
             }
 
-            $conjuntos[] = DB::table('ordenes_produccion_radicados AS OPR')
-                ->join('radicaciones AS RD', 'RD.id', '=', 'OPR.id_radicado')
-                ->whereIn('RD.idContrato', $contratos)
+            $consulta = ReferenciasObraService::unirReferencia(DB::table('ordenes_produccion_radicados AS OPR'))
+                ->whereIn('RD.idContrato', $contratos);
+
+            // «Sin referencia» solo tiene sentido dentro de una obra (el
+            // controlador lo exige), así que se resuelve aquí.
+            if (! empty($filtros['sin_referencia'])) {
+                $consulta->whereRaw(ReferenciasObraService::expresionIdItem().' IS NULL');
+            }
+
+            $conjuntos[] = $consulta->pluck('OPR.id')->map(fn ($id) => (int) $id)->all();
+        }
+
+        if (isset($filtros['id_item_contrato'])) {
+            // Por la línea directamente (usa índices) y luego que sea válida.
+            $conjuntos[] = ReferenciasObraService::unirReferencia(DB::table('ordenes_produccion_radicados AS OPR'))
+                ->where('CL.id', (int) $filtros['id_item_contrato'])
+                ->whereRaw(ReferenciasObraService::condicionValida())
                 ->pluck('OPR.id')->map(fn ($id) => (int) $id)->all();
         }
 
         return array_values(array_intersect(...$conjuntos));
+    }
+
+    /**
+     * `pendientes_instalar`: recibidas en obra y aún no instaladas (pendientes
+     * y en proceso). `estado_instalacion`: el estado tal como se lee
+     * (InstalacionPiezaService::estadoLeido), no el valor crudo de la columna.
+     *
+     * @param  array<int,array<string,mixed>>  $piezas
+     * @param  array<string,mixed>  $filtros
+     * @return array<int,array<string,mixed>>
+     */
+    private function filtrarPorInstalacion(array $piezas, array $filtros): array
+    {
+        $pendientes = ! empty($filtros['pendientes_instalar']);
+        $estado = isset($filtros['estado_instalacion']) ? (int) $filtros['estado_instalacion'] : null;
+
+        if (! $pendientes && $estado === null) {
+            return $piezas;
+        }
+
+        return array_values(array_filter($piezas, function (array $pieza) use ($pendientes, $estado) {
+            $leido = InstalacionPiezaService::estadoLeido($pieza['estado_instalacion'], $pieza['porcentaje_instalacion']);
+
+            if ($pendientes && ($pieza['estado_recibe_obra'] !== InstalacionPiezaService::RECIBE_OBRA_SI
+                || $leido === InstalacionPiezaService::INSTALACION_INSTALADA)) {
+                return false;
+            }
+
+            return $estado === null || $leido === $estado;
+        }));
     }
 
     /**
@@ -178,21 +226,24 @@ class ConsultaPiezasService
      */
     private function ordenes(array $idsOrden): Collection
     {
-        return DB::table('ordenes_produccion_radicados AS OPR')
-            ->leftJoin('radicaciones AS RD', 'RD.id', '=', 'OPR.id_radicado')
+        return ReferenciasObraService::conReferencia(DB::table('ordenes_produccion_radicados AS OPR'))
             ->leftJoin('contratos AS CT', 'CT.id', '=', 'RD.idContrato')
             ->leftJoin('obras AS O', 'O.id', '=', 'CT.idObra')
             ->whereIn('OPR.id', $idsOrden)
             ->orderBy('OPR.orden_produccion')
             ->orderBy('OPR.id')
-            ->get([
+            ->addSelect([
                 'OPR.id',
                 'OPR.orden_produccion',
                 'OPR.descripcion',
                 'OPR.cantidad_estructuras',
+                'OPR.ubicacion AS ubicacion_obra',
+                'OPR.alto',
+                'OPR.largo',
                 'CT.consecutivo AS codigo_obra',
                 'O.nombre AS nombre_obra',
-            ]);
+            ])
+            ->get();
     }
 
     /**
@@ -313,6 +364,13 @@ class ConsultaPiezasService
             'remisiones' => $remisiones,
             'codigo_obra' => $orden->codigo_obra,
             'nombre_obra' => $orden->nombre_obra,
+            // Referencia arquitectónica (V-1…); null = «Sin referencia».
+            'id_item_contrato' => $orden->id_item_contrato === null ? null : (int) $orden->id_item_contrato,
+            'referencia' => $orden->referencia,
+            // Dónde va en la obra (de la orden). `ubicacion` ya dice planta o remisión.
+            'ubicacion_obra' => $this->textoONulo($orden->ubicacion_obra),
+            'alto' => $this->numeroONulo($orden->alto),
+            'largo' => $this->numeroONulo($orden->largo),
             // Sin reporte todo vale 0, igual que en la consulta de etiqueta:
             // quien consume compara sin contemplar el caso vacío. Las fechas sí
             // quedan nulas, que es lo que distingue «nadie lo ha reportado».
@@ -352,6 +410,19 @@ class ConsultaPiezasService
                 'ultima_pagina' => $total > 0 ? (int) ceil($total / $porPagina) : 1,
             ],
         ];
+    }
+
+    private function textoONulo(?string $valor): ?string
+    {
+        $valor = $valor === null ? null : trim($valor);
+
+        return $valor === '' ? null : $valor;
+    }
+
+    /** alto y largo son texto en la base; se publican como número (mm). */
+    private function numeroONulo($valor): ?float
+    {
+        return is_numeric($valor) ? (float) $valor : null;
     }
 
     private function comoIso8601(?string $fecha): ?string

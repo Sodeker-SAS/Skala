@@ -145,6 +145,24 @@ abstract class ApiV1TestCase extends TestCase
             $tabla->integer('id_radicado')->nullable();
             $tabla->string('descripcion')->nullable();
             $tabla->integer('cantidad_estructuras')->nullable();
+            $tabla->integer('id_item_radicado')->nullable();
+            $tabla->string('ubicacion')->nullable();
+            $tabla->string('alto')->nullable();
+            $tabla->string('largo')->nullable();
+        });
+
+        Schema::create('radicaciones_items', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('idRadicacion')->nullable();
+            $tabla->integer('idItemContrato')->nullable();
+        });
+
+        Schema::create('contratos_lines', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('idContrato')->nullable();
+            $tabla->string('campo4')->nullable();
+            $tabla->string('campo6')->nullable();
+            $tabla->string('campo8')->nullable();
         });
 
         Schema::create('ordenes_produccion_detalles', function (Blueprint $tabla) {

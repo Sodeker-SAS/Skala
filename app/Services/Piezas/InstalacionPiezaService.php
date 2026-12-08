@@ -31,6 +31,15 @@ class InstalacionPiezaService
     /** Ninguna etiqueta de la pieza está en una remisión en un estado válido. */
     public const ERROR_NO_REMITIDA = 'no_remitida';
 
+    /** La pieza no está marcada como recibida en obra. */
+    public const ERROR_NO_RECIBIDA = 'no_recibida';
+
+    /**
+     * Los pasos de instalación, en orden. Cada uno vale 20 %: los cinco son la
+     * pieza instalada. Son los códigos que la app guarda en proceso_instalacion.
+     */
+    public const PASOS_INSTALACION = ['anclaje', 'aluminio', 'vidrio', 'sellos', 'finalizado'];
+
     /**
      * Estados de remisión en los que la pieza ya puede reportarse en obra.
      * Más amplio que en novedades (2, 4, 5): aquí también cuenta 1, En Proceso.
@@ -53,6 +62,7 @@ class InstalacionPiezaService
         self::ERROR_ORDEN_AMBIGUA => 'Hay más de una orden de producción con ese código.',
         self::ERROR_PIEZA_NO_EXISTE => 'La orden de producción no tiene la pieza %d.',
         self::ERROR_NO_REMITIDA => 'La pieza %d no está en ninguna remisión en proceso o despachada.',
+        self::ERROR_NO_RECIBIDA => 'La pieza %d no está recibida en obra.',
     ];
 
     /** @var array<int,?string> */
@@ -166,6 +176,121 @@ class InstalacionPiezaService
 
             return ['piezas' => $guardadas, 'errores' => []];
         });
+    }
+
+    /**
+     * Suma pasos de instalación a varias piezas a la vez (instalación masiva).
+     *
+     * Los pasos se agregan a los que la pieza ya tenía y nunca se quitan. El
+     * porcentaje sale de los pasos (20 % cada uno) y no baja nunca: una pieza
+     * que traía 40 % sin pasos guardados sigue en 40 % aunque se le sume uno
+     * solo. El estado sale del porcentaje: 100 % instalada, más de 0 en
+     * proceso.
+     *
+     * Todo o nada, como la recepción en obra: cada pieza debe existir, estar
+     * remitida y recibida en obra. Si alguna falla no se escribe nada y los
+     * errores vuelven con la posición del elemento.
+     *
+     * @param  array<int,array{orden_produccion:string,pieza:int}>  $piezas
+     * @param  string[]  $pasos  códigos de PASOS_INSTALACION
+     * @return array{piezas:array<int,array<string,mixed>>,errores:array<string,string[]>}
+     */
+    public function registrarInstalacionLote(array $piezas, array $pasos, ?int $idUsuario): array
+    {
+        return DB::transaction(function () use ($piezas, $pasos, $idUsuario) {
+            $errores = [];
+            $validas = [];
+            $porOrden = [];
+
+            foreach ($piezas as $i => $pieza) {
+                $porOrden[$pieza['orden_produccion']][$i] = $pieza['pieza'];
+            }
+
+            foreach ($porOrden as $codigo => $numeros) {
+                $idOrden = $this->buscarOrden((string) $codigo);
+
+                if (is_string($idOrden)) {
+                    foreach (array_keys($numeros) as $i) {
+                        $errores["piezas.$i.orden_produccion"] = [self::MENSAJES[$idOrden]];
+                    }
+
+                    continue;
+                }
+
+                $erroresPiezas = $this->erroresDePiezas($idOrden, array_values($numeros));
+                $recibidas = DB::table('ordenes_produccion_piezas')
+                    ->where('id_orden_produccion', $idOrden)
+                    ->whereIn('pieza', array_values($numeros))
+                    ->where('estado_recibe_obra', self::RECIBE_OBRA_SI)
+                    ->pluck('pieza')
+                    ->map(fn ($numero) => (int) $numero)
+                    ->all();
+
+                foreach ($numeros as $i => $numero) {
+                    $error = $erroresPiezas[$numero]
+                        ?? (in_array($numero, $recibidas, true) ? null : self::ERROR_NO_RECIBIDA);
+
+                    if ($error !== null) {
+                        $errores["piezas.$i.pieza"] = [sprintf(self::MENSAJES[$error], $numero)];
+                    } else {
+                        $validas[$i] = [$idOrden, (string) $codigo, $numero];
+                    }
+                }
+            }
+
+            if ($errores !== []) {
+                ksort($errores);
+
+                return ['piezas' => [], 'errores' => $errores];
+            }
+
+            ksort($validas);
+            $fecha = now();
+            $guardadas = [];
+
+            foreach ($validas as [$idOrden, $codigo, $numero]) {
+                $actual = $this->piezaBloqueada($idOrden, $numero, $idUsuario, $fecha);
+                $anteriores = self::procesosDe($actual->proceso_instalacion);
+                $procesos = self::unirPasos($anteriores, $pasos);
+                $porcentaje = max(
+                    (float) ($actual->porcentaje_instalacion ?? 0),
+                    (float) min(100, 20 * count(array_intersect(self::PASOS_INSTALACION, $procesos)))
+                );
+
+                $fila = $this->escribir($idOrden, $numero, 'instalacion', [
+                    'porcentaje_instalacion' => $porcentaje,
+                    'estado_instalacion' => self::estadoLeido(null, $porcentaje),
+                ], 'fecha_instalacion', 'id_usuario_instalacion', $idUsuario, $fecha, $procesos);
+
+                $guardadas[] = [
+                    'orden_produccion' => $codigo,
+                    'pieza' => (int) $fila->pieza,
+                    'porcentaje_instalacion' => (float) $fila->porcentaje_instalacion,
+                    'estado_instalacion' => (int) $fila->estado_instalacion,
+                    'fecha_instalacion' => $this->comoIso8601($fila->fecha_instalacion),
+                    'proceso_instalacion' => self::procesosDe($fila->proceso_instalacion),
+                    'pasos_agregados' => array_values(array_diff($procesos, $anteriores)),
+                ];
+            }
+
+            return ['piezas' => $guardadas, 'errores' => []];
+        });
+    }
+
+    /**
+     * Los procesos que ya tenía la pieza más los nuevos, sin repetir: primero
+     * los pasos conocidos en su orden y después cualquier otro que hubiera.
+     *
+     * @param  string[]  $anteriores
+     * @param  string[]  $nuevos
+     * @return string[]
+     */
+    private static function unirPasos(array $anteriores, array $nuevos): array
+    {
+        $todos = array_values(array_unique(array_merge($anteriores, $nuevos)));
+        $conocidos = array_values(array_intersect(self::PASOS_INSTALACION, $todos));
+
+        return array_merge($conocidos, array_values(array_diff($todos, self::PASOS_INSTALACION)));
     }
 
     /**

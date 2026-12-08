@@ -32,10 +32,16 @@ class PiezasController extends Controller
     /** Piezas de una misma orden por llamada a recibe-obra. */
     private const MAXIMO_PIEZAS_POR_ORDEN = 100;
 
-    private const PARAMETROS_LISTADO = ['orden_produccion', 'codigo_remision', 'codigo_obra', 'pieza', 'incluir_planta', 'pagina', 'por_pagina'];
+    /** Piezas por llamada a la instalación masiva. */
+    private const MAXIMO_PIEZAS_LOTE = 100;
+
+    private const PARAMETROS_LISTADO = [
+        'orden_produccion', 'codigo_remision', 'codigo_obra', 'id_item_contrato', 'sin_referencia',
+        'pendientes_instalar', 'estado_instalacion', 'pieza', 'incluir_planta', 'pagina', 'por_pagina',
+    ];
 
     /** Al listar hay que acotar por al menos uno de estos. */
-    private const FILTROS_PRINCIPALES = ['orden_produccion', 'codigo_remision', 'codigo_obra'];
+    private const FILTROS_PRINCIPALES = ['orden_produccion', 'codigo_remision', 'codigo_obra', 'id_item_contrato'];
 
     public function __construct(
         private readonly InstalacionPiezaService $instalacionPieza,
@@ -49,6 +55,10 @@ class PiezasController extends Controller
      * combinan con Y), con lo que Instalación reportó de cada una. Por defecto
      * solo las que ya están en una remisión; con incluir_planta=1, todas las de
      * la orden aunque sigan en planta.
+     *
+     * Por referencia: id_item_contrato=123, o sin_referencia=1 (con codigo_obra).
+     * pendientes_instalar=1 deja las recibidas en obra que no están instaladas;
+     * estado_instalacion=0|1|2 filtra por estado leído.
      */
     public function index(Request $request): JsonResponse
     {
@@ -77,6 +87,10 @@ class PiezasController extends Controller
             'orden_produccion' => ['sometimes', 'string', 'max:50'],
             'codigo_remision' => ['sometimes', 'string', 'max:50'],
             'codigo_obra' => ['sometimes', 'string', 'max:50'],
+            'id_item_contrato' => ['sometimes', 'integer', 'min:1'],
+            'sin_referencia' => ['sometimes', 'in:0,1'],
+            'pendientes_instalar' => ['sometimes', 'in:0,1'],
+            'estado_instalacion' => ['sometimes', 'in:0,1,2'],
             'pieza' => ['sometimes', 'integer', 'min:1'],
             'incluir_planta' => ['sometimes', 'in:0,1'],
             'pagina' => ['sometimes', 'integer', 'min:1'],
@@ -88,6 +102,11 @@ class PiezasController extends Controller
             'codigo_remision.max' => 'El código de la remisión no puede superar los 50 caracteres.',
             'codigo_obra.string' => 'El código de obra debe enviarse una sola vez.',
             'codigo_obra.max' => 'El código de obra no puede superar los 50 caracteres.',
+            'id_item_contrato.integer' => 'id_item_contrato debe ser un número entero.',
+            'id_item_contrato.min' => 'id_item_contrato debe ser mayor que 0.',
+            'sin_referencia.in' => 'sin_referencia debe ser 0 o 1.',
+            'pendientes_instalar.in' => 'pendientes_instalar debe ser 0 o 1.',
+            'estado_instalacion.in' => 'estado_instalacion debe ser 0 (pendiente), 1 (en proceso) o 2 (instalada).',
             'pieza.integer' => 'La pieza debe ser un número entero.',
             'pieza.min' => 'La pieza debe ser mayor que 0.',
             'incluir_planta.in' => 'incluir_planta debe ser 0 o 1.',
@@ -104,6 +123,20 @@ class PiezasController extends Controller
 
         $filtros = $validador->validated();
         $filtros['incluir_planta'] = ($filtros['incluir_planta'] ?? '0') === '1';
+        $filtros['sin_referencia'] = ($filtros['sin_referencia'] ?? '0') === '1';
+        $filtros['pendientes_instalar'] = ($filtros['pendientes_instalar'] ?? '0') === '1';
+
+        if ($filtros['sin_referencia'] && ! isset($filtros['codigo_obra'])) {
+            return $this->fail('Error de validación.', 422, [
+                'sin_referencia' => ['sin_referencia necesita codigo_obra.'],
+            ]);
+        }
+
+        if ($filtros['sin_referencia'] && isset($filtros['id_item_contrato'])) {
+            return $this->fail('Error de validación.', 422, [
+                'sin_referencia' => ['No se puede combinar sin_referencia con id_item_contrato.'],
+            ]);
+        }
 
         $resultado = $this->consultaPiezas->consultar($filtros);
 
@@ -235,6 +268,87 @@ class PiezasController extends Controller
         ], array_values($validador->validated()['ordenes']));
 
         $resultado = $this->instalacionPieza->registrarRecepcionObra($ordenes, $request->user()?->id);
+
+        if ($resultado['errores'] !== []) {
+            return $this->fail('Error de validación.', 422, $resultado['errores']);
+        }
+
+        return $this->ok(['piezas' => $resultado['piezas']]);
+    }
+
+    /**
+     * POST /api/v1/piezas/instalacion
+     *
+     * Instalación masiva: suma los mismos pasos a varias piezas.
+     * Cuerpo: {"piezas": [{"orden_produccion": "600020100003", "pieza": 1}, ...],
+     * "pasos": ["anclaje", "aluminio"]}. Los cinco pasos son la instalación
+     * completa. Los pasos se suman a los que ya tenía cada pieza, nunca se
+     * quitan. Todo o nada: cada pieza debe estar remitida y recibida en obra.
+     */
+    public function registrarInstalacionLote(Request $request): JsonResponse
+    {
+        $entrada = $request->all();
+
+        // Igual que en recibe-obra: el código puede llegar como número.
+        if (is_array($entrada['piezas'] ?? null)) {
+            foreach ($entrada['piezas'] as $i => $pieza) {
+                $codigo = is_array($pieza) ? ($pieza['orden_produccion'] ?? null) : null;
+
+                if (is_int($codigo) || is_string($codigo)) {
+                    $entrada['piezas'][$i]['orden_produccion'] = trim((string) $codigo);
+                }
+            }
+        }
+
+        $validador = Validator::make($entrada, [
+            'piezas' => ['required', 'array', 'min:1', 'max:'.self::MAXIMO_PIEZAS_LOTE],
+            'piezas.*' => ['array'],
+            'piezas.*.orden_produccion' => ['required', 'string', 'max:50'],
+            'piezas.*.pieza' => ['required', 'integer', 'min:1'],
+            'pasos' => ['required', 'array', 'min:1', 'max:'.count(InstalacionPiezaService::PASOS_INSTALACION)],
+            'pasos.*' => ['required', 'string', 'distinct', Rule::in(InstalacionPiezaService::PASOS_INSTALACION)],
+        ], [
+            'piezas.max' => 'No se pueden enviar más de '.self::MAXIMO_PIEZAS_LOTE.' piezas.',
+            'piezas.*.pieza.integer' => 'La pieza debe ser un número entero mayor que 0.',
+            'piezas.*.pieza.min' => 'La pieza debe ser un número entero mayor que 0.',
+            'pasos.*.in' => 'El paso debe ser uno de: '.implode(', ', InstalacionPiezaService::PASOS_INSTALACION).'.',
+            'pasos.*.distinct' => 'El paso está repetido en la lista.',
+        ], [
+            'piezas' => 'piezas',
+            'piezas.*.orden_produccion' => 'orden de producción',
+            'piezas.*.pieza' => 'pieza',
+            'pasos' => 'pasos',
+        ]);
+
+        if ($validador->fails()) {
+            return $this->fail('Error de validación.', 422, $validador->errors()->toArray());
+        }
+
+        $datos = $validador->validated();
+        $piezas = [];
+        $vistas = [];
+        $repetidas = [];
+
+        foreach (array_values($datos['piezas']) as $i => $pieza) {
+            $clave = $pieza['orden_produccion'].'#'.(int) $pieza['pieza'];
+
+            if (isset($vistas[$clave])) {
+                $repetidas["piezas.$i"] = ['La pieza está repetida en la lista.'];
+            }
+
+            $vistas[$clave] = true;
+            $piezas[] = ['orden_produccion' => $pieza['orden_produccion'], 'pieza' => (int) $pieza['pieza']];
+        }
+
+        if ($repetidas !== []) {
+            return $this->fail('Error de validación.', 422, $repetidas);
+        }
+
+        $resultado = $this->instalacionPieza->registrarInstalacionLote(
+            $piezas,
+            array_values($datos['pasos']),
+            $request->user()?->id
+        );
 
         if ($resultado['errores'] !== []) {
             return $this->fail('Error de validación.', 422, $resultado['errores']);
