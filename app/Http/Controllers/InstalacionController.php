@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ordenes_produccion_radicados_novedades;
 use App\Services\Piezas\ConsultaPiezasService;
+use App\Services\Piezas\InstalacionPiezaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -222,16 +223,14 @@ class InstalacionController extends Controller
             return response()->json([]);
         }
 
-        // El servicio (compartido con la API) devuelve 0 cuando no hay estado; la
-        // web distingue null (pendiente) de 0 (en proceso), así que se usa el
-        // valor tal cual está en la tabla.
-        $estados = DB::table('ordenes_produccion_piezas as opp')
-            ->join('ordenes_produccion_radicados as opr', 'opr.id', '=', 'opp.id_orden_produccion')
-            ->where('opr.orden_produccion', $datos->ordenProduccion)
-            ->pluck('opp.estado_instalacion', 'opp.pieza');
-
-        $piezas = array_map(function ($pieza) use ($estados) {
-            $pieza['estado_instalacion'] = $estados[$pieza['pieza']] ?? null;
+        // La web lee el estado igual que la app (0 pendiente, 1 en proceso,
+        // 2 instalada), con el porcentaje desempatando las filas que guardaron
+        // versiones anteriores de la app.
+        $piezas = array_map(function ($pieza) {
+            $pieza['estado_instalacion'] = InstalacionPiezaService::estadoLeido(
+                $pieza['estado_instalacion'],
+                $pieza['porcentaje_instalacion'],
+            );
 
             return $pieza;
         }, $resultado['data']);

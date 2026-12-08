@@ -4921,8 +4921,8 @@
                                                         </div>
                                                         <div class="flex-grow-1 ms-3 col-2">
                                                             <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Estado instalación</p>
-                                                            <span :class="['badge', pieza.estado_instalacion === null ? 'bg-soft-secondary text-secondary' : (pieza.estado_instalacion == 0 ? 'bg-soft-warning text-warning' : 'bg-soft-success text-success')]">
-                                                                @{{ pieza.estado_instalacion === null ? 'Pendiente' : (pieza.estado_instalacion == 0 ? 'En proceso' : 'Finalizado') }}
+                                                            <span :class="['badge', pieza.estado_instalacion == 2 ? 'bg-soft-success text-success' : (pieza.estado_instalacion == 1 ? 'bg-soft-warning text-warning' : 'bg-soft-secondary text-secondary')]">
+                                                                @{{ pieza.estado_instalacion == 2 ? 'Instalada' : (pieza.estado_instalacion == 1 ? 'En proceso' : 'Pendiente') }}
                                                             </span>
                                                         </div>
                                                         <div class="flex-grow-1 ms-3 col-2">

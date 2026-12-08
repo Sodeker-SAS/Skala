@@ -346,6 +346,30 @@ class InstalacionPiezaService
     }
 
     /**
+     * El estado de instalación como debe leerse: 0 pendiente, 1 en proceso,
+     * 2 instalada.
+     *
+     * Versiones anteriores de la app guardaban 1 al llegar al 100 % y 0 con
+     * avance parcial, así que el porcentaje desempata mientras esas filas
+     * existan: 100 % es instalada y cualquier avance es en proceso, diga lo
+     * que diga la columna.
+     */
+    public static function estadoLeido(?int $estado, ?float $porcentaje): int
+    {
+        $porcentaje = (float) ($porcentaje ?? 0);
+
+        if ($estado === self::INSTALACION_INSTALADA || $porcentaje >= 100) {
+            return self::INSTALACION_INSTALADA;
+        }
+
+        if ($estado === self::INSTALACION_EN_PROCESO || $porcentaje > 0) {
+            return self::INSTALACION_EN_PROCESO;
+        }
+
+        return self::INSTALACION_PENDIENTE;
+    }
+
+    /**
      * La lista de procesos guardada en la pieza. Nula o ilegible es vacía.
      *
      * @return string[]
