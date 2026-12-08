@@ -14,12 +14,12 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->getJson(self::RUTA)->assertStatus(401);
     }
 
-    public function test_cualquier_usuario_autenticado_ve_todos_los_contratos(): void
+    public function test_un_administrador_ve_todos_los_contratos(): void
     {
         $this->crearContrato(['consecutivo' => 'CT-000001', 'obra' => 'Torre Verde']);
         $this->crearContrato(['consecutivo' => 'CT-000002', 'obra' => 'Torre Azul']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -39,7 +39,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             'fechaCrea' => '2026-03-14 08:00:00',
         ]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -68,7 +68,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             }
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -87,7 +87,7 @@ class ConsultaContratosTest extends ApiV1TestCase
     {
         $this->crearContrato(['idMunicipioContrato' => $this->crearMunicipio('Rionegro')]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -103,7 +103,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             'idMunicipioContrato' => $this->crearMunicipio('Medellín'),
         ]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -114,7 +114,7 @@ class ConsultaContratosTest extends ApiV1TestCase
     {
         $this->crearContrato();
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -129,7 +129,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->agregarParticipante($suyo, $participante->id);
         $this->crearContrato(['consecutivo' => 'CT-AJENO']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?identificacion_participante=123456789')
             ->assertOk()
@@ -144,7 +144,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $contrato = $this->crearContrato();
         $this->agregarParticipante($contrato, $participante->id, 2);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?identificacion_participante=123456789')
             ->assertOk()
@@ -160,7 +160,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $contrato = $this->crearContrato();
         $this->agregarParticipante($contrato, $participante->id, null);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?identificacion_participante=123456789')
             ->assertOk()
@@ -171,60 +171,125 @@ class ConsultaContratosTest extends ApiV1TestCase
     {
         $this->crearContrato();
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?identificacion_participante=000000000')
             ->assertOk()
             ->assertJson(['success' => true, 'data' => [], 'meta' => ['total' => 0]]);
     }
 
-    public function test_el_rol_no_acota_el_resultado(): void
+    public function test_un_rol_sin_vista_total_solo_ve_los_contratos_propios(): void
     {
-        // Un rol sin privilegios ve exactamente lo mismo que cualquier otro: el
-        // endpoint no aplica alcance por rol, a diferencia del listado web.
         $asesor = $this->crearUsuario(['identificacion' => '123456789', 'rol' => 'asesor']);
 
-        $propio = $this->crearContrato(['consecutivo' => 'CT-PROPIO']);
-        $this->agregarParticipante($propio, $asesor->id);
+        $participa = $this->crearContrato(['consecutivo' => 'CT-PARTICIPA']);
+        $this->agregarParticipante($participa, $asesor->id);
+        $this->crearContrato(['consecutivo' => 'CT-CREADO', 'idUsuarioCrea' => $asesor->id]);
         $this->crearContrato(['consecutivo' => 'CT-AJENO']);
 
         Sanctum::actingAs($asesor);
 
-        $respuesta = $this->getJson(self::RUTA)->assertOk();
+        $respuesta = $this->getJson(self::RUTA)->assertOk()->assertJsonPath('meta.total', 2);
 
         $consecutivos = array_column($respuesta->json('data'), 'consecutivo');
         sort($consecutivos);
 
-        $this->assertSame(['CT-AJENO', 'CT-PROPIO'], $consecutivos);
+        $this->assertSame(['CT-CREADO', 'CT-PARTICIPA'], $consecutivos);
     }
 
-    public function test_un_usuario_sin_rol_tambien_ve_todos_los_contratos(): void
+    public function test_no_ve_el_contrato_del_que_lo_quitaron(): void
+    {
+        $asesor = $this->crearUsuario(['rol' => 'asesor']);
+
+        $this->agregarParticipante($this->crearContrato(['consecutivo' => 'CT-QUITADO']), $asesor->id, 2);
+        $this->agregarParticipante($this->crearContrato(['consecutivo' => 'CT-NULO']), $asesor->id, null);
+
+        Sanctum::actingAs($asesor);
+
+        $this->getJson(self::RUTA)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.consecutivo', 'CT-NULO');
+    }
+
+    public function test_no_confunde_el_id_del_cliente_con_el_del_usuario(): void
+    {
+        // idCliente apunta a terceros: que coincida con el id del usuario no lo
+        // hace suyo.
+        $asesor = $this->crearUsuario(['rol' => 'asesor']);
+        $this->crearContrato(['consecutivo' => 'CT-CLIENTE', 'idCliente' => $asesor->id]);
+
+        Sanctum::actingAs($asesor);
+
+        $this->getJson(self::RUTA)->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_un_usuario_sin_rol_no_ve_contratos_ajenos(): void
     {
         $this->crearContrato(['consecutivo' => 'CT-000001']);
-        $this->crearContrato(['consecutivo' => 'CT-000002']);
 
         Sanctum::actingAs($this->crearUsuario());
 
         $this->getJson(self::RUTA)
             ->assertOk()
-            ->assertJsonCount(2, 'data');
+            ->assertJson(['success' => true, 'data' => [], 'meta' => ['total' => 0]]);
     }
 
-    public function test_cualquier_usuario_puede_filtrar_por_la_identificacion_de_otra_persona(): void
+    /**
+     * @dataProvider rolesQueVenTodo
+     */
+    public function test_los_roles_de_gestion_y_las_integraciones_ven_todos_los_contratos(string $rol): void
+    {
+        $this->crearContrato(['consecutivo' => 'CT-000001']);
+        $this->crearContrato(['consecutivo' => 'CT-000002']);
+
+        Sanctum::actingAs($this->crearUsuario(['rol' => $rol]));
+
+        $this->getJson(self::RUTA)->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    public static function rolesQueVenTodo(): array
+    {
+        return [
+            'admin' => ['admin'],
+            'integracion' => ['api'],
+            'post-venta' => ['encargado_post_venta'],
+        ];
+    }
+
+    public function test_con_varios_roles_basta_uno_que_vea_todo(): void
+    {
+        $this->crearContrato(['consecutivo' => 'CT-000001']);
+
+        $usuario = $this->crearUsuario(['rol' => 'asesor']);
+        DB::table('role_user')->insert([
+            'role_id' => DB::table('roles')->insertGetId(['name' => 'auditoria']),
+            'user_id' => $usuario->id,
+        ]);
+
+        Sanctum::actingAs($usuario);
+
+        $this->getJson(self::RUTA)->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_el_filtro_por_participante_no_saca_del_alcance_del_usuario(): void
     {
         $asesor = $this->crearUsuario(['identificacion' => '111111111', 'rol' => 'asesor']);
         $otro = $this->crearUsuario(['identificacion' => '999999999', 'rol' => 'asesor']);
 
+        $compartido = $this->crearContrato(['consecutivo' => 'CT-COMPARTIDO']);
+        $this->agregarParticipante($compartido, $asesor->id);
+        $this->agregarParticipante($compartido, $otro->id);
+
         $ajeno = $this->crearContrato(['consecutivo' => 'CT-DEL-OTRO']);
         $this->agregarParticipante($ajeno, $otro->id);
-        $this->crearContrato(['consecutivo' => 'CT-SIN-PARTICIPANTES']);
 
         Sanctum::actingAs($asesor);
 
         $this->getJson(self::RUTA.'?identificacion_participante=999999999')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.consecutivo', 'CT-DEL-OTRO');
+            ->assertJsonPath('data.0.consecutivo', 'CT-COMPARTIDO');
     }
 
     public function test_excluye_los_contratos_sin_cliente(): void
@@ -232,7 +297,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-VALIDO']);
         $this->crearContrato(['consecutivo' => 'CT-BORRADOR', 'idCliente' => null]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -245,7 +310,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-RADICADO', 'estado' => 'RADICADO']);
         $this->crearContrato(['consecutivo' => 'CT-FINALIZADO', 'estado' => 'FINALIZADO']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?estado=FINALIZADO')
             ->assertOk()
@@ -259,7 +324,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             $this->crearContrato(['consecutivo' => 'CT-'.$numero]);
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA)
             ->assertOk()
@@ -275,7 +340,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             $this->crearContrato(['consecutivo' => 'CT-'.$numero]);
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?por_pagina=10')
             ->assertOk()
@@ -292,7 +357,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             $this->crearContrato(['consecutivo' => 'CT-'.$numero]);
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?pagina=2')
             ->assertOk()
@@ -311,7 +376,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             ]);
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?por_pagina=2&pagina=2')
             ->assertOk()
@@ -327,7 +392,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-VIEJO', 'fechaCrea' => '2026-01-01 08:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-NUEVO', 'fechaCrea' => '2026-06-01 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -340,7 +405,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-001042']);
         $this->crearContrato(['consecutivo' => 'CT-002099']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?consecutivo=CT-001042')
             ->assertOk()
@@ -355,7 +420,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => '1234']);
         $this->crearContrato(['consecutivo' => '123456']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?consecutivo=1234')
             ->assertOk()
@@ -374,7 +439,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $contratoLarga = $this->crearContrato(['consecutivo' => 'CT-LARGA']);
         $this->agregarParticipante($contratoLarga, $larga->id);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?identificacion_participante=1234')
             ->assertOk()
@@ -387,7 +452,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-CALDAS', 'obra' => 'Universidad de Caldas']);
         $this->crearContrato(['consecutivo' => 'CT-OTRA', 'obra' => 'Edificio Torre Verde']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?nombre_obra=universidad')
             ->assertOk()
@@ -400,7 +465,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-65', 'direccion' => 'calle 65 # 26-10']);
         $this->crearContrato(['consecutivo' => 'CT-43', 'direccion' => 'Cra 43A # 1-50']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?direccion=calle 65')
             ->assertOk()
@@ -419,7 +484,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             'idMunicipioObra' => $this->crearMunicipio('MEDELLIN'),
         ]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?ciudad=manizales')
             ->assertOk()
@@ -436,7 +501,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             'idMunicipioContrato' => $this->crearMunicipio('MANIZALES'),
         ]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?ciudad=MANIZALES')
             ->assertOk()
@@ -448,7 +513,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-AGO', 'fechaCrea' => '2026-08-11 15:40:00']);
         $this->crearContrato(['consecutivo' => 'CT-MAR', 'fechaCrea' => '2026-03-14 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion=2026-08-11')
             ->assertOk()
@@ -464,7 +529,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-FIN', 'fechaCrea' => '2026-08-31 18:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-DESPUES', 'fechaCrea' => '2026-09-01 00:01:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA.'?fecha_creacion_desde=2026-08-01&fecha_creacion_hasta=2026-08-31')
             ->assertOk()
@@ -481,7 +546,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-ANTES', 'fechaCrea' => '2026-07-31 08:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-DESPUES', 'fechaCrea' => '2026-12-25 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_desde=2026-08-01')
             ->assertOk()
@@ -494,7 +559,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-ANTES', 'fechaCrea' => '2026-07-31 08:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-DESPUES', 'fechaCrea' => '2026-12-25 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_hasta=2026-08-01')
             ->assertOk()
@@ -507,7 +572,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-AGO', 'fechaCrea' => '2026-08-11 15:40:00']);
         $this->crearContrato(['consecutivo' => 'CT-MAR', 'fechaCrea' => '2026-03-14 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_desde=2026-08-11&fecha_creacion_hasta=2026-08-11')
             ->assertOk()
@@ -521,7 +586,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-ESTADO', 'estado' => 'RADICADO', 'fechaCrea' => '2026-08-11 08:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-FECHA', 'estado' => 'CREADO', 'fechaCrea' => '2026-01-05 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_desde=2026-08-01&fecha_creacion_hasta=2026-08-31&estado=CREADO')
             ->assertOk()
@@ -531,7 +596,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_combinar_la_fecha_exacta_con_el_rango(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion=2026-08-11&fecha_creacion_desde=2026-08-01')
             ->assertStatus(422)
@@ -541,7 +606,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_rango_invertido(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_desde=2026-08-31&fecha_creacion_hasta=2026-08-01')
             ->assertStatus(422)
@@ -550,7 +615,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_acepta_un_rango_con_ambos_extremos_iguales(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_desde=2026-08-11&fecha_creacion_hasta=2026-08-11')
             ->assertOk();
@@ -558,7 +623,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_extremo_del_rango_con_formato_invalido(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion_desde=01-08-2026')
             ->assertStatus(422)
@@ -570,7 +635,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-SI', 'obra' => 'Universidad de Caldas', 'estado' => 'CREADO']);
         $this->crearContrato(['consecutivo' => 'CT-NO', 'obra' => 'Universidad de Caldas', 'estado' => 'RADICADO']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?nombre_obra=Caldas&estado=CREADO')
             ->assertOk()
@@ -584,7 +649,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-PORC', 'direccion' => 'Km 5 via 50% norte']);
         $this->crearContrato(['consecutivo' => 'CT-OTRA', 'direccion' => 'Cra 43A # 1-50']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?direccion=50%25')
             ->assertOk()
@@ -596,7 +661,7 @@ class ConsultaContratosTest extends ApiV1TestCase
     {
         $this->crearContrato(['obra' => 'Universidad de Caldas']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?nombre_obra=inexistente')
             ->assertOk()
@@ -605,7 +670,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_una_fecha_con_formato_invalido(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion=11-08-2026')
             ->assertStatus(422)
@@ -618,7 +683,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-A', 'obra' => 'Auditorio']);
         $this->crearContrato(['consecutivo' => 'CT-C', 'obra' => 'Coliseo']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA.'?ordenar_por=nombre_obra&orden=asc')->assertOk();
 
@@ -633,7 +698,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-B', 'obra' => 'Biblioteca']);
         $this->crearContrato(['consecutivo' => 'CT-A', 'obra' => 'Auditorio']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA.'?ordenar_por=nombre_obra&orden=desc')->assertOk();
 
@@ -645,7 +710,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_puede_ordenar_por_cualquier_campo_de_la_respuesta(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         foreach (['consecutivo', 'nombre_obra', 'direccion', 'ciudad', 'fecha_creacion', 'estado', 'total_remisiones'] as $campo) {
             $this->getJson(self::RUTA.'?ordenar_por='.$campo.'&orden=asc')
@@ -658,7 +723,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-VIEJO', 'fechaCrea' => '2026-01-01 08:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-NUEVO', 'fechaCrea' => '2026-06-01 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA)
             ->assertOk()
@@ -672,7 +737,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             $this->crearContrato(['consecutivo' => 'CT-'.$letra, 'obra' => 'Obra '.$letra]);
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $primera = $this->getJson(self::RUTA.'?ordenar_por=nombre_obra&orden=asc&por_pagina=2&pagina=1')->assertOk();
         $segunda = $this->getJson(self::RUTA.'?ordenar_por=nombre_obra&orden=asc&por_pagina=2&pagina=2')->assertOk();
@@ -683,7 +748,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_ordenar_por_un_campo_no_publicado(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?ordenar_por=idUsuarioCrea')
             ->assertStatus(422)
@@ -692,7 +757,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_sentido_de_orden_invalido(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?orden=ascendente')
             ->assertStatus(422)
@@ -705,7 +770,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-RADICADO', 'estado' => 'RADICADO']);
         $this->crearContrato(['consecutivo' => 'CT-ANULADO', 'estado' => 'ANULADO']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA.'?estado=CREADO&estado=RADICADO')
             ->assertOk()
@@ -723,7 +788,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-COL', 'obra' => 'Colegio San José']);
         $this->crearContrato(['consecutivo' => 'CT-TORRE', 'obra' => 'Torre Verde']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA.'?nombre_obra=universidad&nombre_obra=colegio')
             ->assertOk()
@@ -741,7 +806,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-MDE', 'idMunicipioObra' => $this->crearMunicipio('MEDELLIN')]);
         $this->crearContrato(['consecutivo' => 'CT-BOG', 'idMunicipioObra' => $this->crearMunicipio('BOGOTA')]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?ciudad=manizales&ciudad=bogota')
             ->assertOk()
@@ -761,7 +826,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
         $this->crearContrato(['consecutivo' => 'CT-SIN-NADIE']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?identificacion_participante=111111111&identificacion_participante=222222222')
             ->assertOk()
@@ -774,7 +839,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-SEP', 'fechaCrea' => '2026-09-01 08:00:00']);
         $this->crearContrato(['consecutivo' => 'CT-MAR', 'fechaCrea' => '2026-03-14 08:00:00']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?fecha_creacion=2026-08-11&fecha_creacion=2026-09-01')
             ->assertOk()
@@ -793,7 +858,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-NO-ESTADO', 'estado' => 'ANULADO', 'idMunicipioObra' => $mzl]);
         $this->crearContrato(['consecutivo' => 'CT-NO-CIUDAD', 'estado' => 'CREADO', 'idMunicipioObra' => $mde]);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $respuesta = $this->getJson(self::RUTA.'?estado=CREADO&estado=RADICADO&ciudad=MANIZALES')
             ->assertOk()
@@ -810,7 +875,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-CREADO', 'estado' => 'CREADO']);
         $this->crearContrato(['consecutivo' => 'CT-RADICADO', 'estado' => 'RADICADO']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?estado=CREADO')
             ->assertOk()
@@ -820,7 +885,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_valor_invalido_dentro_de_la_lista(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?estado=CREADO&estado=INVENTADO')
             ->assertStatus(422)
@@ -829,7 +894,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_agrupa_el_error_bajo_el_nombre_del_filtro_sin_el_indice(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $errores = $this->getJson(self::RUTA.'?estado=INVENTADO')
             ->assertStatus(422)
@@ -842,7 +907,7 @@ class ConsultaContratosTest extends ApiV1TestCase
     {
         // Sin esto, un valor vacío se traduciría en LIKE '%%' y devolvería todo
         // haciendo creer que el filtro se aplicó.
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?nombre_obra=')
             ->assertStatus(422)
@@ -851,7 +916,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_mas_valores_de_los_permitidos_en_un_filtro(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $consulta = implode('&', array_map(
             fn ($numero) => 'consecutivo=CT-'.$numero,
@@ -869,7 +934,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-RADICADO', 'estado' => 'RADICADO']);
         $this->crearContrato(['consecutivo' => 'CT-ANULADO', 'estado' => 'ANULADO']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?estado[]=CREADO&estado[]=RADICADO')
             ->assertOk()
@@ -882,7 +947,7 @@ class ConsultaContratosTest extends ApiV1TestCase
             $this->crearContrato(['consecutivo' => 'CT-'.$numero]);
         }
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?por_pagina=2&por_pagina=5')
             ->assertOk()
@@ -895,7 +960,7 @@ class ConsultaContratosTest extends ApiV1TestCase
         $this->crearContrato(['consecutivo' => 'CT-CALDAS', 'obra' => 'Universidad de Caldas']);
         $this->crearContrato(['consecutivo' => 'CT-OTRA', 'obra' => 'Torre Verde']);
 
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?nombre_obra=universidad%20de%20caldas')
             ->assertOk()
@@ -905,7 +970,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_parametro_desconocido_con_422(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?participante=123456789')
             ->assertStatus(422)
@@ -915,7 +980,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_estado_invalido(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?estado=INVENTADO')
             ->assertStatus(422)
@@ -924,7 +989,7 @@ class ConsultaContratosTest extends ApiV1TestCase
 
     public function test_rechaza_un_per_page_por_encima_del_maximo(): void
     {
-        Sanctum::actingAs($this->crearUsuario());
+        Sanctum::actingAs($this->crearUsuario(['rol' => 'admin']));
 
         $this->getJson(self::RUTA.'?por_pagina=500')
             ->assertStatus(422)

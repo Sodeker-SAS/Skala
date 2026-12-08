@@ -43,6 +43,7 @@ use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\AlcanceContratos;
 
 date_default_timezone_set('America/Bogota');
 
@@ -81,21 +82,7 @@ class ContratosController extends Controller
             // Filtrar y eliminar los registros anteriores a la fecha actual
             contratos::whereDate('fechaCrea', '<', $fechaActual)->where('idCliente','=',null)->delete();
             // $contratos =  contratos::get();
-            if ($Tipouser == 'admin' ||
-                $Tipouser == 'contratacion' ||
-                $Tipouser == 'juridica' ||
-                $Tipouser == 'presupuestos' ||
-                $Tipouser == 'jefe_desarrollo' ||
-                $Tipouser == 'asistentecomercial' ||
-                $Tipouser == 'compras' ||
-                $Tipouser == 'contabilidad' ||
-                $Tipouser == 'direccionCalidad' || 
-                $Tipouser == 'comprasVidrioPaneles' ||
-                $Tipouser == 'comprasAccesoriosPerfiles' ||
-                $Tipouser == 'api' ||
-                $Tipouser == 'auditoria' ||
-                $Tipouser == 'asistenteproduccion'
-            ) {
+            if (in_array($Tipouser, AlcanceContratos::ROLES_VEN_TODOS, true)) {
                 $query = DB::table('contratos')
                     ->select(
                         'contratos.id',
@@ -167,7 +154,7 @@ class ContratosController extends Controller
                         ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
                         ->whereNotNull('contratos.idCliente')
                         // El encargado de post-venta ve todos los contratos; el resto solo los propios
-                        ->when($Tipouser != 'encargado_post_venta', function ($query) use ($idActual) {
+                        ->when($Tipouser != AlcanceContratos::ROL_POST_VENTA, function ($query) use ($idActual) {
                             $query->where(function ($propios) use ($idActual) {
                                 $propios->where('contratos.idUsuarioCrea', $idActual)
                                     ->orWhere('contratos.idCliente', $idActual)

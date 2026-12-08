@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\Concerns\RespondeJson;
 use App\Http\Controllers\Controller;
 use App\Services\Contratos\ConsultaContratosService;
+use App\Support\AlcanceContratos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,11 +72,13 @@ class ContratosController extends Controller
     /**
      * GET /api/v1/contratos
      *
-     * Consulta de contratos con filtros opcionales en la query string. No se
-     * acota por rol: basta un token valido para consultarlos todos, y es el
-     * consumidor quien delimita lo que busca. Cada campo publicado se puede
-     * filtrar por su propio nombre, y ademas por la identificacion del
-     * participante del contrato. La fecha de creacion admite dia exacto
+     * Consulta de contratos con filtros opcionales en la query string. Se acota
+     * al usuario del token con la misma regla de la web (AlcanceContratos): los
+     * roles de gestion y el rol api ven todos; el resto, solo los que creo o en
+     * los que participa. Los filtros buscan dentro de ese alcance.
+     *
+     * Cada campo publicado se puede filtrar por su propio nombre, y ademas por
+     * la identificacion del participante del contrato. La fecha de creacion admite dia exacto
      * (fecha_creacion) o rango (fecha_creacion_desde / fecha_creacion_hasta),
      * nunca las dos formas a la vez.
      *
@@ -140,7 +143,12 @@ class ContratosController extends Controller
             return $this->fail('Error de validación.', 422, $errores);
         }
 
-        $resultado = $this->consultaContratos->consultar($filtros);
+        $usuario = $request->user();
+
+        $resultado = $this->consultaContratos->consultar(
+            $filtros,
+            AlcanceContratos::veTodos($usuario) ? null : $usuario->id
+        );
 
         return $this->ok($resultado['data'], $resultado['meta']);
     }

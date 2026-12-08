@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Consulta de contratos para la API v1.
  *
- * A diferencia del listado web (ContratosController@Listar), aquí NO se acota
- * por rol: cualquier token válido consulta todos los contratos y es el
- * consumidor quien delimita lo que busca con los filtros, empezando por
- * identificacion_participante.
+ * El alcance por usuario lo decide quien llama (ver App\Support\AlcanceContratos):
+ * si pasa un usuario, solo salen los contratos que ese usuario creó o en los que
+ * participa; sin usuario, todos. Los filtros se aplican siempre dentro de ese
+ * alcance.
  */
 class ConsultaContratosService
 {
@@ -106,11 +106,17 @@ class ConsultaContratosService
      * el controlador los normaliza.
      *
      * @param  array<string,mixed>  $filtros
+     * @param  int|null  $idUsuario  Acota a los contratos propios de ese usuario;
+     *                               null no acota.
      * @return array{data:array,meta:array}
      */
-    public function consultar(array $filtros): array
+    public function consultar(array $filtros, ?int $idUsuario = null): array
     {
         $consulta = $this->consultaBase();
+
+        if ($idUsuario !== null) {
+            $this->acotarAlUsuario($consulta, $idUsuario);
+        }
 
         $this->aplicarFiltros($consulta, $filtros);
 
@@ -143,6 +149,26 @@ class ConsultaContratosService
                 'ultima_pagina' => $total > 0 ? (int) ceil($total / $porPagina) : 1,
             ],
         ];
+    }
+
+    /**
+     * Contratos propios: los que el usuario creó o en los que es participante
+     * activo. Es la misma regla del listado web para los roles que no ven todo,
+     * salvo que aquí no se compara contratos.idCliente con el id del usuario:
+     * idCliente apunta a terceros, no a users, y esa comparación mezclaría
+     * contratos de un cliente que solo comparte el número de id.
+     */
+    private function acotarAlUsuario(Builder $consulta, int $idUsuario): void
+    {
+        $consulta->where(fn (Builder $propios) => $propios
+            ->where('C.idUsuarioCrea', $idUsuario)
+            ->orWhereIn('C.id', fn (Builder $participa) => $participa
+                ->select('CP.idContrato')
+                ->from('contratos_participantes AS CP')
+                ->where('CP.idUsuario', $idUsuario)
+                ->where(fn (Builder $activo) => $activo
+                    ->where('CP.estado', '<>', self::PARTICIPANTE_ELIMINADO)
+                    ->orWhereNull('CP.estado'))));
     }
 
     /**
